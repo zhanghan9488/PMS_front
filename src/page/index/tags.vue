@@ -30,6 +30,14 @@
         </el-tab-pane>
 
       </el-tabs>
+      <el-select v-model="value" size="mini" filterable placeholder="请选择" class="avue-tags__select">
+        <el-option
+          v-for="item in options"
+          :key="item.value"
+          :label="item.label"
+          :value="item.value">
+        </el-option>
+      </el-select>
       <el-dropdown class="avue-tags__menu">
         <el-button type="primary"
                    size="mini">
@@ -58,7 +66,24 @@
         active: "",
         contentmenuX: "",
         contentmenuY: "",
-        contextmenuFlag: false
+        contextmenuFlag: false,
+        options: [{
+          value: '选项1',
+          label: '黄金糕'
+        }, {
+          value: '选项2',
+          label: '双皮奶'
+        }, {
+          value: '选项3',
+          label: '蚵仔煎'
+        }, {
+          value: '选项4',
+          label: '龙须面'
+        }, {
+          value: '选项5',
+          label: '北京烤鸭'
+        }],
+        value: ''
       };
     },
     created() {

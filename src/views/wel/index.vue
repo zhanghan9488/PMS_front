@@ -27,7 +27,7 @@
       <el-col :span="16">
         <basic-container>
           <el-collapse v-model="activeNames" @change="handleChange">
-            <el-collapse-item title="欢迎使用Saber" name="1">
+            <el-collapse-item title="欢迎使用智产PMS" name="1">
               <div>1.Saber是BladeX前端UI系统</div>
               <div>2.对现有的avue2.0、element-ui库进行二次封装</div>
               <div>3.100%兼容原生element-ui库</div>

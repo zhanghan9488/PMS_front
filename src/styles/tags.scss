@@ -43,7 +43,7 @@
     &__box {
         position: relative;
         box-sizing: border-box;
-        padding-right: 106px;
+        padding-right: 300px;
         width: 100%;
         &--close {
             .el-tabs__item {
@@ -86,7 +86,14 @@
         position: absolute !important;
         top: 3px;
         right: 0;
-        padding: 1px 0 0 15px;
+        padding: 1px 0 0 0;
         box-sizing: border-box;
     }
+  &__select {
+    position: absolute !important;
+    top: 3px;
+    right: 0;
+    padding: 1px 80px 0 0;
+    box-sizing: border-box;
+  }
 }
