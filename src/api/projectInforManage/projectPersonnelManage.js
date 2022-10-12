@@ -1,17 +1,17 @@
-import request from '@/router/axios';
-/*列表*/
+import request from '@/router/axios'
+/* 列表*/
 export const getList = (current, size, params) => {
   return request({
-    url: '',
+    url: '/api/blade-projectMember/projectMember/page',
     method: 'get',
     params: {
       ...params,
       current,
-      size,
+      size
     }
   })
 }
-/*详情*/
+/* 详情*/
 export const getDetail = (id) => {
   return request({
     url: '/api/blade-system/post/detail',
@@ -21,7 +21,7 @@ export const getDetail = (id) => {
     }
   })
 }
-/*保存*/
+/* 保存*/
 export const add = (row) => {
   return request({
     url: '',
@@ -29,7 +29,7 @@ export const add = (row) => {
     data: row
   })
 }
-/*更新*/
+/* 更新*/
 export const update = (row) => {
   return request({
     url: '',
@@ -37,13 +37,33 @@ export const update = (row) => {
     data: row
   })
 }
-/*删除*/
+/* 删除*/
 export const remove = (ids) => {
   return request({
     url: '',
     method: 'post',
     params: {
-      ids,
+      ids
+    }
+  })
+}
+/* 新增成员--左侧树形*/
+export const getPersonnelTree = (projectId) => {
+  return request({
+    url: '/api/deptUser/queryDeptUserVo',
+    method: 'get',
+    params: {
+      projectId: projectId
+    }
+  })
+}
+/* 新增成员--右侧树形已选*/
+export const getSelectedPersonnel = (projectId) => {
+  return request({
+    url: '/api/blade-projectMember/projectMember/allMemberList',
+    method: 'get',
+    params: {
+      projectId: projectId
     }
   })
 }
