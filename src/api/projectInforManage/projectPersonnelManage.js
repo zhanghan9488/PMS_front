@@ -38,12 +38,13 @@ export const update = (row) => {
   })
 }
 /* 删除*/
-export const remove = (ids) => {
+export const remove = (projectId, userId) => {
   return request({
-    url: '',
+    url: '/api/blade-projectMember/projectMember/removeProjectMember',
     method: 'post',
     params: {
-      ids
+      projectId: projectId,
+      userId: userId
     }
   })
 }
@@ -65,5 +66,13 @@ export const getSelectedPersonnel = (projectId) => {
     params: {
       projectId: projectId
     }
+  })
+}
+/* 新增成员--保存*/
+export const personnelSave = (data) => {
+  return request({
+    url: '/api/blade-projectMember/projectMember/saveProjectMemberBatch',
+    method: 'post',
+    data: data
   })
 }
