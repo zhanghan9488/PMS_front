@@ -1,5 +1,5 @@
 export default {
-  title: 'Saber Admin',
+  title: '智产PMS',
   logoutTip: 'Exit the system, do you want to continue?',
   submitText: 'submit',
   cancelText: 'cancel',

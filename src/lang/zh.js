@@ -1,5 +1,5 @@
 export default {
-  title: 'Saber企业管理平台',
+  title: '智产PMS管理平台',
   logoutTip: '退出系统, 是否继续?',
   submitText: '确定',
   cancelText: '取消',
