@@ -102,5 +102,18 @@ export default [{
     },
     component: () =>
       import( /* webpackChunkName: "views" */ '@/views/work/process/leave/detail')
-  }]
+  },
+    {
+      path: '/personnelProfile/personnelProfileDetailsInfo',
+      name: '档案历史详情',
+      component: () =>
+        import( /* webpackChunkName: "views" */'@/views/personnelProfile/personnelProfileDetailsInfo')
+    },
+    {
+      path: '/personnelProfile/oss',
+      name: '测试',
+      component: () =>
+        import( /* webpackChunkName: "views" */'@/views/personnelProfile/oss')
+    },
+  ]
 }]
