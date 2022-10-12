@@ -109,11 +109,11 @@ export default [{
       component: () =>
         import( /* webpackChunkName: "views" */'@/views/personnelProfile/personnelProfileDetailsInfo')
     },
-    {
+    /*{
       path: '/personnelProfile/oss',
       name: '测试',
       component: () =>
-        import( /* webpackChunkName: "views" */'@/views/personnelProfile/oss')
-    },
+        import( /!* webpackChunkName: "views" *!/'@/views/personnelProfile/oss')
+    },*/
   ]
 }]
