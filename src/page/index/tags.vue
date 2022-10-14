@@ -68,20 +68,20 @@
         contentmenuY: "",
         contextmenuFlag: false,
         options: [{
-          value: '选项1',
-          label: '黄金糕'
+          value: '0',
+          label: '项目1'
         }, {
-          value: '选项2',
-          label: '双皮奶'
+          value: '1',
+          label: '项目2'
         }, {
-          value: '选项3',
-          label: '蚵仔煎'
+          value: '2',
+          label: '项目3'
         }, {
-          value: '选项4',
-          label: '龙须面'
+          value: '3',
+          label: '项目4'
         }, {
-          value: '选项5',
-          label: '北京烤鸭'
+          value: '4',
+          label: '项目5'
         }],
         value: ''
       };

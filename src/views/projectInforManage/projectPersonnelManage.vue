@@ -33,7 +33,7 @@
               type="primary"
               icon="el-icon-search"
               size="mini"
-              @click="searchChange()">查询</el-button>
+              @click="$refs.crud.searchChange()">查询</el-button>
             <el-button
               icon="el-icon-refresh-left"
               size="mini"
@@ -146,8 +146,9 @@
         title="人员详情"
         append-to-body
         class="avue-dialog avue-dialog--top"
+        @opened="dialogOpened"
       >
-        <personnel-profile-details-info/>
+        <personnel-profile-details-info ref="personneldetails" :user-id="form.id"/>
 
       </el-dialog>
     </el-col>
@@ -180,12 +181,6 @@ export default {
         height: 'auto',
         calcHeight: 80,
         tip: false,
-        searchBtnText: '查询',
-        searchBtnIcon: 'el-icon-search',
-        emptyBtnText: '重置',
-        emptyBtnIcon: 'el-icon-refresh-left',
-        searchShow: true,
-        searchMenuSpan: 6,
         border: true,
         selection: true,
         dialogClickModal: false,
@@ -393,7 +388,12 @@ export default {
     cellClick(row, column) {
       if (column.property === 'name') {
         this.detailBox = true
+        this.form.id = row.userId
       }
+    },
+    dialogOpened() {
+      this.$refs.personneldetails.getPersonnelDetails()
+      this.$refs.personneldetails.getProjectDetails()
     },
     // 弹窗打开之前
     beforeOpen(done, type) {
@@ -455,7 +455,7 @@ export default {
       this.onLoad(this.page, this.query)
     },
     searchChange(params, done) {
-      this.query = { projectId: 1 }
+      // this.query = { projectId: 1 }
       this.page.currentPage = 1
       this.onLoad(this.page, this.query)
       // done()

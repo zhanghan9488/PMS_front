@@ -1,4 +1,4 @@
-import request from '@/router/axios';
+import request from '@/router/axios'
 
 export const getList = (current, size, params) => {
   return request({
@@ -7,27 +7,36 @@ export const getList = (current, size, params) => {
     params: {
       ...params,
       current,
-      size,
+      size
     }
   })
 }
 
 export const getDetail = (id) => {
   return request({
-    // url: '/api/material/material/detail',
+    url: '/api/blade-user/infoNewEntity',
     method: 'get',
     params: {
       id
     }
   })
 }
-
+// 个人档案-项目信息
+export const getDetailProjectSub = (params) => {
+  return request({
+    url: '/api/projectTask/projectTask/selectProjectTaskByUserId',
+    method: 'get',
+    params: {
+      ...params
+    }
+  })
+}
 export const remove = (ids) => {
   return request({
     url: '/api/material/material/remove',
     method: 'post',
     params: {
-      ids,
+      ids
     }
   })
 }
@@ -48,9 +57,8 @@ export const update = (row) => {
   })
 }
 
-
-//项目立项部分接口
-//添加立项
+// 项目立项部分接口
+// 添加立项
 export const saveProjectApproval = (row) => {
   return request({
     url: '/api/blade-projectInitiation/projectInitiation/saveProjectApproval',
@@ -58,7 +66,7 @@ export const saveProjectApproval = (row) => {
     data: row
   })
 }
-//根据项目id查询立项信息
+// 根据项目id查询立项信息
 export const getInitInfoSelectById = (projectId) => {
   return request({
     url: '/api/blade-projectInitiation/projectInitiation/selectById',
@@ -68,6 +76,4 @@ export const getInitInfoSelectById = (projectId) => {
     }
   })
 }
-
-
 
