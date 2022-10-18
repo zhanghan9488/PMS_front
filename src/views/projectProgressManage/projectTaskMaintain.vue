@@ -230,7 +230,9 @@ export default {
             label: '计划开始时间',
             prop: 'planBeginTime',
             type: 'datetime',
+            dataType: 'string',
             format: 'yyyy-MM-dd HH:mm:ss',
+            valueFormat: 'yyyy-MM-dd HH:mm:ss',
             formatter: (val, value, label) => {
               return val.planBeginTime.substring(0, 11)
             },
@@ -248,6 +250,7 @@ export default {
             prop: 'planEndTime',
             type: 'datetime',
             format: 'yyyy-MM-dd HH:mm:ss',
+            valueFormat: 'yyyy-MM-dd HH:mm:ss',
             formatter: (val, value, label) => {
               return val.planEndTime.substring(0, 11)
             },
@@ -272,6 +275,7 @@ export default {
             prop: 'actualBeginTime',
             type: 'datetime',
             format: 'yyyy-MM-dd HH:mm:ss',
+            valueFormat: 'yyyy-MM-dd HH:mm:ss',
             formatter: (val, value, label) => {
               return val.actualBeginTime.substring(0, 11)
             },
@@ -284,6 +288,7 @@ export default {
             prop: 'actualEndTime',
             type: 'datetime',
             format: 'yyyy-MM-dd HH:mm:ss',
+            valueFormat: 'yyyy-MM-dd HH:mm:ss',
             formatter: (val, value, label) => {
               return val.actualEndTime.substring(0, 11)
             },
