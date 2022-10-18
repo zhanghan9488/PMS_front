@@ -305,7 +305,7 @@ export default {
               return res.data.records
             },
             props: {
-              label: 'name',
+              label: 'demandName',
               value: 'id'
             }
           },
