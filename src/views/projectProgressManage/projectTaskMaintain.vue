@@ -66,7 +66,7 @@ import { getToken } from '@/util/auth'
 import { downloadXls } from '@/util/util'
 import { dateNow } from '@/util/date'
 import { exportBlob } from '@/api/common'
-import { mapGetters, mapState } from 'vuex'
+import { mapGetters } from 'vuex'
 import NProgress from 'nprogress'
 import 'nprogress/nprogress.css'
 import func from '@/util/func'
@@ -184,7 +184,7 @@ export default {
           },
           {
             label: '父节点任务名称',
-            prop: 'parentName',
+            prop: 'parentTaskName',
             placeholder: '无',
             labelWidth: 120,
             order: 13,
@@ -222,8 +222,15 @@ export default {
           },
           {
             label: '前置任务',
-            prop: 'preTaskName',
+            prop: 'preTaskId',
+            type: 'tree',
+            props: {
+              label: 'taskName',
+              value: 'id'
+            },
+            dicUrl: '/api/projectTask/projectTask/getTask',
             labelWidth: 120,
+            width: 120,
             order: 10
           },
           {
@@ -422,7 +429,7 @@ export default {
     handleAdd(row, index) {
       this.$refs.crud.rowAdd()
       this.form.status = 0
-      this.form.parentName = row.taskName
+      this.form.parentTaskName = row.taskName
       this.form.parentId = row.id
     },
     // 保存
