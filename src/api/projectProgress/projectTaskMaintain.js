@@ -3,7 +3,7 @@ import request from '@/router/axios'
 /* 树形列表*/
 export const getTreeList = (current, size, params) => {
   return request({
-    url: '',
+    url: '/api/projectTask/projectTask/getTask',
     method: 'get',
     params: {
       ...params,
@@ -13,52 +13,39 @@ export const getTreeList = (current, size, params) => {
   })
 }
 /* 任务详情查看*/
-export const getProjectDetail = (params) => {
+export const getProjectDetail = (id) => {
   return request({
-    url: '',
+    url: '/api/projectTask/projectTask/detail',
     method: 'get',
     params: {
-      ...params
+      id
     }
   })
 }
 /* 任务新增*/
-export const add = (params) => {
+export const add = (data) => {
   return request({
-    url: '',
-    method: 'get',
-    params: {
-      ...params
-    }
+    url: '/api/projectTask/projectTask/save',
+    method: 'post',
+    data: data
   })
 }
 /* 任务更新*/
-export const update = (params) => {
+export const update = (data) => {
   return request({
-    url: '',
-    method: 'get',
+    url: '/api/projectTask/projectTask/update',
+    method: 'post',
+    data: data
+  })
+}
+/* 任务删除*/
+export const remove = (ids) => {
+  return request({
+    url: '/api/projectTask/projectTask/remove',
+    method: 'post',
     params: {
-      ...params
+      ids
     }
   })
 }
-/* 模板下载*/
-export const templateBlob = (params) => {
-  return request({
-    url: '',
-    method: 'get',
-    params: {
-      ...params
-    }
-  })
-}
-/* 模板下载*/
-export const exportBlob = (params) => {
-  return request({
-    url: '',
-    method: 'get',
-    params: {
-      ...params
-    }
-  })
-}
+
