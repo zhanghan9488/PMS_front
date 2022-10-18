@@ -30,7 +30,8 @@
         </el-tab-pane>
 
       </el-tabs>
-      <el-select v-model="value" size="mini" filterable placeholder="请选择" class="avue-tags__select">
+      <!--项目选择-->
+      <el-select v-model="value" size="mini" filterable placeholder="请选择项目" class="avue-tags__select" @change="projectIdChange">
         <el-option
           v-for="item in options"
           :key="item.value"
@@ -68,22 +69,22 @@
         contentmenuY: "",
         contextmenuFlag: false,
         options: [{
-          value: '0',
+          value: 0,
           label: '项目1'
         }, {
-          value: '1',
+          value: 1,
           label: '项目2'
         }, {
-          value: '2',
+          value: 2,
           label: '项目3'
         }, {
-          value: '3',
+          value: 3,
           label: '项目4'
         }, {
-          value: '4',
+          value: 4,
           label: '项目5'
         }],
-        value: ''
+        value: Number(this.$store.getters.projectId)
       };
     },
     created() {
@@ -109,6 +110,10 @@
       }
     },
     methods: {
+      // 项目改变时触发
+      projectIdChange(val) {
+        this.$store.dispatch('SetProjectId', val)
+      },
       generateTitle(item) {
         return this.$router.$avueRouter.generateTitle(
           item.label,

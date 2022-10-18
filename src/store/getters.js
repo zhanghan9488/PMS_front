@@ -1,3 +1,5 @@
+import project from './modules/project'
+
 const getters = {
   tag: state => state.tags.tag,
   language: state => state.common.language,
@@ -25,5 +27,6 @@ const getters = {
   logsLen: state => state.logs.logsList.length || 0,
   logsFlag: (state, getters) => getters.logsLen === 0,
   flowRoutes: state => state.dict.flowRoutes,
+  projectId: state => state.project.projectId
 }
 export default getters

@@ -66,6 +66,7 @@ import { getToken } from '@/util/auth'
 import { downloadXls } from '@/util/util'
 import { dateNow } from '@/util/date'
 import { exportBlob } from '@/api/common'
+import { mapGetters, mapState } from 'vuex'
 import NProgress from 'nprogress'
 import 'nprogress/nprogress.css'
 import func from '@/util/func'
@@ -354,7 +355,7 @@ export default {
               res: 'data'
             },
             data: {
-              projectId: 1
+              projectId: this.projectId
             },
             tip: '请上传 .xls,.xlsx 标准格式文件',
             action: '/api/projectTask/projectTask/importProject'
@@ -395,6 +396,9 @@ export default {
       }
     }
   },
+  computed: {
+    ...mapGetters(['projectId'])
+  },
   methods: {
     beforeOpen(done, type) {
       if (['edit'].includes(type)) {
@@ -418,7 +422,7 @@ export default {
     },
     // 保存
     rowSave(row, done, loading) {
-      this.form.projectId = 1 // 项目id
+      this.form.projectId = this.projectId // 项目id
       add(this.form).then(() => {
         this.onLoad(this.page)
         this.$message({
@@ -464,7 +468,6 @@ export default {
         })
     },
     rowCell(row, index) {
-      console.log(row, 'dd')
       this.$refs.crud.rowCell(row, index)
       if (!row.$cellEdit) {
         update(row).then(() => {
@@ -550,7 +553,7 @@ export default {
       })
     },
     uploadBefore(file, done, loading, column) {
-      var newFile = new File([file], file.name, { projectId: 1 })
+      var newFile = new File([file], file.name, { projectId: this.projectId })
       done(newFile)
     },
     uploadAfter(res, done, loading, column) {
