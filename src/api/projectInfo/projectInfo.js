@@ -48,3 +48,24 @@ export const update = (row) => {
   })
 }
 
+
+
+
+//项目立项部分接口 -------start----------
+//添加立项
+export const saveProjectApproval = (row) => {
+  return request({
+    url: '/api/blade-projectInitiation/projectInitiation/saveProjectApproval',
+    method: 'post',
+    data: row
+  })
+}
+//根据项目id查询立项信息
+export const getInitInfoSelectById = (obj) => {
+  return request({
+    url: '/api/blade-projectInitiation/projectInitiation/selectById',
+    method: 'post',
+    data: obj,
+  })
+}
+//项目立项部分接口 ------- end ----------
