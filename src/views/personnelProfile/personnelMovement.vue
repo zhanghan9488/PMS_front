@@ -3,14 +3,14 @@
     <div class="config-div">
       <el-form :inline="true" :model="listQuery" :size="sizeForm"  >
         <el-form-item label="">
-          <el-input v-model="listQuery.territory" class="input-width" placeholder="所属地"></el-input>
+          <el-input v-model="listQuery.affiliatingArea" class="input-width" placeholder="所属地"></el-input>
         </el-form-item>
         <el-form-item label="">
-          <el-input v-model="listQuery.name" class="input-width" placeholder="人员姓名"></el-input>
+          <el-input v-model="listQuery.realName" class="input-width" placeholder="人员姓名"></el-input>
         </el-form-item>
         <el-form-item label="">
           <el-date-picker
-            v-model="listQuery.dateRange"
+            v-model="daySection"
             type="daterange"
             range-separator="至"
             start-placeholder="开始日期"
@@ -18,7 +18,7 @@
             format="yyyy-MM-dd"
             value-format="yyyy-MM-dd"
             :picker-options="pickerOptions"
-
+            :clearable="false"
           >
           </el-date-picker>
         </el-form-item>
@@ -47,27 +47,11 @@
         style="width: 100%;"
         v-loading="listLoading"
         border>
-        <el-table-column label="地区"  prop="region">
-          <template slot-scope="scope">{{ scope.row.region }}</template>
+        <!--  静态基本信息-->
+        <el-table-column :label="item.label" v-for="item in staticCol" :key="item.label" :prop="item.prop" :width="item.width">
+          <template slot-scope="scope">{{ scope.row[item.prop] }}</template>
         </el-table-column>
-        <el-table-column label="类型"  prop="type">
-          <template slot-scope="scope">{{ scope.row.type == 1?'员工':'合作' }}</template>
-        </el-table-column>
-        <el-table-column label="经验"  prop="experience">
-          <template slot-scope="scope">{{ scope.row.experience }}</template>
-        </el-table-column>
-        <el-table-column label="ID"  prop="ID">
-          <template slot-scope="scope">{{ scope.row.ID }}</template>
-        </el-table-column>
-        <el-table-column label="岗位"  prop="post">
-          <template slot-scope="scope">{{ scope.row.post }}</template>
-        </el-table-column>
-        <el-table-column label="姓名"  prop="name">
-          <template slot-scope="scope">{{ scope.row.name }}</template>
-        </el-table-column>
-        <el-table-column label="级别"  prop="level" align="center">
-          <template slot-scope="scope">{{ scope.row.level }}</template>
-        </el-table-column>
+        <!--  渲染日期-->
         <el-table-column :label="item.label" align="center"  v-for="item in colsOption" :key="item.label">
           <el-table-column
             v-for="children in item.mdate"
@@ -78,6 +62,9 @@
             width="40"
           />
         </el-table-column>
+        <!--<el-table-column label="备注说明"  prop="remark" width="200">
+          <template slot-scope="scope">{{ scope.row.remark }}</template>
+        </el-table-column>-->
       </el-table>
       <div class="pagination-container">
         <el-pagination
@@ -85,8 +72,8 @@
           @size-change="handleSizeChange"
           @current-change="handleCurrentChange"
           layout="total, sizes,prev, pager, next,jumper"
-          :current-page.sync="listQuery.page"
-          :page-size="listQuery.pageSize"
+          :current-page.sync="listQuery.current"
+          :page-size="listQuery.size"
           :page-sizes="[10,15,20]"
           :total="total">
         </el-pagination>
@@ -97,13 +84,15 @@
 
 <script>
   import {mapGetters} from "vuex";
-  import {getList} from "@/api/personnelProfile/personnelMovement";
+  import {getList,getItemList} from "@/api/personnelProfile/personnelMovement";
   const defaultListQuery = {
-    page: 1,
-    pageSize: 10,
-    name: null,
-    territory: null,
-    dateRange: [],
+    current: 1,
+    size: 10,
+    realName: '',
+    affiliatingArea: '',
+    // dateRange: [],
+    queryStartTime: '',
+    queryEndTime: '',
   };
   export default {
     data() {
@@ -134,40 +123,10 @@
         listQuery: Object.assign({}, defaultListQuery),
         listLoading: false,
         total: 10,
-        colors:['#9ab26a','#f0e0a5','#56b574','#a6c309','#5074db'],
+        colors:['#9ab26a','#f0e0a5','#56b574','#a6c309','#5074db'],//项目背景颜色由几种颜色循环显示
         colsOption: [],
-        //模拟数据
-        dataResult:[
-          {
-            id:1,
-            region:'济南',
-            type: 1,
-            experience: '5年',
-            ID: '0009',
-            post: '前端',
-            name: '张三',
-            level: 'S',
-            task:[
-              {taskId:'1',taskInfo:'项目qqq',startDate:'2022-09-09',endDate:'2022-09-12'},
-              {taskId:'2',taskInfo:'项目www',startDate:'2022-09-13',endDate:'2022-10-21'},
-            ],
-          },
-          {
-            id:2,
-            region:'济南1',
-            type: 2,
-            experience: '3年',
-            ID: '0019',
-            post: '后端',
-            name: '里斯',
-            level: 'A',
-            task:[
-              {taskId:'2',taskInfo:'项目www',startDate:'2022-09-18',endDate:'2022-09-29'},
-              {taskId:'3',taskInfo:'项目eee',startDate:'2022-09-30',endDate:'2022-10-10'},
-            ],
-          },
-        ],
-        tableData: [],
+        dataResult:[],//后台返回数据
+        tableData: [],//处理后的表格数据
         // 需要合并的行列信息 index必须是table表格对应的下标 不能随意修改
         mergeCols:[],
         // 用来记录每一个单元格的下标
@@ -176,6 +135,15 @@
         yearValue: '',
         monthValue: '',
         dateNum: 0,
+        //表格中静态基本信息参数部分
+        staticCol: [
+          {id:1,label:'地区',prop:'affiliatingArea',width: 80},
+          {id:2,label:'类型',prop:'affiliating',width: 80},
+          // {id:3,label:'经验',prop:'experience',width: 80},
+          // {id:4,label:'ID',prop:'ID',width: 80},
+          {id:5,label:'岗位',prop:'roleName',width: 120},
+          {id:6,label:'姓名',prop:'realName',width: 80},
+        ],
       }
     },
     computed: {
@@ -200,16 +168,12 @@
 
     },
     created() {
-
+      this.getNowDate();
     },
     mounted() {
-      //模拟处理后台返回数据
-      this.tableData = this.handleData(this.dataResult);
-      console.log('this.tableData==>',this.tableData);
-
-      // this.getList();
+      this.getList();
       this.getItemList();
-      this.getNowDate();
+
     },
     methods:{
       //默认进入当前系统年月份
@@ -223,7 +187,7 @@
         let day = date.getDate() < 10 ? '0'+date.getDate() : date.getDate();//当前系统日
         let day_1 = '01';
         let startDate = `${year}-${month}-${day_1}`;
-        console.log('startDate==>',startDate);
+        // console.log('startDate==>',startDate);
 
         let curDate = new Date();
         let y = curDate.getFullYear();
@@ -238,8 +202,10 @@
 
         this.daySection[0] = startDate;
         this.daySection[1] = endDate;
-        console.log('this.daySection==>',this.daySection);
-        that.listQuery.dateRange = that.daySection;
+        // console.log('this.daySection==>',this.daySection);
+        that.listQuery.queryStartTime = startDate;
+        that.listQuery.queryEndTime = endDate;
+        // that.listQuery.dateRange = that.daySection;
         if(this.daySection) {
           this.pushDateDataFunction();
         }
@@ -247,10 +213,11 @@
 
       // 点击查询按钮
       handleSearchList() {
-        this.listQuery.page = 1;
-        this.daySection = this.listQuery.dateRange;
-        console.log('this.listQuery==>',this.listQuery);
-        // this.getList();
+        this.listQuery.current = 1;
+        // this.daySection = this.listQuery.dateRange;
+        // console.log('this.listQuery==>',this.listQuery);
+        this.getList();
+        this.getItemList();
         this.pushDateDataFunction();
       },
       //点击重置按钮
@@ -262,16 +229,22 @@
       getList(){
         this.listLoading = true;
         this.tableData = [];
-        console.log('this.listQuery===>', this.listQuery);
+        // console.log('this.listQuery===>', this.listQuery);
+        this.listQuery.queryStartTime = this.daySection[0] + ' 00:00:00';
+        this.listQuery.queryEndTime = this.daySection[1] + ' 23:00:00';
         getList(this.listQuery).then(response=>{
-          // console.log(response.data.records);
+          // console.log(response);
           this.listLoading = false;
-          this.total = response.data.total;
-          this.dataResult = response.data.records;
+          this.total = response.data.data.total;
+          this.dataResult = response.data.data.records;
+          let dataResult1 = JSON.parse(JSON.stringify(this.dataResult));
+          // console.log('this.dataResult==>',this.dataResult);
           //处理返回的数据
-          this.tableData = this.handleData(this.dataResult);
+          this.tableData = this.handleData(dataResult1);
           console.log('this.tableData==>',this.tableData);
-
+          if(this.tableData.length > 0 && this.mergeCols.length > 0) {
+            this.newTableMergeData();
+          }
         })
           .catch(error => {
             // this.$message.error(error);
@@ -286,26 +259,32 @@
         finalList = list.map((item,index)=>{
           // console.log('item.task==>',item.task);
           let allArr = [];
-          item.task.map((li,i)=>{
-            li.dateRangeArr = that.getAllDate(li.startDate,li.endDate);
-            let aa = [];
-            aa = li.dateRangeArr.map((lii,ii)=>{
-              let liiHandle = 'd'+lii.slice(5,7)+'_'+lii.slice(8,10);
-              // let liiHandle = lii.slice(5,7)+'-'+lii.slice(8,10);
-              return {
-                date: liiHandle,
-                taskInfo: li.taskInfo,
-              }
-            });
-            // console.log('aa==>',aa);
-            allArr = allArr.concat(aa);
+          item.projectTaskEntityList.map((li,i)=>{
+            let planBeginTime = (li.planBeginTime && li.planBeginTime.slice(0,10)) || '';
+            let planEndTime = (li.planEndTime && li.planEndTime.slice(0,10)) || '';
+            // debugger
+            // if(planBeginTime && planEndTime) {
+              li.dateRangeArr = that.getAllDate(planBeginTime,planEndTime);
+              let aa = [];
+              aa = li.dateRangeArr.map((lii,ii)=>{
+                let liiHandle = 'd'+lii.slice(5,7)+'_'+lii.slice(8,10);
+                // let liiHandle = lii.slice(5,7)+'-'+lii.slice(8,10);
+                return {
+                  date: liiHandle,
+                  projectShortName: li.projectShortName,
+                }
+              });
+              // console.log('aa==>',aa);
+              allArr = allArr.concat(aa);
+            // }
+
           });
           // console.log('allArr==>',allArr);
           item.allArr = allArr;
           // 数组转对象
-          let obj = that.arrTransferObj(item.allArr, 'date', 'taskInfo')
+          let obj = that.arrTransferObj(item.allArr, 'date', 'projectShortName')
           // console.log('obj==>',obj);
-          let bb = item;
+          // let bb = item;
           let final = {...item,...obj};
           return final;
         });
@@ -367,12 +346,12 @@
 
       //分页
       handleSizeChange(val) {
-        this.listQuery.page = 1;
-        this.listQuery.pageSize = val;
+        this.listQuery.current = 1;
+        this.listQuery.size = val;
         this.getList();
       },
       handleCurrentChange(val) {
-        this.listQuery.page = val;
+        this.listQuery.current = val;
         this.getList();
       },
 
@@ -400,10 +379,7 @@
       },
       //处理日期数据
       pushDateDataFunction(daySection1) {
-        // this.daySection = daySection1;
-        //模拟数据
-        // this.daySection = ['2022-09-13','2022-12-13'];
-        console.log('daySection==>',this.daySection);
+        // console.log('daySection==>',this.daySection);
         let daySection = this.daySection && this.getAllDate(this.daySection[0],this.daySection[1]);
         // console.log('daySection==>',daySection);
         daySection = daySection.map((item,index)=>{
@@ -416,7 +392,7 @@
           }
         });
         // console.log('daySection==>',daySection);
-        let colsOption = this.handleSameTypeGroup(daySection);
+        let colsOption = this.handleSameTypeGroup(daySection);//数组依据 yearMonth 属性值分组
         // console.log('colsOption==>',colsOption);
         this.colsOption = colsOption;
 
@@ -427,68 +403,16 @@
 
         mergeCols = mergeCols.map((item,index)=>{
           return {
-            index: index + 7,
+            index: index + this.staticCol.length,
             name: item.prop,
             label: item.label,
           }
         });
         this.mergeCols = mergeCols;
         // console.log('this.mergeCols==>',this.mergeCols);
-        this.newTableMergeData();
+        // this.newTableMergeData();
 
       },
-      //处理日期数据
-      /*pushDateFunction() {
-        let that = this;
-        let allObj = [];
-        for(let i = 0;i<3;i++){
-          if(this.monthValue-1+i > 12) {
-            this.yearValue +=1;
-            this.monthValue = this.monthValue - 12;
-          }
-          let str = this.yearValue +'-'+ (this.monthValue-1+i);
-          // console.log('str===>',str);
-
-          let arr = this.days(this.yearValue,this.monthValue-1+i);//按日
-          // let arr = this.weeks(1,str);//按周
-          console.log('arr==>',arr);
-
-          let mdateArr = [];
-          arr.forEach(item=>{
-            let month = this.monthValue-1+i;
-            if(month<10) month = '0' + month;
-            if(item<10) item = '0' + item;
-            mdateArr.push({label:String(item),prop:'d'+ month +'_'+item});
-            // mdateArr.push({label:month +'-'+item,prop:month +'-'+item});
-          });
-          let obj = {
-            label:this.monthValue-1+i +'月',
-            mdate:mdateArr,
-          }
-          // console.log('obj==>',obj);
-          allObj.push(obj);
-          this.colsOption = allObj;
-        }
-        console.log('allObj==>',allObj);
-
-        let mergeCols = [];
-        // let mdateArr = [];
-        allObj.forEach((item,index)=>{
-          mergeCols.push(...item.mdate);
-        });
-
-        mergeCols = mergeCols.map((item,index)=>{
-          return {
-            index: index + 7,
-            name: item.prop,
-            label: item.label,
-          }
-        });
-        this.mergeCols = mergeCols;
-        console.log('this.mergeCols==>',this.mergeCols);
-        this.newTableMergeData();
-
-      },*/
 
       //根据年月份获取该月份一共多少天
       days(yearValue,monthValue) {
@@ -527,9 +451,9 @@
 
       //设置单个单元格样式   行下标：rowIndex    列下标：columnIndex
       cellStyle({row,column,rowIndex,columnIndex}) {
-        if (columnIndex > 6) {
+        if (columnIndex >= this.staticCol.length) {
           for(let i=0;i<this.itemList.length;i++){
-            if(row[column.property] == this.itemList[i].name ){
+            if(row[column.property] == this.itemList[i].projectShortName ){
               let str = `background-color:${this.itemList[i].color};color: #000;font-weight:bolder;`;
               return str;
             }
@@ -607,32 +531,35 @@
       //获取所有的项目
       getItemList() {
         let that = this;
-        //模拟数据
-        let itemList = [
-          {id:1,name:'项目qqq'},
-          {id:2,name:'项目www'},
-          {id:3,name:'项目eee'},
-          {id:4,name:'项目ddd'},
-          {id:5,name:'项目1'},
-          {id:6,name:'项目2'},
-          {id:7,name:'项目3'},
-        ];
-        itemList = itemList.map((item,index)=>{
-          let i = index % 5;
-          return {
-            id:item.id,
-            name:item.name,
-            color: that.colors[i],
-          }
-        });
-        this.itemList = itemList;
-        // console.log('this.itemList==>',this.itemList);
+        let obj = {};
+        // console.log('this.daySection==>',this.daySection);
+        obj.queryStartTime = this.daySection[0] + ' 00:00:00' || '';
+        obj.queryEndTime = this.daySection[1] + ' 23:00:00' || '';
+        // console.log('obj==>',obj);
+        getItemList(obj).then(response=>{
+          // console.log(response);
+          let itemList = response.data.data;
+          // console.log('itemList==>',itemList);
+          itemList = itemList.map((item,index)=>{
+            let i = index % 5;
+            return {
+              projectId:item.id,
+              projectShortName:item.projectShortName,
+              color: that.colors[i],
+            }
+          });
+          this.itemList = itemList;
+          // console.log('this.itemList==>',this.itemList);
+        }).catch(error => {
+            // this.$message.error(error);
+          });
+
       },
 
 
-      //合并表头
+      //合并表头（暂无用）
       handerMethod ({ row, column, rowIndex, columnIndex }) {
-        console.log(row,column, rowIndex,columnIndex);
+        // console.log(row,column, rowIndex,columnIndex);
         if (row[0].level == 1) {
           //这里有个非常坑的bug 必须是row[0]=0 row[1]=2才会生效
           row[0].colSpan = 0
@@ -652,6 +579,7 @@
   .row-grey{
     background-color: red !important;
     color: #ffffff;
+    /*color: #9ab26a;*/
   }
   .pagination-container {
     display: inline-block;
