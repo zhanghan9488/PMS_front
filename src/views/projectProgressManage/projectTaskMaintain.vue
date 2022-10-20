@@ -94,6 +94,7 @@ export default {
       },
       data: [],
       option: {
+        height: 'calc(70vh)',
         tip: false,
         tree: true,
         border: true,
@@ -130,6 +131,25 @@ export default {
               required: true,
               message: '任务名称不能为空',
               trigger: 'blur'
+            }]
+          },
+          {
+            label: '任务类型',
+            prop: 'taskType',
+            cell: true,
+            type: 'select',
+            dicUrl: '/api/blade-system/dict/dictionary?code=task_Type',
+            props: {
+              label: 'dictValue',
+              value: 'dictKey'
+            },
+            labelWidth: 120,
+            width: 120,
+            order: 2,
+            rules: [{
+              required: true,
+              message: '任务类型不能为空',
+              trigger: '[change, blur]'
             }]
           },
           {
@@ -472,7 +492,16 @@ export default {
     },
     rowCell(row, index) {
       if (row.$cellEdit) {
-        this.rowCellUpdate(row, index)
+        update(row).then(() => {
+          // this.onLoad(this.page)
+          row.$cellEdit = false
+          this.$message({
+            type: 'success',
+            message: '操作成功!'
+          })
+        }, error => {
+          window.console.log(error)
+        })
       } else {
         this.loopData(this.data, index, true)
       }
@@ -491,18 +520,6 @@ export default {
         if (item.children) {
           this.loopData(item.children, index, FT)
         }
-      })
-    },
-    rowCellUpdate(row, index) {
-      update(row).then(() => {
-        // this.onLoad(this.page)
-        row.$cellEdit = false
-        this.$message({
-          type: 'success',
-          message: '操作成功!'
-        })
-      }, error => {
-        window.console.log(error)
       })
     },
     searchReset() {
