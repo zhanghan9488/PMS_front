@@ -149,7 +149,7 @@
 <script>
 import { getList, getDetail, add, update, remove } from "@/api/projectInfo/projectInfo";
 import option from "@/const/projectInfo/projectInfo";
-import { mapGetters } from "vuex";
+// import { mapGetters } from "vuex";
 
 export default {
   data() {
