@@ -277,7 +277,7 @@ export default {
             prop: 'actualProgressRate',
             labelWidth: 120,
             order: 4,
-            disabled: true,
+            disabled: true
           },
           {
             label: '关联需求',
