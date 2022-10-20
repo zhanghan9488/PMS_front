@@ -384,32 +384,6 @@ export default {
             action: '/api/projectTask/projectTask/importProject'
           },
           {
-            label: '数据覆盖',
-            prop: 'isCovered',
-            type: 'switch',
-            align: 'center',
-            width: 80,
-            dicData: [
-              {
-                label: '否',
-                value: 0
-              },
-              {
-                label: '是',
-                value: 1
-              }
-            ],
-            value: 0,
-            slot: true,
-            rules: [
-              {
-                required: true,
-                message: '请选择是否覆盖',
-                trigger: 'blur'
-              }
-            ]
-          },
-          {
             label: '模板下载',
             prop: 'excelTemplate',
             formslot: true,
