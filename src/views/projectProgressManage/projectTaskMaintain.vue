@@ -113,7 +113,6 @@ export default {
         addBtn: false,
         addTitle: '新增任务',
         editTitle: '编辑任务',
-        addRowBtn: true,
         cellBtn: false,
         menuWidth: 300,
         column: [
@@ -378,7 +377,7 @@ export default {
               res: 'data'
             },
             data: {
-              projectId: this.projectId
+              projectId: this.$store.getters.projectId
             },
             tip: '请上传 .xls,.xlsx 标准格式文件',
             action: '/api/projectTask/projectTask/importProject'
