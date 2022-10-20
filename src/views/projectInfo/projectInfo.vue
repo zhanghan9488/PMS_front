@@ -10,6 +10,22 @@
           <el-button icon="el-icon-delete" @click="handleEmpty">取消</el-button>
         </template>
       </avue-form>
+
+
+      <template slot="projectState" slot-scope="{row}">
+        <el-select v-model="row.projectState">
+          <el-option label="未开始" :value="0"></el-option>
+          <el-option label="进行中" :value="1"></el-option>
+          <el-option label="进度延迟" :value="2"></el-option>
+          <el-option label="延迟完成" :value="3"></el-option>
+          <el-option label="完成" :value="4"></el-option>
+        </el-select>
+      </template>
+      <template slot-scope="{row,index}" slot="menu">
+        <el-button type="primary" size="mini" icon="el-icon-edit" @click="$refs.crud.rowEdit(row,index)">编辑</el-button>
+        <el-button type="danger" size="mini" icon="el-icon-delete" @click="$refs.crud.rowDel(row,index)">删除</el-button>
+      </template>
+
       <!-- <template slot="menuLeft">
         <el-button type="danger"
                    size="small"
@@ -25,7 +41,8 @@
         <el-dialog title="新增项目立项" :visible.sync="dialogFormInitItem" append-to-body="true" width="60%">
           <div class="dialog-div">
             <avue-form :option="InitItemOption" :model="formInitItem" @submit="submitInitItem" @cancel="cancelInitItem"
-              @reset-change="handleResetInitItem"></avue-form>
+              @reset-change="handleResetInitItem">
+            </avue-form>
           </div>
         </el-dialog>
       </template>
@@ -34,13 +51,24 @@
         <el-button type="primary" size="small" icon="el-icon-plus" @click="handleMilepost">里程碑计划
         </el-button>
         <el-dialog title="新增里程碑计划" :visible.sync="dialogMilepost" append-to-body="true" width="60%">
-          <!-- <avue-form :option="MilepostOption" :model="formMilepost"> 
-          </avue-form> -->
-          <!-- <avue-crud ref="crud" :option="option6" :data="data" @row-update="addUpdate" @row-save="rowSave"  > -->
-          <!-- <avue-form :option="MilepostOption" :model="formMilepost"> 
-          </avue-form> -->
-          <!-- </avue-crud> -->
-          <el-form size="small" :model="formInitItem" label-position="top">
+          <avue-form :option="MilepostOption" :model="formMilepost">
+
+            <template slot-scope="{disabled,size}" slot="list">
+              <div>
+                <el-tag>{{}}</el-tag>
+                <avue-curd  :option="ListOption" v-model="formMilepost.list"
+                  placeholder="这里是自定的表单"></avue-curd>
+              </div>
+            </template>
+
+          </avue-form>
+
+
+          <!-- <avue-crud ref="crud" :option="option6" :data="data" @row-update="addUpdate" @row-save="rowSave"  >
+          <avue-form :option="MilepostOption" :model="formMilepost"> 
+          </avue-form>
+          </avue-crud> -->
+          <!-- <el-form size="small" :model="formInitItem" label-position="top">
             <el-row :gutter="30">
               <el-col :span="8">
                 <el-form-item label="项目名称" prop="projectName">
@@ -70,8 +98,8 @@
                   <el-date-picker v-model="formInitItem.initDate" type="date" placeholder="选择日期">
                   </el-date-picker>
                 </el-form-item>
-              </el-col>
-              <el-col :span="24">
+              </el-col> -->
+          <!-- <el-col :span="24">
                 <el-form-item label="里程碑计划">
 
 
@@ -97,10 +125,11 @@
                   </el-table>
 
                 </el-form-item>
-              </el-col>
+              </el-col> -->
+          <!-- </el-row> -->
+          <!-- </el-form> -->
 
-            </el-row>
-          </el-form>
+
         </el-dialog>
       </template>
       <!-- ===================================================================================================================================================== -->
@@ -125,52 +154,69 @@ import { mapGetters } from "vuex";
 export default {
   data() {
     return {
-      options: [{
-        value: '选项1',
-        label: '启动'
-      }, {
-        value: '选项2',
-        label: '未启动'
-      }, {
-        value: '选项3',
-        label: '延期'
-      }, {
-        value: '选项4',
-        label: '终止'
-      },],
-      value: '选项1',
 
+      ListOption: {
+        column: [
+          {
+            labelWidth: 100,
+            formslot:true,
+            label: "里程碑名称",
+            prop: "milepostName",
+            type: "input",
+            search: true,
+          },
 
-      tableData: [{
-        index: '0',
-        taskName: '',
-        taskContent: '上海市普陀区金沙江路',
-        tasktate: 'value',
-        planBeginTime: '',
-        planEndTime: '',
-      }, {
-        index: '1',
-        taskName: '第一阶段',
-        taskContent: '上海市普陀区金沙江',
-        tasktate: 'value',
-        planBeginTime: '',
-        planEndTime: '',
-      }, {
-        index: '2',
-        taskName: '第二阶段',
-        taskContent: '上海市普陀区金沙江路',
-        tasktate: 'value',
-        planBeginTime: '',
-        planEndTime: '',
-      }, {
-        index: '3',
-        taskName: '第三阶段',
-        taskContent: '上海市普陀区金沙江路',
-        tasktate: 'value',
-        planBeginTime: '',
-        planEndTime: '',
-      }],
+          {
+            labelWidth: 100,
+            formslot:true,
+            label: "里程碑描述",
+            prop: "milepostDesc",
+            type: "input",
 
+          },
+          {
+            labelWidth: 100,
+             formslot:true,
+            label: "里程碑状态",
+            prop: "milepostState",
+            type: "select",
+            slot: true,
+            dicData: [
+              {
+                label: "启动",
+                value: 0
+              }, {
+                label: "未启动",
+                value: 1
+              }, {
+                label: "延期",
+                value: 2
+              }, {
+                label: "终止",
+                value: 3
+              },
+            ]
+          },
+          {
+            labelWidth: 100,
+             formslot:true,
+            label: "计划开始日期",
+            prop: "planStart",
+            type: "datetime",
+            format: 'yyyy年MM月dd日 HH时mm分ss秒',
+            valueFormat: 'yyyy-MM-dd HH:mm:ss'
+          },
+          {
+            labelWidth: 100,
+             formslot:true,
+            label: "计划结束日期",
+            prop: "planEnd",
+            type: "datetime",
+            format: 'yyyy年MM月dd日 HH时mm分ss秒',
+            valueFormat: 'yyyy-MM-dd HH:mm:ss'
+          },
+        ]
+      },
 
       form: {},
       query: {},
@@ -257,13 +303,13 @@ export default {
             span: 7,
             valueFormat: "yyyy-MM-dd",
 
-          },{
+          }, {
             label: "结束日期",
             prop: "Endtime",
             type: "date",
             valueFormat: "yyyy-MM-dd",
             span: 7,
-          },{
+          }, {
             label: "启动时间",
             prop: "actualBeginTime",
             type: "date",
@@ -276,7 +322,7 @@ export default {
 
 
       dialogMilepost: false,//里程碑弹窗
-      formMilepost: {},
+      formMilepost: {list:""},
       MilepostOption: {
         column: [
           {
@@ -489,6 +535,7 @@ export default {
 
 
     rowSave(row, done, loading) {
+      row.developLanguage = row.developLanguage.join(',')
       add(row).then(() => {
         this.onLoad(this.page);
         this.$message({

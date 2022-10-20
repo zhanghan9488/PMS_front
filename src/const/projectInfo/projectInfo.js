@@ -13,6 +13,8 @@ export default {
   dialogClickModal: false,
   span: 8,
   gutter:30,
+  delBtn:false,
+  editBtn:false,
   column: [
     {
       label: "ID",
@@ -48,8 +50,26 @@ export default {
       labelPosition:"top",
       label: "项目状态",
       prop: "projectState",
-      type: "input",
-    },
+      type: "select",
+      solt:true,
+      dicData:[{
+        label:'未开始',
+        value:0
+      },{
+        label:'进行中',
+        value:1
+      },{
+        label:'进度延迟',
+        value:2
+      },{
+        label:'延迟完成',
+        value:3
+      },{
+        label:'完成',
+        value:4
+      }]
+     },
+    
    
     {
       labelPosition:"top",

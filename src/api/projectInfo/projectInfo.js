@@ -34,7 +34,7 @@ export const remove = (ids) => {
 
 export const add = (row) => {
   return request({
-    url: '/api/blade-projectInfo/projectInfo/submit',
+    url: '/api/blade-projectInfo/projectInfo/save',
     method: 'post',
     data: row
   })
@@ -47,6 +47,8 @@ export const update = (row) => {
     data: row
   })
 }
+<<<<<<< HEAD
+=======
 
 
 
@@ -69,3 +71,4 @@ export const getInitInfoSelectById = (obj) => {
   })
 }
 //项目立项部分接口 ------- end ----------
+>>>>>>> e65047fc7e6dae48f9d3b93d617114fcfbd0e3ea
