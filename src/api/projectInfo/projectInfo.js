@@ -34,7 +34,7 @@ export const remove = (ids) => {
 
 export const add = (row) => {
   return request({
-    url: '/api/blade-projectInfo/projectInfo/submit',
+    url: '/api/blade-projectInfo/projectInfo/save',
     method: 'post',
     data: row
   })
@@ -47,4 +47,3 @@ export const update = (row) => {
     data: row
   })
 }
-
