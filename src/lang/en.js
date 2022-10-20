@@ -94,13 +94,13 @@ export default {
     thirdLogin: 'thirdLogin',
     ssoLogin: 'ssoLogin',
     msgText: 'send code',
-    msgSuccess: 'reissued code',
+    msgSuccess: 'reissued code'
   },
   navbar: {
     info: 'info',
     logOut: 'logout',
     userinfo: 'userinfo',
-    switchDept : 'switch dept',
+    switchDept: 'switch dept',
     dashboard: 'dashboard',
     lock: 'lock',
     bug: 'none bug',
@@ -119,4 +119,4 @@ export default {
     closeOthers: 'Close Others',
     closeAll: 'Close All'
   }
-};
+}

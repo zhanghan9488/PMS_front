@@ -15,6 +15,7 @@ export default {
   labelWidth: 100,
   // searchLabelPosition:'top',
   span: 8,
+  menuWidth: 100,
   column: [
     {
       label: "主键",
@@ -27,24 +28,18 @@ export default {
     },
     {
       label: "所在部门",
-      prop: "category",
-      type: "select",
-      dicUrl: "/api/blade-system/dict-biz/dictionary",
-      dicQuery: {code:'meterial_type'},
-      props: {
-        label: "dictValue",
-        value: "dictKey"
-      },
-      dataType: "number",
+      prop: "deptName",
+      type: "input",
       rules: [{
         required: true,
-        message: "请选择",
+        message: "请输入",
         trigger: "blur"
       }],
+      width: 120,
     },
     {
       label: "人员姓名",
-      prop: "name",
+      prop: "realName",
       type: "input",
       search: true,
       searchLabel:'',
@@ -54,23 +49,18 @@ export default {
     },
     {
       label: "联系电话",
-      prop: "mobile",
+      prop: "phone",
       type: "input",
+      width: 120,
     },
     {
       label: "人员状态",
-      prop: "checkResult",
-      type: "select",
-      dicUrl: "",
-      dataType: "number",
-      props: {
-        label: "dictValue",
-        value: "dictKey"
-      },
+      prop: "statusName",
+      type: "input",
     },
     {
       label: "最新项目名称",
-      prop: "transportVehicleNum",
+      prop: "newInfoName",
       type: "input",
       search: true,
       // searchLabelWidth:120,
@@ -82,14 +72,8 @@ export default {
     },
     {
       label: "任务情况",
-      prop: "transportVehicleNum",
-      type: "select",
-      dicUrl: "",
-      dataType: "number",
-      props: {
-        label: "dictValue",
-        value: "dictKey"
-      },
+      prop: "newTaskName",
+      type: "input",
       search: false,
     },
   ]

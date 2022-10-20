@@ -1,5 +1,5 @@
 export default {
-  height:'auto',
+  height:'',
   calcHeight: 30,
   tip: false,
   searchShow: true,
@@ -14,6 +14,8 @@ export default {
   emptyBtnIcon: 'el-icon-refresh-left',
   labelWidth: 100,
   span: 8,
+  menu:false,
+  addBtn:false,
   column: [
     {
       label: "主键",
@@ -34,28 +36,22 @@ export default {
       searchPlaceholder:'项目名称',
     },
     {
-      label: "任务名称",
+      label: "完成任务",
       prop: "taskName",
-      search: true,
       type: "input",
-      hide: true,
+      search: true,
       searchLabel:'',
       searchLabelWidth:5,
       searchPlaceholder:'任务名称',
     },
     {
-      label: "完成任务",
-      prop: "checkResult",
-      type: "input",
-    },
-    {
       label: "开始时间",
-      prop: "startDate",
+      prop: "actualBeginTime",
       type: "input",
     },
     {
       label: "结束时间",
-      prop: "endDate",
+      prop: "actualEndTime",
       type: "input",
     },
   ]

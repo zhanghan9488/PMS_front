@@ -33,7 +33,7 @@
               type="primary"
               icon="el-icon-search"
               size="mini"
-              @click="searchChange()">查询</el-button>
+              @click="$refs.crud.searchChange()">查询</el-button>
             <el-button
               icon="el-icon-refresh-left"
               size="mini"
@@ -123,7 +123,7 @@
         </el-row>
         <div class="avue-dialog__footer">
           <el-button size="mini" @click="personnelBox=false">取 消</el-button>
-          <el-button size="mini" type="primary" @click="personnelBox=false">确 定</el-button>
+          <el-button size="mini" type="primary" @click="submitPersonnel">确 定</el-button>
         </div>
       </el-dialog>
       <!--权限管理-->
@@ -145,18 +145,24 @@
         :visible.sync="detailBox"
         title="人员详情"
         append-to-body
-        destroy-on-close
-        class="avue-dialog avue-dialog--top"/>
+        class="avue-dialog avue-dialog--top"
+        @opened="dialogOpened"
+      >
+        <personnel-profile-details-info ref="personneldetails" :user-id="form.id"/>
+
+      </el-dialog>
     </el-col>
   </el-row>
 
 </template>
 
 <script>
-import { getList, getDetail, add, update, remove, getPersonnelTree, getSelectedPersonnel } from '@/api/projectInforManage/projectPersonnelManage'
+import { getList, getDetail, add, update, remove, getPersonnelTree, getSelectedPersonnel, personnelSave } from '@/api/projectInforManage/projectPersonnelManage'
+import PersonnelProfileDetailsInfo from '../personnelProfile/personnelProfileDetailsInfo'
 
 export default {
   name: 'ProjectPersonnelManage',
+  components: { PersonnelProfileDetailsInfo },
   data() {
     return {
       msg: '项目人员管理',
@@ -175,12 +181,6 @@ export default {
         height: 'auto',
         calcHeight: 80,
         tip: false,
-        searchBtnText: '查询',
-        searchBtnIcon: 'el-icon-search',
-        emptyBtnText: '重置',
-        emptyBtnIcon: 'el-icon-refresh-left',
-        searchShow: true,
-        searchMenuSpan: 6,
         border: true,
         selection: true,
         dialogClickModal: false,
@@ -298,7 +298,6 @@ export default {
     },
     // 禁止拖拽进入其他节点
     handleDragEnd(node, noded) {
-      console.log(noded, 'noded')
       if (noded.childNodes.length !== 0) {
         return
       }
@@ -349,6 +348,29 @@ export default {
     clear() {
       this.selectData = []
     },
+    // 保存人员
+    submitPersonnel() {
+      const saveData = []
+      this.selectData.forEach(item => {
+        const obj = {
+          projectId: 1,
+          userId: item.id,
+          roleId: item.roleId
+        }
+        saveData.push(obj)
+      })
+      console.log(saveData)
+      personnelSave(saveData).then(res => {
+        if (res.data.success === true) {
+          this.$message({
+            type: 'success',
+            message: '操作成功!'
+          })
+          this.personnelBox = false
+          this.onLoad(this.page)
+        }
+      })
+    },
     // 权限管理
     authorityAdd() {
       this.authorityBox = true
@@ -366,7 +388,12 @@ export default {
     cellClick(row, column) {
       if (column.property === 'name') {
         this.detailBox = true
+        this.form.id = row.userId
       }
+    },
+    dialogOpened() {
+      this.$refs.personneldetails.getPersonnelDetails()
+      this.$refs.personneldetails.getProjectDetails()
     },
     // 弹窗打开之前
     beforeOpen(done, type) {
@@ -407,13 +434,13 @@ export default {
     },
     // 删除
     rowDel(row) {
-      this.$confirm('确定将选择数据删除?', {
+      this.$confirm('确定要删除当前项目吗？?', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
         type: 'warning'
       })
         .then(() => {
-          return remove(row.id)
+          return remove(1, row.userId)
         })
         .then(() => {
           this.onLoad(this.page)
@@ -428,10 +455,10 @@ export default {
       this.onLoad(this.page, this.query)
     },
     searchChange(params, done) {
-      this.query = { projectId: 1 }
+      // this.query = { projectId: 1 }
       this.page.currentPage = 1
       this.onLoad(this.page, this.query)
-      done()
+      // done()
     },
     selectionChange(list) {
       this.selectionList = list
