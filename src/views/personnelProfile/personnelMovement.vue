@@ -48,7 +48,7 @@
         v-loading="listLoading"
         border>
         <!--  静态基本信息-->
-        <el-table-column :label="item.label" v-for="item in staticCol" :key="item.label" :prop="item.prop" :width="item.width">
+        <el-table-column fixed :label="item.label" v-for="item in staticCol" :key="item.label" :prop="item.prop" :width="item.width">
           <template slot-scope="scope">{{ scope.row[item.prop] }}</template>
         </el-table-column>
         <!--  渲染日期-->
@@ -138,10 +138,10 @@
         //表格中静态基本信息参数部分
         staticCol: [
           {id:1,label:'地区',prop:'affiliatingArea',width: 80},
-          {id:2,label:'类型',prop:'affiliating',width: 80},
+          {id:2,label:'类型',prop:'affiliating',width: 60},
           // {id:3,label:'经验',prop:'experience',width: 80},
           // {id:4,label:'ID',prop:'ID',width: 80},
-          {id:5,label:'岗位',prop:'roleName',width: 120},
+          {id:5,label:'岗位',prop:'roleName',width: 100},
           {id:6,label:'姓名',prop:'realName',width: 80},
         ],
       }
@@ -241,7 +241,7 @@
           // console.log('this.dataResult==>',this.dataResult);
           //处理返回的数据
           this.tableData = this.handleData(dataResult1);
-          console.log('this.tableData==>',this.tableData);
+          // console.log('this.tableData==>',this.tableData);
           if(this.tableData.length > 0 && this.mergeCols.length > 0) {
             this.newTableMergeData();
           }

@@ -35,17 +35,82 @@
                    @click="handleDelete">删 除
         </el-button>
       </template> -->
+
+      <!-- 项目立项 ---- start-------->
       <template slot="menuLeft">
-        <el-button type="primary" size="small" icon="el-icon-plus" @click="handleInitItem">立项
-        </el-button>
-        <el-dialog title="新增项目立项" :visible.sync="dialogFormInitItem" append-to-body="true" width="60%">
-          <div class="dialog-div">
-            <avue-form :option="InitItemOption" :model="formInitItem" @submit="submitInitItem" @cancel="cancelInitItem"
-              @reset-change="handleResetInitItem">
-            </avue-form>
+        <el-button type="primary" size="small" @click="handleInitItem">立项信息</el-button>
+        <el-dialog title="项目立项" @close="closeInitItemDialog"
+                   class="avue-dialog avue-dialog--top" top="0"
+                   :visible.sync="dialogFormInitItem" append-to-body="true">
+          <el-form size="small" ref="formInitItem" :model="formInitItem" label-position="top" :rules="rulesInitItem">
+            <el-row :gutter="30">
+              <el-col :span="8">
+                <el-form-item label="项目名称" prop="projectName">
+                  <el-input v-model="formInitItem.projectName" :disabled="disabledInitItem"
+                            placeholder=""></el-input>
+                </el-form-item>
+              </el-col>
+              <el-col :span="8">
+                <el-form-item label="项目负责人" prop="leader">
+                  <el-input v-model="formInitItem.leader" :disabled="disabledInitItem"
+                            placeholder=""></el-input>
+                </el-form-item>
+              </el-col>
+              <el-col :span="8">
+                <el-form-item label="承办单位" prop="undertaker">
+                  <el-input v-model="formInitItem.undertaker" :clearable="clearable" placeholder="请输入承办单位"></el-input>
+                </el-form-item>
+              </el-col>
+              <el-col :span="8">
+                <el-form-item label="立项日期" prop="initiationDate">
+                  <el-date-picker v-model="formInitItem.initiationDate" type="datetime" placeholder="选择日期">
+                  </el-date-picker>
+                </el-form-item>
+              </el-col>
+              <el-col :span="24">
+                <avue-form :option="fileOptionInitItemOption" v-model="fileFormInitItem" :upload-after="uploadAfterInitItem" :upload-delete="uploadDeleteInitItem" :upload-exceed="uploadExceedInitItem" >
+                </avue-form>
+              </el-col>
+              <el-col :span="24">
+                <el-form-item  label="项目背景" prop="background">
+                  <el-input type="textarea" v-model="formInitItem.background" :autosize="{ minRows: 3, maxRows: 4}" placeholder="项目简介或概览、项目背景、为什么要启动项目必要性说明">
+                  </el-input>
+                </el-form-item>
+              </el-col>
+              <el-col :span="24">
+                <el-form-item  label="研发内容" prop="developContent">
+                  <el-input type="textarea" v-model="formInitItem.developContent" :autosize="{ minRows: 3, maxRows: 4}" placeholder="项目简介或概览、项目背景、为什么要启动项目必要性说明">
+                  </el-input>
+                </el-form-item>
+              </el-col>
+              <el-col :span="24">
+                <el-form-item  label="项目目标" prop="target">
+                  <el-input type="textarea" v-model="formInitItem.target" :autosize="{ minRows: 3, maxRows: 4}" placeholder="实施项目所要达到的期望结果，即项目所能交付的成果或服务，包括可测量的项目成功标准">
+                  </el-input>
+                </el-form-item>
+              </el-col>
+              <el-col :span="24">
+                <el-form-item  label="项目成果" prop="achievement">
+                  <el-input type="textarea" v-model="formInitItem.achievement" :autosize="{ minRows: 3, maxRows: 4}" placeholder="请输入">
+                  </el-input>
+                </el-form-item>
+              </el-col>
+              <el-col :span="24">
+                <el-form-item  label="效益分析" prop="benefitAnalysis">
+                  <el-input type="textarea" v-model="formInitItem.benefitAnalysis" :autosize="{ minRows: 3, maxRows: 4}" placeholder="[提示:产品开发前与投入使用后对公司其他部分的带动作用及质量、技术与管理等方面有哪些变化及显著效果]">
+                  </el-input>
+                </el-form-item>
+              </el-col>
+            </el-row>
+          </el-form>
+          <div class="avue-dialog__footer">
+            <el-button size="small" @click="dialogFormInitItem=false">取 消</el-button>
+            <el-button size="small" @click="handleSubmitInitItem('formInitItem')" type="primary">确 定</el-button>
           </div>
         </el-dialog>
+
       </template>
+      <!-- 项目立项 ---- end------------>
       <!-- ====================================================================================================================================================== -->
       <template slot="menuLeft">
         <el-button type="primary" size="small" icon="el-icon-plus" @click="handleMilepost">里程碑计划
@@ -65,7 +130,7 @@
 
 
           <!-- <avue-crud ref="crud" :option="option6" :data="data" @row-update="addUpdate" @row-save="rowSave"  >
-          <avue-form :option="MilepostOption" :model="formMilepost"> 
+          <avue-form :option="MilepostOption" :model="formMilepost">
           </avue-form>
           </avue-crud> -->
           <!-- <el-form size="small" :model="formInitItem" label-position="top">
@@ -147,9 +212,9 @@
 </template>
 
 <script>
-import { getList, getDetail, add, update, remove } from "@/api/projectInfo/projectInfo";
+import { getList, getDetail, add, update, remove, getInitInfoSelectById, saveProjectApproval} from "@/api/projectInfo/projectInfo";
 import option from "@/const/projectInfo/projectInfo";
-// import { mapGetters } from "vuex";
+import { mapGetters } from "vuex";
 
 export default {
   data() {
@@ -361,132 +426,59 @@ export default {
         ]
       },
 
-
-
+      //项目立项部分代码---start---
       dialogFormInitItem: false,//项目立项弹框
       clearable: true,
       disabledInitItem: true,//项目立项中的禁用
-      formInitItem: {},//项目立项的表单
-      InitItemOption: {
+      formInitItem: {
+        id:'',
+        projectName: null,
+        leader: '',
+        undertaker: null,
+        initiationDate: '',
+        background: '',
+        developContent: '',
+        target: '',
+        achievement: '',
+        benefitAnalysis: '',
+      },//项目立项的表单
+      initProjectId:'',//项目立项的项目id值
+      fileListInitItem: null,
+      fileOptionInitItemOption: {
         labelPosition: 'top',
-        gutter: "30",
-        menuPosition: 'right',
-        submitText: '确定',
-        emptyText: '取消',
+        submitBtn: false,
+        emptyBtn: false,
+        labelWidth: 120,
+        disabled: false,
         column: [
           {
-            label: "项目名称",
-            prop: "projectName",
-            span: 8,
-            disabled: true,
-          },
-          {
-            labelWidth: 100,
-            label: "项目负责人",
-            prop: "projectLeader",
-            span: 8,
-            disabled: true,
-          },
-          {
-            label: "承办单位",
-            prop: "undertaker",
-            span: 8,
-            rules: [{
-              required: true,
-              message: "请输入承办单位",
-              trigger: "blur"
-            }]
-          },
-          {
-            label: "立项日期",
-            prop: "initDate",
-            type: "date",
-            span: 8,
-            valueFormat: "yyyy-MM-dd",
-            rules: [{
-              required: true,
-              message: "选择日期",
-              trigger: "blur"
-            }]
-          },
-          {
-            label: "可研报告",
-            prop: "report",
+            label: '可研报告',
+            prop: 'fileList',
             type: 'upload',
-            span: 24,
-            loadText: '附件上传中，请稍等',
-            // listType: 'picture-card',
-            tip: '支持格式:.rar .zip .doc .docx .pdf, 单个文件不能超过20MB',
+            // drag: true,
+            disabled: false,
+            loadText: '上传中，请稍等',
+            span: 23,
             propsHttp: {
               res: 'data',
-              // home: url,
-              url: 'fileUrl',
-              name: "file"
+              url:'link',
+              name:'originalName',
             },
-            action: '/api/common/fileRecord/uploadFile',
-          },
-          {
-            label: '项目背景',
-            prop: 'projectBackground',
-            type: 'textarea',
-            placeholder: '项目简介或概览、项目背景、为什么要启动项目必要性说明',
-            span: 23,
-            rules: [{
-              required: true,
-              message: "请输入项目背景",
-              trigger: "blur"
-            }]
-          },
-          {
-            label: '研发内容',
-            prop: 'rdContent',
-            type: 'textarea',
-            placeholder: '项目简介或概览、项目背景、为什么要启动项目必要为什么',
-            span: 23,
-            rules: [{
-              required: true,
-              message: "请输入研发内容",
-              trigger: "blur"
-            }]
-          },
-          {
-            label: '项目目标',
-            prop: 'projectObjectives',
-            type: 'textarea',
-            placeholder: '实施项目所要达到的期望结果，即项目所能交付的成果或服务，包括可测量的项目成功标准',
-            span: 23,
-            rules: [{
-              required: true,
-              message: "请输入项目目标",
-              trigger: "blur"
-            }]
-          },
-          {
-            label: '项目成果',
-            prop: 'projectAchievement',
-            type: 'textarea',
-            placeholder: '请输入',
-            span: 23,
-            rules: [{
-              required: true,
-              message: "请输入项目成果",
-              trigger: "blur"
-            }]
-          },
-          {
-            label: '效益分析',
-            prop: 'benefitAnalysis',
-            type: 'textarea',
-            placeholder: '[提示:产品开发前与投入使用后对公司其他部分的带动作用及质量、技术与管理等方面有哪些变化及显著效果]',
-            span: 23,
-            rules: [{
-              required: true,
-              message: "请输入效益分析",
-              trigger: "blur"
-            }]
+            limit:1,
+            fileSize:20000,
+            tip: '支持格式:.rar .zip .doc .docx .pdf, 单个文件不能超过20MB',
+            action: "/api/blade-resource/oss/endpoint/put-file-attach",
           },
         ]
       },
+      fileFormInitItem: {},
+      rulesInitItem: {
+        initiationDate: [
+          { required: true, message: '请选择立项日期', trigger: 'change' },
+        ],
+      },
+      //项目立项部分代码---end---
+
     };
   },
   computed: {
@@ -509,28 +501,128 @@ export default {
   },
   methods: {
 
+    // 立项部分 ------start ---------------------
+    //点击立项按钮
+    handleInitItem() {
+      let that = this;
+      // console.log('this.selectionList==>',this.selectionList);
+      if (this.selectionList.length === 0) {
+        this.$message.warning("请选择一条数据");
+        return;
+      }
+      if(this.selectionList.length > 1){
+        this.$message.warning("只能选择一条数据");
+        return false;
+      }
+      this.formInitItem = {};
+      this.fileFormInitItem.fileList = [];
+      this.fileListInitItem = null;
+      //根据项目id获取当前所选择的项目的立项信息
+      this.initProjectId = this.selectionList[0].id;
+      let projectName = this.selectionList[0].projectName;
+      let projectManager = this.selectionList[0].projectManager;
+      // console.log('projectId==>',this.initProjectId);
+      getInitInfoSelectById(this.initProjectId).then((res) => {
+        this.dialogFormInitItem = true;
+        let resData = res.data.data;
+        //处理 报告
+        let file = resData.bladeFile;
+        this.formInitItem = resData;
+
+        this.formInitItem.projectName = projectName;
+        this.formInitItem.leader = projectManager;
+        if(file) {
+          this.fileFormInitItem.fileList = [{label:file.originalName,value: file.link}];
+          this.fileListInitItem = file;
+        }
+        // console.log('this.formInitItem==>',this.formInitItem);
+        // console.log('this.fileListInitItem==>',this.fileListInitItem);
+      }, error => {
+        window.console.log(error);
+      });
+
+    },
+    // 项目立项 弹出框 报告 上传后
+    uploadAfterInitItem(res, done, loading, column) {
+      // console.log('上传后res==>',res);
+      this.fileListInitItem = res;
+      done();
+    },
+    // 项目立项 弹出框 报告 删除后
+    uploadDeleteInitItem(file,column) {
+      // console.log(file,column);
+      //清空上传
+      this.fileListInitItem = null;
+      this.fileFormInitItem.fileList = [];
+    },
+    //项目立项 弹出框 报告 超出上传限制回调
+    uploadExceedInitItem(limit, files, fileList, column) {
+      // console.log(limit, files, fileList, column);
+      this.$message.error('超出上传限制文件数量');
+    },
+
+    //立项弹出框点击确定按钮
+    handleSubmitInitItem(formName) {
+      let that = this;
+      // console.log('file==>',this.fileListInitItem);
+      let fileListCopy = {};
+      fileListCopy = this.fileListInitItem && JSON.parse(JSON.stringify(this.fileListInitItem));
+      // console.log('fileListCopy==>',fileListCopy);
+      this.$refs[formName].validate((valid) => {
+        if (valid) {
+          let formObj = {
+            id: this.formInitItem.id,
+            projectId: this.initProjectId,
+            projectName: this.formInitItem.projectName,
+            leader: this.formInitItem.leader,
+            achievement: this.formInitItem.achievement,
+            background: this.formInitItem.background,
+            benefitAnalysis: this.formInitItem.benefitAnalysis,
+            undertaker: this.formInitItem.undertaker,
+            initiationDate: this.formInitItem.initiationDate,
+            developContent: this.formInitItem.developContent,
+            target: this.formInitItem.target,
+            bladeFile: fileListCopy,
+          }
+          // console.log('保存时的参数=》',formObj);
+          saveProjectApproval(formObj).then(() => {
+            this.$message({
+              type: "success",
+              message: "操作成功!"
+            });
+            this.dialogFormInitItem = false;
+            // this.$refs.crud.clearSelection();//清空用户选择
+          }, error => {
+            window.console.log(error);
+          });
+        } else {
+          // console.log('error submit!!');
+          return false;
+        }
+      });
+    },
+    //立项弹窗关闭
+    closeInitItemDialog() {
+      this.clearSelectionList();
+    },
+    //清空表格多选
+    clearSelectionList() {
+      this.selectionList.forEach((item) => {
+        this.$refs.crud.toggleRowSelection(item, false);//通过crud里ref的方法,将每一项设为false
+      });
+    },
+    //立项弹出框 清空回调
+    handleResetInitItem() {
+      this.dialogFormInitItem = false;
+    },
+    // 立项部分 --------- end ---------------------
+
     handleStartover() {
       this.dialogFormStartover = true
     },
-    //点击里程碑按钮 
+    //点击里程碑按钮
     handleMilepost() {
       this.dialogMilepost = true
-    },
-    //点击立项按钮
-    handleInitItem() {
-      this.dialogFormInitItem = true;
-    },
-    //立项弹出框点击确定按钮
-    submitInitItem(form, done) {
-      console.log('form==>', form);
-      done();
-    },
-    //立项弹出框点击取消按钮
-    cancelInitItem() {
-
-    },
-    handleResetInitItem() {
-
     },
 
 
