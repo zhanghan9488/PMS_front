@@ -51,7 +51,7 @@ export const update = (row) => {
 
 
 
-//项目立项部分接口 -------start----------
+//项目立项部分接口 -----ftt--start----------
 //添加立项
 export const saveProjectApproval = (row) => {
   return request({
@@ -61,12 +61,13 @@ export const saveProjectApproval = (row) => {
   })
 }
 //根据项目id查询立项信息
-export const getInitInfoSelectById = (obj) => {
+export const getInitInfoSelectById = (projectId) => {
   return request({
     url: '/api/blade-projectInitiation/projectInitiation/selectById',
-    method: 'post',
-    data: obj,
+    method: 'get',
+    params:{
+      projectId
+    }
   })
 }
-//项目立项部分接口 ------- end ----------
-
+//项目立项部分接口 ----ftt--- end ----------
