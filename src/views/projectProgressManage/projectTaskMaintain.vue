@@ -18,7 +18,7 @@
       @refresh-change="refreshChange"
       @on-load="onLoad"
     >
-      <template slot="searchMenu" slot-scope="{row,mini}">
+      <template slot-scope="{row}" slot="menuLeft">
         <el-button type="primary" size="mini" icon="el-icon-plus" @click="rowAdd()">新增</el-button>
         <el-button type="primary" size="mini" icon="el-icon-upload2" @click="rowImport(row)">导入</el-button>
         <el-button type="primary" size="mini" icon="el-icon-download" @click="rowExport(row)">导出</el-button>
@@ -30,14 +30,14 @@
           :icon="row.$cellEdit?'el-icon-plus':'el-icon-edit'"
           type="text"
           size="mini"
-          @click="rowCell(row, row.path)"
+          @click="rowCell(row, row.index)"
         >{{ row.$cellEdit?'行保存':'行修改' }}</el-button>
         <el-button
           v-if="row.$cellEdit"
           type="text"
           icon="el-icon-cancel"
           size="mini"
-          @click="$refs.crud.rowCancel(row, index)"
+          @click="rowCancel(row, row.index)"
         >取消</el-button>
       </template>
 
@@ -76,7 +76,7 @@ export default {
   data() {
     return {
       msg: '项目任务维护',
-      loading: true,
+      loading: false,
       search: {},
       form: {},
       formOption: {
@@ -112,29 +112,20 @@ export default {
         addBtn: false,
         addTitle: '新增任务',
         editTitle: '编辑任务',
+        addRowBtn: true,
         cellBtn: false,
         menuWidth: 300,
         column: [
           {
-            label: '编号',
-            prop: 'taskNo',
-            sortable: true,
-            addDisplay: false,
-            editDisplay: false,
-            fixed: true,
-            width: 200
-          },
-          {
             label: '任务名称',
             prop: 'taskName',
             labelWidth: 120,
-            width: 120,
-            searchLabel: '',
-            searchLabelWidth: 1,
+            width: 150,
             searchPlaceholder: '请输入任务名称',
             search: true,
             order: 15,
             fixed: true,
+            overHidden: true,
             rules: [{
               required: true,
               message: '任务名称不能为空',
@@ -152,14 +143,13 @@ export default {
               label: 'dictValue',
               value: 'dictKey'
             },
-            dataType: 'number',
             labelWidth: 120,
             width: 120,
             order: 2,
             rules: [{
               required: true,
               message: '状态不能为空',
-              trigger: 'change'
+              trigger: '[change, blur]'
             }]
           },
           {
@@ -179,7 +169,7 @@ export default {
             rules: [{
               required: true,
               message: '优先级不能为空',
-              trigger: 'change'
+              trigger: 'blur'
             }]
           },
           {
@@ -191,13 +181,15 @@ export default {
             hide: true,
             formslot: true,
             disabled: true,
-            fixed: true
+            fixed: true,
+            overHidden: true
           },
           {
             label: '负责人',
             prop: 'ownerId',
             labelWidth: 120,
             order: 12,
+            search: true,
             type: 'select',
             filterable: true,
             dicUrl: '/api/blade-user/pageNewEntity',
@@ -226,25 +218,24 @@ export default {
             type: 'tree',
             props: {
               label: 'taskName',
-              value: 'id'
+              value: 'taskNo'
             },
             dicUrl: '/api/projectTask/projectTask/getTask',
             labelWidth: 120,
-            width: 120,
+            width: 100,
             order: 10
           },
           {
             label: '计划开始时间',
             prop: 'planBeginTime',
             type: 'datetime',
+            cell: true,
             dataType: 'string',
             format: 'yyyy-MM-dd HH:mm:ss',
             valueFormat: 'yyyy-MM-dd HH:mm:ss',
-            formatter: (val, value, label) => {
-              return val.planBeginTime.substring(0, 11)
-            },
+            overHidden: true,
             labelWidth: 120,
-            width: 120,
+            width: 100,
             order: 9,
             rules: [{
               required: true,
@@ -256,13 +247,15 @@ export default {
             label: '计划完成时间',
             prop: 'planEndTime',
             type: 'datetime',
+            cell: true,
             format: 'yyyy-MM-dd HH:mm:ss',
             valueFormat: 'yyyy-MM-dd HH:mm:ss',
-            formatter: (val, value, label) => {
-              return val.planEndTime.substring(0, 11)
-            },
+            // formatter: (val, value, label) => {
+            //   return val.planEndTime.substring(0, 11)
+            // },
+            overHidden: true,
             labelWidth: 120,
-            width: 120,
+            width: 100,
             order: 8,
             rules: [{
               required: true,
@@ -283,11 +276,10 @@ export default {
             type: 'datetime',
             format: 'yyyy-MM-dd HH:mm:ss',
             valueFormat: 'yyyy-MM-dd HH:mm:ss',
-            formatter: (val, value, label) => {
-              return val.actualBeginTime.substring(0, 11)
-            },
+            overHidden: true,
+            hide: true,
             labelWidth: 120,
-            width: 120,
+            width: 100,
             order: 6
           },
           {
@@ -296,11 +288,10 @@ export default {
             type: 'datetime',
             format: 'yyyy-MM-dd HH:mm:ss',
             valueFormat: 'yyyy-MM-dd HH:mm:ss',
-            formatter: (val, value, label) => {
-              return val.actualEndTime.substring(0, 11)
-            },
+            overHidden: true,
+            hide: true,
             labelWidth: 120,
-            width: 120,
+            width: 100,
             order: 5
 
           },
@@ -480,19 +471,39 @@ export default {
         })
     },
     rowCell(row, index) {
-      this.$refs.crud.rowCell(row, index)
-      if (!row.$cellEdit) {
-        update(row).then(() => {
-          this.onLoad(this.page)
-          this.$message({
-            type: 'success',
-            message: '操作成功!'
-          })
-        })
+      if (row.$cellEdit) {
+        this.rowCellUpdate(row, index)
+      } else {
+        this.loopData(this.data, index, true)
       }
     },
     rowCancel(row, index) {
-      this.$refs.crud.rowCancel(row, index)
+      this.loopData(this.data, index, false)
+    },
+    // 数据插入
+    loopData(data, index, FT) {
+      data.forEach(item => {
+        if (item.index === index) {
+          this.$set(item, '$cellEdit', FT)
+          // item.$cellEdit = FT
+          return
+        }
+        if (item.children) {
+          this.loopData(item.children, index, FT)
+        }
+      })
+    },
+    rowCellUpdate(row, index) {
+      update(row).then(() => {
+        // this.onLoad(this.page)
+        row.$cellEdit = false
+        this.$message({
+          type: 'success',
+          message: '操作成功!'
+        })
+      }, error => {
+        window.console.log(error)
+      })
     },
     searchReset() {
       this.query = {}
@@ -515,34 +526,25 @@ export default {
     },
     onLoad(page, params = {}) {
       this.loading = true
-      this.loading = false
       getTreeList(page.currentPage, page.pageSize, Object.assign(params, this.query)).then(res => {
         const data = res.data.data
         // this.page.total = data.total
         this.data = data
-        this.setIndex(this.data)
+        this.setTableIndex(this.data)
         this.loading = false
       })
     },
-    // 树形表格设置indx
-    setIndex(data) {
-      const queue = [...data]
-      let loop = 0
-      while (queue.length > 0) {
-        loop++
-        [...queue].forEach((child, i) => {
-          queue.shift()
-          if (loop === 1) {
-            child.path = i
-          }
-          if (child.children && child.children.length > 0) {
-            for (let ci = 0; ci < child.children.length; ci++) {
-              child.children[ci].path = child.path + '.children.' + ci
-            }
-            queue.push(...child.children)
-          }
-        })
-      }
+    // 树形列表index层级，实现方法（可复制直接调用）
+    setTableIndex(arr, index) {
+      arr.forEach((item, key) => {
+        item.index = key
+        if (index) {
+          item.index = index + '-' + (key + 1)
+        }
+        if (item.children) {
+          this.setTableIndex(item.children, item.index)
+        }
+      })
     },
     // 导入
     rowImport() {
