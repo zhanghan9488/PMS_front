@@ -1,4 +1,4 @@
-import request from '@/router/axios';
+import request from '@/router/axios'
 
 export const getList = (current, size, params) => {
   return request({
@@ -7,7 +7,7 @@ export const getList = (current, size, params) => {
     params: {
       ...params,
       current,
-      size,
+      size
     }
   })
 }
@@ -27,7 +27,7 @@ export const remove = (ids) => {
     url: '/api/blade-projectInfo/projectInfo/remove',
     method: 'post',
     params: {
-      ids,
+      ids
     }
   })
 }
@@ -48,11 +48,8 @@ export const update = (row) => {
   })
 }
 
-
-
-
-//项目立项部分接口 -----ftt--start----------
-//添加立项
+// 项目立项部分接口 -----ftt--start----------
+// 添加立项
 export const saveProjectApproval = (row) => {
   return request({
     url: '/api/blade-projectInitiation/projectInitiation/saveProjectApproval',
@@ -60,14 +57,22 @@ export const saveProjectApproval = (row) => {
     data: row
   })
 }
-//根据项目id查询立项信息
+// 根据项目id查询立项信息
 export const getInitInfoSelectById = (projectId) => {
   return request({
     url: '/api/blade-projectInitiation/projectInitiation/selectById',
     method: 'get',
-    params:{
+    params: {
       projectId
     }
   })
 }
-//项目立项部分接口 ----ftt--- end ----------
+// 项目立项部分接口 ----ftt--- end ----------
+
+/* 项目选择项 ---zhanghan-----*/
+export const getProjectOption = () => {
+  return request({
+    url: '/api/blade-projectInfo/projectInfo/projectId',
+    method: 'get'
+  })
+}

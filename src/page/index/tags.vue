@@ -31,12 +31,12 @@
 
       </el-tabs>
       <!--项目选择-->
-      <el-select v-model="value" size="mini" filterable placeholder="请选择项目" class="avue-tags__select" @change="projectIdChange">
+      <el-select v-model="value" size="mini" filterable placeholder="请选择项目" class="avue-tags__select" @focus="getProjectOption" @change="projectIdChange">
         <el-option
           v-for="item in options"
-          :key="item.value"
-          :label="item.label"
-          :value="item.value">
+          :key="item.id"
+          :label="item.projectName"
+          :value="item.id">
         </el-option>
       </el-select>
       <el-dropdown class="avue-tags__menu">
@@ -57,6 +57,7 @@
   </div>
 </template>
 <script>
+  import { getProjectOption } from "../../api/projectInfo/projectInfo";
   import {mapGetters, mapState} from "vuex";
   import {clearCache} from "@/api/user";
 
@@ -68,29 +69,15 @@
         contentmenuX: "",
         contentmenuY: "",
         contextmenuFlag: false,
-        options: [{
-          value: 0,
-          label: '项目1'
-        }, {
-          value: 1,
-          label: '项目2'
-        }, {
-          value: 2,
-          label: '项目3'
-        }, {
-          value: 3,
-          label: '项目4'
-        }, {
-          value: 4,
-          label: '项目5'
-        }],
-        value: Number(this.$store.getters.projectId)
+        options: [],
+        value: this.$store.getters.projectId
       };
     },
     created() {
     },
     mounted() {
       this.setActive();
+      this.getProjectOption();
     },
     watch: {
       tag() {
@@ -110,6 +97,12 @@
       }
     },
     methods: {
+      // 获取项目选择项
+      getProjectOption() {
+        getProjectOption().then(res => {
+          this.options = res.data.data
+        })
+      },
       // 项目改变时触发
       projectIdChange(val) {
         this.$store.dispatch('SetProjectId', val)
