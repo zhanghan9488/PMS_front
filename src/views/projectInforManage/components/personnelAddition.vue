@@ -133,7 +133,7 @@ export default {
       } else if (isSelect === false) {
         this.selectData.forEach((item, i) => {
           console.log(item.id)
-          if (item.id === node.id) {
+          if (item.userId === node.id) {
             this.selectData.splice(i, 1)
           }
         })
