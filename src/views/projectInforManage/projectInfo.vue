@@ -13,7 +13,7 @@
 
 
       <template slot="projectState" slot-scope="{row}">
-        <el-select v-model="row.projectState">
+        <el-select v-model="row.projectState" @change="changeProjectState(row)">
           <el-option label="未开始" :value="0"></el-option>
           <el-option label="进行中" :value="1"></el-option>
           <el-option label="进度延迟" :value="2"></el-option>
@@ -39,21 +39,18 @@
       <!-- 项目立项 ---- start-------->
       <template slot="menuLeft">
         <el-button type="primary" size="small" @click="handleInitItem">立项信息</el-button>
-        <el-dialog title="项目立项" @close="closeInitItemDialog"
-                   class="avue-dialog avue-dialog--top" top="0"
-                   :visible.sync="dialogFormInitItem" append-to-body="true">
+        <el-dialog title="项目立项" @close="closeInitItemDialog" class="avue-dialog avue-dialog--top" top="0"
+          :visible.sync="dialogFormInitItem" append-to-body="true">
           <el-form size="small" ref="formInitItem" :model="formInitItem" label-position="top" :rules="rulesInitItem">
             <el-row :gutter="30">
               <el-col :span="8">
                 <el-form-item label="项目名称" prop="projectName">
-                  <el-input v-model="formInitItem.projectName" :disabled="disabledInitItem"
-                            placeholder=""></el-input>
+                  <el-input v-model="formInitItem.projectName" :disabled="disabledInitItem" placeholder=""></el-input>
                 </el-form-item>
               </el-col>
               <el-col :span="8">
                 <el-form-item label="项目负责人" prop="leader">
-                  <el-input v-model="formInitItem.leader" :disabled="disabledInitItem"
-                            placeholder=""></el-input>
+                  <el-input v-model="formInitItem.leader" :disabled="disabledInitItem" placeholder=""></el-input>
                 </el-form-item>
               </el-col>
               <el-col :span="8">
@@ -68,36 +65,43 @@
                 </el-form-item>
               </el-col>
               <el-col :span="24">
-                <avue-form :option="fileOptionInitItemOption" v-model="fileFormInitItem" :upload-after="uploadAfterInitItem" :upload-delete="uploadDeleteInitItem" :upload-exceed="uploadExceedInitItem" >
+                <avue-form :option="fileOptionInitItemOption" v-model="fileFormInitItem"
+                  :upload-after="uploadAfterInitItem" :upload-delete="uploadDeleteInitItem"
+                  :upload-exceed="uploadExceedInitItem">
                 </avue-form>
               </el-col>
               <el-col :span="24">
-                <el-form-item  label="项目背景" prop="background">
-                  <el-input type="textarea" v-model="formInitItem.background" :autosize="{ minRows: 3, maxRows: 4}" placeholder="项目简介或概览、项目背景、为什么要启动项目必要性说明">
+                <el-form-item label="项目背景" prop="background">
+                  <el-input type="textarea" v-model="formInitItem.background" :autosize="{ minRows: 3, maxRows: 4}"
+                    placeholder="项目简介或概览、项目背景、为什么要启动项目必要性说明">
                   </el-input>
                 </el-form-item>
               </el-col>
               <el-col :span="24">
-                <el-form-item  label="研发内容" prop="developContent">
-                  <el-input type="textarea" v-model="formInitItem.developContent" :autosize="{ minRows: 3, maxRows: 4}" placeholder="项目简介或概览、项目背景、为什么要启动项目必要性说明">
+                <el-form-item label="研发内容" prop="developContent">
+                  <el-input type="textarea" v-model="formInitItem.developContent" :autosize="{ minRows: 3, maxRows: 4}"
+                    placeholder="项目简介或概览、项目背景、为什么要启动项目必要性说明">
                   </el-input>
                 </el-form-item>
               </el-col>
               <el-col :span="24">
-                <el-form-item  label="项目目标" prop="target">
-                  <el-input type="textarea" v-model="formInitItem.target" :autosize="{ minRows: 3, maxRows: 4}" placeholder="实施项目所要达到的期望结果，即项目所能交付的成果或服务，包括可测量的项目成功标准">
+                <el-form-item label="项目目标" prop="target">
+                  <el-input type="textarea" v-model="formInitItem.target" :autosize="{ minRows: 3, maxRows: 4}"
+                    placeholder="实施项目所要达到的期望结果，即项目所能交付的成果或服务，包括可测量的项目成功标准">
                   </el-input>
                 </el-form-item>
               </el-col>
               <el-col :span="24">
-                <el-form-item  label="项目成果" prop="achievement">
-                  <el-input type="textarea" v-model="formInitItem.achievement" :autosize="{ minRows: 3, maxRows: 4}" placeholder="请输入">
+                <el-form-item label="项目成果" prop="achievement">
+                  <el-input type="textarea" v-model="formInitItem.achievement" :autosize="{ minRows: 3, maxRows: 4}"
+                    placeholder="请输入">
                   </el-input>
                 </el-form-item>
               </el-col>
               <el-col :span="24">
-                <el-form-item  label="效益分析" prop="benefitAnalysis">
-                  <el-input type="textarea" v-model="formInitItem.benefitAnalysis" :autosize="{ minRows: 3, maxRows: 4}" placeholder="[提示:产品开发前与投入使用后对公司其他部分的带动作用及质量、技术与管理等方面有哪些变化及显著效果]">
+                <el-form-item label="效益分析" prop="benefitAnalysis">
+                  <el-input type="textarea" v-model="formInitItem.benefitAnalysis" :autosize="{ minRows: 3, maxRows: 4}"
+                    placeholder="[提示:产品开发前与投入使用后对公司其他部分的带动作用及质量、技术与管理等方面有哪些变化及显著效果]">
                   </el-input>
                 </el-form-item>
               </el-col>
@@ -121,8 +125,7 @@
             <template slot-scope="{disabled,size}" slot="list">
               <div>
                 <el-tag>{{}}</el-tag>
-                <avue-curd  :option="ListOption" v-model="formMilepost.list"
-                  placeholder="这里是自定的表单"></avue-curd>
+                <avue-curd :option="ListOption" v-model="formMilepost.list" placeholder="这里是自定的表单"></avue-curd>
               </div>
             </template>
 
@@ -212,7 +215,7 @@
 </template>
 
 <script>
-import { getList, getDetail, add, update, remove, getInitInfoSelectById, saveProjectApproval} from "@/api/projectInfo/projectInfo";
+import { getList, getDetail, add, update, remove, getInitInfoSelectById, saveProjectApproval } from "@/api/projectInfo/projectInfo";
 import option from "@/const/projectInfo/projectInfo";
 import { mapGetters } from "vuex";
 
@@ -224,7 +227,7 @@ export default {
         column: [
           {
             labelWidth: 100,
-            formslot:true,
+            formslot: true,
             label: "里程碑名称",
             prop: "milepostName",
             type: "input",
@@ -233,7 +236,7 @@ export default {
 
           {
             labelWidth: 100,
-            formslot:true,
+            formslot: true,
             label: "里程碑描述",
             prop: "milepostDesc",
             type: "input",
@@ -241,7 +244,7 @@ export default {
           },
           {
             labelWidth: 100,
-             formslot:true,
+            formslot: true,
             label: "里程碑状态",
             prop: "milepostState",
             type: "select",
@@ -264,7 +267,7 @@ export default {
           },
           {
             labelWidth: 100,
-             formslot:true,
+            formslot: true,
             label: "计划开始日期",
             prop: "planStart",
             type: "datetime",
@@ -273,7 +276,7 @@ export default {
           },
           {
             labelWidth: 100,
-             formslot:true,
+            formslot: true,
             label: "计划结束日期",
             prop: "planEnd",
             type: "datetime",
@@ -334,8 +337,8 @@ export default {
             label: "项目介绍",
             prop: "projectIntroduce",
             type: "input",
+            // overHidden:true,
           },
-
         ]
       },
 
@@ -387,7 +390,7 @@ export default {
 
 
       dialogMilepost: false,//里程碑弹窗
-      formMilepost: {list:""},
+      formMilepost: { list: "" },
       MilepostOption: {
         column: [
           {
@@ -431,7 +434,7 @@ export default {
       clearable: true,
       disabledInitItem: true,//项目立项中的禁用
       formInitItem: {
-        id:'',
+        id: '',
         projectName: null,
         leader: '',
         undertaker: null,
@@ -442,7 +445,7 @@ export default {
         achievement: '',
         benefitAnalysis: '',
       },//项目立项的表单
-      initProjectId:'',//项目立项的项目id值
+      initProjectId: '',//项目立项的项目id值
       fileListInitItem: null,
       fileOptionInitItemOption: {
         labelPosition: 'top',
@@ -461,11 +464,11 @@ export default {
             span: 23,
             propsHttp: {
               res: 'data',
-              url:'link',
-              name:'originalName',
+              url: 'link',
+              name: 'originalName',
             },
-            limit:1,
-            fileSize:20000,
+            limit: 1,
+            fileSize: 20000,
             tip: '支持格式:.rar .zip .doc .docx .pdf, 单个文件不能超过20MB',
             action: "/api/blade-resource/oss/endpoint/put-file-attach",
           },
@@ -500,6 +503,24 @@ export default {
     }
   },
   methods: {
+    //项目状态调用的接口
+    changeProjectState(row) {
+      let obj = {
+        id: row.id,
+        projectState: row.projectState,
+      }
+      update(obj).then(() => {
+        this.onLoad(this.page);
+        this.$message({
+          type: "success",
+          message: "操作成功!"
+        });
+        done();
+      }, error => {
+        loading();
+        console.log(error);
+      });
+    },
 
     // 立项部分 ------start ---------------------
     //点击立项按钮
@@ -510,7 +531,7 @@ export default {
         this.$message.warning("请选择一条数据");
         return;
       }
-      if(this.selectionList.length > 1){
+      if (this.selectionList.length > 1) {
         this.$message.warning("只能选择一条数据");
         return false;
       }
@@ -531,8 +552,8 @@ export default {
 
         this.formInitItem.projectName = projectName;
         this.formInitItem.leader = projectManager;
-        if(file) {
-          this.fileFormInitItem.fileList = [{label:file.originalName,value: file.link}];
+        if (file) {
+          this.fileFormInitItem.fileList = [{ label: file.originalName, value: file.link }];
           this.fileListInitItem = file;
         }
         // console.log('this.formInitItem==>',this.formInitItem);
@@ -549,7 +570,7 @@ export default {
       done();
     },
     // 项目立项 弹出框 报告 删除后
-    uploadDeleteInitItem(file,column) {
+    uploadDeleteInitItem(file, column) {
       // console.log(file,column);
       //清空上传
       this.fileListInitItem = null;

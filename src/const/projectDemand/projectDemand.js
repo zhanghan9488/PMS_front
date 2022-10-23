@@ -6,12 +6,22 @@ export default {
   searchMenuSpan: 6,
   border: true,
   index: true,
+  indexLabel:"序号",
   viewBtn: false,
   editBtn:false,
   delBtn:false,
   selection: true,
   dialogClickModal: false,
   column: [
+    {
+      label:"项目ID",
+      prop:"projectId",
+      type:"input",
+      hide:true,
+      addDisplay: false,
+      editDisplay: false,
+      viewDisplay: false,
+    },
     {
       label: "ID",
       prop: "id",
