@@ -1,0 +1,173 @@
+<template>
+  <basic-container>
+    <el-row :gutter="8">
+      <el-col :span="12">
+        <div class="box">
+          <el-scrollbar>
+            <basic-container>
+              <el-input
+                v-model="filterText"
+                placeholder="输入部门或成员名称"/>
+
+              <el-tree
+                ref="tree"
+                :data="treeLeftData"
+                :props="defaultProps"
+                :default-checked-keys="checkedKeys"
+                :filter-node-method="filterNode"
+                node-key="id"
+                class="filter-tree"
+                default-expand-all
+                show-checkbox
+                @check-change="handleNodeClick"
+              />
+            </basic-container>
+          </el-scrollbar>
+        </div>
+      </el-col>
+      <el-col :span="12">
+        <div class="box">
+          <el-scrollbar>
+            <basic-container>
+              <div>
+                <span>已选 <b> {{ selectData.length }}/30</b></span>
+                <span style="float: right">
+                <el-button size="mini" type="text" style="padding-top: 0" @click="clear">清空</el-button></span>
+              </div>
+              <el-tree
+                ref="tree"
+                :data="selectData"
+                :props="defaultProps"
+                :filter-node-method="filterNode"
+                class="filter-tree"
+                default-expand-all
+                draggable
+                style="padding-top: 5px"
+                @node-drag-end="handleDragEnd"
+              >
+                <span slot-scope="{ node, data }" class="custom-tree-node">
+                  <span>{{ node.label }}</span>
+                  <el-button
+                    type="text"
+                    size="mini"
+                    @click="() => nodeRemove(node, data)">
+                    <i class="el-icon-close"/>
+                  </el-button>
+                </span>
+              </el-tree>
+            </basic-container>
+          </el-scrollbar>
+        </div>
+      </el-col>
+    </el-row>
+  </basic-container>
+</template>
+
+<script>
+import { getPersonnelTree, getSelectedPersonnel } from '../../../api/projectInforManage/projectPersonnelManage'
+import { mapGetters } from 'vuex'
+export default {
+  name: 'PersonnelAddition',
+  data() {
+    return {
+      msg: '项目人员管理-新增成员',
+      // 新增成员-左侧树形
+      filterText: '',
+      treeLeftData: [],
+      defaultProps: {
+        children: 'allUserList',
+        label: 'name'
+      },
+      // 回显-左侧树
+      checkedKeys: [],
+      // 已选人员-右侧树
+      selectData: []
+    }
+  },
+  computed: {
+    ...mapGetters(['projectId'])
+
+  },
+  watch: {
+    filterText(val) {
+      this.$refs.tree.filter(val)
+    }
+  },
+  methods: {
+    // 左侧树
+    treeLeftLoad() {
+      getPersonnelTree(this.projectId).then(res => {
+        this.treeLeftData = res.data.data
+        this.treeLoopBack(this.treeLeftData)
+      })
+    },
+    treeLoopBack(data) {
+      data.forEach(e => {
+        if (e.choose === '0') {
+          this.checkedKeys.push(e.id) // 回显keys
+        }
+        if (e.allUserList !== undefined) {
+          e.disabled = true
+          this.treeLoopBack(e.allUserList)
+        } else {
+          e.userId = e.id // id转换
+        }
+      })
+    },
+    // 右侧树
+    treeRightLoad() {
+      getSelectedPersonnel(this.projectId).then(res => {
+        this.selectData = res.data.data
+      })
+    },
+    filterNode(value, data) {
+      if (!value) return true
+      return data.name.indexOf(value) !== -1
+    },
+    // 点击左侧树checkbox时触发
+    handleNodeClick(node, isSelect) {
+      if (isSelect === true && node.allUserList === undefined) {
+        if (this.selectData.indexOf(node) === -1) {
+          this.selectData.push(node)
+        }
+      } else if (isSelect === false) {
+        this.selectData.forEach((item, i) => {
+          console.log(item.id)
+          if (item.userId === node.id) {
+            this.selectData.splice(i, 1)
+          }
+        })
+      }
+      this.$emit('selectData', this.selectData)
+    },
+    // 禁止拖拽进入其他节点
+    handleDragEnd(node, noded) {
+      if (noded.childNodes.length !== 0) {
+        return
+      }
+    },
+    // 右侧树删除--人员
+    nodeRemove(node, data) {
+      const parent = node.parent
+      const children = parent.data.children || parent.data
+      const index = children.findIndex(d => d.id === data.id)
+      children.splice(index, 1)
+    },
+    // 清空
+    clear() {
+      this.selectData = []
+    }
+  }
+}
+</script>
+
+<style scoped>
+  .custom-tree-node {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 14px;
+    padding-right: 8px;
+  }
+</style>

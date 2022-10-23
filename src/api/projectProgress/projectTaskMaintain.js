@@ -48,4 +48,14 @@ export const remove = (ids) => {
     }
   })
 }
-
+/* 任务-根据计划工数和开始时间计算计划完成时间*/
+export const getEndDate = (begin, days) => {
+  return request({
+    url: '/api/projectTask/projectTask/getEndDate',
+    method: 'get',
+    params: {
+      begin,
+      days
+    }
+  })
+}

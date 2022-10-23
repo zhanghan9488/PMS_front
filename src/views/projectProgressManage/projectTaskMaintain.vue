@@ -61,7 +61,8 @@
 </template>
 
 <script>
-import { getTreeList, getProjectDetail, add, update, remove } from '../../api/projectProgress/projectTaskMaintain'
+import { getTreeList, getProjectDetail, add, update, remove, getEndDate } from '../../api/projectProgress/projectTaskMaintain'
+// import option from '@/const/projectTaskMaintain/projectTaskMaintain'
 import { getToken } from '@/util/auth'
 import { downloadXls } from '@/util/util'
 import { dateNow } from '@/util/date'
@@ -92,6 +93,9 @@ export default {
         pageSize: 10,
         currentPage: 1
       },
+      query: {
+        projectId: this.$store.getters.projectId
+      },
       data: [],
       option: {
         height: 'calc(70vh)',
@@ -113,10 +117,16 @@ export default {
         addBtn: false,
         addTitle: '新增任务',
         editTitle: '编辑任务',
-        addRowBtn: true,
         cellBtn: false,
         menuWidth: 300,
         column: [
+          {
+            label: '编号',
+            prop: 'taskNo',
+            sortable: true,
+            addDisplay: false,
+            fixed: true,
+          },
           {
             label: '任务名称',
             prop: 'taskName',
@@ -136,15 +146,15 @@ export default {
           {
             label: '任务类型',
             prop: 'taskType',
-            cell: true,
             type: 'select',
-            dicUrl: '/api/blade-system/dict/dictionary?code=task_Type',
+            dicUrl: '/api/blade-system/dict/dictionary?code=task_type',
             props: {
               label: 'dictValue',
               value: 'dictKey'
             },
+            dataType: 'number',
             labelWidth: 120,
-            width: 120,
+            width: 80,
             order: 2,
             rules: [{
               required: true,
@@ -155,7 +165,6 @@ export default {
           {
             label: '状态',
             prop: 'status',
-            cell: true,
             type: 'select',
             addDisabled: true,
             dicUrl: '/api/blade-system/dict/dictionary?code=project_task_state',
@@ -163,8 +172,9 @@ export default {
               label: 'dictValue',
               value: 'dictKey'
             },
+            dataType: 'number',
             labelWidth: 120,
-            width: 120,
+            width: 80,
             order: 2,
             rules: [{
               required: true,
@@ -175,7 +185,6 @@ export default {
           {
             label: '优先级',
             prop: 'priorityLevel',
-            cell: true,
             type: 'select',
             dicUrl: '/api/blade-system/dict/dictionary?code=project_task_priority',
             props: {
@@ -184,7 +193,7 @@ export default {
             },
             dataType: 'number',
             labelWidth: 120,
-            width: 120,
+            width: 80,
             order: 14,
             rules: [{
               required: true,
@@ -194,23 +203,30 @@ export default {
           },
           {
             label: '父节点任务名称',
-            prop: 'parentTaskName',
-            placeholder: '无',
+            prop: 'parentTaskId',
+            type: 'tree',
+            props: {
+              label: 'taskName',
+              value: 'taskNo'
+            },
+            dicUrl: '/api/projectTask/projectTask/getTask?projectId=' + this.$store.getters.projectId,
             labelWidth: 120,
             order: 13,
             hide: true,
             formslot: true,
-            disabled: true,
             fixed: true,
             overHidden: true
+
           },
           {
             label: '负责人',
             prop: 'ownerId',
             labelWidth: 120,
+            width: 130,
             order: 12,
             search: true,
             type: 'select',
+            cell: true,
             filterable: true,
             dicUrl: '/api/blade-user/pageNewEntity',
             dicFormatter: (res) => {
@@ -219,18 +235,29 @@ export default {
             props: {
               label: 'realName',
               value: 'id'
-            },
-            rules: [{
-              required: true,
-              message: '负责人不能为空',
-              trigger: 'blur'
-            }]
+            }
           },
           {
             label: '计划工数',
             prop: 'planDays',
             labelWidth: 120,
-            order: 11
+            order: 11,
+            cell: true,
+            blur: ({ value, column }) => {
+              if (this.form.planBeginTime !== '' &&
+                this.form.planBeginTime !== null &&
+                this.form.planDays !== '' &&
+                this.form.planDays !== null) {
+                getEndDate(this.form.planBeginTime, this.form.planDays).then(res => {
+                  this.form.planEndTime = res.data.data
+                })
+              }
+            },
+            rules: [{
+              required: true,
+              message: '计划工数不能为空',
+              trigger: 'blur'
+            }]
           },
           {
             label: '前置任务',
@@ -240,9 +267,10 @@ export default {
               label: 'taskName',
               value: 'taskNo'
             },
-            dicUrl: '/api/projectTask/projectTask/getTask',
+            dicUrl: '/api/projectTask/projectTask/getTask?projectId=' + this.$store.getters.projectId,
+            cell: true,
             labelWidth: 120,
-            width: 100,
+            width: 130,
             order: 10
           },
           {
@@ -251,44 +279,52 @@ export default {
             type: 'datetime',
             cell: true,
             dataType: 'string',
-            format: 'yyyy-MM-dd HH:mm:ss',
+            format: 'yyyy-MM-dd',
             valueFormat: 'yyyy-MM-dd HH:mm:ss',
             overHidden: true,
             labelWidth: 120,
-            width: 100,
+            width: 150,
             order: 9,
-            rules: [{
-              required: true,
-              message: '计划开始时间不能为空',
-              trigger: 'change'
-            }]
+            pickerOptions: {
+              disabledDate(time) {
+                return time.getTime() < Date.now() - 8.64e7
+              }
+            },
+            blur: ({ value, column }) => {
+              if (this.form.planBeginTime !== '' &&
+                this.form.planBeginTime !== null &&
+                this.form.planDays !== '' &&
+                this.form.planDays !== null) {
+                getEndDate(this.form.planBeginTime, this.form.planDays).then(res => {
+                  this.form.planEndTime = res.data.data
+                  const column = this.findObject(this.option.column, 'planEndTime')
+                  column.value = res.data.data
+                })
+              }
+            }
           },
           {
             label: '计划完成时间',
             prop: 'planEndTime',
             type: 'datetime',
-            cell: true,
-            format: 'yyyy-MM-dd HH:mm:ss',
+            format: 'yyyy-MM-dd',
             valueFormat: 'yyyy-MM-dd HH:mm:ss',
             // formatter: (val, value, label) => {
             //   return val.planEndTime.substring(0, 11)
             // },
             overHidden: true,
+            disabled: true,
             labelWidth: 120,
-            width: 100,
-            order: 8,
-            rules: [{
-              required: true,
-              message: '计划完成时间不能为空',
-              trigger: 'change'
-            }]
+            width: 150,
+            order: 8
           },
           {
             label: '实际工数',
             prop: 'actualDays',
             labelWidth: 120,
             order: 7,
-            formslot: true
+            formslot: true,
+            disabled: true
           },
           {
             label: '实际开始时间',
@@ -297,9 +333,10 @@ export default {
             format: 'yyyy-MM-dd HH:mm:ss',
             valueFormat: 'yyyy-MM-dd HH:mm:ss',
             overHidden: true,
+            disabled: true,
             hide: true,
             labelWidth: 120,
-            width: 100,
+            width: 150,
             order: 6
           },
           {
@@ -309,9 +346,10 @@ export default {
             format: 'yyyy-MM-dd HH:mm:ss',
             valueFormat: 'yyyy-MM-dd HH:mm:ss',
             overHidden: true,
+            disabled: true,
             hide: true,
             labelWidth: 120,
-            width: 100,
+            width: 150,
             order: 5
 
           },
@@ -378,7 +416,7 @@ export default {
               res: 'data'
             },
             data: {
-              projectId: this.projectId
+              projectId: this.$store.getters.projectId
             },
             tip: '请上传 .xls,.xlsx 标准格式文件',
             action: '/api/projectTask/projectTask/importProject'
@@ -396,12 +434,30 @@ export default {
   computed: {
     ...mapGetters(['projectId'])
   },
+  watch: {
+    projectId(val) {
+      this.query.projectId = val
+      this.onLoad(this.page, this.query)
+    }
+  },
   methods: {
+    initData() {
+      getTreeList(undefined, undefined, { projectId: this.projectId }).then(res => {
+        const column = this.findObject(this.option.column, 'parentTaskId')
+        const precolumn = this.findObject(this.option.column, 'preTaskId')
+        column.dicData = res.data.data
+        precolumn.dicData = res.data.data
+      })
+    },
     beforeOpen(done, type) {
       if (['edit'].includes(type)) {
+        this.initData()
         getProjectDetail(this.form.id).then(res => {
           this.form = res.data.data
         })
+      }
+      if (['add'].includes(type)) {
+        this.initData()
       }
       done()
     },
@@ -412,15 +468,17 @@ export default {
     },
     // 新增子任务
     handleAdd(row, index) {
-      this.$refs.crud.rowAdd()
+      const column = this.findObject(this.option.column, 'parentTaskId')
+      column.value = row.id
       this.form.status = 0
       this.form.parentTaskName = row.taskName
       this.form.parentId = row.id
+      this.$refs.crud.rowAdd()
     },
     // 保存
     rowSave(row, done, loading) {
-      this.form.projectId = this.projectId // 项目id
-      add(this.form).then(() => {
+      row.projectId = this.projectId // 项目id
+      add(row).then(() => {
         this.onLoad(this.page)
         this.$message({
           type: 'success',
@@ -465,6 +523,7 @@ export default {
         })
     },
     rowCell(row, index) {
+      this.form = row
       if (row.$cellEdit) {
         update(row).then(() => {
           // this.onLoad(this.page)
