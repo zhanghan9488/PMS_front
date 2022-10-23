@@ -63,7 +63,11 @@
               </el-col>
               <el-col :span="8">
                 <el-form-item label="立项日期" prop="initiationDate">
-                  <el-date-picker v-model="formInitItem.initiationDate" type="datetime" placeholder="选择日期">
+                  <el-date-picker v-model="formInitItem.initiationDate"
+                                  type="date"
+                                  format="yyyy-MM-dd"
+                                  value-format="yyyy-MM-dd"
+                                  placeholder="选择日期">
                   </el-date-picker>
                 </el-form-item>
               </el-col>
