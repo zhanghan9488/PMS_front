@@ -126,6 +126,7 @@ export default {
             sortable: true,
             addDisplay: false,
             fixed: true,
+            width: 70
           },
           {
             label: '任务名称',
@@ -154,7 +155,7 @@ export default {
             },
             dataType: 'number',
             labelWidth: 120,
-            width: 80,
+            width: 70,
             order: 2,
             rules: [{
               required: true,
@@ -174,7 +175,7 @@ export default {
             },
             dataType: 'number',
             labelWidth: 120,
-            width: 80,
+            width: 60,
             order: 2,
             rules: [{
               required: true,
@@ -193,7 +194,7 @@ export default {
             },
             dataType: 'number',
             labelWidth: 120,
-            width: 80,
+            width: 60,
             order: 14,
             rules: [{
               required: true,
@@ -222,7 +223,7 @@ export default {
             label: '负责人',
             prop: 'ownerId',
             labelWidth: 120,
-            width: 130,
+            width: 110,
             order: 12,
             search: true,
             type: 'select',
@@ -556,11 +557,14 @@ export default {
       })
     },
     searchReset() {
-      this.query = {}
+      this.query = {
+        projectId: this.projectId
+      }
       this.onLoad(this.page)
     },
     searchChange(params, done) {
       this.query = params
+      this.query.projectId = this.projectId
       this.page.currentPage = 1
       this.onLoad(this.page, params)
       done()
