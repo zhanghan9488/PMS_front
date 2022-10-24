@@ -59,7 +59,7 @@
         <div class="upright">
             <el-card class="box-card">
                 <div slot="header" class="clearfix">
-                    <span>我的统计</span>
+                    <span>项目概览</span>
                     <el-button  style="float: right; padding: 3px 0" type="text"></el-button>
                 </div>
                 <div>
@@ -193,46 +193,46 @@
 import * as echarts from "echarts";
 import {getUpleft,getUpRight,getLeftLower,getRightLowerOne,getRightLowerTwo } from '@/api/taskPanel/projectManager';
 export default {
-    data() {
-      return {
-        upleft:{
-          name:'',//项目名称
-          avatar:'',//头像
-          state:'',//状态
-          createtime:'',//开始时间
-          endtime:'',//结束时间
-          progressRate:'',//项目进度
-        },
-        jd:'80',
-        name:'PMS',
-        url:'https://fuss10.elemecdn.com/e/5d/4a731a90594a4af544c0c25941171jpeg.jpeg',
-        source: [
-            ['product', '2015', '2016', '2017'],
-            ['Matcha Latte', 43.3, 85.8, 93.7],
-            ['Milk Tea', 83.1, 73.4, 55.1],
-            ['Cheese Cocoa', 86.4, 65.2, 82.5],
-            ['Walnut Brownie', 72.4, 53.9, 39.1]
-          ],
-        activeName: 'second',
-        rightlower: [],
-        rightlowertwo:[],
-      }
-    },
-    mounted(){
-        this.initEcharts();
-        this.lineEcharts()
-        this.getUpleft()
-        this.getUpRight()
-        this.getLeftLower()
-        this.getRightLowerOne()
-        this.getRightLowerTwo()
-    },
-    methods: {
+  data() {
+    return {
+      upleft: {
+        name: '',//项目名称
+        avatar: '',//头像
+        state: '',//状态
+        createtime: '',//开始时间
+        endtime: '',//结束时间
+        progressRate: '',//项目进度
+      },
+      jd: '80',
+      name: 'PMS',
+      url: 'https://fuss10.elemecdn.com/e/5d/4a731a90594a4af544c0c25941171jpeg.jpeg',
+      source: [
+        ['product', '2015', '2016', '2017'],
+        ['Matcha Latte', 43.3, 85.8, 93.7],
+        ['Milk Tea', 83.1, 73.4, 55.1],
+        ['Cheese Cocoa', 86.4, 65.2, 82.5],
+        ['Walnut Brownie', 72.4, 53.9, 39.1]
+      ],
+      activeName: 'second',
+      rightlower: [],
+      rightlowertwo: [],
+    }
+  },
+  mounted() {
+    this.initEcharts();
+    this.lineEcharts()
+    this.getUpleft()
+    this.getUpRight()
+    this.getLeftLower()
+    this.getRightLowerOne()
+    this.getRightLowerTwo()
+  },
+  methods: {
     //获取左上信息
-    getUpleft(){ 
-    let projectId = 1
-      getUpleft(projectId).then(res =>{
-        console.log('左上',res)
+    getUpleft() {
+      let projectId = 1
+      getUpleft(projectId).then(res => {
+        console.log('左上', res)
         this.upleft.avatar = res.data.data.avatar //头像
         this.upleft.name = res.data.data.projectName//项目名称
         this.upleft.state = res.data.data.projectState //状态
@@ -243,99 +243,98 @@ export default {
       })
     },
     //右上
-    getUpRight(){
-    let projectId = 1
-       getUpRight(projectId).then(res =>{
-        console.log('右上',res)
-       })
+    getUpRight() {
+      let projectId = 1
+      getUpRight(projectId).then(res => {
+        console.log('右上', res)
+      })
     },
     //左下
-    getLeftLower(){
-        let projectId = 1
-        getLeftLower(projectId).then(res=>{
-            console.log('左下',res)
-        })
+    getLeftLower() {
+      let projectId = 1
+      getLeftLower(projectId).then(res => {
+        console.log('左下', res)
+      })
     },
     //右下1
-    getRightLowerOne(){
-        let projectId = 1
-        getRightLowerOne(projectId).then(res =>{
-            
-            this.rightlower = res.data.data
-            console.log('右下1',this.rightlower)
-        })
+    getRightLowerOne() {
+      let projectId = 1
+      getRightLowerOne(projectId).then(res => {
+
+        this.rightlower = res.data.data
+        console.log('右下1', this.rightlower)
+      })
     },
     //右下2
-    getRightLowerTwo(){
-        let projectId = 1
-        getRightLowerTwo(projectId).then(res =>{
-          // console.log('右2',res)
-          this.rightlowertwo = res.data.data
-          console.log('右2',this.rightlowertwo)
-        })
+    getRightLowerTwo() {
+      let projectId = 1
+      getRightLowerTwo(projectId).then(res => {
+        // console.log('右2',res)
+        this.rightlowertwo = res.data.data
+        console.log('右2', this.rightlowertwo)
+      })
     },
-        //echarts
+    //echarts
     initEcharts() {
       // 基本柱状图
       const option = {
         tooltip: {
-                trigger: 'axis',
-                axisPointer: {
-                  type: 'cross',
-                  crossStyle: {
-                    color: '#999'
-                  }
-                }
-              },
-              legend: {
-                icon: 'rect',//形状  类型包括 circle，rect,line，roundRect，triangle，diamond，pin，arrow，none
-                itemWidth: 10,  // 设置宽度
-                itemHeight: 4, // 设置高度
-                itemGap: 24, // 设置间距
-                data: ['最高温', '最低温'],
-                textStyle: {
-                    //文字样式
-                    color: '#c1dafc',
-                    fontSize: '12'
-                },
-                right: '30%'
-              },
-              xAxis: [
-                {
-                  type: 'category',
-                  data: ['第一日', '第二日', '第三日', '第四日', '第五日', '第六日', '第七日', '第八日', '第九日', '第十日'],
-                  axisPointer: {
-                    type: 'shadow'
-                  }
-                }
-              ],
-              yAxis: [
-                {
-                  type: 'value',
-                  name: '单位：(°C)',
-                  min: 0,
-                  max: 50,
-                  interval: 10,
-                  axisLabel: {
-                    formatter: '{value}'
-                  }
-                }
-              ],
-              series: [
-                {
-                  name: '最高温',
-                  type: 'bar',
-                  barWidth: '50%', //粗细
-                  data: [2.0, 4.9, 7.0, 23.2, 25.6, 76.7, 135.6, 162.2, 32.6, 20.0]
-                },
-              {
-                name: '最低温',
-                type: 'bar',
-                barWidth: '50%',
-                data: [2.6, 5.9, 9.0, 26.4, 28.7, 70.7, 175.6, 182.2, 48.7, 18.8]
-              }
-              ],
-              color: ['#b1de6a', '#4ab0ee']
+          trigger: 'axis',
+          axisPointer: {
+            type: 'cross',
+            crossStyle: {
+              color: '#999'
+            }
+          }
+        },
+        legend: {
+          icon: 'rect',//形状  类型包括 circle，rect,line，roundRect，triangle，diamond，pin，arrow，none
+          itemWidth: 10,  // 设置宽度
+          itemHeight: 4, // 设置高度
+          itemGap: 24, // 设置间距
+          data: ['最高温', '最低温'],
+          textStyle: {
+            //文字样式
+            color: '#c1dafc',
+            fontSize: '12'
+          },
+          right: '30%'
+        },
+        xAxis: [
+          {
+            type: 'category',
+            data: ['人员', '需求', '任务', '里程碑'],
+            axisPointer: { type: 'shadow' }
+          }
+        ],
+        yAxis: [
+          {
+            type: 'value',
+            name: '单位：个',
+            min: 0,
+            max: 100,
+            interval: 20,
+            axisLabel: {
+              formatter: '{value}'
+            }
+          }
+        ],
+        series: [
+          {
+            name: '总人数',
+            type: 'bar',
+            barWidth: '30%',
+            data: [2.0, 4.9, 7.0, 23.2, 25.6, 76.7, 135.6, 162.2, 32.6, 20.0]
+          },
+          {
+            name: '正常',
+            type: 'bar',
+            barWidth: '30%',
+            data: [2.6, 5.9, 9.0, 26.4, 28.7, 70.7, 175.6, 182.2, 48.7, 18.8]
+          },
+
+        ],
+        color: ['#b1de6a', '#4ab0ee']
       };
       const myChart = echarts.init(document.getElementById("mychart"));
       myChart.setOption(option);
@@ -344,70 +343,70 @@ export default {
         myChart.resize();
       });
     },
-    lineEcharts(){
+    lineEcharts() {
       const option = {
         tooltip: {              //设置tip提示
-                trigger: 'axis'
-            },
-            
-            legend: {               //设置区分（哪条线属于什么）
-                data:['实际完成数','计划完成数']
-            },
-            color: ['#8AE09F', '#FA6F53'],       //设置区分（每条线是什么颜色，和 legend 一一对应）
-            xAxis: {                //设置x轴
-                type: 'category',
-                boundaryGap: false,     //坐标轴两边不留白
-                data: ['2019-1-1', '2019-2-1', '2019-3-1', '2019-4-1', '2019-5-1', '2019-6-1', '2019-7-1',],
-                name: 'DATE',           //X轴 name
-                nameTextStyle: {        //坐标轴名称的文字样式
-                    color: '#FA6F53',
-                    fontSize: 16,
-                    padding: [0, 0, 0, 20]
-                },
-                axisLine: {             //坐标轴轴线相关设置。
-                    lineStyle: {
-                        color: '#FA6F53',
-                    }
-                }
-            },
-            yAxis: {
-                name: 'SALES VOLUME',
-                nameTextStyle: {
-                    color: '#FA6F53',
-                    fontSize: 16,
-                    padding: [0, 0, 10, 0]
-                },
-                axisLine: {
-                    lineStyle: {
-                        color: '#FA6F53',
-                    }
-                },
-                type: 'value'
-            },
-            series: [
-              {
-                name: '实际完成数',
-                data:  [220, 232, 201, 234, 290, 230, 220],
-                type: 'line',               // 类型为折线图
-                lineStyle: {                // 线条样式 => 必须使用normal属性
-                    normal: {
-                        color: '#8AE09F',
-                    }
-                },
-              },
-              {
-                name: '计划完成数',
-                data: [120, 200, 150, 80, 70, 110, 130],
-                type: 'line',
-                lineStyle: {
-                    normal: {
-                        color: '#FA6F53',
-                    }
-                },
+          trigger: 'axis'
+        },
+
+        legend: {               //设置区分（哪条线属于什么）
+          data: ['实际完成数', '计划完成数']
+        },
+        color: ['#8AE09F', '#FA6F53'],       //设置区分（每条线是什么颜色，和 legend 一一对应）
+        xAxis: {                //设置x轴
+          type: 'category',
+          boundaryGap: false,     //坐标轴两边不留白
+          data: ['2019-1-1', '2019-2-1', '2019-3-1', '2019-4-1', '2019-5-1', '2019-6-1', '2019-7-1',],
+          name: 'DATE',           //X轴 name
+          nameTextStyle: {        //坐标轴名称的文字样式
+            color: '#FA6F53',
+            fontSize: 16,
+            padding: [0, 0, 0, 20]
+          },
+          axisLine: {             //坐标轴轴线相关设置。
+            lineStyle: {
+              color: '#FA6F53',
+            }
+          }
+        },
+        yAxis: {
+          name: 'SALES VOLUME',
+          nameTextStyle: {
+            color: '#FA6F53',
+            fontSize: 16,
+            padding: [0, 0, 10, 0]
+          },
+          axisLine: {
+            lineStyle: {
+              color: '#FA6F53',
+            }
+          },
+          type: 'value'
+        },
+        series: [
+          {
+            name: '实际完成数',
+            data: [220, 232, 201, 234, 290, 230, 220],
+            type: 'line',               // 类型为折线图
+            lineStyle: {                // 线条样式 => 必须使用normal属性
+              normal: {
+                color: '#8AE09F',
               }
-          ]
-        };
-      
+            },
+          },
+          {
+            name: '计划完成数',
+            data: [120, 200, 150, 80, 70, 110, 130],
+            type: 'line',
+            lineStyle: {
+              normal: {
+                color: '#FA6F53',
+              }
+            },
+          }
+        ]
+      };
+
       const myChart = echarts.init(document.getElementById("chartLineBox"));
       myChart.setOption(option);
       //随着屏幕大小调节图表
@@ -416,28 +415,28 @@ export default {
       });
     },
     //elem
-        handleClick(tab, event) {
-        console.log(tab, event);
-      },
-      filterHandler(value, row, column) {
-        const property = column['property'];
-        return row[property] === value;
-      },
-      filterHandlerOne(value, row, column) {
-        const property = column['property'];
-        return row[property] === value;
-      },
-      tableRowClassName({row, rowIndex}) {
-        console.log('rowIndex',rowIndex)
-        if ((rowIndex&1)===0) {
-          return 'warning-row';
-        } else{
-          return 'success-row';
-        }
-        return '';
-      }
+    handleClick(tab, event) {
+      console.log(tab, event);
     },
-  }
+    filterHandler(value, row, column) {
+      const property = column['property'];
+      return row[property] === value;
+    },
+    filterHandlerOne(value, row, column) {
+      const property = column['property'];
+      return row[property] === value;
+    },
+    tableRowClassName({ row, rowIndex }) {
+      console.log('rowIndex', rowIndex)
+      if ((rowIndex & 1) === 0) {
+        return 'warning-row';
+      } else {
+        return 'success-row';
+      }
+      return '';
+    }
+  },
+}
 </script>
 
   

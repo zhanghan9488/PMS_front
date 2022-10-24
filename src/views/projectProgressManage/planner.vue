@@ -28,17 +28,17 @@
         </el-row>
   
         <el-tag type="warning"
-          style="width:120px;text-align: center;margin-top: 5px;font-size: 14px; margin-left: -10px;color:chocolate">前 端
+          style="width:120px;text-align: center;margin-top: 5px;font-size: 14px;height: 31px; margin-left: -10px;color:chocolate">前 端
         </el-tag>
-        <div style="display:flex;flex-direction:column; border-top: 1px solid red; margin-top: 5.7px;">
+        <div style="display:flex;flex-direction:column; border-top: 1px solid red;">
           <div v-for="index in prope" style="border-bottom:1px solid red;text-align:center;height: 29px;"> {{index}}</div>
         </div>
-        <el-tag type="warning"
+        <!-- <el-tag type="warning"
           style="width:120px;text-align: center;margin-top: 5px;font-size: 14px; margin-left: -10px;color:chocolate">后 端
         </el-tag>
         <div style="display:flex;flex-direction:column; border-top: 1px solid red; margin-top: 5.7px;">
           <div v-for="index in prope" style="border-bottom:1px solid red;text-align:center;height: 29px;"> {{index}}</div>
-        </div>
+        </div> -->
   
         <!-- <div v-for="o in 8" :key="o" class="text item">
           <p style="background:red;width: 590px; height: 100px;position:absolute;top: 73px;left: 120px;margin-right: 20px;margin-top: 10px; float: left;"></p>
@@ -81,48 +81,10 @@
   
     </div>
   </template>
-  
-  
-  <!-- <template> -->
-    <!-- <div> -->
-      <!-- <el-aside width="100px" style="border-top:0.5px solid red">
-          <div class="prope" v-for="(item) in prope">   
-            {{item}}
-          </div>
-        </el-aside> -->
-      <!-- <el-container> -->
-  
-  
-        <!-- <el-main> -->
-          <!-- <div> -->
-  
-  
-            <!-- <span>111</span> -->
-            <!-- <div style="display:flex;width:2000px">
-            <div v-for="(item,index) in date.dateArr" style="width:212.8px; text-align: center;">
-              {{item}}
-            </div>
-          </div> -->
-            <!-- <div style="display:flex;">
-            <div v-for="(item,index) in date.newArrN" style="width:30.4px; text-align: center;">
-              {{item}}
-            </div>
-          </div> -->
-            <!-- <div id="my_map"> -->
-              <!-- <div class="ceshi" style="background-color:red">123</div> -->
-            <!-- </div> -->
-          <!-- </div> -->
-        <!-- </el-main> -->
-        <!-- <el-footer style="height:200px">Footer</el-footer> -->
-      <!-- </el-container> -->
-  
-    <!-- </div> -->
-  <!-- </template> -->
-  
-    
   <script>
   import "@antv/x6-vue-shape";
   import { Graph, Cell, Node, Color, Dom } from '@antv/x6';
+  import {getPlannerList,getPeopleList} from '@/api/projectInforManage/planner';
   import insertCss from 'insert-css'
   insertCss(`
     .x6-cell {
@@ -135,6 +97,7 @@
   export default {
     data() {
       return {
+        plannerData:[],
         value1: '',
         //   app_data:{
         datecoo: [],
@@ -143,6 +106,7 @@
         dialogFormVisible: false,
         arryList: [],
         arrDate: [],
+        nodey:[],
         form: {
           name: '',
           region: '',
@@ -177,7 +141,7 @@
         //     }
         //   ],
         // },
-        prope: ['小红', '小青', '小白', '贝克汉姆', '莫德里奇', '小红', '小青', '小白'],
+        prope: ['李康', '周童'],
         input: '',
         grid: {
           // 网格设置
@@ -193,15 +157,31 @@
       }
     },
     mounted() {
-      this.date = this.getWeek('2022-08-15', '2022-10-07', 1)
+      this.getPlannerList()
+      this.getPeopleList()
+      this.date = this.getWeek('2022-10-03', '2022-11-13', 1)
       console.log('date', this.date)
       console.log('this', this)
-      this.getRelation()
       // console.log('日期',this.getAll('2019-12-01', '2019-12-04'))
       this.getDate()
+      
     },
     methods: {
-  
+      //获取节点
+      getPlannerList() {
+      let projectId = 0 
+      getPlannerList(projectId).then(res => {
+         this.plannerData = res.data.data.dispatchTasks
+         this.initmap(this.plannerData)
+      })
+      },
+      //获取人员
+      getPeopleList(){
+        let projectId = '1583261147616178177'
+        getPeopleList(projectId).then(res =>{
+          console.log('EDG',res)
+        })
+      },
       msToDate(msec) {
         let datetime = new Date(msec);
         let year = datetime.getFullYear();
@@ -238,6 +218,7 @@
       getWeek(begin, end, weekNum) {
         var dateArr = new Array();
         let newArr = new Array();  // 时间段的每天时间
+        let eveArr = new Array();
         var stimeArr = begin.split("-");//=>["2018", "01", "01"]
         var etimeArr = end.split("-");//=>["2018", "01", "30"]
         // console.log(stimeArr,etimeArr);
@@ -252,9 +233,10 @@
   
         for (var k = unixDb; k <= unixDe;) {
           let needJudgeDate = this.msToDate(parseInt(k)).withoutTime;
+          eveArr.push(needJudgeDate)
           newArr.push(new Date(needJudgeDate).getDay())
           //  console.log(needJudgeDate,new Date(needJudgeDate).getDay(),newArr);
-  
+          // eveArr.push(new Date(needJudgeDate).getDay())
           //不加这个if判断直接push的话就是已知时间段内的所有日期
           if (new Date(needJudgeDate).getDay() === weekNum) {
             dateArr.push(needJudgeDate);
@@ -291,72 +273,12 @@
             newArrN.push('七')
           }
         })
-        return { newArrN, dateArr };
+        return { newArrN, dateArr,eveArr};
       },
-  
-      // getDateStr(startDate, endDate, dayLength) {
-      //   var str = startDate;
-      //   for (var i = 0; ; i++) {
-      //     var getDate = this.getTargetDate(startDate, dayLength);
-      //     startDate = getDate;
-      //     if (getDate <= endDate) {
-      //       str += ',' + getDate;
-      //     } else {
-      //       break;
-      //     }
-      //   }
-      //   console.log(str);
-      // },
-      // getTargetDate(date, dayLength) {
-      //   dayLength = dayLength + 1;
-      //   var tempDate = new Date(date);
-      //   tempDate.setDate(tempDate.getDate() + dayLength);
-      //   var year = tempDate.getFullYear();
-      //   var month = tempDate.getMonth() + 1 < 10 ? "0" + (tempDate.getMonth() + 1) : tempDate.getMonth() + 1;
-      //   var day = tempDate.getDate() < 10 ? "0" + tempDate.getDate() : tempDate.getDate();
-      //   return year + "-" + month + "-" + day;
-      // },
-      //模拟数据
-      getRelation() {
-        let data = {
-          nodes: [
-            {
-              state: 1,
-              id: '00001022',
-              name: '公共服务',
-              width: 395.2
-            },
-            {
-              state: 1,
-              id: "00002001",
-              name: "服务后台",
-              width: 152
-            },
-          ],
-          lines: [
-            {
-              source: '00002001',
-              target: '00001022',
-              type: '接口关系',
-              weight: 1
-            },
-            {
-              source: '00001047',
-              target: '00001022',
-              type: '接口关系',
-              weight: 1
-            }
-          ]
-        }
-        this.initmap(data)
-      },
-  
-  
       initposition(sum) {
       },
       initmap(app_data) {
-        // console.log('日期',this.getAll('2019-12-01', '2019-12-04'))
-        console.log('nodes', app_data.nodes)
+        console.log('app_____',app_data)
         this.initposition(app_data.length)
         var graph = new Graph({
           container: document.getElementById('my_map'),
@@ -452,16 +374,18 @@
         //     },
         //   })
         // })
+        console.log('app_data',app_data) 
         this.arrDate = []
-        this.arryList = []
+        // this.arryList = []
         // this.addNode(graph, app_data.nodes[2], 0, 650, 300)
-        for (let i = 0; i < app_data.nodes.length; i++) {
+        for (let i = 0; i < app_data.length; i++) {
           // this.arrDate = []
           // console.log('111',app_data.nodes.length)
           // this.addNode(graph, app_data.nodes[i], 1, this.getposx(app_data.nodes.length - 1, i - 1), this.getposy(app_data.nodes.length - 1, i - 1)) //原版
           // this.addNode(graph, app_data.nodes[i], 1, this.getposx(app_data.nodes.length - 1, i - 1), this.getposy(1, 1)) //动态生成target
-          // 
-          this.arrDate.push(this.addNode(graph, app_data.nodes[i], 1, this.getposx(app_data.nodes.length - 1, i - 1), this.getposy(1, 1))) //存储所有的target
+          //
+          
+          this.arrDate.push(this.addNode(graph, app_data[i], 1, this.getposx(app_data[i]), this.getposy(app_data[i]))) //存储所有的target
         }
         // console.log('target', this.arrDate)
         this.addddd(graph)
@@ -481,32 +405,29 @@
       },
   
       //计算x坐标
-      getposx(sum, num) {
-        const lines = parseInt(num / 1)
-        return lines * 150 + 419     //正确坐标
+      getposx(app_data) {
+        // console.log('切割',app_data)
+        let x = ''
+        for(let i = 0; i <= this.date.eveArr.length; i++){
+          if(this.date.eveArr[i] == app_data.planBeginTime.split(" ")[0]){
+            x = i * 30
+            return x
+          }
+        }
       },
       //计算y坐标
-      getposy(sum, num) {
-        //console.log('sum:' + sum + ' num:' + num)
-        const lines = parseInt(num / 2)
-        const pos = num % 8
-        //console.log('lines:' + lines + ' pos:' + pos)
-        if (lines == parseInt(sum / 2)) {
-          const allpos = sum % 8
-          //console.log('allpos:' + allpos + ' return:' + (pos+1) * 720 / allpos)
-          return (pos + 1) * 120 / (allpos + 1)
-        } else {
-          return (pos + 1) * 90
+      getposy(app_data) {
+        for(let i = 0; i<=this.prope.length; i ++ ){
+          if(app_data.ownerName == this.prope[i]){
+            return 30 + i* 30
+          }
         }
       },
       //生成target
   
       addNode(graph, node, type, x, y) {
         // console.log('graph',graph)
-        let a = 40
-  
         //第一种写法
-  
         // console.log('node', node)
         // let arr = node
         //console.log('add node' + node.name + ' x:' + x +  ' y:' + y)
@@ -526,22 +447,21 @@
         // if (type == 1) {
         //   wrap.style.background = 'yellow'
         //   wrap.style.border = '2px solid #ffa940'
-  
         // } else {
         //   wrap.style.background = '#f64040'
         //   wrap.style.border = '2px solid #ffa940'
-  
         // }
-        let ab = 111
+        // let name = node.taskName.slice(0,4)
+        let name = node.taskName.slice(0,4)
+        let width = node.planDays * 30
         const target = graph.addNode({
-  
           shape: 'html',
+          id:node.id,
           x: x,
           y: y,
           zIndex: 1,
-          // label:node.name,
-          width: 58,       //控制按钮的长宽
-          height: 55,
+          width: width,       //控制按钮的长宽
+          height: 60,
           //第二种写法
           html() {
             const wrap = document.createElement('div')
@@ -554,70 +474,34 @@
             wrap.style.textAlign = 'center'
             wrap.style.borderRadius = '1px'
             wrap.style.margin = '0 auto'
-            wrap.innerHTML = `<div href="#" class="my-btn" data-title="${ab}">${node.name}</div>`
-            if (node.state == 1) {
+            wrap.innerHTML = `<div href="#" class="my-btn" data-title="${node.taskName}">${name}</div>`
+            if (node.taskState == 3) {
               wrap.style.background = 'yellow'
-              wrap.style.border = '2px solid #ffa940'
+              // wrap.style.border = '2px solid #ffa940'
   
             } else {
               wrap.style.background = '#f64040'
-              wrap.style.border = '2px solid #ffa940'
+              // wrap.style.border = '2px solid #ffa940'
   
             }
             return wrap
           },
-  
-          // let ab = 11111
-          // const wrap = document.createElement('div')
-          // wrap.style.fontSize = '14px'
-          // wrap.style.width = '100%'
-          // wrap.style.height = '100%'
-          // wrap.style.display = 'flex'
-          // wrap.style.alignItems = 'center'
-          // wrap.style.justifyContent = 'center'
-          // wrap.style.textAlign = 'center'
-          // wrap.style.borderRadius = '1px'
-          // wrap.style.margin = '0 auto'
-          // if (type == 1) {
-          //   wrap.style.background = 'yellow'
-          //   wrap.style.border = '2px solid #ffa940'
-  
-          // } else {
-          //   wrap.style.background = '#f64040'
-          //   wrap.style.border = '2px solid #ffa940'
-  
-          // }
-          // wrap.innerHTML = `
-          //     <a href="#" class="my-btn" data-title="${ab}">
-          //       ${node.name}
-          //     </a>`
-          // return wrap
-  
-          // attrs: {
-          //   body: {
-          //     fill: '#2ECC71', // 背景颜色
-          //     stroke: '#000',  // 边框颜色
-          //   },
-          // }
         })
+        
         insertCss(`
           .my-btn{
+            
             margin-left: 4px;
             position: relative;
           }
           .my-btn:hover::after{
-          content: attr(data-title);
-            display: inline-block;
-          padding: 10px 14px;
-          border: 1px solid #ddd;
-          border-radius: 5px;
-          color: #333;
-          background-color: #EEE;
-          position: fixed;   (如果位置不对用absolute)
-          width: 250px;
-          line-height:18px;
-          white-space: pre-wrap;
-  
+            content: attr(data-title);
+            display: block;
+            position: absolute;
+            left: -50px;
+            top:-25px; 
+            width: 150px;
+            height: 20px;
           }
         `)
         // const parent = graph.addNode({
@@ -641,266 +525,13 @@
         //   },
         // })
         // parent.addChild(target)
-  
-        // this.arryList= []
-        // console.log('按下之前',this.arryList)
-        // graph.on('node:mousedown', (e) => {  
-        //   // console.log('eeeeeee',e);                   //按下
-        //   // target.position()
-        //   // this.arryList = [] //收集同y坐标的节点      
-        //   //获取所有的节点
-        //   // console.log('position',this.alineaw().push(target.position()))
-        //   // console.log('date', this.arrDate)
-        //   // if(e.node.html.innerText == node.name){
-        //   if (e.node.html.innerText == node.name) {
-        //     console.log('this1',this.arryList)
-        //     // console.log('>', target.position())
-        //     // if(this.arrDate.length != 1){
-        //       this.arrDate.forEach(item => {
-        //       // console.log('item',item.position())
-        //       if (target.position().y == item.position().y) {
-        //         this.arryList.push(item)       //这事存
-        //       }
-        //       // console.log('item',item)  
-        //     })
-        //     // console.log('441',target.position())
-        //     // this.arryList  节点按x坐标大小进行排序
-        //     for (var i = 0; i < this.arryList.length - 1; i++) {
-        //       for (var j = 0; j < this.arryList.length - 1 - i; j++) {
-        //         if (this.arryList[j].position().x > this.arryList[j + 1].position().x) {
-        //           var temp = this.arryList[j];
-        //           this.arryList[j] = this.arryList[j + 1];
-        //           this.arryList[j + 1] = temp;
-        //         }
-        //       }
-        //     }
-  
-        //     if(this.search(this.arryList,target) == false){
-        //       // console.log('1',target.position().x)
-        //       // console.log('2',this.arryList)
-        //       // console.log('1',this.arryList[1].position().x)
-        //       if(this.arryList.length != 1){
-        //         distance = this.arryList[1].position().x - target.position().x
-        //       }
-        //       // distance = this.arryList[1].position().x - target.position().x
-        //     // }
-        //     console.log('distance',distance)
-        //     }
-  
-        //     //获取所点击节点在数组中的索引
-        //     //1.获取同轴数组的最大索引
-        //     //2.所点索引为0，则算出索引为1的距离
-        //     //3.再转到鼠标松开事件，如果移动后的距离大于距离索引为1的距离，则索引为1的往后挪动索引0移动后的距离减去0到1之间的距离
-        //     //4.如果索引1挪动的距离，大于和索引2之间的距离 则索引2移动索引1减去1和2之间的距离  依次类推
-        //     //5.若索引不为0且不为最后一位，则不能超过前一个元素的x轴
-        //     //6.
-        //     // console.log(this.search(this.arryList,target))   
-        //     // console.log('this.arryList',this.arryList)
-        //     // for(let i = 0; i<this.arryList.length; i++){
-        //     //     if(target.position().x < this.arryList[i].position().x){
-  
-        //     //     }
-        //     // }
-        //     // target.position().
-        //     // debugger
-        //     console.log('按下', this.arryList) 
-        //     // console.log('按下', target.position()) 
-        //     // let arr = []
-        //     // console.log('target.position()',target.position())
-        //     // console.log(' this.arrDate', this.arrDate)
-        //     // this.arrDate.forEach(item =>{
-        //     // console.log('item',item)
-        //     // if(item.y == target.position().y){
-        //     //   this.arrY.push(item)
-        //     //   // this.arrY = []
-        //     // }
-        //     // })
-        //     starty = target.position().y                //获取移动之前的y坐标
-        //     startx = target.position().x                //移动之前的x坐标
-        //     // console.log('target', target.position())
-        //   }
-        //   // console.log('我是arr', this.arrY)
-        //   // this.arrDate.forEach(item =>{
-        //   //   console.log('item',item)
-        //   // })
-  
-  
-        //   //   // console.log('eawdad',target.position())
-        //   // }
-        // })
-        // console.log('抬起之前',this.arryList)
-        // graph.on('node:mouseup', (e) => {         
-        //                    //鼠标抬起
-        //   // console.log('iiii',e);
-        //   // if (e.node.html.innerText == node.name) {
-        //   console.log('1111',target)
-        //   console.log('按下',this.arryList)
-        //   endy = target.position().y
-        //   // }
-        //   // if(this.arryList[0].id == target.id){
-        //   //   console.log('你好')
-        //   // }
-        //   // endx = target.position().x
-        //   //获取鼠标移动之后x坐标
-        //   //获取移动之后的x坐标
-        //   // thisalineaw
-        //   // let stx = 400
-        //   // let arr = []  //获取所有坐标
-        //   // arr.push(target.position().push(e))
-        //   // console.log('arr',this.alineaw().push(target.position()))
-        //   //获取到所选节点
-        //   // this.arryList = []
-        //   // console.log('之前',this.arrDate)    
-        //   // if (e.node.html.innerText == node.name) {
-  
-        //   //   // console.log(target)
-        //   //   console.log(this.arryList)
-        //   //   // if(this.arryList[0].id == target.id){
-        //   //   //   console.log('抬起')  //看我演示
-        //   //   // }
-  
-        //   //   // if(endx - startx > distance){
-        //   //   //   console.log('成')
-        //   //   }
-        //     // if(this.search(this.arryList,target) == false  && this.arryList.length != 1){
-        //     //   if(endx - startx > distance){
-        //     //     console.log('?',this.arryList[1])
-        //     //   }
-        //     // }
-  
-  
-  
-  
-        //     // if (target.html.innerText == '支撑服务') {
-        //     //   if (target.position().x < 426) {
-        //     //     target.position(424, starty)
-        //     //   }
-        //     // }
-  
-        //     // if(target.html.innerText == '服务后台'){
-        //     //   if(target.position().x < 243.2){
-        //     //     target.position(273, starty)
-        //     //   }
-        //     //   if(target.position().x > 486.4){
-        //     //     this.arrDate[2].position(730,122)
-        //     //   }
-        //     // }
-  
-  
-  
-        //     // if(target.position().x < 395){
-        //     //   target.position(424,starty)
-        //     // }
-        //     // target.position(100,100)
-        //     // if(target.position())
-        //     // console.log('ee',target.position())
-        //     // if (e.x < 30.4 * 7 && 30.4 * 5 < e.x) {
-        //     //   target.resize(29 * 3, 55)
-        //     //   // 
-        //     // } else {
-        //     //   target.resize(29, 55)
-        //     //   // target.position(startx,starty)
-        //     // }
-        //   // }
-        //   // if()
-        //   //         target.translate(30, 30, { 
-        //   //   restrict: target.getParent().getBBox(), 
-        //   // })
-        //   // target.restrict(100,100,100,100) 
-        //   // target.translate(30)  //一起移动
-        //   // node.forEach(item =>{
-        //   //   if(item.name == e.node.html.innerText){
-        //   //     target.resize(800, 40)
-        //   //   }
-        //   // })
-        //   // e.y = 334.4
-        //   // console.log('node', node)
-        //   // console.log('graph', graph)
-        //   this.arryList = []
-        // })
-        //60.8 30.4x5+60.8    0-1185 
-        // graph.on('node:mouseup', (e) => {   
-        //   // e.node.html.offsetWidth = 200
-        // // a =
-        // // graph.getNodes().forEach((node) => {
-        // //   node.prop("resizable", 200);
-        // // });
-        // // console.log('e',e.e.target)
-        // // e.e.target.resize(800, 40)
-        // // e.resize (800,400)
-        // // target.resize(800, 40) //改变大小
-        //   // a = 100
-        //   // if(30.4 * 5 <e.x < 30.4*7){
-        //   //   graph.getNodes()[0].store.data.size.width = 200
-        //   // }
-        // })
-  
-        // target.translate(0,0, {
-        //   console.log
-        // })
-        // target.translate({
-        //   restrict: {
-        //     x:100,
-        //     y:200,
-        //     width:400,
-        //     height:400,
-        //   },
-        // })
-        // target.scale(2,1) //改变节点大小
-  
-        // const parent = graph.addNode({
-        //   x: 40,
-        //   y: 40,
-        //   width: 240,
-        //   height: 160,
-        //   zIndex: 1,
-        //   label: 'Parent\n(try to move me)',
-        //   attrs: {
-        //     label: {
-        //       refY: 120,
-        //       fontSize: 12,
-        //     },
-        //     body: {
-        //       fill: '#fffbe6',
-        //       stroke: '#ffe7ba',
-        //     },
-        //   },
-        // })
-  
-        // this.graph.on('node:target', ()=>{console.log(1)})
-        // parent.addChild(target)
-        // this.map_data[node.id] = target
-  
-        //！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！
-        //控制删除 鼠标移入
-        // graph.on('node:mouseenter', ({ node }) => {
-        //   if (node === target) {
-        //     node.addTools({
-        //       name: 'button-remove',
-        //       args: {
-        //         x: 0,
-        //         y: 0,
-        //         offset: { x: 10, y: 10 },
-        //       },
-        //     })
-        //   }
-        // })
-        // //控制删除 鼠标移出
-        // graph.on('node:mouseleave', ({ node }) => {
-        //   if (node === target) {
-        //     node.removeTools()
-        //   }
-        // })
-        // console.log('11')
-  
         return target
         // this.alineaw(target)
   
       },
       //点击了
       addddd(graph) {
-  
-        this.arryList = []
+        // this.arryList = []
         let target = ''    //事件对象
         let starty = ''   //点击之前的y坐标
         let startx = ''   //点击之前的x的坐标
@@ -912,73 +543,96 @@
         // console.log('再之前',this.arryList)
         graph.on('node:mousedown', (e) => {  //鼠标按下
           // this.wrap.style.background = 'red'
-          // console.log('e', target)
+          console.log('e', this.arrDate)
+          console.log('e2', e)
           this.arryList = []
+          this.nodey = []
           //遍历所有节点获取所点击的那个
           this.arrDate.forEach(item => {
             if (item.id == e.cell.id) {
               target = item
               startw = target.size().width  //获取点击之前的宽度
               starth = target.size().height //获取点击之前的高度
-              // console.log('target111111111111',target) 
             }
-            // console.log('再之前',this.arryList)
           })
-          starty = target.position().y
-          startx = target.position().x
-          console.log('starty', starty)
+          starty = target.position().y //获取点击之前的y坐标
+          startx = target.position().x //获取点击之前的x坐标
           //获取所点击节点同轴的所有
           this.arrDate.forEach(item => {
             if (item.position().y == starty) {
               this.arryList.push(item)
             }
-  
           })
-          console.log('之后', this.arryList)
-          //排序
-          for (var i = 0; i < this.arryList.length - 1; i++) {
-            for (var j = 0; j < this.arryList.length - 1 - i; j++) {
-              if (this.arryList[j].position().x > this.arryList[j + 1].position().x) {
-                var temp = this.arryList[j];
-                this.arryList[j] = this.arryList[j + 1];
-                this.arryList[j + 1] = temp;
-              }
+          console.log('this.arryList',this.arryList)
+          
+
+          //判断所点击节点是否是前置任务，将所有任务存入同一个数组
+          for(let i = 0; i < this.plannerData.length; i++){
+            if(this.plannerData[i].id == target.id && this.plannerData[i].preTaskId == 0){      
+                this.nodey.push(target)
+                this.plannerData.forEach(item =>{
+                  if(this.plannerData[i].taskNo == item.preTaskId ){
+                    this.arrDate.forEach(itemm =>{
+                      if(itemm.id == item.id){
+                        this.nodey.push(itemm)
+                      }
+                    })
+                  } 
+                })
+            }
+            if(this.plannerData[i].id == target.id && this.plannerData[i].preTaskId != 0){
+              this.nodey.push(target)
+              this.plannerData.forEach(item =>{
+                  if(this.plannerData[i].taskNo == item.preTaskId ){
+                    this.arrDate.forEach(itemm =>{
+                      if(itemm.id == item.id){
+                        this.nodey.push(itemm)
+                      }
+                    })
+                  } 
+                })
             }
           }
+          
+          console.log('nodey',this.nodey)
+          //排序
+          // for (var i = 0; i < this.arryList.length - 1; i++) {
+          //   for (var j = 0; j < this.arryList.length - 1 - i; j++) {
+          //     if (this.arryList[j].position().x > this.arryList[j + 1].position().x) {
+          //       var temp = this.arryList[j];
+          //       this.arryList[j] = this.arryList[j + 1];
+          //       this.arryList[j + 1] = temp;
+          //     }
+          //   }
+          // }
           //第一种情况所点击的节点为第一个
-          if (this.arryList[0].id == target.id) {
-            // 获取第一个节点距离第二个节点的距离
-            distance = this.arryList[1].position().x - target.position().x
-            // console.log('di',distance)
-          }
+          // if (this.arryList[0].id == target.id) {
+          //   // 获取第一个节点距离第二个节点的距离
+          //   distance = this.arryList[1].position().x - target.position().x
+          // }
   
         })
-        // graph.on('node:click',(e)=>{
-        //   e.cell.attrs.body.stroke = '#00FFFF'
-        //   console.log('双击',e)
-        // })
-  
         graph.on('node:mouseup', (e) => {
-          // let x = this.abc(target).x
-          console.log('x',target.position())
-          //后续节点拖拽到第一个节点之前强制返回最初的位置(完成)
-          for (let y = 1; y < this.arryList.length; y++) {
-            if (e.cell.id == this.arryList[y].id) {
-              if (this.arryList[y].position().x < this.arryList[0].position().x + this.arryList[0].size().width) {
-                this.arryList[y].position(startx, starty)
+        //   // let x = this.abc(target).x
+        //   console.log('x',target.position())
+        //   //后续节点拖拽到第一个节点之前强制返回最初的位置(完成)
+          for (let y = 1; y < this.nodey.length; y++) {
+            if (e.cell.id == this.nodey[y].id) {
+              if (this.nodey[y].position().x < this.nodey[0].position().x + this.nodey[0].size().width) {
+                this.nodey[y].position(startx, starty)
               }
             }
           }
           //由假期移动缩小 每一个节点的默认高度就是55（完成）
           for (let i = 0; i < this.datecoo.length; i++) {
             if (this.datecoo[i].seven == startx) {  //第一种情况
-              target.size(target.size().width - 30, 55)
+              target.size(target.size().width - 30, 60)
             }
             if (this.datecoo[i].six == startx) {
-              target.size(target.size().width - 60, 55)
+              target.size(target.size().width - 60, 60)
             }
-            if (startx < this.datecoo[i].six && this.datecoo[i].seven < startx + startw + 2) {
-              target.size(target.size().width - 60, 55)
+            if (startx < this.datecoo[i].six && this.datecoo[i].seven < startx + startw ) {
+              target.size(target.size().width - 60, 60)
             }
           }
   
@@ -988,44 +642,10 @@
             //如果移动后的x坐标等于某日期中的周7
             if (item.seven == target.position().x) {
               target.size(target.size().width + 30, starth)
-              // for (let i = 0; i < this.arryList.length - 1; i++) {
-              //   if (this.arryList[i].id == target.id) {
-              //     if (this.arryList[i].position().x + this.arryList[i].size().width + 2 > this.arryList[i + 1].position().x) {
-              //       this.arryList[i + 1].position(this.arryList[i + 1].position().x + (target.position().x + target.size().width + 2 - this.arryList[i + 1].position().x), starty)
-              //     }
-              //   }
-              // }
-              // if (this.arryList[0].id == target.id) {
-              //   //前置节点拖拽到周7后续节点移动的情况
-              //   if (target.position().x + target.size().width + 2 > this.arryList[1].position().x) {
-              //     // console.log('就很哇塞',starty)
-              //     // console.log('就很哇塞',this.arryList[0].position)
-              //     //判断是否是同轴
-              //     if(starty == this.arryList[0].position().y){
-              //     this.arryList[1].position(this.arryList[1].position().x + (target.position().x + target.size().width + 2 - this.arryList[1].position().x), starty)
-              //     }
-              //   }
-              // }
             }
             //判断拖拽到占据周67后续节点移动的情况
             if (item.six <= target.position().x + 30 && target.position().x + 30 <= item.seven) {
               target.size(target.size().width + 60, starth)
-              // for (let i = 0; i < this.arryList.length - 1; i++) {
-              //   if (this.arryList[i].id == target.id) {
-              //     if (this.arryList[i].position().x + this.arryList[i].size().width + 2 > this.arryList[i + 1].position().x) {
-              //       this.arryList[i + 1].position(this.arryList[i + 1].position().x + (target.position().x + target.size().width + 2 - this.arryList[i + 1].position().x), starty)
-              //     }
-              //   }
-              // }
-              // if (this.arryList[0].id == target.id) {
-              //   if (target.position().x + target.size().width + 2 > this.arryList[1].position().x) {
-              //     // console.log('就很哇塞')
-              //     //判断是否同轴
-              //     if(starty == this.arryList[0].position().y){
-              //     this.arryList[1].position(this.arryList[1].position().x + (target.position().x + target.size().width + 2 - this.arryList[1].position().x), starty)
-              //     }
-              //   }
-              // }
             }
             //只占用周天一天的情况
   
@@ -1033,22 +653,15 @@
             //   target.size(startw,55)
             // }
           })
-  
-          //先拿到按下时候的位置
-          //可以用位置加上长度就是头和尾部的坐标  2是头部坐标介于67之间 3是穿过67 尾部介于67之间不存在，默认延长到7以外
-          //如果是头部介于67之间则，头部和其中一个周7的坐标相等
-          //如果是穿过67则头部小于6且尾部大于7
-          //target.resize(800, 40) 改变字体大小
-          //获取所点节点长度 不含边框 不够精确
           console.log('708', target.size()) //获取所选节点大小
           //前置节点和后续节点重合以及在后续节点之后
           if (this.arryList[0].id == target.id) {
             console.log('982', this.arryList)
-            console.log('1077', target.position().x + target.size().width + 2)
+            console.log('1077', target.position().x + target.size().width )
             for (let i = 1; i < this.arryList.length; i++) {
               console.log('this.arryList[i]',this.arryList[i].position().x)
-              console.log('this.arryList[i]',target.position().x + target.size().width + 2)
-              if (this.arryList[i].position().x <= target.position().x + target.size().width + 2) {
+              console.log('this.arryList[i]',target.position().x + target.size().width )
+              if (this.arryList[i].position().x <= target.position().x + target.size().width ) {
                 console.log('nnmmllxxss')
                 
                 // if (i == 1) {
@@ -1057,45 +670,21 @@
                   if(i == 1 ){
   
                   
-                  this.arryList[i].position(target.position().x + target.size().width + 2, target.position().y)
+                  this.arryList[i].position(target.position().x + target.size().width , target.position().y)
                   }
                   
                   console.log('前2', this.arryList[i].position())
-                  //判断后续节点所在的日期是否包含节假日 不可能存在后续任务单独处在周日的情况
-                  // this.datecoo.forEach(item => {
-                  //   if (item.six <= this.arryList[i].position().x + 30 && this.arryList[i].position().x + 30 <= item.seven && this.arryList[i].position().x != item.six){
-                  //     this.arryList[i].size(this.arryList[i].size().width + 60, starth)
-                  //     // this.arryList[i].size(10, starth)
-                  //     console.log('后w')
-                  //   }
-                  //   else{
-                  //     // this.arryList[i].size(60,starth)
-                  //   }
-                  //   // if(item.six == )
-                  // //   if (item.seven == this.arryList[i].position().x) {
-                  // //     target.size(target.size().width + 30, starth)
-                  // //   }
-                  // })
-                  // console.log('1',this.datecoo[6])
-  
-                  //这里的判断有问题
                   for(let x = 0; x <= this.datecoo.length - 2; x ++){
                     if(this.datecoo[x].seven + 30 <= this.arryList[i].position().x && this.arryList[i].position().x + this.arryList[i].size().width <= this.datecoo[x + 1].six){
                       this.arryList[i].size(60,starth)
                       if(this.arryList[i].position().x + this.arryList[i].size().width > this.arryList[i + 1].position().x){
                         this.arryList[i + 1].position(this.arryList[i].position().x + this.arryList[i].size().width,target.position().y)
                       }
-                      // console.log('this.datecoo[x].six1',this.arryList[i].position().x + this.arryList[i].size().width)
-                      // console.log('this.datecoo[x].six2',this.arryList[i].position().x + this.arryList[i].size().width <= this.datecoo[x + 1].six)
-                      // console.log('this.datecoo[x].six3',this.datecoo[x + 1].six + 30)
                     }
                     // else{
                     //   this.arryList[i].size(this.arryList[i].size().width + 60, starth)
                     // }
                     if( this.datecoo[x].six < this.arryList[i].position().x + this.arryList[i].size().width  && this.arryList[i].position().x + this.arryList[i].size().width  <= this.datecoo[x].seven + 30){
-                      // console.log('mm',this.arryList[i].position().x + this.arryList[i].size().width)
-                      // console.log('this.datecoo[x].six',this.datecoo[x].six)
-                      // console.log('this.datecoo[x].seven',this.datecoo[x].seven + 30)
                       this.arryList[i].size(this.arryList[i].size().width + 60, starth)
                       if(this.arryList[i].position().x + this.arryList[i].size().width > this.arryList[i + 1].position().x){
                         this.arryList[i + 1].position(this.arryList[i].position().x + this.arryList[i].size().width,target.position().y)
@@ -1103,60 +692,8 @@
                     }
                   // }
                 }
-                // else {
-                //   if(this.arryList[i - 1].position().x + this.arryList[i - 1].size().width + 2 > this.arryList[i].position().x){
-                //     console.log('else',this.arryList[i - 1].position().x + this.arryList[i - 1].size().width + 2)
-                //     this.arryList[i].position(this.arryList[i - 1].position().x + this.arryList[i - 1].size().width + 2, target.position().y)
-                //   }
-                //   // this.datecoo.forEach(item => {         
-                //   // //   //判断拖拽到占据周67后续节点移动的情况
-                //   //   if (item.six <= this.arryList[i].position().x + 30 && this.arryList[i].position().x + 30 <= item.seven) {
-                //   //     console.log('好害怕啊')
-                //   //     this.arryList[i].size(this.arryList[i].size().width + 60, starth)
-                //   //   }
-                //   // })
-                //   // console.log('111asxa')
-                // }
               }
             }
-            // if (target.position().x - startx > distance) {
-            //   console.log('this.arryList[1].position(1)', this.arryList[1].position())
-            //   let s = this.arryList[1].position().x
-            //   let n = target.position().x - startx - distance + 60
-            //   // console.log('708', this.arryList[1].position())
-            //   this.arryList[1].position(s + n, starty)
-            //   console.log('this.arryList[1].position()', this.arryList[1].position())
-            //   //   this.datecoo.forEach(item => {
-            //   // //判断拖拽到占据周7后续节点移动的情况
-            //   // if (item.seven == target.position().x) {
-            //   //   target.size(target.size().width + 30, starth)
-            //   //   if(this.arryList[0].id == target.id){
-            //   //     if(target.position().x + target.size().width+2 > this.arryList[1].position().x){
-            //   //       // console.log('就很哇塞')
-            //   //       this.arryList[1].position(this.arryList[1].position().x + (target.position().x + target.size().width+2 - this.arryList[1].position().x ),starty)
-            //   //     }
-            //   //   }
-            //   // }
-            //   // //判断拖拽到占据周67后续节点移动的情况
-            //   // if (item.six <= target.position().x + 30 && target.position().x + 30 <= item.seven) {
-            //   //   target.size(target.size().width + 60, starth)
-            //   //   if(this.arryList[0].id == target.id){
-            //   //     if(target.position().x + target.size().width+2 > this.arryList[1].position().x){
-            //   //       // console.log('就很哇塞')
-            //   //       this.arryList[1].position(this.arryList[1].position().x + (target.position().x + target.size().width+2 - this.arryList[1].position().x ),starty)
-            //   //     }
-            //   //   }
-            //   // }
-            //   // //只占用周天一天的情况
-  
-            //   // // if(item.six <= target.position().x + 30 && target.position().x  <=item.seven){
-            //   // //   target.size(startw,55)
-            //   // // }
-            //   //   })
-            // }
-            // for (let i = 2; i < this.arryList.length; i++) {
-            //   this.arryList[i].position().x < target.position().x ? this.arryList[i].position(target.position().x + 60 * i, starty) : ''
-            // }
           }
           else{
             // for(let i = 1; i < this.arryList.length -2 )
@@ -1167,34 +704,10 @@
               }
             }
           }
-          // //后续任务x`
-          // for (let i = 1; i < this.arryList.length; i++) {
-          //   if (this.arryList[i].id == target.id) {
-          //     // console.log('1', this.arryList[i - 1].position().x)
-          //     if (target.position().x <= this.arryList[i - 1].position().x + 60) {
-          //       target.position(this.arryList[i - 1].position().x + 60, starty)
-          //     }
-          //   }
-          // }
-          // }
         })
-        this.arryList = []
-  
+        // this.arryList = []
+        this.nodey = []
       },
-      // alineaw() {
-      // console.log('alineaw',target.position())
-      // let arr = []
-      // return arr
-      // graph.on('node:mousedown',(e)=>{
-      //   console.log('position',e)
-      //   // if(e.node.html.innerText == node.name){
-  
-      //     // starty  = target.position().y
-  
-      //     // console.log('eawdad',target.position())
-      //   // }
-      // })
-      // },
       //计算所有周末的坐标
       watermark(img, options) {
         const width = img.width
@@ -1305,403 +818,6 @@
             },
           }))
       }
-  
-      // initX6() {
-  
-      //   this.graph = new Graph({
-      //     container: document.getElementById("container"), //这是画布需要挂载得ID名字
-      //     width: 1500,  //画布宽度
-      //     height: 600, //画布高度
-      //     grid: this.grid, //画布样式， 在modou层自己定义用this调用
-      //     autoResize: true, //跟随窗口自动变化大小
-      //     mousewheel: {
-      //       enabled: true,
-      //       zoomAtMousePosition: true,
-      //       modifiers: 'ctrl',
-      //       minScale: 0.5,
-      //       maxScale: 3,
-      //     },
-      //     connecting: {
-      //       router: {
-      //         name: 'manhattan',
-      //         args: {
-      //           padding: 1,
-      //         },
-      //       },
-      //       connector: {
-      //         name: 'rounded',
-      //         args: {
-      //           radius: 8,
-      //         },
-      //       },
-      //       anchor: 'center',
-      //       connectionPoint: 'anchor',
-      //       allowBlank: false,
-      //       snap: {
-      //         radius: 20,
-      //       },
-      //       createEdge() {
-      //         return new Shape.Edge({
-      //           attrs: {
-      //             line: {
-      //               stroke: '#A2B1C3',
-      //               strokeWidth: 2,
-      //               targetMarker: {
-      //                 name: 'block',
-      //                 width: 12,
-      //                 height: 8,
-      //               },
-      //             },
-      //           },
-      //           zIndex: 0,
-      //         })
-      //       },
-      //       validateConnection({ targetMagnet }) {
-      //         return !!targetMagnet
-      //       },
-      //     },
-      //     highlighting: {
-      //       magnetAdsorbed: {
-      //         name: 'stroke',
-      //         args: {
-      //           attrs: {
-      //             fill: '#5F95FF',
-      //             stroke: '#5F95FF',
-      //           },
-      //         },
-      //       },
-      //     },
-      //     resizing: true,
-      //     rotating: true,
-      //     selecting: {
-      //       enabled: true,
-      //       rubberband: true,
-      //       showNodeSelectionBox: true,
-      //     },
-      //     snapline: true,
-      //     keyboard: true,
-      //     clipboard: true,
-      //   })
-      //   // this.garph.on('node:click',()=>{
-      //   //    console.log('111')     //这是点击节点事件
-      //   // })
-      //   console.log('this', this)
-      //   this.graph.addNode({
-      //     x: 40,
-      //     y: 40,
-      //     width: 120,
-      //     height: 60,
-      //     label: 'rect',
-      //   })
-      //   this.graph.addNode({
-      //     x: 200,
-      //     y: 40,
-      //     width: 120,
-      //     height: 40,
-      //     label: 'rect',
-      //     attrs: {
-      //       body: {
-      //         fill: '#efdbff',
-      //         stroke: '#9254de',
-      //       },
-      //     },
-      //   })
-      //   this.graph.addNode({
-      //     x: 360,
-      //     y: 40,
-      //     width: 120,
-      //     height: 40,
-      //     label: 'rect',
-      //     attrs: {
-      //       body: {
-      //         stroke: '#237804',
-      //         fill: '#73d13d',
-      //         rx: 10,
-      //         ry: 10,
-      //       },
-      //     },
-      //   })
-  
-      //   this.graph.addNode({
-      //     x: 520,
-      //     y: 40,
-      //     width: 60,
-      //     height: 30.4,
-      //     label: 'rect',
-      //     attrs: {
-      //       body: {
-      //         stroke: '#ffa940',
-      //         fill: '#ffd591',
-      //         rx: 10,
-      //         ry: 10,
-      //       },
-      //     },
-      //   })
-  
-      //   // row 2
-      //   // -----
-  
-      //   this.graph.addNode({
-      //     x: 40,
-      //     y: 140,
-      //     width: 120,
-      //     height: 60,
-      //     label: 'rect',
-      //     attrs: {
-      //       label: {
-      //         refX: 8,
-      //         refY: 8,
-      //         textAnchor: 'start',
-      //         textVerticalAnchor: 'top',
-      //       },
-      //     },
-      //   })
-  
-      //   this.graph.addNode({
-      //     x: 200,
-      //     y: 140,
-      //     width: 120,
-      //     height: 60,
-      //     label: 'rect',
-      //     attrs: {
-      //       body: {
-      //         fill: '#efdbff',
-      //         stroke: '#9254de',
-      //       },
-      //       label: {
-      //         refX: 8,
-      //         refY: 0.5,
-      //         textAnchor: 'start',
-      //         textVerticalAnchor: 'middle',
-      //       },
-      //     },
-      //   })
-  
-      //   this.graph.addNode({
-      //     x: 360,
-      //     y: 140,
-      //     width: 120,
-      //     height: 60,
-      //     label: 'rect',
-      //     attrs: {
-      //       body: {
-      //         stroke: '#237804',
-      //         fill: '#73d13d',
-      //         rx: 10,
-      //         ry: 10,
-      //       },
-      //       label: {
-      //         refX: 8,
-      //         refY: '100%',
-      //         refY2: -8,
-      //         textAnchor: 'start',
-      //         textVerticalAnchor: 'bottom',
-      //       },
-      //     },
-      //   })
-  
-      //   this.graph.addNode({
-      //     x: 520,
-      //     y: 140,
-      //     width: 60,
-      //     height: 60,
-      //     label: 'rect',
-      //     attrs: {
-      //       body: {
-      //         stroke: '#ffa940',
-      //         fill: '#ffd591',
-      //         rx: 10,
-      //         ry: 10,
-      //       },
-      //       label: {
-      //         refX: 0.5,
-      //         refY: -4,
-      //         textAnchor: 'middle',
-      //         textVerticalAnchor: 'bottom',
-      //       },
-      //     },
-      //   })
-  
-      //   // row 3
-      //   // -----
-  
-      //   this.graph.addNode({
-      //     x: 40,
-      //     y: 240,
-      //     width: 120,
-      //     height: 60,
-      //     label: 'rect',
-      //     attrs: {
-      //       label: {
-      //         refX: 0.5,
-      //         refY: 8,
-      //         textAnchor: 'middle',
-      //         textVerticalAnchor: 'top',
-      //       },
-      //     },
-      //   })
-  
-      //   this.graph.addNode({
-      //     x: 200,
-      //     y: 240,
-      //     width: 120,
-      //     height: 60,
-      //     label: 'rect',
-      //     attrs: {
-      //       body: {
-      //         fill: '#efdbff',
-      //         stroke: '#9254de',
-      //       },
-      //       label: {
-      //         refX: 0.5,
-      //         refY: 0.5,
-      //         textAnchor: 'middle',
-      //         textVerticalAnchor: 'middle',
-      //       },
-      //     },
-      //   })
-  
-      //   this.graph.addNode({
-      //     x: 360,
-      //     y: 240,
-      //     width: 120,
-      //     height: 60,
-      //     label: 'rect',
-      //     attrs: {
-      //       body: {
-      //         stroke: '#237804',
-      //         fill: '#73d13d',
-      //         rx: 10,
-      //         ry: 10,
-      //       },
-      //       label: {
-      //         refX: 0.5,
-      //         refY: '100%',
-      //         refY2: -8,
-      //         textAnchor: 'middle',
-      //         textVerticalAnchor: 'bottom',
-      //       },
-      //     },
-      //   })
-  
-      //   this.graph.addNode({
-      //     x: 520,
-      //     y: 240,
-      //     width: 60,
-      //     height: 60,
-      //     label: 'rect',
-      //     attrs: {
-      //       body: {
-      //         stroke: '#ffa940',
-      //         fill: '#ffd591',
-      //         rx: 10,
-      //         ry: 10,
-      //       },
-      //       label: {
-      //         refX: '100%',
-      //         refX2: 4,
-      //         refY: 0.5,
-      //         textAnchor: 'start',
-      //         textVerticalAnchor: 'middle',
-      //       },
-      //     },
-      //   })
-  
-      //   // row 4
-      //   // -----
-  
-      //   this.graph.addNode({
-      //     x: 40,
-      //     y: 340,
-      //     width: 120,
-      //     height: 60,
-      //     label: 'rect',
-      //     attrs: {
-      //       label: {
-      //         refX: '100%',
-      //         refX2: -8,
-      //         refY: 8,
-      //         textAnchor: 'end',
-      //         textVerticalAnchor: 'top',
-      //       },
-      //     },
-      //   })
-  
-      //   this.graph.addNode({
-      //     x: 200,
-      //     y: 340,
-      //     width: 120,
-      //     height: 60,
-      //     label: 'rect',
-      //     attrs: {
-      //       body: {
-      //         fill: '#efdbff',
-      //         stroke: '#9254de',
-      //       },
-      //       label: {
-      //         refX: '100%',
-      //         refX2: -8,
-      //         refY: 0.5,
-      //         textAnchor: 'end',
-      //         textVerticalAnchor: 'middle',
-      //       },
-      //     },
-      //   })
-  
-      //   this.graph.addNode({
-      //     x: 360,
-      //     y: 340,
-      //     width: 120,
-      //     height: 60,
-      //     label: 'rect',
-      //     attrs: {
-      //       body: {
-      //         stroke: '#237804',
-      //         fill: '#73d13d',
-      //         rx: 10,
-      //         ry: 10,
-      //       },
-      //       label: {
-      //         refX: '100%',
-      //         refX2: -8,
-      //         refY: '100%',
-      //         refY2: -8,
-      //         textAnchor: 'end',
-      //         textVerticalAnchor: 'bottom',
-      //       },
-      //     },
-      //   })
-  
-      //   this.graph.addNode({
-      //     x: 520,
-      //     y: 340,
-      //     width: 60,
-      //     height: 60,
-      //     label: 'rect',
-      //     attrs: {
-      //       body: {
-      //         stroke: '#ffa940',
-      //         fill: '#ffd591',
-      //         rx: 10,
-      //         ry: 10,
-      //       },
-      //       label: {
-      //         refX: 0.5,
-      //         refY: '100%',
-      //         refY2: 4,
-      //         textAnchor: 'middle',
-      //         textVerticalAnchor: 'top',
-      //       },
-      //     },
-      //   })
-      // },
-      // getRelation(appid,level) {
-      //   getappRelation({'app_id': appid,'level':level}).then(response => {
-      //     //console.log(response.data)
-      //     this.initmap(response.data)		  
-      //   })      
-      // },
-  
     }
   };
   </script>
