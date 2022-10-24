@@ -2,7 +2,7 @@ import request from '@/router/axios';
 
 export const getList = (current, size, params, deptId) => {
   return request({
-    url: '/api/blade-user/page',
+    url: '/api/blade-user/pageNewEntity',
     method: 'get',
     params: {
       ...params,
@@ -15,7 +15,7 @@ export const getList = (current, size, params, deptId) => {
 
 export const remove = (ids) => {
   return request({
-    url: '/api/blade-user/remove',
+    url: '/api/blade-user/removeNewEntity',
     method: 'post',
     params: {
       ids,
@@ -25,7 +25,7 @@ export const remove = (ids) => {
 
 export const add = (row) => {
   return request({
-    url: '/api/blade-user/submit',
+    url: '/api/blade-user/submitUserNewEntity',
     method: 'post',
     data: row
   })
@@ -33,12 +33,22 @@ export const add = (row) => {
 
 export const update = (row) => {
   return request({
-    url: '/api/blade-user/update',
+    url: '/api/blade-user/updateUserNewEntity',
     method: 'post',
     data: row
   })
 }
 
+//获取详情
+export const getDetails = (id) => {
+  return request({
+    url: '/api/blade-user/infoNewEntity',
+    method: 'get',
+    params: {
+      id,
+    }
+  })
+}
 export const updatePlatform = (userId, userType, userExt) => {
   return request({
     url: '/api/blade-user/update-platform',

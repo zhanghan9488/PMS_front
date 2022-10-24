@@ -1,3 +1,5 @@
+import { Radio } from "element-ui"
+
 export default {
   
   height: 'auto',
@@ -51,6 +53,7 @@ export default {
       label: "项目状态",
       prop: "projectState",
       type: "select",
+    
       solt:true,
       dicData:[{
         label:'未开始',
@@ -112,7 +115,8 @@ export default {
       labelPosition:"top",
       label: "项目介绍",
       prop: "projectIntroduce",
-      type: "input",
+      type: "textarea",
+      overHidden:true,
       span:24,
     },
 
@@ -179,7 +183,7 @@ export default {
         url: 'fileUrl',
         name: "file"
       },
-      action: '/api/common/fileRecord/uploadFile',
+      action: "/api/blade-resource/oss/endpoint/put-file-attach",
     },
     {
       label: "租户ID",

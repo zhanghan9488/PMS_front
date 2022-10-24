@@ -76,3 +76,37 @@ export const personnelSave = (data) => {
     data: data
   })
 }
+/* 新增权限--左侧树形*/
+export const getMenuTree = (projectId, roleId) => {
+  return request({
+    url: '/api/blade-system/menu/allMenuList',
+    method: 'get',
+    params: {
+      projectId,
+      roleId
+    }
+  })
+}
+/* 新增权限--右侧树形已选*/
+export const getSelectedMenu = (projectId, userId) => {
+  return request({
+    url: '/api/blade-projectMemberMenu/projectMemberMenu/queryAllPage',
+    method: 'get',
+    params: {
+      projectId,
+      userId
+    }
+  })
+}
+/* 新增权限--保存*/
+export const menuSave = (projectId, userId, menuIds) => {
+  return request({
+    url: '/api/blade-projectMemberMenu/projectMemberMenu/saveProjectMemberMenuList',
+    method: 'post',
+    params: {
+      projectId,
+      userId,
+      menuIds
+    }
+  })
+}

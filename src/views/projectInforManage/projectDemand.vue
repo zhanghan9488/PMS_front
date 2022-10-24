@@ -76,7 +76,8 @@ export default {
   },
   methods: {
     rowSave(row, done, loading) {
-      add(row).then(() => {
+    projectId
+      add({projectId:row.id}).then(() => {
         this.onLoad(this.page);
         this.$message({
           type: "success",

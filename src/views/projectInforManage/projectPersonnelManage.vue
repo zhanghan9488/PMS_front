@@ -5,7 +5,7 @@
         <avue-crud
           ref="crud"
           :option="option"
-          :search.sync="search"
+          :search.sync="query"
           :table-loading="loading"
           :data="data"
           :page.sync="page"
@@ -59,68 +59,9 @@
         append-to-body
         destroy-on-close
         class="avue-dialog avue-dialog--top"
+        @opened="personDialogOpened"
       >
-        <el-row :gutter="8">
-          <el-col :span="12">
-            <div class="box">
-              <el-scrollbar>
-                <basic-container>
-                  <el-input
-                    v-model="filterText"
-                    placeholder="输入部门或成员名称"/>
-
-                  <el-tree
-                    ref="persontree"
-                    :data="treeLeftData"
-                    :props="defaultProps"
-                    :filter-node-method="filterNode"
-                    node-key="id"
-                    class="filter-tree"
-                    default-expand-all
-                    show-checkbox
-                    @check-change="handleNodeClick"
-                  />
-                </basic-container>
-              </el-scrollbar>
-            </div>
-          </el-col>
-          <el-col :span="12">
-            <div class="box">
-              <el-scrollbar>
-                <basic-container>
-                  <div>
-                    <span>已选 <b> {{ selectData.length }}/30</b></span>
-                    <span style="float: right">
-                      <i class="el-icon-top"/>
-                      <i class="el-icon-bottom"/>
-                    <el-button size="mini" type="text" style="padding-top: 0" @click="clear">清空</el-button></span>
-                  </div>
-                  <el-tree
-                    ref="tree"
-                    :data="selectData"
-                    :props="defaultProps"
-                    :filter-node-method="filterNode"
-                    class="filter-tree"
-                    default-expand-all
-                    draggable
-                    style="padding-top: 5px"
-                    @node-drag-end="handleDragEnd"
-                  >
-                    <span slot-scope="{ node, data }" class="custom-tree-node">
-                      <span>{{ node.label }}</span>
-                      <el-button
-                        type="text"
-                        size="mini"
-                        @click="() => nodeRemove(node, data)">
-                        <i class="el-icon-close"/>
-                      </el-button>
-                    </span>
-                  </el-tree>
-                </basic-container>
-              </el-scrollbar>
-            </div>
-          </el-col>
-        </el-row>
+        <personnel-addition ref="personnel" @selectData="getSelectData"/>
         <div class="avue-dialog__footer">
           <el-button size="mini" @click="personnelBox=false">取 消</el-button>
           <el-button size="mini" type="primary" @click="submitPersonnel">确 定</el-button>
@@ -133,10 +74,13 @@
         title="权限管理"
         append-to-body
         destroy-on-close
-        class="avue-dialog avue-dialog--top">
+        class="avue-dialog avue-dialog--top"
+        @opened="menuDialogOpened"
+      >
+        <jurisdiction-menu ref="menu" :user-id="userId" :role-id="roleId" @selectData="getMenuSelectData"/>
         <div class="avue-dialog__footer">
           <el-button size="mini" @click="authorityBox=false">取 消</el-button>
-          <el-button size="mini" type="primary" @click="authorityBox=false">确 定</el-button>
+          <el-button size="mini" type="primary" @click="submitMenu">确 定</el-button>
         </div>
       </el-dialog>
       <!--人员信息查看-->
@@ -157,209 +101,85 @@
 </template>
 
 <script>
-import { getList, getDetail, add, update, remove, getPersonnelTree, getSelectedPersonnel, personnelSave } from '@/api/projectInforManage/projectPersonnelManage'
+import { getList, getDetail, add, update, remove, personnelSave, menuSave } from '@/api/projectInforManage/projectPersonnelManage'
 import PersonnelProfileDetailsInfo from '../personnelProfile/personnelProfileDetailsInfo'
+import { mapGetters } from 'vuex'
+import option from '@/const/projectPersonnel/projectPersonnel'
+import PersonnelAddition from './components/personnelAddition'
+import JurisdictionMenu from './components/jurisdictionMenu'
 
 export default {
   name: 'ProjectPersonnelManage',
-  components: { PersonnelProfileDetailsInfo },
+  components: { JurisdictionMenu, PersonnelAddition, PersonnelProfileDetailsInfo },
   data() {
     return {
       msg: '项目人员管理',
       loading: true,
-      search: {
-        projectId: 1,
-        nameOrPhone: ''
-      },
+      search: {},
+      selectionList: [],
       data: [],
       page: {
         pageSize: 10,
         currentPage: 1,
         total: 0
       },
-      option: {
-        height: 'auto',
-        calcHeight: 80,
-        tip: false,
-        border: true,
-        selection: true,
-        dialogClickModal: false,
-        addBtn: false,
-        editBtn: false,
-        defaultSort: {
-          prop: 'deptName,affiliatingArea',
-          order: 'descending'
-        },
-        column: [
-          {
-            label: '部门',
-            prop: 'deptName',
-            addDisplay: false,
-            editDisplay: false,
-            span: 24,
-            sortable: true
-          },
-          {
-            label: '头像',
-            prop: 'avatar',
-            addDisplay: false,
-            editDisplay: false,
-            span: 24,
-            type: 'upload',
-            listType: 'picture-img'
-          },
-          {
-            label: '姓名',
-            prop: 'name',
-            addDisplay: false,
-            editDisplay: false,
-            span: 24
-          },
-          {
-            label: '角色权限',
-            prop: 'roleName',
-            addDisplay: false,
-            editDisplay: false,
-            span: 24
-          },
-          {
-            label: '所属地',
-            prop: 'affiliatingArea',
-            addDisplay: false,
-            editDisplay: false,
-            span: 24,
-            sortable: true
-          },
-          {
-            label: '手机',
-            prop: 'phone',
-            addDisplay: false,
-            editDisplay: false,
-            span: 24
-          },
-          {
-            label: '本月完成工作项',
-            prop: 'tenantId',
-            type: 'tree',
-            addDisplay: false,
-            editDisplay: false,
-            span: 24
-          },
-          {
-            label: '状态',
-            prop: 'status',
-            addDisplay: false,
-            editDisplay: false,
-            span: 24
-          }
-        ]
-      },
+      option: option,
       form: {},
       // 查询
       query: {
-        projectId: 1,
+        projectId: this.$store.getters.projectId,
         nameOrPhone: ''
       },
       // 新增弹窗
       personnelBox: false,
-      // 新增成员-左侧树形
-      filterText: '',
-      treeLeftData: [],
-      defaultProps: {
-        children: 'allUserList',
-        label: 'name'
-      },
-      // 已选人员-右侧树
       selectData: [],
       // 权限管理弹窗
       authorityBox: false,
+      menuSelectData: [],
+      userId: 0,
+      roleId: 0,
       // 人员详情弹窗
-      detailBox: false
+      detailBox: false,
+      saveArr: []
     }
   },
   computed: {
+    ...mapGetters(['projectId'])
 
   },
   watch: {
     filterText(val) {
-      this.$refs.tree.filter(val)
+      this.$refs.persontree.filter(val)
+    },
+    projectId(val) {
+      this.query.projectId = val
+      this.onLoad(this.page, this.query)
     }
   },
   methods: {
     // 新增
     rowAdd() {
       this.personnelBox = true
-      this.treeLeftLoad()
-      this.treeRightLoad()
     },
-    filterNode(value, data) {
-      if (!value) return true
-      return data.label.indexOf(value) !== -1
+    personDialogOpened() {
+      this.$refs.personnel.treeLeftLoad()
+      this.$refs.personnel.treeRightLoad()
     },
-    // 禁止拖拽进入其他节点
-    handleDragEnd(node, noded) {
-      if (noded.childNodes.length !== 0) {
-        return
-      }
-    },
-    // 左侧树
-    treeLeftLoad() {
-      getPersonnelTree(1).then(res => {
-        this.treeLeftData = res.data.data
-        this.treeLoopBack(this.treeLeftData)
-      })
-    },
-    treeLoopBack(data) {
-      const arr = []
-      data.forEach(e => {
-        if (e.choose === '0') {
-          arr.push(e.id)
-          this.$refs.persontree.setCheckedKeys(arr)
-          // this.$refs.persontree.setCheckedNodes([e])
-        }
-        if (e.allUserList !== undefined) {
-          e.disabled = true
-          this.treeLoopBack(e.allUserList)
-        }
-      })
-    },
-    // 右侧树
-    treeRightLoad() {
-      getSelectedPersonnel(1).then(res => {
-        this.selectData = res.data.data
-      })
-    },
-    // 点击左侧树checkbox时触发
-    handleNodeClick(node, isSelect) {
-      if (isSelect === true && node.allUserList === undefined) {
-        if (this.selectData.indexOf(node) === -1) {
-          this.selectData.push(node)
-        }
-      }
-    },
-    // 右侧树删除
-    nodeRemove(node, data) {
-      const parent = node.parent
-      const children = parent.data.children || parent.data
-      const index = children.findIndex(d => d.id === data.id)
-      children.splice(index, 1)
-    },
-    // 清空
-    clear() {
-      this.selectData = []
+
+    getSelectData(data) {
+      this.selectData = data
     },
     // 保存人员
     submitPersonnel() {
       const saveData = []
       this.selectData.forEach(item => {
         const obj = {
-          projectId: 1,
-          userId: item.id,
+          projectId: this.projectId,
+          userId: item.userId,
           roleId: item.roleId
         }
         saveData.push(obj)
       })
-      console.log(saveData)
       personnelSave(saveData).then(res => {
         if (res.data.success === true) {
           this.$message({
@@ -373,7 +193,40 @@ export default {
     },
     // 权限管理
     authorityAdd() {
+      if (this.selectionList.length !== 1) {
+        this.$message.warning('只能选择一条数据')
+        return
+      }
       this.authorityBox = true
+    },
+    menuDialogOpened() {
+      this.$refs.menu.menuLeftLoad()
+      this.$refs.menu.menuRightLoad()
+    },
+    getMenuSelectData(data) {
+      this.menuSelectData = data
+    },
+    loopMenu(menuSelectData) {
+      menuSelectData.forEach(item => {
+        if (item.children) {
+          this.loopMenu(item.children)
+        }
+        this.saveArr.push(item.id)
+      })
+    },
+    // 菜单权限保存
+    submitMenu() {
+      this.loopMenu(this.menuSelectData)
+      menuSave(this.projectId, this.selectionList[0].id, this.saveArr.join(',')).then(res => {
+        if (res.data.success === true) {
+          this.$message({
+            type: 'success',
+            message: '操作成功!'
+          })
+          this.personnelBox = false
+          this.onLoad(this.page)
+        }
+      })
     },
     // 行样式
     cellStyle({ columnIndex }) {
@@ -440,7 +293,7 @@ export default {
         type: 'warning'
       })
         .then(() => {
-          return remove(1, row.userId)
+          return remove(this.projectId, row.userId)
         })
         .then(() => {
           this.onLoad(this.page)
@@ -451,17 +304,19 @@ export default {
         })
     },
     searchReset() {
-      this.query = { projectId: 1 }
+      this.query = { projectId: this.projectId }
       this.onLoad(this.page, this.query)
     },
     searchChange(params, done) {
-      // this.query = { projectId: 1 }
+      this.query.projectId = this.projectId
       this.page.currentPage = 1
       this.onLoad(this.page, this.query)
       // done()
     },
     selectionChange(list) {
       this.selectionList = list
+      this.userId = this.selectionList[0].id
+      this.roleId = this.selectionList[0].roleId
     },
     selectionClear() {
       this.selectionList = []
@@ -492,12 +347,5 @@ export default {
 </script>
 
 <style scoped>
-  .custom-tree-node {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 14px;
-    padding-right: 8px;
-  }
+
 </style>
