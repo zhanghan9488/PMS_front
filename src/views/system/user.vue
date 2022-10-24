@@ -140,6 +140,7 @@ export default {
         border: true,
         index: true,
         selection: true,
+        // labelPosition: "top",
         viewBtn: false,
         delBtn: false,
         // dialogType: 'drawer',
@@ -149,50 +150,101 @@ export default {
             label: "登录账号",
             prop: "account",
             search: true,
-            display: false
+
           },
+
           {
             label: "所属租户",
             prop: "tenantName",
             slot: true,
-            display: false
+
           },
           {
             label: "用户姓名",
             prop: "realName",
             search: true,
-            display: false
+
           },
-          {
-            label: "所属角色",
-            prop: "roleName",
-            slot: true,
-            display: false
-          },
-          {
-            label: "所属部门",
-            prop: "deptName",
-            slot: true,
-            display: false
-          },
-          {
-            label: "用户平台",
-            prop: "userTypeName",
-            slot: true,
-            display: false
-          },
+          // {
+          //   label: "所属角色",
+          //   prop: "roleName",
+          //   slot: true,
+
+          // },
+          // {
+          //   label: "所属部门",
+          //   prop: "deptName",
+          //   slot: true,
+          //   display: true,
+         
+          // },
+          // {
+          //   label: "用户平台",
+          //   prop: "userTypeName",
+          //   slot: true,
+          // },
+          // {
+          //   label: "用户平台",
+          //   type: "select",
+           
+          //   dicUrl: "/api/blade-system/dict/dictionary?code=user_type",
+          //   props: {
+          //     label: "dictValue",
+          //     value: "dictKey"
+          //   },
+          //   dataType: "number",
+          //   search: true,
+          //   display: false,
+          //   prop: "userType",
+          //   rules: [{
+          //     required: true,
+          //     message: "请选择用户平台",
+          //     trigger: "blur"
+          //   }]
+          // },
+
+          // {
+          //   label: "所属租户",
+          //   prop: "tenantId",
+          //   type: "tree",
+          //   hide: true,
+          //   dicUrl: "/api/blade-system/tenant/select",
+          //   props: {
+          //     label: "tenantName",
+          //     value: "tenantId"
+          //   },
+          //   hide: !website.tenantMode,
+          //   addDisplay: website.tenantMode,
+          //   editDisplay: website.tenantMode,
+          //   viewDisplay: website.tenantMode,
+          //   rules: [{
+          //     required: true,
+          //     message: "请输入所属租户",
+          //     trigger: "click"
+          //   }],
+          //   span: 24,
+          // },
+          // {
+          //   label: "登录账号",
+
+          //   prop: "account",
+          //   rules: [{
+          //     required: true,
+          //     message: "请输入登录账号",
+          //     trigger: "blur"
+          //   }],
+          // },
           {
             label: "用户平台",
             type: "select",
+            hide: true,
             dicUrl: "/api/blade-system/dict/dictionary?code=user_type",
             props: {
               label: "dictValue",
               value: "dictKey"
             },
             dataType: "number",
-            search: true,
-            hide: true,
-            display: false,
+            slot: true,
             prop: "userType",
             rules: [{
               required: true,
@@ -200,96 +252,54 @@ export default {
               trigger: "blur"
             }]
           },
+          // {
+          //   label: '密码',
+          //   prop: 'password',
+          //   hide: true,
+          //   hide: true,
+          //   editDisplay: false,
+          //   viewDisplay: false,
+          //   rules: [{ required: true, validator: validatePass, trigger: 'blur' }]
+          // },
+          // {
+          //   label: '确认密码',
+          //   hide: true,
+          //   prop: 'password2',
+          //   hide: true,
+          //   editDisplay: false,
+          //   viewDisplay: false,
+          //   rules: [{ required: true, validator: validatePass2, trigger: 'blur' }]
+          // },
 
-          {
-            label: "所属租户",
-            prop: "tenantId",
-            type: "tree",
-            dicUrl: "/api/blade-system/tenant/select",
-            props: {
-              label: "tenantName",
-              value: "tenantId"
-            },
-            hide: !website.tenantMode,
-            addDisplay: website.tenantMode,
-            editDisplay: website.tenantMode,
-            viewDisplay: website.tenantMode,
-            rules: [{
-              required: true,
-              message: "请输入所属租户",
-              trigger: "click"
-            }],
-            span: 24,
-          },
-          {
-            label: "登录账号",
-            prop: "account",
-            rules: [{
-              required: true,
-              message: "请输入登录账号",
-              trigger: "blur"
-            }],
-          },
-          {
-            label: "用户平台",
-            type: "select",
-            dicUrl: "/api/blade-system/dict/dictionary?code=user_type",
-            props: {
-              label: "dictValue",
-              value: "dictKey"
-            },
-            dataType: "number",
-            slot: true,
-            prop: "userType",
-            rules: [{
-              required: true,
-              message: "请选择用户平台",
-              trigger: "blur"
-            }]
-          },
-          {
-            label: '密码',
-            prop: 'password',
-            hide: true,
-            editDisplay: false,
-            viewDisplay: false,
-            rules: [{ required: true, validator: validatePass, trigger: 'blur' }]
-          },
-          {
-            label: '确认密码',
-            prop: 'password2',
-            hide: true,
-            editDisplay: false,
-            viewDisplay: false,
-            rules: [{ required: true, validator: validatePass2, trigger: 'blur' }]
-          },
+          // {
+          //   label: "用户昵称",
+          //   prop: "name",
+          //   hide: true,
+          //   hide: true,
+          //   rules: [{
+          //     required: true,
+          //     message: "请输入用户昵称",
+          //     trigger: "blur"
+          //   }]
+          // },
+          // {
+          //   label: "用户姓名",
+          //   prop: "realName",
 
-          {
-            label: "用户昵称",
-            prop: "name",
-            hide: true,
-            rules: [{
-              required: true,
-              message: "请输入用户昵称",
-              trigger: "blur"
-            }]
-          },
-          {
-            label: "用户姓名",
-            prop: "realName",
-            rules: [{
-              required: true,
-              message: "请输入用户姓名",
-              trigger: "blur"
-            }, {
-              min: 2,
-              max: 5,
-              message: '姓名长度在2到5个字符'
-            }]
-          },
+          //   rules: [{
+          //     required: true,
+          //     message: "请输入用户姓名",
+          //     trigger: "blur"
+          //   }, {
+          //     min: 2,
+          //     max: 5,
+          //     message: '姓名长度在2到5个字符'
+          //   }]
+          // },
           {
             label: "手机号码",
             prop: "phone",
+            hide: true,
             overHidden: true
           },
           {
@@ -302,6 +312,7 @@ export default {
             label: "用户性别",
             prop: "sex",
             type: "select",
+            hide: true,
             dicData: [
               {
                 label: "男",
@@ -320,26 +331,30 @@ export default {
           },
           {
             label: "用户生日",
+            hide: true,
             type: "date",
             prop: "birthday",
             format: "yyyy-MM-dd hh:mm:ss",
             valueFormat: "yyyy-MM-dd hh:mm:ss",
 
           },
-          {
-            label: "账号状态",
-            prop: "statusName",
+          // {
+          //   label: "账号状态",
+          //   hide: true,
+          //   prop: "statusName",
 
-            display: false
-          },
+          //   display: false
+          // },
 
-          {
-            label: "用户编号",
-            prop: "code",
-          },
+          // {
+          //   label: "用户编号",
+          //   hide: true,
+          //   prop: "code",
+          // },
           {
             label: "所属角色",
             prop: "roleId",
+            hide: true,
             multiple: true,
             type: "tree",
             // dicData: [],
@@ -360,6 +375,7 @@ export default {
             label: "所属部门",
             prop: "deptId",
             type: "tree",
+           
             multiple: true,
             // dicData: [],
             dicUrl: "/api/blade-system/dept/tree",
@@ -398,14 +414,14 @@ export default {
             prop: "affiliatingArea",
             type: "input",
             search: false,
-            span: 8,
+            span: 12,
           },
           {
             label: "身份证号",
             prop: "identityCode",
             type: "input",
             search: true,
-            span: 8,
+            span: 12,
           },
           {
             label: "本专业工作开始日期",
@@ -413,7 +429,7 @@ export default {
             type: "date",
             format: 'yyyy-MM-dd hh:mm:ss',
             valueFormat: "yyyy-MM-dd hh:mm:ss",
-            span: 8,
+            span: 12,
           },
           {
             label: "入职日期",
@@ -421,14 +437,14 @@ export default {
             type: "date",
             format: 'yyyy-MM-dd hh:mm:ss',
             valueFormat: "yyyy-MM-dd hh:mm:ss",
-            span: 8,
+            span: 12,
           },
           {
             // labelPosition:"top",
             label: '擅长语言',
             prop: 'developLanguage',
             type: 'checkbox',
-            span: 16,
+            span: 24,
             dicData: [{
               label: 'C/C++',
               // value:'0'
@@ -982,7 +998,7 @@ export default {
       row.roleId = row.roleId.join(",");
       row.postId = row.postId.join(",");
 
-      // row.developLanguage = row.developLanguage && row.developLanguage.join(",");
+      row.developLanguage = row.developLanguage && row.developLanguage.join(",");
       row.avatar = this.avatar;
       console.log('add时候的row=》', row);
 

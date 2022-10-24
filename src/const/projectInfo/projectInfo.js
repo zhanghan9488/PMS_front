@@ -180,8 +180,8 @@ export default {
       propsHttp: {
         res: 'data',
         // home: url,
-        url: 'fileUrl',
-        name: "file"
+        url: 'link',
+        name: "originalName"
       },
       action: "/api/blade-resource/oss/endpoint/put-file-attach",
     },

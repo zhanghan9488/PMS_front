@@ -3,13 +3,16 @@
     <avue-crud :option="option" :table-loading="loading" :data="data" :page.sync="page" :permission="permissionList"
       :before-open="beforeOpen" v-model="form" ref="crud" @row-update="rowUpdate" @row-save="rowSave" @row-del="rowDel"
       @search-change="searchChange" @search-reset="searchReset" @selection-change="selectionChange"
-      @current-change="currentChange" @size-change="sizeChange" @refresh-change="refreshChange" @on-load="onLoad">
-      <avue-form ref="form" v-model="form" :option="option1">
+      @current-change="currentChange" @size-change="sizeChange" @refresh-change="refreshChange" @on-load="onLoad"
+      :upload-after="uploadAfterAdditem"
+        :upload-delete="uploadDeleteAdditem" :upload-exceed="uploadExceedInAdditem">
+      <!-- <avue-form ref="form" v-model="fileFormInitItem" :option="option1" :upload-after="uploadAfterInitItem"
+        :upload-delete="uploadDeleteInitItem" :upload-exceed="uploadExceedInitItem">
         <template slot="menuForm">
           <el-button icon="el-icon-user" type="primary" @click="handleSubmit">确定</el-button>
           <el-button icon="el-icon-delete" @click="handleEmpty">取消</el-button>
         </template>
-      </avue-form>
+      </avue-form> -->
 
 
       <template slot="projectState" slot-scope="{row}">
@@ -60,11 +63,8 @@
               </el-col>
               <el-col :span="8">
                 <el-form-item label="立项日期" prop="initiationDate">
-                  <el-date-picker v-model="formInitItem.initiationDate"
-                                  type="date"
-                                  format="yyyy-MM-dd"
-                                  value-format="yyyy-MM-dd"
-                                  placeholder="选择日期">
+                  <el-date-picker v-model="formInitItem.initiationDate" type="date" format="yyyy-MM-dd"
+                    value-format="yyyy-MM-dd" placeholder="选择日期">
                   </el-date-picker>
                 </el-form-item>
               </el-col>
@@ -275,8 +275,8 @@ export default {
             label: "计划开始日期",
             prop: "planStart",
             type: "datetime",
-            format: 'yyyy年MM月dd日 HH时mm分ss秒',
-            valueFormat: 'yyyy-MM-dd HH:mm:ss'
+            format: 'yyyy-MM-dd',
+            valueFormat: "yyyy-MM-dd",
           },
           {
             labelWidth: 100,
@@ -284,8 +284,8 @@ export default {
             label: "计划结束日期",
             prop: "planEnd",
             type: "datetime",
-            format: 'yyyy年MM月dd日 HH时mm分ss秒',
-            valueFormat: 'yyyy-MM-dd HH:mm:ss'
+            format: 'yyyy-MM-dd',
+            valueFormat: "yyyy-MM-dd",
           },
         ]
       },
@@ -302,49 +302,250 @@ export default {
       option: option,
       data: [],
 
-      option1: {
-        labelPosition: 'top',
-        column: [
-          {
-            label: "项目名称",
-            prop: "projectName",
-            type: "input",
-          }, {
-            label: "项目简称",
-            prop: "projectShortName",
-            type: "input",
-          }, {
-            label: "项目经理",
-            prop: "projectManager",
-            type: "input",
-          }, {
-            label: "项目状态",
-            prop: "projectState",
-            type: "input",
-          }, {
-            label: "客户名称",
-            prop: "customer",
-            type: "input",
-          }, {
-            label: "计划开始日期",
-            prop: "planStart",
-            type: "date",
-          }, {
-            label: "计划结束日期",
-            prop: "planEnd",
-            type: "input",
-          }, {
-            label: "备注",
-            prop: "remark",
-            type: "input",
-          }, {
-            label: "项目介绍",
-            prop: "projectIntroduce",
-            type: "input",
-            // overHidden:true,
-          },
-        ]
-      },
+      // option1: {
+      //   labelPosition: 'top',
+      //   column: [
+      //     {
+      //       label: "ID",
+      //       prop: "id",
+      //       type: "input",
+      //       hide: true,
+      //       addDisplay: false,
+      //       editDisplay: false,
+      //       viewDisplay: false,
+      //     },
+      //     {
+      //       label: "项目编号",
+      //       prop: "projectNo",
+      //       type: "input",
+      //       addDisplay: false,
+      //       editDisplay: false,
+      //       viewDisplay: false,
+      //     },
+      //     {
+      //       labelPosition: "top",
+      //       label: "项目名称",
+      //       prop: "projectName",
+      //       type: "input",
+      //       search: true,
+      //     },
+      //     {
+      //       labelPosition: "top",
+      //       label: "项目简称",
+      //       prop: "projectShortName",
+      //       type: "input",
+      //     },
+      //     {
+      //       labelPosition: "top",
+      //       label: "项目状态",
+      //       prop: "projectState",
+      //       type: "select",
+
+      //       solt: true,
+      //       dicData: [{
+      //         label: '未开始',
+      //         value: 0
+      //       }, {
+      //         label: '进行中',
+      //         value: 1
+      //       }, {
+      //         label: '进度延迟',
+      //         value: 2
+      //       }, {
+      //         label: '延迟完成',
+      //         value: 3
+      //       }, {
+      //         label: '完成',
+      //         value: 4
+      //       }]
+      //     },
+
+
+      //     {
+      //       labelPosition: "top",
+      //       label: "项目经理",
+      //       prop: "projectManager",
+      //       type: "input",
+      //     },
+      //     {
+      //       labelPosition: "top",
+      //       label: "客户名称",
+      //       prop: "customer",
+      //       type: "input",
+
+      //     },
+      //     {
+      //       labelPosition: "top",
+      //       label: "计划开始日期",
+      //       prop: "planStart",
+      //       type: "date",
+      //       format: 'yyyy-MM-dd HH:mm:ss',
+      //       valueFormat: 'yyyy-MM-dd HH:mm:ss',
+      //     },
+      //     {
+      //       labelPosition: "top",
+      //       label: "计划结束日期",
+      //       prop: "planEnd",
+      //       type: "date",
+      //       format: 'yyyy-MM-dd HH:mm:ss',
+      //       valueFormat: 'yyyy-MM-dd HH:mm:ss',
+      //     },
+      //     {
+      //       labelPosition: "top",
+      //       label: "备注",
+      //       prop: "remark",
+      //       type: "input",
+      //       hide: true,
+      //       span: 16,
+      //     },
+      //     {
+      //       labelPosition: "top",
+      //       label: "项目介绍",
+      //       prop: "projectIntroduce",
+      //       type: "textarea",
+      //       overHidden: true,
+      //       span: 24,
+      //     },
+
+      //     // {
+      //     //   label: '开发语言',
+      //     //   prop: 'developLanguage',
+      //     //   type: 'select',
+      //     //   multiple:true,
+      //     //   allowCreate:true,
+      //     //   filterable:true,
+      //     //   props:{
+      //     //         value:"label"
+      //     //       }
+      //     // },
+
+      //     {
+      //       labelPosition: "top",
+      //       label: '开发语言',
+      //       prop: 'developLanguage',
+      //       type: 'checkbox',
+      //       span: 16,
+      //       dicData: [{
+      //         label: 'C/C++',
+      //         // value:'0'
+      //       }, {
+      //         label: 'Java',
+      //         // value:1
+      //       }, {
+      //         label: 'PHP',
+      //         // value:2
+      //       }, {
+      //         label: 'Python',
+      //         // value:3
+      //       }, {
+      //         label: 'Go',
+      //         // value:4
+      //       }, {
+      //         label: 'Node.js',
+      //         // value:5
+      //       }],
+      //       props: {
+      //         value: "label"
+      //       }
+      //     },
+      //     // {
+      //     //   label:"其他",
+      //     //   prop:'developLanguage',
+      //     //   type:"input",
+      //     //   span:8,
+      //     //   hide:true,
+      //     // },
+      //     {
+      //       label: "上传附件",
+      //       prop: "report",
+      //       type: 'upload',
+      //       hide: true,
+      //       span: 24,
+      //       loadText: '附件上传中，请稍等',
+      //       // listType: 'picture-card',
+      //       tip: '支持格式:.rar .zip .doc .docx .pdf, 单个文件不能超过20MB',
+      //       propsHttp: {
+      //         res: 'data',
+      //         // home: url,
+      //         url: 'link',
+      //         name: "originalName"
+      //       },
+      //       action: "/api/blade-resource/oss/endpoint/put-file-attach",
+      //     },
+      //     {
+      //       label: "租户ID",
+      //       prop: "tenantId",
+      //       type: "input",
+      //       hide: true,
+      //       addDisplay: false,
+      //       editDisplay: false,
+      //       viewDisplay: false,
+      //     },
+      //     {
+      //       label: "创建人",
+      //       prop: "createUser",
+      //       type: "input",
+      //       hide: true,
+      //       addDisplay: false,
+      //       editDisplay: false,
+      //       viewDisplay: false,
+      //     },
+      //     {
+      //       label: "创建部门",
+      //       prop: "createDept",
+      //       type: "input",
+      //       hide: true,
+      //       addDisplay: false,
+      //       editDisplay: false,
+      //       viewDisplay: false,
+      //     },
+      //     {
+      //       label: "创建时间",
+      //       prop: "createTime",
+      //       type: "input",
+      //       hide: true,
+      //       addDisplay: false,
+      //       editDisplay: false,
+      //       viewDisplay: false,
+      //     },
+      //     {
+      //       label: "修改人",
+      //       prop: "updateUser",
+      //       type: "input",
+      //       hide: true,
+      //       addDisplay: false,
+      //       editDisplay: false,
+      //       viewDisplay: false,
+      //     },
+      //     {
+      //       label: "修改时间",
+      //       prop: "updateTime",
+      //       type: "input",
+      //       hide: true,
+      //       addDisplay: false,
+      //       editDisplay: false,
+      //       viewDisplay: false,
+      //     },
+      //     {
+      //       label: "状态",
+      //       prop: "status",
+      //       type: "input",
+      //       hide: true,
+      //       addDisplay: false,
+      //       editDisplay: false,
+      //       viewDisplay: false,
+      //     },
+      //     {
+      //       label: "是否已删除",
+      //       prop: "isDeleted",
+      //       type: "input",
+      //       hide: true,
+      //       addDisplay: false,
+      //       editDisplay: false,
+      //       viewDisplay: false,
+      //     },
+      //   ]
+      // },
 
       dialogFormStartover: false,
       formStartover: {},
@@ -465,15 +666,13 @@ export default {
             // drag: true,
             disabled: false,
             loadText: '上传中，请稍等',
+            tip: '支持格式:.rar .zip .doc .docx .pdf, 单个文件不能超过20MB',
             span: 23,
             propsHttp: {
               res: 'data',
               url: 'link',
               name: 'originalName',
             },
-            limit: 1,
-            fileSize: 20000,
-            tip: '支持格式:.rar .zip .doc .docx .pdf, 单个文件不能超过20MB',
             action: "/api/blade-resource/oss/endpoint/put-file-attach",
           },
         ]
@@ -507,6 +706,26 @@ export default {
     }
   },
   methods: {
+      // 项目新增 弹出框 报告 上传后
+      uploadAfterAdditem(res, done, loading, column) {
+      // console.log('上传后res==>',res);
+      this.reportAdditem = res;
+      done();
+    },
+    // 项目立项 弹出框 报告 删除后
+    uploadDeleteAdditem(file, column) {
+      // console.log(file,column);
+      //清空上传
+      this.reportAdditem = null;
+      this.form.report = [];
+    },
+    //项目立项 弹出框 报告 超出上传限制回调
+    uploadExceedAdditem(limit, files, fileList, column) {
+      // console.log(limit, files, fileList, column);
+      this.$message.error('超出上传限制文件数量');
+    },
+
+
     //项目状态调用的接口
     changeProjectState(row) {
       let obj = {
@@ -652,8 +871,11 @@ export default {
 
 
     rowSave(row, done, loading) {
+      console.log(row.developLanguage);
       row.developLanguage = row.developLanguage.join(',')
+      
       add(row).then(() => {
+        this.form.report = [];
         this.onLoad(this.page);
         this.$message({
           type: "success",
@@ -666,6 +888,10 @@ export default {
       });
     },
     rowUpdate(row, index, done, loading) {
+      console.log(row.developLanguage);
+      debugger
+      row.developLanguage = row.developLanguage.join(',')
+      debugger
       update(row).then(() => {
         this.onLoad(this.page);
         this.$message({
@@ -721,6 +947,8 @@ export default {
       if (["edit", "view"].includes(type)) {
         getDetail(this.form.id).then(res => {
           this.form = res.data.data;
+          this.form.developLanguage = this.form.developLanguage && this.form.developLanguage.split(',');
+          console.log(this.form.developLanguage);
         });
       }
       done();
