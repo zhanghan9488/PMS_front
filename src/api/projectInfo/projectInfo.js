@@ -70,9 +70,15 @@ export const getInitInfoSelectById = (projectId) => {
 // 项目立项部分接口 ----ftt--- end ----------
 
 /* 项目选择项 ---zhanghan-----*/
-export const getProjectOption = () => {
+export const getProjectOption = (current, size, params) => {
   return request({
-    url: '/api/blade-projectInfo/projectInfo/projectId',
-    method: 'get'
+    //  url: '/api/blade-projectInfo/projectInfo/projectId',
+    url: '/api/blade-projectInfo/projectInfo/myLastProject',
+    method: 'get',
+    params: {
+      ...params,
+      current,
+      size
+    }
   })
 }
