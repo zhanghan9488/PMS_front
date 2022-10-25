@@ -79,7 +79,8 @@ export const personnelSave = (data) => {
 /* 新增权限--左侧树形*/
 export const getMenuTree = (projectId, roleId) => {
   return request({
-    url: '/api/blade-system/menu/allMenuList',
+    // url: '/api/blade-system/menu/allMenuList',--废弃url
+    url: '/api/blade-system/menu/routesProjectMember',
     method: 'get',
     params: {
       projectId,

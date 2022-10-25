@@ -1,26 +1,32 @@
 <template>
   <basic-container>
     <avue-tabs :option="option" @change="handleChange"/>
-    <span v-if="type.prop==='tab1'">选项卡内容1</span>
+    <span v-if="type.prop==='tab1'">
+      <el-row>
+        <el-col>
+          <panel-tag label="星标项目"/>
+        </el-col>
+      </el-row>
+    </span>
     <span v-else-if="type.prop==='tab2'">选项卡内容2</span>
-    <span v-else-if="type.prop==='tab3'">选项卡内容3</span>
   </basic-container>
 </template>
 
 <script>
+
+import PanelTag from "./component/panel-tag";
 export default {
   name: 'SeniorPanel',
+  components: {PanelTag},
   data() {
     return {
       msg: '高管面板',
       type: {},
       option: {
         column: [{
-          icon: 'el-icon-info',
           label: '项目主页',
           prop: 'tab1'
         }, {
-          icon: 'el-icon-warning',
           label: '任务详情',
           prop: 'tab2'
         }]
