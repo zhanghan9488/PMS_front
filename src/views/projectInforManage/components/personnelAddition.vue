@@ -35,10 +35,9 @@
                 <el-button size="mini" type="text" style="padding-top: 0" @click="clear">清空</el-button></span>
               </div>
               <el-tree
-                ref="tree"
+                ref="selecttree"
                 :data="selectData"
                 :props="defaultProps"
-                :filter-node-method="filterNode"
                 class="filter-tree"
                 default-expand-all
                 draggable
