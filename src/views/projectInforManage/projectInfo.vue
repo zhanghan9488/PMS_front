@@ -1,22 +1,35 @@
 <template>
   <basic-container>
-    <avue-crud :option="option" :table-loading="loading" :data="data" :page.sync="page" :permission="permissionList"
-      :before-open="beforeOpen" v-model="form" ref="crud" @row-update="rowUpdate" @row-save="rowSave" @row-del="rowDel"
-      @search-change="searchChange" @search-reset="searchReset" @selection-change="selectionChange"
-      @current-change="currentChange" @size-change="sizeChange" @refresh-change="refreshChange" @on-load="onLoad"
-      :upload-after="uploadAfterAdditem"
-        :upload-delete="uploadDeleteAdditem" :upload-exceed="uploadExceedInAdditem">
-      <!-- <avue-form ref="form" v-model="fileFormInitItem" :option="option1" :upload-after="uploadAfterInitItem"
-        :upload-delete="uploadDeleteInitItem" :upload-exceed="uploadExceedInitItem">
+    <avue-crud :option="option"
+               :table-loading="loading"
+               :data="data"
+               :page.sync="page"
+               :permission="permissionList"
+               :before-open="beforeOpen"
+               v-model="form"
+               ref="crud"
+               :upload-after="uploadAfterProject"
+               :upload-delete="uploadDeleteProject"
+               :upload-error="uploadErrorProject"
+               :upload-exceed="uploadExceedProject"
+               @row-update="rowUpdate"
+               @row-save="rowSave"
+               @row-del="rowDel"
+               @search-change="searchChange"
+               @search-reset="searchReset"
+               @selection-change="selectionChange"
+               @current-change="currentChange"
+               @size-change="sizeChange"
+               @refresh-change="refreshChange"
+               @on-load="onLoad">
+      <!--<avue-form ref="form" v-model="form" :option="option1">
         <template slot="menuForm">
           <el-button icon="el-icon-user" type="primary" @click="handleSubmit">确定</el-button>
           <el-button icon="el-icon-delete" @click="handleEmpty">取消</el-button>
         </template>
-      </avue-form> -->
-
-
+      </avue-form>-->
       <template slot="projectState" slot-scope="{row}">
-        <el-select v-model="row.projectState" @change="changeProjectState(row)">
+        <el-select size="mini" v-model="row.projectState" @change="changeProjectState(row)">
           <el-option label="未开始" :value="0"></el-option>
           <el-option label="进行中" :value="1"></el-option>
           <el-option label="进度延迟" :value="2"></el-option>
@@ -24,54 +37,44 @@
           <el-option label="完成" :value="4"></el-option>
         </el-select>
       </template>
-      <template slot-scope="{row,index}" slot="menu">
-        <el-button type="primary" size="mini" icon="el-icon-edit" @click="$refs.crud.rowEdit(row,index)">编辑</el-button>
-        <el-button type="danger" size="mini" icon="el-icon-delete" @click="$refs.crud.rowDel(row,index)">删除</el-button>
-      </template>
-
-      <!-- <template slot="menuLeft">
-        <el-button type="danger"
-                   size="small"
-                   icon="el-icon-delete"
-                   plain
-                   v-if="permission.projectInfo_delete"
-                   @click="handleDelete">删 除
-        </el-button>
-      </template> -->
 
       <!-- 项目立项 ---- start-------->
       <template slot="menuLeft">
         <el-button type="primary" size="small" @click="handleInitItem">立项信息</el-button>
-        <el-dialog title="项目立项" @close="closeInitItemDialog" class="avue-dialog avue-dialog--top" top="0"
+        <el-dialog title="项目立项" width="80%" @close="closeInitItemDialog" class="avue-dialog avue-dialog--top" top="0"
           :visible.sync="dialogFormInitItem" append-to-body="true">
           <el-form size="small" ref="formInitItem" :model="formInitItem" label-position="top" :rules="rulesInitItem">
             <el-row :gutter="30">
-              <el-col :span="8">
+              <el-col :span="12">
                 <el-form-item label="项目名称" prop="projectName">
                   <el-input v-model="formInitItem.projectName" :disabled="disabledInitItem" placeholder=""></el-input>
                 </el-form-item>
               </el-col>
-              <el-col :span="8">
+              <el-col :span="12">
                 <el-form-item label="项目负责人" prop="leader">
                   <el-input v-model="formInitItem.leader" :disabled="disabledInitItem" placeholder=""></el-input>
                 </el-form-item>
               </el-col>
-              <el-col :span="8">
+              <el-col :span="12">
                 <el-form-item label="承办单位" prop="undertaker">
-                  <el-input v-model="formInitItem.undertaker" :clearable="clearable" placeholder="请输入承办单位"></el-input>
+                  <el-input v-model="formInitItem.undertaker" :clearable="clearableInitItem" placeholder="请输入承办单位"></el-input>
                 </el-form-item>
               </el-col>
-              <el-col :span="8">
+              <el-col :span="12">
                 <el-form-item label="立项日期" prop="initiationDate">
-                  <el-date-picker v-model="formInitItem.initiationDate" type="date" format="yyyy-MM-dd"
-                    value-format="yyyy-MM-dd" placeholder="选择日期">
+                  <el-date-picker v-model="formInitItem.initiationDate"
+                                  type="date"
+                                  format="yyyy-MM-dd"
+                                  value-format="yyyy-MM-dd"
+                                  placeholder="选择日期">
                   </el-date-picker>
                 </el-form-item>
               </el-col>
               <el-col :span="24">
                 <avue-form :option="fileOptionInitItemOption" v-model="fileFormInitItem"
                   :upload-after="uploadAfterInitItem" :upload-delete="uploadDeleteInitItem"
-                  :upload-exceed="uploadExceedInitItem">
+                           :upload-error="uploadErrorInitItem"
+                           :upload-exceed="uploadExceedInitItem">
                 </avue-form>
               </el-col>
               <el-col :span="24">
@@ -120,176 +123,143 @@
       </template>
       <!-- 项目立项 ---- end------------>
       <!-- ====================================================================================================================================================== -->
+      <!-- 项目启动 ---- start-------->
       <template slot="menuLeft">
-        <el-button type="primary" size="small" icon="el-icon-plus" @click="handleMilepost">里程碑计划
-        </el-button>
-        <el-dialog title="新增里程碑计划" :visible.sync="dialogMilepost" append-to-body="true" width="60%">
-          <avue-form :option="MilepostOption" :model="formMilepost">
-
-            <template slot-scope="{disabled,size}" slot="list">
-              <div>
-                <el-tag>{{}}</el-tag>
-                <avue-curd :option="ListOption" v-model="formMilepost.list" placeholder="这里是自定的表单"></avue-curd>
-              </div>
-            </template>
-
-          </avue-form>
-
-
-          <!-- <avue-crud ref="crud" :option="option6" :data="data" @row-update="addUpdate" @row-save="rowSave"  >
-          <avue-form :option="MilepostOption" :model="formMilepost">
-          </avue-form>
-          </avue-crud> -->
-          <!-- <el-form size="small" :model="formInitItem" label-position="top">
+        <el-button type="primary" size="small" @click="handleLaunchItem">启动信息</el-button>
+        <el-dialog title="项目启动" width="80%" @close="closeLaunchItemDialog" class="avue-dialog avue-dialog--top" top="0"
+                   :visible.sync="dialogFormLaunchItem" append-to-body="true">
+          <el-form size="small" ref="formLaunchItem" :model="formLaunchItem" label-position="top" :rules="rulesLaunchItem">
             <el-row :gutter="30">
-              <el-col :span="8">
+              <el-col :span="12">
                 <el-form-item label="项目名称" prop="projectName">
-                  <el-input v-model="formInitItem.projectName" :disabled="disabledInitItem" :clearable="clearable"
-                    placeholder="项目名称"></el-input>
+                  <el-input v-model="formLaunchItem.projectName" :disabled="disabledLaunchItem" placeholder=""></el-input>
+                </el-form-item>
+              </el-col>
+              <el-col :span="12">
+                <el-form-item label="项目负责人" prop="leader">
+                  <el-input v-model="formLaunchItem.leader" :disabled="disabledLaunchItem" placeholder=""></el-input>
                 </el-form-item>
               </el-col>
               <el-col :span="8">
-                <el-form-item label="项目负责人" prop="projectLeader">
-                  <el-input v-model="formInitItem.projectLeader" :disabled="disabledInitItem" :clearable="clearable"
-                    placeholder="项目负责人"></el-input>
+                <el-form-item label="计划开始日期" prop="planStart">
+                  <el-date-picker v-model="formLaunchItem.planStart"
+                                  type="date"
+                                  format="yyyy-MM-dd"
+                                  value-format="yyyy-MM-dd"
+                                  :disabled="disabledLaunchItem"
+                                  placeholder="">
+                  </el-date-picker>
                 </el-form-item>
               </el-col>
-              <el-col :span="20">
+              <el-col :span="8">
+                <el-form-item label="计划结束日期" prop="planEnd">
+                  <el-date-picker v-model="formLaunchItem.planEnd"
+                                  type="date"
+                                  format="yyyy-MM-dd"
+                                  value-format="yyyy-MM-dd"
+                                  :disabled="disabledLaunchItem"
+                                  placeholder="">
+                  </el-date-picker>
+                </el-form-item>
+              </el-col>
+              <el-col :span="8">
+                <el-form-item label="启动日期" prop="startupTime">
+                  <el-date-picker v-model="formLaunchItem.startupTime"
+                                  type="date"
+                                  format="yyyy-MM-dd"
+                                  value-format="yyyy-MM-dd"
+                                  placeholder="选择日期">
+                  </el-date-picker>
+                </el-form-item>
+              </el-col>
+              <el-col :span="24">
                 <el-form-item label="项目内容" prop="projectIntroduce">
-                  <el-input v-model="formInitItem.undertaker" :clearable="clearable" placeholder="请输入"></el-input>
+                  <el-input type="textarea" v-model="formLaunchItem.projectIntroduce" :disabled="disabledLaunchItem" :autosize="{ minRows: 3, maxRows: 4}"
+                            placeholder="">
+                  </el-input>
                 </el-form-item>
               </el-col>
-              <el-col :span="8">
-                <el-form-item label="开始日期" prop="initDate">
-                  <el-date-picker v-model="formInitItem.initDate" type="date" placeholder="选择日期">
-                  </el-date-picker>
+              <el-col :span="24">
+                <el-form-item label="启动信息" prop="message">
+                  <el-input type="textarea" v-model="formLaunchItem.message" :autosize="{ minRows: 3, maxRows: 4}"
+                            placeholder="请输入启动信息">
+                  </el-input>
                 </el-form-item>
               </el-col>
-              <el-col :span="8">
-                <el-form-item label="结束日期" prop="initDate">
-                  <el-date-picker v-model="formInitItem.initDate" type="date" placeholder="选择日期">
-                  </el-date-picker>
-                </el-form-item>
-              </el-col> -->
-          <!-- <el-col :span="24">
+              <el-col :span="24">
                 <el-form-item label="里程碑计划">
-
-
-                  <el-table :data="tableData" border style=" width:95%">
-                    <el-table-column prop="index" label="序号" width="60">
-                    </el-table-column>
-                    <el-table-column prop="taskName" label="名称" width="180">
-                    </el-table-column>
-                    <el-table-column prop="taskContent" label="描述" width="180">
-                    </el-table-column>
-                    <el-table-column prop="tasktate" type="select" label="状态">
-
-                      <el-select v-model="value">
-                        <el-option v-for="item in options" :key="item.value" :label="item.label" :value="item.value">
-                        </el-option>
-                      </el-select>
-
-                    </el-table-column>
-                    <el-table-column prop="planBeginTime" label="计划开始日期">
-                    </el-table-column>
-                    <el-table-column prop="planEndTime" label="计划结束日期">
-                    </el-table-column>
+                  <el-table
+                    border size="small"
+                    :data="milepostList"
+                    style="width: 100%">
+                    <el-table-column type="index" align="center" label="序号" width="80" :index="indexMethod"></el-table-column>
+                    <el-table-column prop="milepostName" align="center" label="名称" width=""></el-table-column>
+                    <el-table-column prop="milepostDesc" align="center" label="描述" width=""></el-table-column>
+                    <el-table-column prop="milepostState" align="center" label="状态" :formatter="formatterMilepostState" width="140"></el-table-column>
+                    <el-table-column prop="planStart" align="center" label="计划开始日期" width="140"></el-table-column>
+                    <el-table-column prop="planEnd"  align="center" label="计划结束日期" width="140"></el-table-column>
                   </el-table>
-
                 </el-form-item>
-              </el-col> -->
-          <!-- </el-row> -->
-          <!-- </el-form> -->
-
-
-        </el-dialog>
-      </template>
-      <!-- ===================================================================================================================================================== -->
-      <template slot="menuLeft">
-        <el-button type="primary" size="small" icon="el-icon-plus" @click="handleStartover">启动
-        </el-button>
-        <el-dialog title="新增启动 " :visible.sync="dialogFormStartover" append-to-body="true" width="60%">
-          <div class="dialog-div">
-            <avue-form :option="StartoverOption" :model="formStartover"></avue-form>
+              </el-col>
+              <el-col :span="24">
+                <avue-form :option="fileOptionLaunchItemOption" v-model="fileFormLaunchItem"
+                           :upload-after="uploadAfterLaunchItem" :upload-delete="uploadDeleteLaunchItem"
+                           :upload-error="uploadErrorLaunchItem"
+                           :upload-exceed="uploadExceedLaunchItem">
+                </avue-form>
+              </el-col>
+              <el-col :span="24">
+                <el-form-item label="附件信息">
+                  <template v-for="item in enclosureFileList">
+                    <p @click="downloadFile(item.link)">{{ item.originalName }}</p>
+                  </template>
+                </el-form-item>
+              </el-col>
+            </el-row>
+          </el-form>
+          <div class="avue-dialog__footer">
+            <el-button size="small" @click="dialogFormLaunchItem=false">取 消</el-button>
+            <el-button size="small" @click="handleSubmitLaunchItem('formLaunchItem')" type="primary">确 定</el-button>
           </div>
         </el-dialog>
+
       </template>
+      <!-- 项目启动 ---- end------------>
+      <!-- ===================================================================================================================================================== -->
+      <!--  里程碑计划- ------>
+      <template slot="menuLeft">
+        <el-button type="primary" size="small" @click="goPathMilepost">里程碑计划</el-button>
+      </template>
+      <!--  需求计划- ------>
+      <template slot="menuLeft">
+        <el-button type="primary" size="small" @click="goPathNeedPlan">需求计划</el-button>
+      </template>
+      <!--  项目人员管理 ------>
+      <template slot="menuLeft">
+        <el-button type="primary" size="small" @click="goPathItemPerson">项目人员管理</el-button>
+      </template>
+      <!--  项目计划管理 ------>
+      <template slot="menuLeft">
+        <el-button type="primary" size="small" @click="goPathItemPlan">项目计划管理</el-button>
+      </template>
+
     </avue-crud>
   </basic-container>
 </template>
 
 <script>
-import { getList, getDetail, add, update, remove, getInitInfoSelectById, saveProjectApproval } from "@/api/projectInfo/projectInfo";
+import { getList, getDetail, updatePlus,add, update, remove, getInitInfoSelectById, saveProjectApproval,startUp,getLaunchInfoSelectById, getMilepostList} from "@/api/projectInfo/projectInfo";
 import option from "@/const/projectInfo/projectInfo";
 import { mapGetters } from "vuex";
-
+const milepostStateOption = [
+  {label:"未开始",value:0},
+  {label:"进行中",value:1},
+  {label:"进度延迟",value:2},
+  {label:"延迟完成",value:3},
+  {label:"完成",value:4}];
 export default {
   data() {
     return {
-
-      ListOption: {
-        column: [
-          {
-            labelWidth: 100,
-            formslot: true,
-            label: "里程碑名称",
-            prop: "milepostName",
-            type: "input",
-            search: true,
-          },
-
-          {
-            labelWidth: 100,
-            formslot: true,
-            label: "里程碑描述",
-            prop: "milepostDesc",
-            type: "input",
-
-          },
-          {
-            labelWidth: 100,
-            formslot: true,
-            label: "里程碑状态",
-            prop: "milepostState",
-            type: "select",
-            slot: true,
-            dicData: [
-              {
-                label: "启动",
-                value: 0
-              }, {
-                label: "未启动",
-                value: 1
-              }, {
-                label: "延期",
-                value: 2
-              }, {
-                label: "终止",
-                value: 3
-              },
-            ]
-          },
-          {
-            labelWidth: 100,
-            formslot: true,
-            label: "计划开始日期",
-            prop: "planStart",
-            type: "datetime",
-            format: 'yyyy-MM-dd',
-            valueFormat: "yyyy-MM-dd",
-          },
-          {
-            labelWidth: 100,
-            formslot: true,
-            label: "计划结束日期",
-            prop: "planEnd",
-            type: "datetime",
-            format: 'yyyy-MM-dd',
-            valueFormat: "yyyy-MM-dd",
-          },
-        ]
-      },
-
       form: {},
       query: {},
       loading: true,
@@ -301,342 +271,10 @@ export default {
       selectionList: [],
       option: option,
       data: [],
-
-      // option1: {
-      //   labelPosition: 'top',
-      //   column: [
-      //     {
-      //       label: "ID",
-      //       prop: "id",
-      //       type: "input",
-      //       hide: true,
-      //       addDisplay: false,
-      //       editDisplay: false,
-      //       viewDisplay: false,
-      //     },
-      //     {
-      //       label: "项目编号",
-      //       prop: "projectNo",
-      //       type: "input",
-      //       addDisplay: false,
-      //       editDisplay: false,
-      //       viewDisplay: false,
-      //     },
-      //     {
-      //       labelPosition: "top",
-      //       label: "项目名称",
-      //       prop: "projectName",
-      //       type: "input",
-      //       search: true,
-      //     },
-      //     {
-      //       labelPosition: "top",
-      //       label: "项目简称",
-      //       prop: "projectShortName",
-      //       type: "input",
-      //     },
-      //     {
-      //       labelPosition: "top",
-      //       label: "项目状态",
-      //       prop: "projectState",
-      //       type: "select",
-
-      //       solt: true,
-      //       dicData: [{
-      //         label: '未开始',
-      //         value: 0
-      //       }, {
-      //         label: '进行中',
-      //         value: 1
-      //       }, {
-      //         label: '进度延迟',
-      //         value: 2
-      //       }, {
-      //         label: '延迟完成',
-      //         value: 3
-      //       }, {
-      //         label: '完成',
-      //         value: 4
-      //       }]
-      //     },
-
-
-      //     {
-      //       labelPosition: "top",
-      //       label: "项目经理",
-      //       prop: "projectManager",
-      //       type: "input",
-      //     },
-      //     {
-      //       labelPosition: "top",
-      //       label: "客户名称",
-      //       prop: "customer",
-      //       type: "input",
-
-      //     },
-      //     {
-      //       labelPosition: "top",
-      //       label: "计划开始日期",
-      //       prop: "planStart",
-      //       type: "date",
-      //       format: 'yyyy-MM-dd HH:mm:ss',
-      //       valueFormat: 'yyyy-MM-dd HH:mm:ss',
-      //     },
-      //     {
-      //       labelPosition: "top",
-      //       label: "计划结束日期",
-      //       prop: "planEnd",
-      //       type: "date",
-      //       format: 'yyyy-MM-dd HH:mm:ss',
-      //       valueFormat: 'yyyy-MM-dd HH:mm:ss',
-      //     },
-      //     {
-      //       labelPosition: "top",
-      //       label: "备注",
-      //       prop: "remark",
-      //       type: "input",
-      //       hide: true,
-      //       span: 16,
-      //     },
-      //     {
-      //       labelPosition: "top",
-      //       label: "项目介绍",
-      //       prop: "projectIntroduce",
-      //       type: "textarea",
-      //       overHidden: true,
-      //       span: 24,
-      //     },
-
-      //     // {
-      //     //   label: '开发语言',
-      //     //   prop: 'developLanguage',
-      //     //   type: 'select',
-      //     //   multiple:true,
-      //     //   allowCreate:true,
-      //     //   filterable:true,
-      //     //   props:{
-      //     //         value:"label"
-      //     //       }
-      //     // },
-
-      //     {
-      //       labelPosition: "top",
-      //       label: '开发语言',
-      //       prop: 'developLanguage',
-      //       type: 'checkbox',
-      //       span: 16,
-      //       dicData: [{
-      //         label: 'C/C++',
-      //         // value:'0'
-      //       }, {
-      //         label: 'Java',
-      //         // value:1
-      //       }, {
-      //         label: 'PHP',
-      //         // value:2
-      //       }, {
-      //         label: 'Python',
-      //         // value:3
-      //       }, {
-      //         label: 'Go',
-      //         // value:4
-      //       }, {
-      //         label: 'Node.js',
-      //         // value:5
-      //       }],
-      //       props: {
-      //         value: "label"
-      //       }
-      //     },
-      //     // {
-      //     //   label:"其他",
-      //     //   prop:'developLanguage',
-      //     //   type:"input",
-      //     //   span:8,
-      //     //   hide:true,
-      //     // },
-      //     {
-      //       label: "上传附件",
-      //       prop: "report",
-      //       type: 'upload',
-      //       hide: true,
-      //       span: 24,
-      //       loadText: '附件上传中，请稍等',
-      //       // listType: 'picture-card',
-      //       tip: '支持格式:.rar .zip .doc .docx .pdf, 单个文件不能超过20MB',
-      //       propsHttp: {
-      //         res: 'data',
-      //         // home: url,
-      //         url: 'link',
-      //         name: "originalName"
-      //       },
-      //       action: "/api/blade-resource/oss/endpoint/put-file-attach",
-      //     },
-      //     {
-      //       label: "租户ID",
-      //       prop: "tenantId",
-      //       type: "input",
-      //       hide: true,
-      //       addDisplay: false,
-      //       editDisplay: false,
-      //       viewDisplay: false,
-      //     },
-      //     {
-      //       label: "创建人",
-      //       prop: "createUser",
-      //       type: "input",
-      //       hide: true,
-      //       addDisplay: false,
-      //       editDisplay: false,
-      //       viewDisplay: false,
-      //     },
-      //     {
-      //       label: "创建部门",
-      //       prop: "createDept",
-      //       type: "input",
-      //       hide: true,
-      //       addDisplay: false,
-      //       editDisplay: false,
-      //       viewDisplay: false,
-      //     },
-      //     {
-      //       label: "创建时间",
-      //       prop: "createTime",
-      //       type: "input",
-      //       hide: true,
-      //       addDisplay: false,
-      //       editDisplay: false,
-      //       viewDisplay: false,
-      //     },
-      //     {
-      //       label: "修改人",
-      //       prop: "updateUser",
-      //       type: "input",
-      //       hide: true,
-      //       addDisplay: false,
-      //       editDisplay: false,
-      //       viewDisplay: false,
-      //     },
-      //     {
-      //       label: "修改时间",
-      //       prop: "updateTime",
-      //       type: "input",
-      //       hide: true,
-      //       addDisplay: false,
-      //       editDisplay: false,
-      //       viewDisplay: false,
-      //     },
-      //     {
-      //       label: "状态",
-      //       prop: "status",
-      //       type: "input",
-      //       hide: true,
-      //       addDisplay: false,
-      //       editDisplay: false,
-      //       viewDisplay: false,
-      //     },
-      //     {
-      //       label: "是否已删除",
-      //       prop: "isDeleted",
-      //       type: "input",
-      //       hide: true,
-      //       addDisplay: false,
-      //       editDisplay: false,
-      //       viewDisplay: false,
-      //     },
-      //   ]
-      // },
-
-      dialogFormStartover: false,
-      formStartover: {},
-      StartoverOption: {
-        column: [
-          {
-            label: "项目名称",
-            prop: "projectName",
-            type: "input",
-            span: 7,
-            disabled: true,
-          }, {
-            label: "项目负责人",
-            prop: "projectperson",
-            type: "input",
-            span: 7,
-            disabled: true,
-          }, {
-            label: "项目内容",
-            prop: "projectcontent",
-            type: "input",
-            span: 21,
-            disabled: true,
-          }, {
-            label: "开始日期",
-            prop: "StartTime",
-            type: "date",
-            span: 7,
-            valueFormat: "yyyy-MM-dd",
-
-          }, {
-            label: "结束日期",
-            prop: "Endtime",
-            type: "date",
-            valueFormat: "yyyy-MM-dd",
-            span: 7,
-          }, {
-            label: "启动时间",
-            prop: "actualBeginTime",
-            type: "date",
-            valueFormat: "yyyy-MM-dd",
-            span: 21,
-          },
-        ]
-      },
-
-
-
-      dialogMilepost: false,//里程碑弹窗
-      formMilepost: { list: "" },
-      MilepostOption: {
-        column: [
-          {
-            label: "项目名称",
-            prop: "projectName",
-            type: "input",
-            span: 8,
-            disabled: true,
-          }, {
-            label: "项目负责人",
-            prop: "projectperson",
-            type: "input",
-            span: 8,
-            disabled: true,
-          }, {
-            label: "项目内容",
-            prop: "projectcontent",
-            type: "input",
-            span: 20,
-            disabled: true,
-          }, {
-            label: "开始日期",
-            prop: "StartTime",
-            type: "date",
-            span: 8,
-            valueFormat: "yyyy-MM-dd",
-
-          }, {
-            label: "结束日期",
-            prop: "Endtime",
-            type: "date",
-            valueFormat: "yyyy-MM-dd",
-            span: 8,
-
-          },
-        ]
-      },
-
+      milepostStateOption: milepostStateOption,//
       //项目立项部分代码---start---
       dialogFormInitItem: false,//项目立项弹框
-      clearable: true,
+      clearableInitItem: true,
       disabledInitItem: true,//项目立项中的禁用
       formInitItem: {
         id: '',
@@ -666,13 +304,16 @@ export default {
             // drag: true,
             disabled: false,
             loadText: '上传中，请稍等',
-            tip: '支持格式:.rar .zip .doc .docx .pdf, 单个文件不能超过20MB',
             span: 23,
             propsHttp: {
               res: 'data',
               url: 'link',
               name: 'originalName',
             },
+            limit: 1,
+            fileSize: 20000,
+            accept:'.rar,.zip,.doc,.docx,.pdf',
+            tip: '支持格式:.rar .zip .doc .docx .pdf, 单个文件不能超过20MB',
             action: "/api/blade-resource/oss/endpoint/put-file-attach",
           },
         ]
@@ -685,10 +326,92 @@ export default {
       },
       //项目立项部分代码---end---
 
+      //项目启动部分代码---start---
+      dialogFormLaunchItem: false,//项目启动弹框
+      clearableLaunchItem: true,
+      disabledLaunchItem: true,//项目启动中的禁用
+      formLaunchItem: {
+        id: '',
+        projectId: 'null',
+        projectName: null,
+        startupTime: '',
+        message: '',
+      },//项目启动的表单
+      launchItemProjectId: '',//项目启动的项目id值
+      fileListInstructions: null,//需求规格说明书 文件
+      fileListSummary: null,//开工会议纪要 文件
+      fileOptionLaunchItemOption: {
+        labelPosition: 'top',
+        submitBtn: false,
+        emptyBtn: false,
+        labelWidth: 120,
+        disabled: false,
+        column: [
+          {
+            label: '需求规格说明书',
+            prop: 'fileListInstructions',
+            type: 'upload',
+            // drag: true,
+            disabled: false,
+            loadText: '上传中，请稍等',
+            span: 24,
+            propsHttp: {
+              res: 'data',
+              url: 'link',
+              name: 'originalName',
+            },
+            limit: 1,
+            fileSize: 20000,
+            accept:'.rar,.zip,.doc,.docx,.pdf',
+            tip: '支持格式:.rar .zip .doc .docx .pdf, 单个文件不能超过20MB',
+            action: "/api/blade-resource/oss/endpoint/put-file-attach",
+          },
+          {
+            label: '开工会议纪要',
+            prop: 'fileListSummary',
+            type: 'upload',
+            // drag: true,
+            disabled: false,
+            loadText: '上传中，请稍等',
+            span: 24,
+            propsHttp: {
+              res: 'data',
+              url: 'link',
+              name: 'originalName',
+            },
+            limit: 1,
+            fileSize: 20000,
+            accept:'.rar,.zip,.doc,.docx,.pdf',
+            tip: '支持格式:.rar .zip .doc .docx .pdf, 单个文件不能超过20MB',
+            action: "/api/blade-resource/oss/endpoint/put-file-attach",
+          },
+        ]
+      },
+      fileFormLaunchItem: {},
+      rulesLaunchItem: {
+        startupTime: [
+          { required: true, message: '请选择启动日期', trigger: 'change' },
+        ],
+      },
+      milepostList: [
+        {
+          id:1,
+          milepostName:'111',
+          milepostDesc:'111',
+          milepostState: 1,
+          planStart:'2022-02-09',
+          planEnd:'2022-02-10',
+        }
+      ],//启动里面的里程碑列表数据
+      enclosureFileList: [],//启动里的附件信息列表
+      //项目启动部分代码---end---
+
+      fileListProject: null,
+      selectedProjectId:'',//选中的项目id
     };
   },
   computed: {
-    ...mapGetters(["permission"]),
+    ...mapGetters(["permission",'projectId']),
     permissionList() {
       return {
         addBtn: this.vaildData(this.permission.projectInfo_add, false),
@@ -705,28 +428,14 @@ export default {
       return ids.join(",");
     }
   },
+  mounted() {
+
+  },
   methods: {
-      // 项目新增 弹出框 报告 上传后
-      uploadAfterAdditem(res, done, loading, column) {
-      // console.log('上传后res==>',res);
-      this.reportAdditem = res;
-      done();
+    indexMethod(index) {
+      return index + 1;
     },
-    // 项目立项 弹出框 报告 删除后
-    uploadDeleteAdditem(file, column) {
-      // console.log(file,column);
-      //清空上传
-      this.reportAdditem = null;
-      this.form.report = [];
-    },
-    //项目立项 弹出框 报告 超出上传限制回调
-    uploadExceedAdditem(limit, files, fileList, column) {
-      // console.log(limit, files, fileList, column);
-      this.$message.error('超出上传限制文件数量');
-    },
-
-
-    //项目状态调用的接口
+    //列表中直接修改项目状态调用的接口
     changeProjectState(row) {
       let obj = {
         id: row.id,
@@ -738,12 +447,35 @@ export default {
           type: "success",
           message: "操作成功!"
         });
-        done();
       }, error => {
-        loading();
         console.log(error);
       });
     },
+    //  上传附件 上传后
+    uploadAfterProject(res, done, loading, column) {
+      // console.log('上传后res==>',res);
+      this.fileListProject = res;
+      done();
+    },
+    //上传失败
+    uploadErrorProject(error, column) {
+      this.$message.error(error);
+      // console.log(error, column);
+    },
+    // 上传附件 删除后
+    uploadDeleteProject(file, column) {
+      // console.log(file,column);
+      //清空上传
+      this.fileListProject = null;
+      this.form.fileList = [];
+    },
+    //上传附件 超出上传限制回调
+    uploadExceedProject(limit, files, fileList, column) {
+      // console.log(limit, files, fileList, column);
+      this.$message.error('超出上传限制文件数量');
+    },
+
+
 
     // 立项部分 ------start ---------------------
     //点击立项按钮
@@ -771,11 +503,12 @@ export default {
         let resData = res.data.data;
         //处理 报告
         let file = resData.bladeFile;
+        let fileBoolean =  (Object.keys(file).length == 0) ? false:true;
         this.formInitItem = resData;
 
         this.formInitItem.projectName = projectName;
         this.formInitItem.leader = projectManager;
-        if (file) {
+        if (file && fileBoolean) {
           this.fileFormInitItem.fileList = [{ label: file.originalName, value: file.link }];
           this.fileListInitItem = file;
         }
@@ -791,6 +524,11 @@ export default {
       // console.log('上传后res==>',res);
       this.fileListInitItem = res;
       done();
+    },
+    //上传失败
+    uploadErrorInitItem(error, column) {
+      this.$message.error(error);
+      // console.log(error, column);
     },
     // 项目立项 弹出框 报告 删除后
     uploadDeleteInitItem(file, column) {
@@ -847,7 +585,7 @@ export default {
     },
     //立项弹窗关闭
     closeInitItemDialog() {
-      this.clearSelectionList();
+      // this.clearSelectionList();
     },
     //清空表格多选
     clearSelectionList() {
@@ -860,22 +598,182 @@ export default {
       this.dialogFormInitItem = false;
     },
     // 立项部分 --------- end ---------------------
+// ----------------------------------------------------------------------
+    // 启动部分 ------start ---------------------
+    //点击启动按钮
+    handleLaunchItem() {
+      let that = this;
+      // console.log('this.selectionList==>',this.selectionList);
+      if (this.selectionList.length === 0) {
+        this.$message.warning("请选择一条数据");
+        return;
+      }
+      if (this.selectionList.length > 1) {
+        this.$message.warning("只能选择一条数据");
+        return false;
+      }
+      this.formLaunchItem = {};
+      this.fileFormLaunchItem.fileListInstructions = [];
+      this.fileFormLaunchItem.fileListSummary = [];
+      this.fileListInstructions = null;
+      this.fileListSummary = null;
+      this.enclosureFileList = [];
+      //根据项目id获取当前所选择的项目的启动信息
+      this.launchItemProjectId = this.selectionList[0].id;
+      let projectName = this.selectionList[0].projectName;
+      let projectManager = this.selectionList[0]['$projectManager'];
+      let planStart = this.selectionList[0].planStart;
+      let planEnd = this.selectionList[0].planEnd;
+      let projectIntroduce = this.selectionList[0].projectIntroduce;
+      // console.log('launchItemProjectId==>',this.launchItemProjectId);
+      getLaunchInfoSelectById(this.launchItemProjectId).then((res) => {
+        this.dialogFormLaunchItem = true;
+        let resData = res.data.data;
+        this.formLaunchItem = resData;
+        this.formLaunchItem.projectName = projectName;
+        this.formLaunchItem.leader = projectManager;
+        this.formLaunchItem.planStart = planStart;
+        this.formLaunchItem.planEnd = planEnd;
+        this.formLaunchItem.projectIntroduce = projectIntroduce;
+        //处理 上传后的文件
+        let fileArrayList = resData.fileArrayList;
+        fileArrayList && fileArrayList.map((item,index)=>{
+          if(item.fileType == '2') {
+            this.fileFormLaunchItem.fileListInstructions = [{ label: item.originalName, value: item.link }];
+            this.fileListInstructions = item;
+          }else if(item.fileType == '3') {
+            this.fileFormLaunchItem.fileListSummary = [{ label: item.originalName, value: item.link }];
+            this.fileListSummary = item;
+          }else {
+            this.enclosureFileList.push(item);
+          }
+        });
+        console.log('剩余的附件信息列表this.enclosureFileList==》',this.enclosureFileList);
+      }, error => {
+        window.console.log(error);
+      });
+      //获取启动里面的里程碑的列表数据
+      let obj = {
+        projectId: this.launchItemProjectId
+      }
+      //获取里程碑计划列表
+      getMilepostList('1','20',obj).then((res) => {
+        const data = res.data.data;
+        this.milepostList = data.records;
+      }, error => {
+        window.console.log(error);
+      });
 
-    handleStartover() {
-      this.dialogFormStartover = true
     },
-    //点击里程碑按钮
-    handleMilepost() {
-      this.dialogMilepost = true
+    // 项目启动 弹出框 报告 上传后
+    uploadAfterLaunchItem(res, done, loading, column) {
+      // console.log('上传后res==>',res,column);
+      if(column.prop == 'fileListInstructions') {
+        this.fileListInstructions = res;
+        this.fileListInstructions.fileType = '2';
+      }else if(column.prop == 'fileListSummary'){
+        this.fileListSummary = res;
+        this.fileListSummary.fileType = '3';
+      }else{}
+      done();
+    },
+    //上传失败
+    uploadErrorLaunchItem(error, column) {
+      this.$message.error(error);
+      // console.log(error, column);
+    },
+    // 项目启动 弹出框 报告 删除后
+    uploadDeleteLaunchItem(file, column) {
+      // console.log(file,column);
+      //清空上传
+      if(column.prop == 'fileListInstructions') {
+        this.fileListInstructions = null;
+        this.fileFormLaunchItem.fileListInstructions = [];
+      }else if(column.prop == 'fileListSummary'){
+        this.fileListSummary = null;
+        this.fileFormLaunchItem.fileListSummary = [];
+      }else{}
+
+    },
+    //项目启动 弹出框 报告 超出上传限制回调
+    uploadExceedLaunchItem(limit, files, fileList, column) {
+      // console.log(limit, files, fileList, column);
+      this.$message.error('超出上传限制文件数量');
     },
 
+    //启动弹出框点击确定按钮
+    handleSubmitLaunchItem(formName) {
+      let that = this;
+      let fileListInstructionsCopy = {};
+      fileListInstructionsCopy = this.fileListInstructions && JSON.parse(JSON.stringify(this.fileListInstructions));
+      let fileListSummaryCopy = {};
+      fileListSummaryCopy = this.fileListSummary && JSON.parse(JSON.stringify(this.fileListSummary));
+      let fileArrayList = [];
+      fileArrayList.push(fileListInstructionsCopy);
+      fileArrayList.push(fileListSummaryCopy);
+      // console.log('fileArrayList==>',fileArrayList);
+      this.$refs[formName].validate((valid) => {
+        if (valid) {
+          let formObj = {
+            id: this.formLaunchItem.id,
+            projectId: this.launchItemProjectId,
+            message: this.formLaunchItem.message,
+            startupTime: this.formLaunchItem.startupTime,
+            fileArrayList: fileArrayList,
+          }
+          // console.log('保存时的参数=》',formObj);
+          startUp(formObj).then(() => {
+            this.$message({
+              type: "success",
+              message: "操作成功!"
+            });
+            this.dialogFormLaunchItem = false;
+            // this.$refs.crud.clearSelection();//清空用户选择
+          }, error => {
+            window.console.log(error);
+          });
+        } else {
+          // console.log('error submit!!');
+          return false;
+        }
+      });
+    },
+    //启动弹窗关闭
+    closeLaunchItemDialog() {
+      // this.clearSelectionList();
+    },
+    //启动弹出框 清空回调
+    handleResetLaunchItem() {
+      this.dialogFormLaunchItem = false;
+    },
+    //状态
+    formatterMilepostState(row) {
+      return milepostStateOption.find(o=>row.milepostState==o.value).label;
+    },
+    //启动，附件信息，点击可下载
+    downloadFile(link) {  //link是文件的下载链接
+      let a_link = document.createElement('a')
+      // 这里是将url转成blob地址，
+      fetch(link).then(res => res.blob()).then(blob => { // 将链接地址字符内容转变成blob地址
+        a_link.href = URL.createObjectURL(blob)
+        console.log(a_link.href)
+        a_link.download = '' //下载的文件的名字
+        document.body.appendChild(a_link)
+        a_link.click()
+      })
+    },
+    // 启动部分 --------- end ---------------------
+  // ------------------------------------------------------------------------------------------
 
     rowSave(row, done, loading) {
-      console.log(row.developLanguage);
-      row.developLanguage = row.developLanguage.join(',')
-      
+      row.developLanguage = row.developLanguage && row.developLanguage.join(',');
+      let fileListCopy = {};
+      fileListCopy = this.fileListProject && JSON.parse(JSON.stringify(this.fileListProject));
+      // console.log('fileListCopy==>',fileListCopy);
+      row.bladeFile = fileListCopy;
+      // delete row.fileList;
+      // console.log('新增提交时候的row=>',row);
       add(row).then(() => {
-        this.form.report = [];
         this.onLoad(this.page);
         this.$message({
           type: "success",
@@ -888,10 +786,13 @@ export default {
       });
     },
     rowUpdate(row, index, done, loading) {
-      console.log(row.developLanguage);
-      debugger
-      row.developLanguage = row.developLanguage.join(',')
-      debugger
+      row.developLanguage = row.developLanguage && row.developLanguage.join(',');
+      let fileListCopy = {};
+      fileListCopy = this.fileListProject && JSON.parse(JSON.stringify(this.fileListProject));
+      // console.log('fileListCopy==>',fileListCopy);
+      row.bladeFile = fileListCopy;
+      // delete row.fileList;
+      // console.log('修改提交时候的row=>',row);
       update(row).then(() => {
         this.onLoad(this.page);
         this.$message({
@@ -945,10 +846,19 @@ export default {
     },
     beforeOpen(done, type) {
       if (["edit", "view"].includes(type)) {
-        getDetail(this.form.id).then(res => {
+        updatePlus(this.form.id).then(res => {
+          let resData = res.data.data;
           this.form = res.data.data;
-          this.form.developLanguage = this.form.developLanguage && this.form.developLanguage.split(',');
-          console.log(this.form.developLanguage);
+          //处理语言
+          this.form.developLanguage = resData.developLanguage && resData.developLanguage.split(',');
+          //处理 上传附件
+          let file = resData.bladeFile;
+          let fileBoolean =  (Object.keys(file).length == 0) ? false:true;
+          if (file && fileBoolean) {
+            this.form.fileList = [{ label: file.originalName, value: file.link }];
+            this.fileListProject = file;
+          }
+          // console.log(this.form.fileList);
         });
       }
       done();
@@ -988,11 +898,48 @@ export default {
         this.loading = false;
         this.selectionClear();
       });
-    }
+    },
+
+    //页面头部按钮点击跳转页面 公共部分
+    getSelectedProjectId(path) {
+      // console.log('this.selectionId==>',this.selectionList[0].id);
+      if (this.selectionList.length === 0) {
+        this.$message.warning("请选择一条数据");
+        return;
+      }
+      if (this.selectionList.length > 1) {
+        this.$message.warning("只能选择一条数据");
+        return false;
+      }
+      this.selectedProjectId = this.selectionList[0].id;
+      // this.$store.dispatch('SetProjectId', this.selectedProjectId);
+      this.$store.dispatch("SetProjectId",this.selectedProjectId).then(() => {
+        this.$router.push({path: path});
+      });
+      console.log('projectId==>',this.projectId);
+    },
+    //里程碑计划
+    goPathMilepost() {
+      this.getSelectedProjectId('/projectInforManage/projectMilepost');
+    },
+    //需求计划
+    goPathNeedPlan() {
+      this.getSelectedProjectId('/projectInforManage/projectDemand');
+    },
+    //项目人员管理
+    goPathItemPerson() {
+      this.getSelectedProjectId('/projectInforManage/projectPersonnelManage');
+    },
+    //项目计划管理--跳转任务维护页面
+    goPathItemPlan() {
+      this.getSelectedProjectId('/projectProgressManage/projectTaskMaintain');
+    },
   }
 };
 </script>
 
-<style>
-
+<style scoped>
+  .el-date-editor.el-input {
+    width: 100% !important;
+  }
 </style>
