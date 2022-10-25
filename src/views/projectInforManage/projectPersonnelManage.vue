@@ -58,7 +58,7 @@
         title="选择成员"
         append-to-body
         destroy-on-close
-        class="avue-dialog avue-dialog--top"
+        class="avue-dialog"
         @opened="personDialogOpened"
       >
         <personnel-addition ref="personnel" @selectData="getSelectData"/>
@@ -74,7 +74,7 @@
         title="权限管理"
         append-to-body
         destroy-on-close
-        class="avue-dialog avue-dialog--top"
+        class="avue-dialog"
         @opened="menuDialogOpened"
       >
         <jurisdiction-menu ref="menu" :user-id="userId" :role-id="roleId" @selectData="getMenuSelectData"/>
@@ -217,13 +217,13 @@ export default {
     // 菜单权限保存
     submitMenu() {
       this.loopMenu(this.menuSelectData)
-      menuSave(this.projectId, this.selectionList[0].id, this.saveArr.join(',')).then(res => {
+      menuSave(this.projectId, this.selectionList[0].userId, this.saveArr.join(',')).then(res => {
         if (res.data.success === true) {
           this.$message({
             type: 'success',
             message: '操作成功!'
           })
-          this.personnelBox = false
+          this.authorityBox = false
           this.onLoad(this.page)
         }
       })
@@ -287,7 +287,7 @@ export default {
     },
     // 删除
     rowDel(row) {
-      this.$confirm('确定要删除当前项目吗？?', {
+      this.$confirm('确定要删除当前项目人员吗？?', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
         type: 'warning'
@@ -315,8 +315,11 @@ export default {
     },
     selectionChange(list) {
       this.selectionList = list
-      this.userId = this.selectionList[0].id
-      this.roleId = this.selectionList[0].roleId
+      if (this.selectionList.length !== 0) {
+        this.userId = this.selectionList[0].userId
+        this.roleId = this.selectionList[0].roleId
+  }
+
     },
     selectionClear() {
       this.selectionList = []

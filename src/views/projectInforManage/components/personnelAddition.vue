@@ -40,7 +40,6 @@
                 :props="defaultProps"
                 class="filter-tree"
                 default-expand-all
-                draggable
                 style="padding-top: 5px"
                 @node-drag-end="handleDragEnd"
               >
@@ -117,6 +116,7 @@ export default {
     treeRightLoad() {
       getSelectedPersonnel(this.projectId).then(res => {
         this.selectData = res.data.data
+        this.$emit('selectData', this.selectData)
       })
     },
     filterNode(value, data) {
@@ -125,13 +125,19 @@ export default {
     },
     // 点击左侧树checkbox时触发
     handleNodeClick(node, isSelect) {
+      if(this.selectData.length > 30) {
+        this.$message({
+          type: 'warning',
+          message: '项目人员不能超过30人!'
+        })
+        return
+      }
       if (isSelect === true && node.allUserList === undefined) {
         if (this.selectData.indexOf(node) === -1) {
           this.selectData.push(node)
         }
       } else if (isSelect === false) {
         this.selectData.forEach((item, i) => {
-          console.log(item.id)
           if (item.userId === node.id) {
             this.selectData.splice(i, 1)
           }
@@ -151,6 +157,8 @@ export default {
       const children = parent.data.children || parent.data
       const index = children.findIndex(d => d.id === data.id)
       children.splice(index, 1)
+      this.$refs.tree.setChecked(data.userId, false)
+      this.$emit('selectData', this.selectData)
     },
     // 清空
     clear() {
@@ -168,5 +176,8 @@ export default {
     justify-content: space-between;
     font-size: 14px;
     padding-right: 8px;
+  }
+  .box {
+    height: 450px;
   }
 </style>
