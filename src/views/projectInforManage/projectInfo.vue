@@ -585,7 +585,7 @@ export default {
     },
     //立项弹窗关闭
     closeInitItemDialog() {
-      this.clearSelectionList();
+      // this.clearSelectionList();
     },
     //清空表格多选
     clearSelectionList() {
@@ -740,13 +740,7 @@ export default {
     },
     //启动弹窗关闭
     closeLaunchItemDialog() {
-      this.clearSelectionList();
-    },
-    //清空表格多选
-    clearSelectionList() {
-      this.selectionList.forEach((item) => {
-        this.$refs.crud.toggleRowSelection(item, false);//通过crud里ref的方法,将每一项设为false
-      });
+      // this.clearSelectionList();
     },
     //启动弹出框 清空回调
     handleResetLaunchItem() {
@@ -944,6 +938,8 @@ export default {
 };
 </script>
 
-<style>
-
+<style scoped>
+  .el-date-editor.el-input {
+    width: 100% !important;
+  }
 </style>
