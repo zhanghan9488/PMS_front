@@ -30,14 +30,17 @@ module.exports = {
         // target: 'http://192.168.10.118:19081',
         // target: 'http://192.168.20.15:19081',
 
-        // target: 'http://36.137.246.156:19099',
+        target: 'http://36.137.246.156:19081',
 
         target: 'http://9deam4.natappfree.cc',
         // target: 'http://192.168.20.18:19081',
 
         //测试服务器接口地址
         // target: 'http://mulc.cn:19081',
+<<<<<<< HEAD
         //  target: 'http://36.137.246.156:19081',
+=======
+>>>>>>> 002d03bd4c4e7cbd89845d787cb42b40b326c8be
         ws: true,
         pathRewrite: {
           '^/api': '/'

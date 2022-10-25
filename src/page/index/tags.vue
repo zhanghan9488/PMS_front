@@ -106,8 +106,9 @@ export default {
   methods: {
     // 获取项目选择项
     getProjectOption() {
-      getProjectOption().then(res => {
-        this.options = res.data.data
+      getProjectOption(1, 10).then(res => {
+        const data = res.data.data
+        this.options = data.records
         if (this.value === null) {
           this.value = this.options[0].id
           this.$store.dispatch('SetProjectId', this.value)

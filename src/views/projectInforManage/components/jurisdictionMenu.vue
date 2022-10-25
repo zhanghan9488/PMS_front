@@ -117,8 +117,8 @@ export default {
         if (e.choose === '0') {
           this.menuCheckedKeys.push(e.id) // 回显keys
         }
-        if (e.roleId === '0') {
-          this.menuLoopBack(e.children)
+        if (e.roleChoose === '0') {
+          this.menuCheckedKeys.push(e.id) // 回显keys
         }
         if (e.children !== undefined) {
           this.menuLoopBack(e.children)

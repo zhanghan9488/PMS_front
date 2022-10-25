@@ -99,7 +99,11 @@
       return {
         plannerData:[],
         value1: '',
+        xx:'',
+        
+        endy:[], //获取点击之后的同轴
         //   app_data:{
+        ceshi:[],
         datecoo: [],
         date: [],
         arrY: [],
@@ -453,7 +457,7 @@
         // }
         // let name = node.taskName.slice(0,4)
         let name = node.taskName.slice(0,4)
-        let width = node.planDays * 30
+        let width = node.planDays * 30 
         const target = graph.addNode({
           shape: 'html',
           id:node.id,
@@ -461,13 +465,13 @@
           y: y,
           zIndex: 1,
           width: width,       //控制按钮的长宽
-          height: 60,
+          height: 30,
           //第二种写法
           html() {
             const wrap = document.createElement('div')
             wrap.style.fontSize = '12px'
             wrap.style.width = '100%'
-            wrap.style.height = '50%'
+            wrap.style.height = '100%'
             wrap.style.display = 'flex'
             wrap.style.alignItems = 'center'
             wrap.style.justifyContent = 'center'
@@ -477,11 +481,11 @@
             wrap.innerHTML = `<div href="#" class="my-btn" data-title="${node.taskName}">${name}</div>`
             if (node.taskState == 3) {
               wrap.style.background = 'yellow'
-              // wrap.style.border = '2px solid #ffa940'
+              // wrap.style.border = '1px solid #fff'
   
             } else {
               wrap.style.background = '#f64040'
-              // wrap.style.border = '2px solid #ffa940'
+              // wrap.style.border = '1px solid #000'
   
             }
             return wrap
@@ -502,6 +506,7 @@
             top:-25px; 
             width: 150px;
             height: 20px;
+            z-index:100;
           }
         `)
         // const parent = graph.addNode({
@@ -530,6 +535,9 @@
   
       },
       //点击了
+      addd(graph,e){
+        graph.on('cell:click', (e) => { })
+      },
       addddd(graph) {
         // this.arryList = []
         let target = ''    //事件对象
@@ -540,13 +548,17 @@
         let distance = '' //距离
         let startw = ''     //点击之前的宽度
         let starth = ''    //点击之前的高度
+        let arrx = [] //x坐标集合
+        let nodexid ={
+          
+        }
         // console.log('再之前',this.arryList)
         graph.on('node:mousedown', (e) => {  //鼠标按下
           // this.wrap.style.background = 'red'
           console.log('e', this.arrDate)
           console.log('e2', e)
           this.arryList = []
-          this.nodey = []
+          this.ceshi = []
           //遍历所有节点获取所点击的那个
           this.arrDate.forEach(item => {
             if (item.id == e.cell.id) {
@@ -562,49 +574,90 @@
             if (item.position().y == starty) {
               this.arryList.push(item)
             }
+            nodexid.nodeid = item.id
+            nodexid.nodex = item.position().x
+            nodexid.nodew = item.position().x + item.size().width
+            arrx.push(nodexid)
+            nodexid = {}
           })
-          console.log('this.arryList',this.arryList)
-          
 
+          //拿到所有节点移动以前的坐标
+
+          console.log('arrx',arrx)  //同轴
+          console.log('this.plannerData',this.plannerData)  //后端
+          console.log('this.arrDate',this.arrDate) //antvx6
           //判断所点击节点是否是前置任务，将所有任务存入同一个数组
-          for(let i = 0; i < this.plannerData.length; i++){
-            if(this.plannerData[i].id == target.id && this.plannerData[i].preTaskId == 0){      
-                this.nodey.push(target)
-                this.plannerData.forEach(item =>{
-                  if(this.plannerData[i].taskNo == item.preTaskId ){
-                    this.arrDate.forEach(itemm =>{
-                      if(itemm.id == item.id){
-                        this.nodey.push(itemm)
-                      }
-                    })
-                  } 
-                })
-            }
-            if(this.plannerData[i].id == target.id && this.plannerData[i].preTaskId != 0){
-              this.nodey.push(target)
-              this.plannerData.forEach(item =>{
-                  if(this.plannerData[i].taskNo == item.preTaskId ){
-                    this.arrDate.forEach(itemm =>{
-                      if(itemm.id == item.id){
-                        this.nodey.push(itemm)
-                      }
-                    })
-                  } 
-                })
-            }
-          }
-          
-          console.log('nodey',this.nodey)
-          //排序
-          // for (var i = 0; i < this.arryList.length - 1; i++) {
-          //   for (var j = 0; j < this.arryList.length - 1 - i; j++) {
-          //     if (this.arryList[j].position().x > this.arryList[j + 1].position().x) {
-          //       var temp = this.arryList[j];
-          //       this.arryList[j] = this.arryList[j + 1];
-          //       this.arryList[j + 1] = temp;
-          //     }
+          //循环所有的后端数据
+          // for(let i = 0; i < this.plannerData.length; i++){
+          //   //判断所点击的节点是否是前置任务
+          //   if(this.plannerData[i].id == target.id && this.plannerData[i].preTaskId == 0){      
+          //       this.nodey.push(target)
+          //       //遍历后端数据，找到和所点击前置任务相同的preTaskId的后续任务
+          //       this.plannerData.forEach(item =>{
+          //         if(this.plannerData[i].taskNo == item.preTaskId ){
+          //           //找到后续任务后在target中找到该任务并存在nodey
+          //           // this.getY(item)
+          //           this.arrDate.forEach(itemm =>{
+          //             if(itemm.id == item.id){
+          //               this.nodey.push(itemm)
+          //             }
+          //           })
+          //           // this.getY()
+          //         } 
+          //         // if(item.taskNo == item.preTaskId){
+          //         //   this.arrDate.forEach(itemm =>{
+          //         //     if(itemm.id == item.id){
+          //         //       this.nodey.push(itemm)
+          //         //     }
+          //         //   })
+          //         // } 
+          //       })
+          //   }
+          //   if(this.plannerData[i].id == target.id && this.plannerData[i].preTaskId != 0){
+          //     this.nodey.push(target)
+          //     this.plannerData.forEach(item =>{
+          //         // if(this.plannerData[i].taskNo == item.preTaskId ){
+          //         //   this.arrDate.forEach(itemm =>{
+          //         //     if(itemm.id == item.id){
+          //         //       this.nodey.push(itemm)
+          //         //     }
+          //         //   })
+          //         // } 
+          //         console.log('item',item)
+          //       })
           //   }
           // }
+          
+
+          //同组任务
+          
+
+          this.getY(target)
+          this.getYtwo(target)
+          
+          
+          //同轴排序
+          for (var i = 0; i < this.arryList.length - 1; i++) {
+            for (var j = 0; j < this.arryList.length - 1 - i; j++) {
+              if (this.arryList[j].position().x > this.arryList[j + 1].position().x) {
+                var temp = this.arryList[j];
+                this.arryList[j] = this.arryList[j + 1];
+                this.arryList[j + 1] = temp;
+              }
+            }
+          }
+          //前置任务排序
+          for (var i = 0; i < this.ceshi.length - 1; i++) {
+            for (var j = 0; j < this.ceshi.length - 1 - i; j++) {
+              if (this.ceshi[j].position().x > this.ceshi[j + 1].position().x) {
+                var temp = this.ceshi[j];
+                this.ceshi[j] = this.ceshi[j + 1];
+                this.ceshi[j + 1] = temp;
+              }
+            }
+          }
+          this.deweight(this.ceshi)
+          console.log('ceshi',this.ceshi)
           //第一种情况所点击的节点为第一个
           // if (this.arryList[0].id == target.id) {
           //   // 获取第一个节点距离第二个节点的距离
@@ -612,98 +665,230 @@
           // }
   
         })
+
+        //鼠标抬起
         graph.on('node:mouseup', (e) => {
-        //   // let x = this.abc(target).x
-        //   console.log('x',target.position())
-        //   //后续节点拖拽到第一个节点之前强制返回最初的位置(完成)
-          for (let y = 1; y < this.nodey.length; y++) {
-            if (e.cell.id == this.nodey[y].id) {
-              if (this.nodey[y].position().x < this.nodey[0].position().x + this.nodey[0].size().width) {
-                this.nodey[y].position(startx, starty)
+          // this.endy = []
+          this.arrDate.forEach(item => {
+            if (item.position().y == starty) {
+              this.endy.push(item)
+            }
+          })
+          console.log('点击之后的同轴',this.arryList)
+          //后续节点不允许拖拽到前置节点(完成)
+          for (let y = 1; y < this.ceshi.length; y++) {
+            if (e.cell.id == this.ceshi[y].id) {
+              if (this.ceshi[y].position().x < this.ceshi[0].position().x + this.ceshi[0].size().width) {
+                this.ceshi[y].position(startx, starty)
               }
             }
           }
+          //拖拽移动到周末节点延长
+          this.lengthen(target,starth)
           //由假期移动缩小 每一个节点的默认高度就是55（完成）
+          console.log('123444',arrx)
+          //节点缩小
+          // for(let i = 0; i < arrx.length; i++){
+          //   for (let y = 0; y < this.datecoo.length; y++) {
+          //     if(arrx[i].nodex == this.datecoo[y].seven){
+          //       this.arrDate.forEach(item =>{
+          //         if(arrx[i].nodeid == item.id){
+          //           item.size(item.size().width - 30 , )
+          //         }
+          //       })
+          //     }
+          //   }
+          // }
+          
           for (let i = 0; i < this.datecoo.length; i++) {
+            // if(startx == this.datecoo[i].seven){
+            //   // if(target.position().x == this.datecoo[i].six){
+            //   //   target.size(target.size().widt + 30 , 30)
+            //   // }
+            //   console.log('fang',startx)
+            //   console.log('fang',target.position().x)
+            //   console.log('pp',this.datecoo[i].seven)
+            // }
             if (this.datecoo[i].seven == startx) {  //第一种情况
-              target.size(target.size().width - 30, 60)
+              target.size(target.size().width - 30, 30)
             }
             if (this.datecoo[i].six == startx) {
-              target.size(target.size().width - 60, 60)
+              target.size(target.size().width - 60, 30)
             }
             if (startx < this.datecoo[i].six && this.datecoo[i].seven < startx + startw ) {
-              target.size(target.size().width - 60, 60)
+              target.size(target.size().width - 60, 30)
             }
           }
-  
-          //拖拽到占据周7后续节点移动的情况
-          // console.log('starty', target.position().x)
-          this.datecoo.forEach(item => {
-            //如果移动后的x坐标等于某日期中的周7
-            if (item.seven == target.position().x) {
-              target.size(target.size().width + 30, starth)
+          // //拖拽到占据周7后续节点移动的情况(完成)
+          // console.log('target.position().x + target.size().width', target.position().x + target.size().width)
+          // this.datecoo.forEach(item => {
+          //   //如果移动后的x坐标等于某日期中的周7
+          //   if (item.seven == target.position().x + target.size().width) {
+          //     target.size(target.size().width + 30, starth)
+          //   }
+          //同组处理
+          // this.ceshi.forEach((item,index) =>{
+          //   console.log('王',item,index)
+          // })
+          for(let i = 0; i < this.ceshi.length; i ++){
+            if(target.id == this.ceshi[i].id){
+              this.xx = i
             }
-            //判断拖拽到占据周67后续节点移动的情况
-            if (item.six <= target.position().x + 30 && target.position().x + 30 <= item.seven) {
-              target.size(target.size().width + 60, starth)
+          }
+          for(let i = this.xx; i < this.ceshi.length - 1; i ++){
+            console.log('xx',this.xx)
+            if(this.ceshi.length != 1){
+              // if(target.position().x + target.size().width > this.ceshi[i].position().x){
+              //   this.ceshi[i].position(target.position().x + target.size().width,this.ceshi[i].position().y)
+              // }
+              if(this.ceshi[i].position().x + this.ceshi[i].size().width > this.ceshi[i + 1].position().x){
+                this.ceshi[i + 1].position(this.ceshi[i].position().x + this.ceshi[i].size().width,this.ceshi[i + 1].position().y)
+                this.lengthen(this.ceshi[i + 1],starth)
+                // if(this.ceshi[i + 1].position)
+              }
             }
-            //只占用周天一天的情况
-  
-            // if(item.six <= target.position().x + 30 && target.position().x  <=item.seven){
-            //   target.size(startw,55)
-            // }
-          })
-          console.log('708', target.size()) //获取所选节点大小
-          //前置节点和后续节点重合以及在后续节点之后
-          if (this.arryList[0].id == target.id) {
-            console.log('982', this.arryList)
-            console.log('1077', target.position().x + target.size().width )
-            for (let i = 1; i < this.arryList.length; i++) {
-              console.log('this.arryList[i]',this.arryList[i].position().x)
-              console.log('this.arryList[i]',target.position().x + target.size().width )
-              if (this.arryList[i].position().x <= target.position().x + target.size().width ) {
-                console.log('nnmmllxxss')
-                
-                // if (i == 1) {
-                  // let xx = this.arryList[i].size().width 
-                  console.log('前1', this.arryList[i].position())
-                  if(i == 1 ){
-  
-                  
-                  this.arryList[i].position(target.position().x + target.size().width , target.position().y)
-                  }
-                  
-                  console.log('前2', this.arryList[i].position())
-                  for(let x = 0; x <= this.datecoo.length - 2; x ++){
-                    if(this.datecoo[x].seven + 30 <= this.arryList[i].position().x && this.arryList[i].position().x + this.arryList[i].size().width <= this.datecoo[x + 1].six){
-                      this.arryList[i].size(60,starth)
-                      if(this.arryList[i].position().x + this.arryList[i].size().width > this.arryList[i + 1].position().x){
-                        this.arryList[i + 1].position(this.arryList[i].position().x + this.arryList[i].size().width,target.position().y)
-                      }
-                    }
-                    // else{
-                    //   this.arryList[i].size(this.arryList[i].size().width + 60, starth)
-                    // }
-                    if( this.datecoo[x].six < this.arryList[i].position().x + this.arryList[i].size().width  && this.arryList[i].position().x + this.arryList[i].size().width  <= this.datecoo[x].seven + 30){
-                      this.arryList[i].size(this.arryList[i].size().width + 60, starth)
-                      if(this.arryList[i].position().x + this.arryList[i].size().width > this.arryList[i + 1].position().x){
-                        this.arryList[i + 1].position(this.arryList[i].position().x + this.arryList[i].size().width,target.position().y)
-                      }
-                    }
-                  // }
+          }
+          //   //判断拖拽到占据周67后续节点移动的情况(完成)
+          //   if (item.six < target.position().x + target.size().width && target.position().x + target.size().width <= item.seven) {
+          //     target.size(target.size().width + 60, starth)
+          //   }
+          // })
+          for(let i = 0; i < this.arrDate.length; i++){
+              if(target.position().y == this.arrDate[i].position().y & this.arrDate[i].id != target.id){
+                //第一种情况当前所选节点被另外一个节点覆盖
+                if( target.position().x <= this.arrDate[i].position().x && target.position().x + target.size().width >= this.arrDate[i].position().x + this.arrDate[i].size().width){
+                this.arrDate[i].position(target.position().x + target.size().width,target.position().y)
+                // this.lengthen( this.arrDate[i],starth)
+                this.lengthen(this.arrDate[i],starth)
+                // console.log(this.arrDate[i])
+                // if(target.size().width){
+
+                // }
+                if(target.size().width > startw){
+                  this.arrDate[i].size(this.arrDate[i].size().width - 60,30)
                 }
+                }
+                // if( target.position().x >= this.arrDate[i].position().x && target.position().x < this.arrDate[i].position().x + this.arrDate[i].size().width){
+                // this.arrDate[i].position(target.position().x + target.size().width,target.position().y)
+                // }
+                // if( target.position().x )
               }
-            }
+              // for(let y = 0; y < this.arrDate.length; y++){
+              //   if(this.arrDate[i].position().y == this.arrDate[y].position().y){
+              //     if( this.arrDate[i].position().x + this.arrDate[i].size().width <= this.arrDate[y].position().x + this.arrDate[y].size().width && this.arrDate[i].position().x + this.arrDate[i].size().width > this.arrDate[y].position().x){
+              //     //   this.arrDate[y].position(this.arrDate[i].position().x + this.arrDate[i].size().width,this.arrDate[i].position().y)
+              //     console.log('222')
+              //     }
+              //     console.log('11111')
+              //   }
+              // }
+              
           }
-          else{
-            // for(let i = 1; i < this.arryList.length -2 )
-            // console.log('arry',this.arryList)
-            for(let i = 2; i< this.arryList.length ; i ++){
-              if(this.arryList[i-1].position().x + this.arryList[i-1].size().width + 2 > this.arryList[i].position().x){
-                this.arryList[i].position(this.arryList[i-1].position().x + this.arryList[i-1].size().width + 2,target.position().y)
-              }
-            }
-          }
+          // this.
+            // console.log(item)
+            // for(let i = 0; i < this.arrDate.length; i++){
+            //   if(item.position().x <= this.arrDate[i].position().x){
+            //     console.log(item)
+            //   }
+            // }
+            // console.log(target)
+            // this.arrDate.forEach(itemm =>{
+   
+            //     // if(item.position().x + item.size().width <= itemm.position().x + itemm.size().width & item.position().x + item.size().width > itemm.position().x){
+            //     //   console.log(itemm)
+            //     // }
+            //     if(item.position().x <=  itemm.position().x + itemm.size().width && itemm.position().x + itemm.size().width  <= item.position().x + item.size().width ){
+            //       console.log('21')
+            //     }
+            //     // if()
+            //     // console.log(item.position().x + item.size().width)
+            //     // console.log(item.position().x + item.size().width <= itemm.position().x + itemm.size().width & item.position().x + item.size().width > itemm.position().x)
+            //     // if(item.position().x  && itemm.position().y == 30){
+            //     //   console.log(itemm.position())
+            //     // }
+              
+            // })
+          // })
+                    //   // if(i + 1 != this.arryList.length){
+          //     //第一种情况i节点被当前节点完全覆盖
+          //     // if(this.arryList[i].id == target.id){
+          //       if( this.arryList[i].position().x >= target.position().x && this.arryList[i].position().x + this.arryList[i].size().width < target.position().x + target.size().width){ 
+          //         this.arryList[i].position(target.position().x + target.size().width,this.arryList[i].position().y)
+          //       }
+          //       //第二种情况i节点把当前节点完全覆盖
+          //       if( this.arryList[i].position().x <= target.position().x && this.arryList[i].position().x + this.arryList[i].size().width >= target.position().x + target.size().width){ 
+          //         this.arryList[i].position(target.position().x + target.size().width,this.arryList[i].position().y)
+          //       }
+          //     // }
+
+
+          //**********************************************
+          // this.arryList.forEach(item =>{
+          //   for(let i = 1; i < this.arryList.length; i++){
+          //     if(item.id != this.arryList[i].id){
+          //       if(item.position(). x + item.size().width <= this.arryList[i].position().x + this.arryList[i].size().width && item.position(). x + item.size().width > this.arryList[i].position().x){
+          //       // console.log('11',item.position(). x + item.size().width)
+          //       // console.log('11',this.arryList[i].position().x)
+          //       // cosole.log('xx')
+          //       item.position(this.arryList[i].position.x + this.arryList[i].size().width,this.arryList[i].position().y)
+          //       }
+          //     }
+              
+          //   }
+            
+          // })
+          //********************************************* */
+        //   console.log('708', target.size()) //获取所选节点大小
+        //   //前置节点和后续节点重合以及在后续节点之后
+        //   if (this.arryList[0].id == target.id) {
+        //     console.log('982', this.arryList)
+        //     console.log('1077', target.position().x + target.size().width )
+        //     for (let i = 1; i < this.arryList.length; i++) {
+        //       console.log('this.arryList[i]',this.arryList[i].position().x)
+        //       console.log('this.arryList[i]',target.position().x + target.size().width )
+        //       if (this.arryList[i].position().x <= target.position().x + target.size().width ) {
+        //         console.log('nnmmllxxss')
+                
+        //         // if (i == 1) {
+        //           // let xx = this.arryList[i].size().width 
+        //           console.log('前1', this.arryList[i].position())
+        //           if(i == 1 ){
+  
+                  
+        //           this.arryList[i].position(target.position().x + target.size().width , target.position().y)
+        //           }
+                  
+        //           console.log('前2', this.arryList[i].position())
+        //           for(let x = 0; x <= this.datecoo.length - 2; x ++){
+        //             if(this.datecoo[x].seven + 30 <= this.arryList[i].position().x && this.arryList[i].position().x + this.arryList[i].size().width <= this.datecoo[x + 1].six){
+        //               this.arryList[i].size(60,starth)
+        //               if(this.arryList[i].position().x + this.arryList[i].size().width > this.arryList[i + 1].position().x){
+        //                 this.arryList[i + 1].position(this.arryList[i].position().x + this.arryList[i].size().width,target.position().y)
+        //               }
+        //             }
+        //             // else{
+        //             //   this.arryList[i].size(this.arryList[i].size().width + 60, starth)
+        //             // }
+        //             if( this.datecoo[x].six < this.arryList[i].position().x + this.arryList[i].size().width  && this.arryList[i].position().x + this.arryList[i].size().width  <= this.datecoo[x].seven + 30){
+        //               this.arryList[i].size(this.arryList[i].size().width + 60, starth)
+        //               if(this.arryList[i].position().x + this.arryList[i].size().width > this.arryList[i + 1].position().x){
+        //                 this.arryList[i + 1].position(this.arryList[i].position().x + this.arryList[i].size().width,target.position().y)
+        //               }
+        //             }
+        //           // }
+        //         }
+        //       }
+        //     }
+        //   }
+        //   else{
+        //     // for(let i = 1; i < this.arryList.length -2 )
+        //     // console.log('arry',this.arryList)
+        //     for(let i = 2; i< this.arryList.length ; i ++){
+        //       if(this.arryList[i-1].position().x + this.arryList[i-1].size().width + 2 > this.arryList[i].position().x){
+        //         this.arryList[i].position(this.arryList[i-1].position().x + this.arryList[i-1].size().width + 2,target.position().y)
+        //       }
+        //     }
+        //   }
         })
         // this.arryList = []
         this.nodey = []
@@ -739,6 +924,31 @@
         // console.log('封装',target.position())
         return target.position()
       },
+      lengthen(target,starth){
+        this.datecoo.forEach(item => {
+            //第一种情况末尾在6和7之间
+            if(item.seven == target.position().x + target.size().width){
+             return target.size(target.size().width + 60, starth)
+            }
+            //第二种情况尾部在星期7
+            if(item.seven + 30 == target.position().x + target.size().width){
+             return target.size(target.size().width + 30, starth)
+            }
+            //第三种情况头部在星期6
+            if(item.six == target.position().x){
+              return target.size(target.size().width + 60, starth)
+            }
+            //第四种情况头部在67之间
+            if(target.position().x == item.seven){
+              return target.size(target.size().width + 30, starth)
+            }
+            //第五种情况节点把周末覆盖了
+            if(target.position().x < item.six && target.position().x + target.size().width > item.seven + 30){
+              return target.size(target.size().width + 60, starth)
+            }
+            //第6种情况 节点在周7拖到周6
+          })
+      },
       getDate() {
         let a = {
           six: '',
@@ -755,6 +965,48 @@
   
         })
         console.log('this.datecoo', this.datecoo)
+      },
+      //向上
+      getY(target){
+        // let arrId = []
+        // num1.taskNo == 后续任务的preTaskId
+        //先判断该节点是否有前置任务
+        //拿到节点id去后端数据中找到对应的，然后获取到该对应的taskNo 再去找有没有和taskNo相等的preTaskId，如果有就继续找有没有和该节点相等的preTaskId
+        for(let i = 0; i < this.plannerData.length; i++ ){
+          if(target.id == this.plannerData[i].id){
+            this.ceshi.push(target)
+            for(let y = 0; y < this.plannerData.length; y++ ){
+              if(this.plannerData[i].preTaskId == this.plannerData[y].taskNo){
+                this.arrDate.forEach(item =>{
+                  if(item.id == this.plannerData[y].id){
+                    this.getY(item)
+                  }
+                })
+              }
+            }
+          }
+        }
+      },
+      //向下
+      getYtwo(target){
+        for(let i = 0; i < this.plannerData.length; i++ ){
+          if(target.id == this.plannerData[i].id){
+            this.ceshi.push(target)
+            for(let y = 0; y < this.plannerData.length; y++ ){
+              if(this.plannerData[i].taskNo == this.plannerData[y].preTaskId){  
+                this.arrDate.forEach(item =>{
+                  if(item.id == this.plannerData[y].id){
+                    this.getYtwo(item)
+                  }
+                })
+              }
+            }
+          }
+        }
+      },
+      //去重
+      deweight(arr){
+            return this.ceshi =  Array.from(new Set(arr));
       },
       //封装获取索引方法
       search(arr, dst) {

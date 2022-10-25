@@ -27,17 +27,18 @@
       <template slot="menu" slot-scope="{row,size,type,index}">
         <el-button :size="size" type="text" icon="el-icon-plus" @click="handleAdd(row,row.index)">添加</el-button>
         <el-button
+          v-if="row.children.length === 0"
           :icon="row.$cellEdit?'el-icon-plus':'el-icon-edit'"
           type="text"
           size="mini"
-          @click="rowCell(row, row.index)"
+          @click="rowCell(row, row.taskNo)"
         >{{ row.$cellEdit?'行保存':'行修改' }}</el-button>
         <el-button
           v-if="row.$cellEdit"
           type="text"
           icon="el-icon-cancel"
           size="mini"
-          @click="rowCancel(row, row.index)"
+          @click="rowCancel(row, row.taskNo)"
         >取消</el-button>
       </template>
     </avue-crud>
@@ -123,7 +124,7 @@ export default {
             sortable: true,
             addDisplay: false,
             fixed: true,
-            width: 70
+            width: 80
           },
           {
             label: '任务名称',
@@ -226,9 +227,9 @@ export default {
             type: 'select',
             cell: true,
             filterable: true,
-            dicUrl: '/api/blade-user/pageNewEntity',
+            dicUrl: '/api/blade-projectMember/projectMember/allMemberList?projectId=' + this.$store.getters.projectId,
             dicFormatter: (res) => {
-              return res.data.records
+              return res.data
             },
             props: {
               label: 'realName',
@@ -520,7 +521,7 @@ export default {
           })
         })
     },
-    rowCell(row, index) {
+    rowCell(row, taskNo) {
       this.form = row
       if (row.$cellEdit) {
         update(row).then(() => {
@@ -534,22 +535,22 @@ export default {
           window.console.log(error)
         })
       } else {
-        this.loopData(this.data, index, true)
+        this.loopData(this.data, taskNo, true)
       }
     },
-    rowCancel(row, index) {
-      this.loopData(this.data, index, false)
+    rowCancel(row, taskNo) {
+      this.loopData(this.data, taskNo, false)
     },
     // 数据插入
-    loopData(data, index, FT) {
+    loopData(data, taskNo, FT) {
       data.forEach(item => {
-        if (item.index === index) {
+        if (item.taskNo === taskNo) {
           this.$set(item, '$cellEdit', FT)
           // item.$cellEdit = FT
           return
         }
         if (item.children) {
-          this.loopData(item.children, index, FT)
+          this.loopData(item.children, taskNo, FT)
         }
       })
     },
@@ -581,20 +582,7 @@ export default {
         const data = res.data.data
         // this.page.total = data.total
         this.data = data
-        this.setTableIndex(this.data)
         this.loading = false
-      })
-    },
-    // 树形列表index层级，实现方法（可复制直接调用）
-    setTableIndex(arr, index) {
-      arr.forEach((item, key) => {
-        item.index = key
-        if (index) {
-          item.index = index + '-' + (key + 1)
-        }
-        if (item.children) {
-          this.setTableIndex(item.children, item.index)
-        }
       })
     },
     // 导入
