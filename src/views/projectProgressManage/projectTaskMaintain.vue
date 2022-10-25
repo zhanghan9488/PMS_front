@@ -18,6 +18,9 @@
       @refresh-change="refreshChange"
       @on-load="onLoad"
     >
+      <template slot-scope="{type,disabled}" slot="remarkForm">
+        <AvueUeditor v-model="form.noticeContent" />
+      </template>
       <template slot-scope="{row}" slot="menuLeft">
         <el-button type="primary" size="mini" icon="el-icon-plus" @click="rowAdd()">新增</el-button>
         <el-button type="primary" size="mini" icon="el-icon-download" @click="rowImport(row)">导入</el-button>
@@ -78,7 +81,9 @@ export default {
       msg: '项目任务维护',
       loading: false,
       search: {},
-      form: {},
+      form: {
+        noticeContent: ''
+      },
       formOption: {
         submitBtn: false,
         emptyBtn: false,
@@ -123,6 +128,7 @@ export default {
             prop: 'taskNo',
             sortable: true,
             addDisplay: false,
+            display: false,
             fixed: true,
             width: 80
           },
@@ -409,13 +415,15 @@ export default {
           {
             label: '内容描述',
             prop: 'remark',
+            // type:'textarea',
             labelWidth: 120,
             order: 1,
             hide: true,
             maxlength: 200,
             minRows:3,
             span: 24,
-            showWordLimit: true
+            showWordLimit: true,
+            formslot: true
           }
         ]
       },
