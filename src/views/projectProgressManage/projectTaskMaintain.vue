@@ -19,7 +19,7 @@
       @on-load="onLoad"
     >
       <template slot-scope="{type,disabled}" slot="remarkForm">
-        <AvueUeditor v-model="form.noticeContent" />
+        <AvueUeditor v-model="form.remark" />
       </template>
       <template slot-scope="{row}" slot="menuLeft">
         <el-button type="primary" size="mini" icon="el-icon-plus" @click="rowAdd()">新增</el-button>
@@ -81,9 +81,7 @@ export default {
       msg: '项目任务维护',
       loading: false,
       search: {},
-      form: {
-        noticeContent: ''
-      },
+      form: {},
       formOption: {
         submitBtn: false,
         emptyBtn: false,
