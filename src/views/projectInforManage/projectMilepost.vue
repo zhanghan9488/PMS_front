@@ -10,7 +10,7 @@
         </el-button>
       </template> -->
 
-      <template slot="milepostState" slot-scope="{row}">
+      <!-- <template slot="milepostState" slot-scope="{row}">
         <el-select v-model="row.milepostState">
           <el-option label="未开始" :value="0"></el-option>
           <el-option label="进行中" :value="1"></el-option>
@@ -18,7 +18,7 @@
           <el-option label="延迟完成" :value="3"></el-option>
           <el-option label="完成" :value="4"></el-option>
         </el-select>
-      </template>
+      </template> -->
       <template slot-scope="{row,index}" slot="menu">
         <el-button type="primary" size="mini" icon="el-icon-edit" @click="$refs.crud.rowEdit(row,index)">编辑</el-button>
         <el-button type="danger" size="mini" icon="el-icon-delete" @click="$refs.crud.rowDel(row,index)">删除</el-button>
@@ -67,6 +67,7 @@ export default {
       return ids.join(",");
     }
   },
+
   methods: {
     rowSave(row, done, loading) {
       add(row).then(() => {
@@ -147,6 +148,7 @@ export default {
     },
     searchChange(params, done) {
       this.query = params;
+      
       this.page.currentPage = 1;
       this.onLoad(this.page, params);
       done();

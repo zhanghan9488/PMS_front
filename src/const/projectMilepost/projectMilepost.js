@@ -13,6 +13,7 @@ export default {
   selection: true,
   dialogClickModal: false,
   searchLabelWidth:90,
+ 
   column: [
     {
       label: "ID",
@@ -40,15 +41,7 @@ export default {
       type: "input",
       search:true,
     },
-   
-    {
-      labelWidth: 100,
-      label: "里程碑描述",
-      prop: "milepostDesc",
-      type: "input",
-     
-    },
-    {
+     {
       labelWidth: 100,
       label: "里程碑状态",
       prop: "milepostState",
@@ -73,21 +66,42 @@ export default {
       },
      ]
     },
+   
+  //   {
+  //     labelWidth:100,
+  //     label: "时间日期范围",
+  //     type: 'datetimerange',
+  //     prop:'datetimerange',
+  //     span:24,
+  //     // defaultTime:['12:00:00', '08:00:00'],
+  //     format:'yyyy-MM-dd ',
+  //     valueFormat:'yyyy-MM-dd ',
+  //     startPlaceholder: '时间日期开始范围自定义',
+  //     endPlaceholder: '时间日期结束范围自定义',
+  // },
     {
       labelWidth: 100,
       label: "计划开始日期",
       prop: "planStart",
       type: "datetime",
-      format:'yyyy年MM月dd日 HH时mm分ss秒',
-      valueFormat:'yyyy-MM-dd HH:mm:ss'
+      format:'yyyy-MM-dd ',
+      valueFormat:'yyyy-MM-dd '
     },
     {
       labelWidth: 100,
       label: "计划结束日期",
       prop: "planEnd",
       type: "datetime",
-      format:'yyyy年MM月dd日 HH时mm分ss秒',
-      valueFormat:'yyyy-MM-dd HH:mm:ss'
+      format:'yyyy-MM-dd ',
+      valueFormat:'yyyy-MM-dd '
+    }, 
+    {
+      labelWidth: 100,
+      label: "里程碑描述",
+      prop: "milepostDesc",
+      type: "textarea",
+      span:24,
+     
     },
     {
       label: "租户ID",

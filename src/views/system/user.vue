@@ -11,37 +11,35 @@
     </el-col>
     <el-col :span="19">
       <basic-container>
-        <avue-crud :option="addOption" :search.sync="search" :table-loading="loading" :data="data" ref="crud"
+        <avue-crud :option="option" :search.sync="search" :table-loading="loading" :data="data" ref="crud"
           v-model="form" :permission="permissionList" @row-del="rowDel" @row-update="rowUpdate" @row-save="rowSave"
           :before-open="beforeOpen" :page.sync="page" @search-change="searchChange" @search-reset="searchReset"
           @selection-change="selectionChange" @current-change="currentChange" @size-change="sizeChange"
           @refresh-change="refreshChange" :upload-after="uploadAfterInitItem" :upload-delete="uploadDeleteInitItem"
           @on-load="onLoad">
           <template slot="menuLeft">
-            <el-button type="primary" size="small" plain icon="el-icon-edit" v-if="permission.user_edit"
-              @click="handleEdit">编 辑
+            <el-button type="primary" size="small" icon="el-icon-edit" @click="handleEdit">编 辑
             </el-button>
-            <el-button type="danger" size="small" plain icon="el-icon-delete" v-if="permission.user_delete"
-              @click="handleDelete">删 除
+            <el-button type="primary" size="small" icon="el-icon-delete" @click="handleDelete">删 除
             </el-button>
-            <el-button type="success" size="small" plain v-if="userInfo.role_name.includes('admin')"
-              icon="el-icon-upload2" @click="handleImport">导入
+            <el-button type="primary" size="small" icon="el-icon-upload2" @click="handleImport">导入
             </el-button>
-            <el-button type="warning" size="small" plain v-if="userInfo.role_name.includes('admin')"
-              icon="el-icon-download" @click="handleExport">导出
+            <el-button type="primary" size="small" icon="el-icon-download" @click="handleExport">导出
+            </el-button>
+            <el-button type="primary" size="small" icon="el-icon-download" @click="downloadTemplate(row)">下载模板
             </el-button>
           </template>
           <template slot-scope="{row}" slot="tenantName">
-            <el-tag>{{row.tenantName}}</el-tag>
+            <el-tag>{{ row.tenantName }}</el-tag>
           </template>
           <template slot-scope="{row}" slot="roleName">
-            <el-tag>{{row.roleName}}</el-tag>
+            <el-tag>{{ row.roleName }}</el-tag>
           </template>
           <template slot-scope="{row}" slot="deptName">
-            <el-tag>{{row.deptName}}</el-tag>
+            <el-tag>{{ row.deptName }}</el-tag>
           </template>
           <template slot-scope="{row}" slot="userTypeName">
-            <el-tag>{{row.userTypeName}}</el-tag>
+            <el-tag>{{ row.userTypeName }}</el-tag>
           </template>
         </avue-crud>
         <el-dialog title="用户角色配置" append-to-body :visible.sync="roleBox" width="345px">
@@ -72,10 +70,10 @@
             @current-change="platformCurrentChange" @size-change="platformSizeChange"
             @refresh-change="platformRefreshChange" @on-load="platformOnLoad">
             <template slot-scope="{row}" slot="tenantName">
-              <el-tag>{{row.tenantName}}</el-tag>
+              <el-tag>{{ row.tenantName }}</el-tag>
             </template>
             <template slot-scope="{row}" slot="userTypeName">
-              <el-tag>{{row.userTypeName}}</el-tag>
+              <el-tag>{{ row.userTypeName }}</el-tag>
             </template>
           </avue-crud>
         </el-dialog>
@@ -129,373 +127,737 @@ export default {
       }
     };
     return {
-      addOption: {
-        menu: false,
-        // menuWidth: 80,
-        height: 'auto',
-        calcHeight: 80,
-        tip: false,
-        searchShow: true,
-        searchMenuSpan: 6,
-        border: true,
-        index: true,
-        selection: true,
-        // labelPosition: "top",
-        viewBtn: false,
-        delBtn: false,
-        // dialogType: 'drawer',
-        // dialogClickModal: false,
-        column: [
-          {
-            label: "登录账号",
-            prop: "account",
-            search: true,
+      // addOption: {
+      //   menu: false,
+      //   // menuWidth: 80,
+      //   height: 'auto',
+      //   calcHeight: 80,
+      //   tip: false,
+      //   searchShow: true,
+      //   searchMenuSpan: 6,
+      //   border: true,
+      //   index: true,
+      //   selection: true,
+      //   // labelPosition: "top",
+      //   viewBtn: false,
+      //   delBtn: false,
+      //   // dialogType: 'drawer',
+      //   // dialogClickModal: false,
+      //   column: [
+      //     {
+      //       label: "登录账号",
+      //       prop: "account",
+      //       search: true,
 
-          },
+      //     },
 
-          {
-            label: "所属租户",
-            prop: "tenantName",
-            slot: true,
+      //     // {
+      //     //   label: "所属租户",
+      //     //   prop: "tenantName",
+      //     //   slot: true,
 
-          },
-          {
-            label: "用户姓名",
-            prop: "realName",
-            search: true,
+      //     // },
+      //     {
+      //       label: "用户姓名",
+      //       prop: "realName",
+      //       search: true,
 
-          },
-          // {
-          //   label: "所属角色",
-          //   prop: "roleName",
-          //   slot: true,
+      //     },
+      //     // {
+      //     //   label: "所属角色",
+      //     //   prop: "roleName",
+      //     //   slot: true,
 
-          // },
-          // {
-          //   label: "所属部门",
-          //   prop: "deptName",
-          //   slot: true,
-          //   display: true,
-         
-          // },
-          // {
-          //   label: "用户平台",
-          //   prop: "userTypeName",
-          //   slot: true,
-          // },
-          // {
-          //   label: "用户平台",
-          //   type: "select",
-           
-          //   dicUrl: "/api/blade-system/dict/dictionary?code=user_type",
-          //   props: {
-          //     label: "dictValue",
-          //     value: "dictKey"
-          //   },
-          //   dataType: "number",
-          //   search: true,
-          //   display: false,
-          //   prop: "userType",
-          //   rules: [{
-          //     required: true,
-          //     message: "请选择用户平台",
-          //     trigger: "blur"
-          //   }]
-          // },
+      //     // },
+      //     // {
+      //     //   label: "所属部门",
+      //     //   prop: "deptName",
+      //     //   slot: true,
+      //     //   display: true,
 
-          // {
-          //   label: "所属租户",
-          //   prop: "tenantId",
-          //   type: "tree",
-          //   hide: true,
-          //   dicUrl: "/api/blade-system/tenant/select",
-          //   props: {
-          //     label: "tenantName",
-          //     value: "tenantId"
-          //   },
-          //   hide: !website.tenantMode,
-          //   addDisplay: website.tenantMode,
-          //   editDisplay: website.tenantMode,
-          //   viewDisplay: website.tenantMode,
-          //   rules: [{
-          //     required: true,
-          //     message: "请输入所属租户",
-          //     trigger: "click"
-          //   }],
-          //   span: 24,
-          // },
-          // {
-          //   label: "登录账号",
+      //     // },
+      //     // {
+      //     //   label: "用户平台",
+      //     //   prop: "userTypeName",
+      //     //   slot: true,
+      //     // },
+      //     // {
+      //     //   label: "用户平台",
+      //     //   type: "select",
 
-          //   prop: "account",
-          //   rules: [{
-          //     required: true,
-          //     message: "请输入登录账号",
-          //     trigger: "blur"
-          //   }],
-          // },
-          {
-            label: "用户平台",
-            type: "select",
-            hide: true,
-            dicUrl: "/api/blade-system/dict/dictionary?code=user_type",
-            props: {
-              label: "dictValue",
-              value: "dictKey"
-            },
-            dataType: "number",
-            slot: true,
-            prop: "userType",
-            rules: [{
-              required: true,
-              message: "请选择用户平台",
-              trigger: "blur"
-            }]
-          },
-          // {
-          //   label: '密码',
-          //   prop: 'password',
-          //   hide: true,
-          //   hide: true,
-          //   editDisplay: false,
-          //   viewDisplay: false,
-          //   rules: [{ required: true, validator: validatePass, trigger: 'blur' }]
-          // },
-          // {
-          //   label: '确认密码',
-          //   hide: true,
-          //   prop: 'password2',
-          //   hide: true,
-          //   editDisplay: false,
-          //   viewDisplay: false,
-          //   rules: [{ required: true, validator: validatePass2, trigger: 'blur' }]
-          // },
+      //     //   dicUrl: "/api/blade-system/dict/dictionary?code=user_type",
+      //     //   props: {
+      //     //     label: "dictValue",
+      //     //     value: "dictKey"
+      //     //   },
+      //     //   dataType: "number",
+      //     //   search: true,
+      //     //   display: false,
+      //     //   prop: "userType",
+      //     //   rules: [{
+      //     //     required: true,
+      //     //     message: "请选择用户平台",
+      //     //     trigger: "blur"
+      //     //   }]
+      //     // },
 
-          // {
-          //   label: "用户昵称",
-          //   prop: "name",
-          //   hide: true,
-          //   hide: true,
-          //   rules: [{
-          //     required: true,
-          //     message: "请输入用户昵称",
-          //     trigger: "blur"
-          //   }]
-          // },
-          // {
-          //   label: "用户姓名",
-          //   prop: "realName",
+      //     {
+      //       label: "所属租户",
+      //       prop: "tenantId",
+      //       type: "tree",
+      //       hide: true,
+      //       dicUrl: "/api/blade-system/tenant/select",
+      //       props: {
+      //         label: "tenantName",
+      //         value: "tenantId"
+      //       },
+      //       hide: !website.tenantMode,
+      //       addDisplay: website.tenantMode,
+      //       editDisplay: website.tenantMode,
+      //       viewDisplay: website.tenantMode,
+      //       rules: [{
+      //         required: true,
+      //         message: "请输入所属租户",
+      //         trigger: "click"
+      //       }],
+      //       span: 12,
+      //     },
+      //     // {
+      //     //   label: "登录账号",
 
-          //   rules: [{
-          //     required: true,
-          //     message: "请输入用户姓名",
-          //     trigger: "blur"
-          //   }, {
-          //     min: 2,
-          //     max: 5,
-          //     message: '姓名长度在2到5个字符'
-          //   }]
-          // },
-          {
-            label: "手机号码",
-            prop: "phone",
-            hide: true,
-            overHidden: true
-          },
-          {
-            label: "电子邮箱",
-            prop: "email",
-            hide: true,
-            overHidden: true
-          },
-          {
-            label: "用户性别",
-            prop: "sex",
-            type: "select",
-            hide: true,
-            dicData: [
-              {
-                label: "男",
-                value: 1
-              },
-              {
-                label: "女",
-                value: 2
-              },
-              {
-                label: "未知",
-                value: 3
-              }
-            ],
-            hide: true
-          },
-          {
-            label: "用户生日",
-            hide: true,
-            type: "date",
-            prop: "birthday",
-            format: "yyyy-MM-dd hh:mm:ss",
-            valueFormat: "yyyy-MM-dd hh:mm:ss",
+      //     //   prop: "account",
+      //     //   rules: [{
+      //     //     required: true,
+      //     //     message: "请输入登录账号",
+      //     //     trigger: "blur"
+      //     //   }],
+      //     // },
+      //     {
+      //       label: "用户平台",
+      //       type: "select",
+      //       hide: true,
+      //       dicUrl: "/api/blade-system/dict/dictionary?code=user_type",
+      //       props: {
+      //         label: "dictValue",
+      //         value: "dictKey"
+      //       },
+      //       dataType: "number",
+      //       slot: true,
+      //       prop: "userType",
+      //       rules: [{
+      //         required: true,
+      //         message: "请选择用户平台",
+      //         trigger: "blur"
+      //       }]
+      //     },
+      //     // {
+      //     //   label: '密码',
+      //     //   prop: 'password',
+      //     //   hide: true,
+      //     //   hide: true,
+      //     //   editDisplay: false,
+      //     //   viewDisplay: false,
+      //     //   rules: [{ required: true, validator: validatePass, trigger: 'blur' }]
+      //     // },
+      //     // {
+      //     //   label: '确认密码',
+      //     //   hide: true,
+      //     //   prop: 'password2',
+      //     //   hide: true,
+      //     //   editDisplay: false,
+      //     //   viewDisplay: false,
+      //     //   rules: [{ required: true, validator: validatePass2, trigger: 'blur' }]
+      //     // },
 
-          },
-          // {
-          //   label: "账号状态",
-          //   hide: true,
-          //   prop: "statusName",
+      //     // {
+      //     //   label: "用户昵称",
+      //     //   prop: "name",
+      //     //   hide: true,
+      //     //   hide: true,
+      //     //   rules: [{
+      //     //     required: true,
+      //     //     message: "请输入用户昵称",
+      //     //     trigger: "blur"
+      //     //   }]
+      //     // },
+      //     // {
+      //     //   label: "用户姓名",
+      //     //   prop: "realName",
 
-          //   display: false
-          // },
+      //     //   rules: [{
+      //     //     required: true,
+      //     //     message: "请输入用户姓名",
+      //     //     trigger: "blur"
+      //     //   }, {
+      //     //     min: 2,
+      //     //     max: 5,
+      //     //     message: '姓名长度在2到5个字符'
+      //     //   }]
+      //     // },
+      //     {
+      //       label: "手机号码",
+      //       prop: "phone",
+      //       hide: true,
+      //       overHidden: true
+      //     },
+      //     {
+      //       label: "电子邮箱",
+      //       prop: "email",
+      //       hide: true,
+      //       overHidden: true
+      //     },
+      //     {
+      //       label: "用户性别",
+      //       prop: "sex",
+      //       type: "select",
+      //       hide: true,
+      //       dicData: [
+      //         {
+      //           label: "男",
+      //           value: 1
+      //         },
+      //         {
+      //           label: "女",
+      //           value: 2
+      //         },
+      //         {
+      //           label: "未知",
+      //           value: 3
+      //         }
+      //       ],
+      //       hide: true
+      //     },
+      //     {
+      //       label: "用户生日",
+      //       hide: true,
+      //       type: "date",
+      //       prop: "birthday",
+      //       format: "yyyy-MM-dd hh:mm:ss",
+      //       valueFormat: "yyyy-MM-dd hh:mm:ss",
 
-          // {
-          //   label: "用户编号",
-          //   hide: true,
-          //   prop: "code",
-          // },
-          {
-            label: "所属角色",
-            prop: "roleId",
-            hide: true,
-            multiple: true,
-            type: "tree",
-            // dicData: [],
-            dicUrl: '/api/blade-system/role/tree',
-            props: {
-              label: "title",
-              value: 'id',
-            },
-            checkStrictly: true,
-            slot: true,
-            rules: [{
-              required: true,
-              message: "请选择所属角色",
-              trigger: "click"
-            }]
-          },
-          {
-            label: "所属部门",
-            prop: "deptId",
-            type: "tree",
-           
-            multiple: true,
-            // dicData: [],
-            dicUrl: "/api/blade-system/dept/tree",
-            props: {
-              label: "title",
-              value: 'id'
-            },
-            checkStrictly: true,
-            slot: true,
-            rules: [{
-              required: true,
-              message: "请选择所属部门",
-              trigger: "click"
-            }]
-          },
-          {
-            label: "所属岗位",
-            prop: "postId",
-            type: "tree",
-            multiple: true,
-            // dicData: [],
-            dicUrl: "/api/blade-system/post/select",
-            props: {
-              label: "postName",
-              value: "id"
-            },
-            rules: [{
-              required: true,
-              message: "请选择所属岗位",
-              trigger: "click"
-            }],
-          },
+      //     },
+      //     // {
+      //     //   label: "账号状态",
+      //     //   hide: true,
+      //     //   prop: "statusName",
 
-          {
-            label: "人员所属地",
-            prop: "affiliatingArea",
-            type: "input",
-            search: false,
-            span: 12,
-          },
-          {
-            label: "身份证号",
-            prop: "identityCode",
-            type: "input",
-            search: true,
-            span: 12,
-          },
-          {
-            label: "本专业工作开始日期",
-            prop: "devWorkStart",
-            type: "date",
-            format: 'yyyy-MM-dd hh:mm:ss',
-            valueFormat: "yyyy-MM-dd hh:mm:ss",
-            span: 12,
-          },
-          {
-            label: "入职日期",
-            prop: "entryDate",
-            type: "date",
-            format: 'yyyy-MM-dd hh:mm:ss',
-            valueFormat: "yyyy-MM-dd hh:mm:ss",
-            span: 12,
-          },
-          {
-            // labelPosition:"top",
-            label: '擅长语言',
-            prop: 'developLanguage',
-            type: 'checkbox',
-            span: 24,
-            dicData: [{
-              label: 'C/C++',
-              // value:'0'
-            }, {
-              label: 'Java',
-              // value:1
-            }, {
-              label: 'PHP',
-              // value:2
-            }, {
-              label: 'Python',
-              // value:3
-            }, {
-              label: 'Go',
-              // value:4
-            }, {
-              label: 'Node.js',
-              // value:5
-            }],
-            props: {
-              value: "label"
-            }
-          },
-          {
-            label: '擅长技能',
-            prop: 'expertSkill',
-            type: 'textarea',
-            span: 24,
-            minRows: 3,
-            maxRows: 9
-          },
-          {
-            label: '头像信息',
-            prop: 'imgUrl',
-            type: 'upload',
-            hide: true,
-            listType: 'picture-img',
-            loadText: '附件上传中，请稍等',
-            span: 24,
-            limit: 1,
-            propsHttp: {
-              res: 'data',
-              url: 'link',
-              name: 'originalName',
-            },
-            tip: '只能上传jpg/png文件，且不超过500kb',
-            action: '/api/blade-resource/oss/endpoint/put-file'
-          }
+      //     //   display: false
+      //     // },
 
-        ]
-      },
+      //     // {
+      //     //   label: "用户编号",
+      //     //   hide: true,
+      //     //   prop: "code",
+      //     // },
+      //     {
+      //       label: "所属角色",
+      //       prop: "roleId",
+      //       hide: true,
+      //       multiple: true,
+      //       type: "tree",
+      //       // dicData: [],
+      //       dicUrl: '/api/blade-system/role/tree',
+      //       props: {
+      //         label: "title",
+      //         value: 'id',
+      //       },
+      //       checkStrictly: true,
+      //       slot: true,
+      //       rules: [{
+      //         required: true,
+      //         message: "请选择所属角色",
+      //         trigger: "click"
+      //       }]
+      //     },
+      //     {
+      //       label: "所属部门",
+      //       prop: "deptId",
+      //       type: "tree",
+
+      //       multiple: true,
+      //       // dicData: [],
+      //       dicUrl: "/api/blade-system/dept/tree",
+      //       props: {
+      //         label: "title",
+      //         value: 'id'
+      //       },
+      //       checkStrictly: true,
+      //       slot: true,
+      //       rules: [{
+      //         required: true,
+      //         message: "请选择所属部门",
+      //         trigger: "click"
+      //       }]
+      //     },
+      //     {
+      //       label: "所属岗位",
+      //       prop: "postId",
+      //       type: "tree",
+      //       multiple: true,
+      //       // dicData: [],
+      //       dicUrl: "/api/blade-system/post/select",
+      //       props: {
+      //         label: "postName",
+      //         value: "id"
+      //       },
+      //       rules: [{
+      //         required: true,
+      //         message: "请选择所属岗位",
+      //         trigger: "click"
+      //       }],
+      //     },
+
+      //     {
+      //       label: "人员所属地",
+      //       prop: "affiliatingArea",
+      //       type: "input",
+      //       search: false,
+      //       span: 12,
+      //     },
+      //     {
+      //       label: "身份证号",
+      //       prop: "identityCode",
+      //       type: "input",
+      //       search: true,
+      //       span: 12,
+      //     },
+      //     {
+      //       label: "本专业工作开始日期",
+      //       prop: "devWorkStart",
+      //       type: "date",
+      //       format: 'yyyy-MM-dd hh:mm:ss',
+      //       valueFormat: "yyyy-MM-dd hh:mm:ss",
+      //       span: 12,
+      //     },
+      //     {
+      //       label: "入职日期",
+      //       prop: "entryDate",
+      //       type: "date",
+      //       format: 'yyyy-MM-dd hh:mm:ss',
+      //       valueFormat: "yyyy-MM-dd hh:mm:ss",
+      //       span: 12,
+      //     },
+      //     {
+      //       // labelPosition:"top",
+      //       label: '擅长语言',
+      //       prop: 'developLanguage',
+      //       type: 'checkbox',
+      //       span: 24,
+      //       dicData: [{
+      //         label: 'C/C++',
+      //         // value:'0'
+      //       }, {
+      //         label: 'Java',
+      //         // value:1
+      //       }, {
+      //         label: 'PHP',
+      //         // value:2
+      //       }, {
+      //         label: 'Python',
+      //         // value:3
+      //       }, {
+      //         label: 'Go',
+      //         // value:4
+      //       }, {
+      //         label: 'Node.js',
+      //         // value:5
+      //       }],
+      //       props: {
+      //         value: "label"
+      //       }
+      //     },
+      //     {
+      //       label: '擅长技能',
+      //       prop: 'expertSkill',
+      //       type: 'textarea',
+      //       span: 24,
+      //       minRows: 3,
+      //       maxRows: 9
+      //     },
+      //     {
+      //       label: '头像信息',
+      //       prop: 'avatar',
+      //       type: 'upload',
+      //       hide: true,
+      //       listType: 'picture-img',
+      //       loadText: '附件上传中，请稍等',
+      //       span: 24,
+      //       limit: 1,
+      //       propsHttp: {
+      //         res: 'data',
+      //         url: 'link',
+      //         name: 'originalName',
+      //       },
+      //       tip: '只能上传jpg/png文件，且不超过500kb',
+      //       action: '/api/blade-resource/oss/endpoint/put-file'
+      //     }
+
+      //   ],
+      //   group: [
+      //     {
+      //       label: '基础信息',
+      //       prop: 'baseInfo',
+      //       icon: 'el-icon-user-solid',
+      //       cloumn: [
+      //         {
+      //           label: "登录账号",
+      //           prop: "account",
+      //           search: true,
+
+      //         },
+
+      //         // {
+      //         //   label: "所属租户",
+      //         //   prop: "tenantName",
+      //         //   slot: true,
+
+      //         // },
+      //         {
+      //           label: "用户姓名",
+      //           prop: "realName",
+      //           search: true,
+
+      //         },
+      //         // {
+      //         //   label: "所属角色",
+      //         //   prop: "roleName",
+      //         //   slot: true,
+
+      //         // },
+      //         // {
+      //         //   label: "所属部门",
+      //         //   prop: "deptName",
+      //         //   slot: true,
+      //         //   display: true,
+
+      //         // },
+      //         // {
+      //         //   label: "用户平台",
+      //         //   prop: "userTypeName",
+      //         //   slot: true,
+      //         // },
+      //         // {
+      //         //   label: "用户平台",
+      //         //   type: "select",
+
+      //         //   dicUrl: "/api/blade-system/dict/dictionary?code=user_type",
+      //         //   props: {
+      //         //     label: "dictValue",
+      //         //     value: "dictKey"
+      //         //   },
+      //         //   dataType: "number",
+      //         //   search: true,
+      //         //   display: false,
+      //         //   prop: "userType",
+      //         //   rules: [{
+      //         //     required: true,
+      //         //     message: "请选择用户平台",
+      //         //     trigger: "blur"
+      //         //   }]
+      //         // },
+
+      //         {
+      //           label: "所属租户",
+      //           prop: "tenantId",
+      //           type: "tree",
+      //           hide: true,
+      //           dicUrl: "/api/blade-system/tenant/select",
+      //           props: {
+      //             label: "tenantName",
+      //             value: "tenantId"
+      //           },
+      //           hide: !website.tenantMode,
+      //           addDisplay: website.tenantMode,
+      //           editDisplay: website.tenantMode,
+      //           viewDisplay: website.tenantMode,
+      //           rules: [{
+      //             required: true,
+      //             message: "请输入所属租户",
+      //             trigger: "click"
+      //           }],
+      //           span: 12,
+      //         },
+      //         // {
+      //         //   label: "登录账号",
+
+      //         //   prop: "account",
+      //         //   rules: [{
+      //         //     required: true,
+      //         //     message: "请输入登录账号",
+      //         //     trigger: "blur"
+      //         //   }],
+      //         // },
+      //         {
+      //           label: "用户平台",
+      //           type: "select",
+      //           hide: true,
+      //           dicUrl: "/api/blade-system/dict/dictionary?code=user_type",
+      //           props: {
+      //             label: "dictValue",
+      //             value: "dictKey"
+      //           },
+      //           dataType: "number",
+      //           slot: true,
+      //           prop: "userType",
+      //           rules: [{
+      //             required: true,
+      //             message: "请选择用户平台",
+      //             trigger: "blur"
+      //           }]
+      //         },
+      //         // {
+      //         //   label: '密码',
+      //         //   prop: 'password',
+      //         //   hide: true,
+      //         //   hide: true,
+      //         //   editDisplay: false,
+      //         //   viewDisplay: false,
+      //         //   rules: [{ required: true, validator: validatePass, trigger: 'blur' }]
+      //         // },
+      //         // {
+      //         //   label: '确认密码',
+      //         //   hide: true,
+      //         //   prop: 'password2',
+      //         //   hide: true,
+      //         //   editDisplay: false,
+      //         //   viewDisplay: false,
+      //         //   rules: [{ required: true, validator: validatePass2, trigger: 'blur' }]
+      //         // },
+
+      //         // {
+      //         //   label: "用户昵称",
+      //         //   prop: "name",
+      //         //   hide: true,
+      //         //   hide: true,
+      //         //   rules: [{
+      //         //     required: true,
+      //         //     message: "请输入用户昵称",
+      //         //     trigger: "blur"
+      //         //   }]
+      //         // },
+      //         // {
+      //         //   label: "用户姓名",
+      //         //   prop: "realName",
+
+      //         //   rules: [{
+      //         //     required: true,
+      //         //     message: "请输入用户姓名",
+      //         //     trigger: "blur"
+      //         //   }, {
+      //         //     min: 2,
+      //         //     max: 5,
+      //         //     message: '姓名长度在2到5个字符'
+      //         //   }]
+      //         // },
+      //         {
+      //           label: "手机号码",
+      //           prop: "phone",
+      //           hide: true,
+      //           overHidden: true
+      //         },
+      //         {
+      //           label: "电子邮箱",
+      //           prop: "email",
+      //           hide: true,
+      //           overHidden: true
+      //         },
+      //         {
+      //           label: "用户性别",
+      //           prop: "sex",
+      //           type: "select",
+      //           hide: true,
+      //           dicData: [
+      //             {
+      //               label: "男",
+      //               value: 1
+      //             },
+      //             {
+      //               label: "女",
+      //               value: 2
+      //             },
+      //             {
+      //               label: "未知",
+      //               value: 3
+      //             }
+      //           ],
+      //           hide: true
+      //         },
+      //         {
+      //           label: "用户生日",
+      //           hide: true,
+      //           type: "date",
+      //           prop: "birthday",
+      //           format: "yyyy-MM-dd hh:mm:ss",
+      //           valueFormat: "yyyy-MM-dd hh:mm:ss",
+
+      //         },
+      //         // {
+      //         //   label: "账号状态",
+      //         //   hide: true,
+      //         //   prop: "statusName",
+
+      //         //   display: false
+      //         // },
+
+      //         // {
+      //         //   label: "用户编号",
+      //         //   hide: true,
+      //         //   prop: "code",
+      //         // },
+      //         {
+      //           label: "所属角色",
+      //           prop: "roleId",
+      //           hide: true,
+      //           multiple: true,
+      //           type: "tree",
+      //           // dicData: [],
+      //           dicUrl: '/api/blade-system/role/tree',
+      //           props: {
+      //             label: "title",
+      //             value: 'id',
+      //           },
+      //           checkStrictly: true,
+      //           slot: true,
+      //           rules: [{
+      //             required: true,
+      //             message: "请选择所属角色",
+      //             trigger: "click"
+      //           }]
+      //         },
+      //         {
+      //           label: "所属部门",
+      //           prop: "deptId",
+      //           type: "tree",
+
+      //           multiple: true,
+      //           // dicData: [],
+      //           dicUrl: "/api/blade-system/dept/tree",
+      //           props: {
+      //             label: "title",
+      //             value: 'id'
+      //           },
+      //           checkStrictly: true,
+      //           slot: true,
+      //           rules: [{
+      //             required: true,
+      //             message: "请选择所属部门",
+      //             trigger: "click"
+      //           }]
+      //         },
+      //         {
+      //           label: "所属岗位",
+      //           prop: "postId",
+      //           type: "tree",
+      //           multiple: true,
+      //           // dicData: [],
+      //           dicUrl: "/api/blade-system/post/select",
+      //           props: {
+      //             label: "postName",
+      //             value: "id"
+      //           },
+      //           rules: [{
+      //             required: true,
+      //             message: "请选择所属岗位",
+      //             trigger: "click"
+      //           }],
+      //         },
+      //       ]
+      //     },
+      //     {
+      //       label: '详细信息',
+      //       prop: 'detailInfo',
+      //       icon: 'el-icon-s-order',
+      //       column: [
+      //         {
+      //           label: "人员所属地",
+      //           prop: "affiliatingArea",
+      //           type: "input",
+      //           search: false,
+      //           span: 12,
+      //         },
+      //         {
+      //           label: "身份证号",
+      //           prop: "identityCode",
+      //           type: "input",
+      //           search: true,
+      //           span: 12,
+      //         },
+      //         {
+      //           label: "本专业工作开始日期",
+      //           prop: "devWorkStart",
+      //           type: "date",
+      //           format: 'yyyy-MM-dd hh:mm:ss',
+      //           valueFormat: "yyyy-MM-dd hh:mm:ss",
+      //           span: 12,
+      //         },
+      //         {
+      //           label: "入职日期",
+      //           prop: "entryDate",
+      //           type: "date",
+      //           format: 'yyyy-MM-dd hh:mm:ss',
+      //           valueFormat: "yyyy-MM-dd hh:mm:ss",
+      //           span: 12,
+      //         },
+      //         {
+      //           // labelPosition:"top",
+      //           label: '擅长语言',
+      //           prop: 'developLanguage',
+      //           type: 'checkbox',
+      //           span: 24,
+      //           dicData: [{
+      //             label: 'C/C++',
+      //             // value:'0'
+      //           }, {
+      //             label: 'Java',
+      //             // value:1
+      //           }, {
+      //             label: 'PHP',
+      //             // value:2
+      //           }, {
+      //             label: 'Python',
+      //             // value:3
+      //           }, {
+      //             label: 'Go',
+      //             // value:4
+      //           }, {
+      //             label: 'Node.js',
+      //             // value:5
+      //           }],
+      //           props: {
+      //             value: "label"
+      //           }
+      //         },
+      //         {
+      //           label: '擅长技能',
+      //           prop: 'expertSkill',
+      //           type: 'textarea',
+      //           span: 24,
+      //           minRows: 3,
+      //           maxRows: 9
+      //         },
+      //         {
+      //           label: '头像信息',
+      //           prop: 'avatar',
+      //           type: 'upload',
+      //           hide: true,
+      //           listType: 'picture-img',
+      //           loadText: '附件上传中，请稍等',
+      //           span: 24,
+      //           limit: 1,
+      //           propsHttp: {
+      //             res: 'data',
+      //             url: 'link',
+      //             name: 'originalName',
+      //           },
+      //           tip: '只能上传jpg/png文件，且不超过500kb',
+      //           action: '/api/blade-resource/oss/endpoint/put-file'
+
+      //         }
+
+      //       ]
+      //     }
+      //   ]
+      // },
 
       form: {},
       search: {},
@@ -554,6 +916,7 @@ export default {
         }
       },
       option: {
+        menu: false,
         height: 'auto',
         calcHeight: 80,
         tip: false,
@@ -563,9 +926,174 @@ export default {
         index: true,
         selection: true,
         viewBtn: true,
-        dialogType: 'drawer',
+        dialogType: 'dialog',
         dialogClickModal: false,
-
+        column: [
+          {
+            label: "登录账号",
+            prop: "account",
+            search: true,
+            display: false
+          },
+          {
+            label: "所属租户",
+            prop: "tenantName",
+            slot: true,
+            display: false
+          },
+          {
+            label: "用户姓名",
+            prop: "realName",
+            search: true,
+            display: false
+          },
+          {
+            label: "所属角色",
+            prop: "roleName",
+            slot: true,
+            display: false
+          },
+          {
+            label: "所属部门",
+            prop: "deptName",
+            slot: true,
+            display: false
+          },
+          {
+            label: "用户平台",
+            prop: "userTypeName",
+            slot: true,
+            display: false
+          },
+          {
+            label: "用户平台",
+            type: "select",
+            dicUrl: "/api/blade-system/dict/dictionary?code=user_type",
+            props: {
+              label: "dictValue",
+              value: "dictKey"
+            },
+            dataType: "number",
+            search: true,
+            hide: true,
+            display: false,
+            prop: "userType",
+            rules: [{
+              required: true,
+              message: "请选择用户平台",
+              trigger: "blur"
+            }]
+          },
+          {
+            label: "所属岗位",
+            prop: "postId",
+            display: false,
+            type: "tree",
+            multiple: true,
+            // dicData: [],
+            dicUrl: "/api/blade-system/post/select",
+            props: {
+              label: "postName",
+              value: "id"
+            },
+            rules: [{
+              required: true,
+              message: "请选择所属岗位",
+              trigger: "click"
+            }],
+          },
+          {
+            label: "人员所属地",
+            prop: "affiliatingArea",
+            type: "input",
+            display: false,
+            search: false,
+            span: 12,
+          },
+          {
+            label: "身份证号",
+            prop: "identityCode",
+            type: "input",
+            display: false,
+            search: true,
+            span: 12,
+          },
+          {
+            label: "本专业工作开始日期",
+            display: false,
+            prop: "devWorkStart",
+            type: "date",
+            format: 'yyyy-MM-dd ',
+            valueFormat: "yyyy-MM-dd ",
+            span: 12,
+          },
+          {
+            label: "入职日期",
+            display: false,
+            prop: "entryDate",
+            type: "date",
+            format: 'yyyy-MM-dd ',
+            valueFormat: "yyyy-MM-dd ",
+            span: 12,
+          },
+          {
+            // labelPosition:"top",
+            label: '擅长语言',
+            prop: 'developLanguage',
+            display: false,
+            type: 'checkbox',
+            span: 24,
+            dicData: [{
+              label: 'C/C++',
+              // value:'0'
+            }, {
+              label: 'Java',
+              // value:1
+            }, {
+              label: 'PHP',
+              // value:2
+            }, {
+              label: 'Python',
+              // value:3
+            }, {
+              label: 'Go',
+              // value:4
+            }, {
+              label: 'Node.js',
+              // value:5
+            }],
+            props: {
+              value: "label"
+            }
+          },
+          {
+            label: '擅长技能',
+            prop: 'expertSkill',
+            type: 'textarea',
+            display: false,
+            span: 24,
+            minRows: 3,
+            maxRows: 9
+          },
+          {
+            label: '头像信息',
+            prop: 'avatar',
+            type: 'upload',
+            hide: true,
+            listType: 'picture-img',
+            loadText: '附件上传中，请稍等',
+            span: 24,
+            display: false,
+            limit: 1,
+            propsHttp: {
+              res: 'data',
+              url: 'link',
+              name: 'originalName',
+            },
+            tip: '只能上传jpg/png文件，且不超过500kb',
+            action: '/api/blade-resource/oss/endpoint/put-file'
+          }
+        ],
         group: [
           {
             label: '基础信息',
@@ -634,6 +1162,75 @@ export default {
                 viewDisplay: false,
                 rules: [{ required: true, validator: validatePass2, trigger: 'blur' }]
               },
+              {
+                label: "用户昵称",
+                prop: "name",
+                hide: true,
+                rules: [{
+                  required: true,
+                  message: "请输入用户昵称",
+                  trigger: "blur"
+                }]
+              },
+              {
+                label: "用户姓名",
+                prop: "realName",
+                rules: [{
+                  required: true,
+                  message: "请输入用户姓名",
+                  trigger: "blur"
+                }, {
+                  min: 2,
+                  max: 5,
+                  message: '姓名长度在2到5个字符'
+                }]
+              },
+              {
+                label: "手机号码",
+                prop: "phone",
+                overHidden: true
+              },
+              {
+                label: "电子邮箱",
+                prop: "email",
+                hide: true,
+                overHidden: true
+              },
+              {
+                label: "用户性别",
+                prop: "sex",
+                type: "select",
+                dicData: [
+                  {
+                    label: "男",
+                    value: 1
+                  },
+                  {
+                    label: "女",
+                    value: 2
+                  },
+                  {
+                    label: "未知",
+                    value: 3
+                  }
+                ],
+                hide: true
+              },
+              {
+                label: "用户生日",
+                type: "date",
+                prop: "birthday",
+                format: "yyyy-MM-dd ",
+                valueFormat: "yyyy-MM-dd",
+                hide: true
+              },
+              {
+                label: "账号状态",
+                prop: "statusName",
+                hide: true,
+                display: false
+              },
+
             ]
           },
           {
@@ -699,7 +1296,7 @@ export default {
                 label: "用户生日",
                 type: "date",
                 prop: "birthday",
-                format: "yyyy-MM-dd",
+                format: "yyyy-MM-dd ",
                 valueFormat: "yyyy-MM-dd",
                 hide: true
               },
@@ -708,6 +1305,90 @@ export default {
                 prop: "statusName",
                 hide: true,
                 display: false
+              },
+              {
+                label: "人员所属地",
+                prop: "affiliatingArea",
+                type: "input",
+                search: false,
+                span: 12,
+              },
+              {
+                label: "身份证号",
+                prop: "identityCode",
+                type: "input",
+                search: true,
+                span: 12,
+              },
+              {
+                label: "本专业工作开始日期",
+                prop: "devWorkStart",
+                type: "date",
+                format: 'yyyy-MM-dd ',
+                valueFormat: "yyyy-MM-dd ",
+                span: 12,
+              },
+              {
+                label: "入职日期",
+                prop: "entryDate",
+                type: "date",
+                format: 'yyyy-MM-dd ',
+                valueFormat: "yyyy-MM-dd",
+                span: 12,
+              },
+              {
+                // labelPosition:"top",
+                label: '擅长语言',
+                prop: 'developLanguage',
+                type: 'checkbox',
+                span: 24,
+                dicData: [{
+                  label: 'C/C++',
+                  // value:'0'
+                }, {
+                  label: 'Java',
+                  // value:1
+                }, {
+                  label: 'PHP',
+                  // value:2
+                }, {
+                  label: 'Python',
+                  // value:3
+                }, {
+                  label: 'Go',
+                  // value:4
+                }, {
+                  label: 'Node.js',
+                  // value:5
+                }],
+                props: {
+                  value: "label"
+                }
+              },
+              {
+                label: '擅长技能',
+                prop: 'expertSkill',
+                type: 'textarea',
+                span: 24,
+                minRows: 3,
+                maxRows: 9
+              },
+              {
+                label: '头像信息',
+                prop: 'avatar',
+                type: 'upload',
+                hide: true,
+                listType: 'picture-img',
+                loadText: '附件上传中，请稍等',
+                span: 24,
+                limit: 1,
+                propsHttp: {
+                  res: 'data',
+                  url: 'link',
+                  name: 'originalName',
+                },
+                tip: '只能上传jpg/png文件，且不超过500kb',
+                action: '/api/blade-resource/oss/endpoint/put-file'
               }
             ]
           },
@@ -947,6 +1628,13 @@ export default {
     // }
   },
   methods: {
+    //模板下载
+    downloadTemplate() {
+      exportBlob(`/api/projectTask/projectTask/exportTaskTemplate?${this.website.tokenHeader}=${getToken()}`).then(res => {
+        downloadXls(res.data, '项目任务数据模板.xlsx')
+      })
+    },
+
     //  头像 上传后
     uploadAfterInitItem(res, done, loading, column) {
       console.log('上传后res==>', res);

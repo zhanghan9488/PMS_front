@@ -40,9 +40,7 @@
           @click="rowCancel(row, row.index)"
         >取消</el-button>
       </template>
-
     </avue-crud>
-
     <!--导入-->
     <el-dialog
       :visible.sync="excelBox"
@@ -87,7 +85,6 @@ export default {
           prop: 'actualDays',
           type: 'datetime'
         }]
-
       },
       page: {
         pageSize: 10,
