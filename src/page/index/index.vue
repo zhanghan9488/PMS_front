@@ -69,7 +69,7 @@
     mounted() {
       this.init();
     },
-    computed: mapGetters(["isMenu", "isLock", "isCollapse", "website", "menu"]),
+    computed: mapGetters(["isMenu", "isLock", "isCollapse", "website", "menu", "projectId"]),
     props: [],
     methods: {
       showCollapse() {
@@ -88,7 +88,7 @@
       },
       //打开菜单
       openMenu(item = {}) {
-        this.$store.dispatch("GetMenu", item.id).then(data => {
+        this.$store.dispatch("GetMenu", this.projectId).then(data => {
           if (data.length !== 0) {
             this.$router.$avueRouter.formatRoutes(data, true);
           }

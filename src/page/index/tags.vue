@@ -38,13 +38,14 @@
 
       </el-tabs>
       <!--项目选择-->
-      <el-select v-model="value" size="mini" filterable placeholder="请选择项目" class="avue-tags__select" @focus="getProjectOption" @change="projectIdChange">
-        <el-option
-          v-for="item in options"
-          :key="item.id"
-          :label="item.projectName"
-          :value="item.id"/>
-      </el-select>
+      <!--<el-select v-model="value" size="mini" filterable placeholder="请选择项目" class="avue-tags__select" @focus="getProjectOption" @change="projectIdChange">-->
+        <!--<el-option-->
+          <!--v-for="item in options"-->
+          <!--:key="item.id"-->
+          <!--:label="item.projectName"-->
+          <!--:value="item.id"/>-->
+      <!--</el-select>-->
+      <project-option class="avue-tags__select"/>
       <el-dropdown class="avue-tags__menu">
         <el-button
           type="primary"
@@ -67,17 +68,17 @@
 import { getProjectOption } from '../../api/projectInfo/projectInfo'
 import { mapGetters, mapState } from 'vuex'
 import { clearCache } from '@/api/user'
+import ProjectOption from "../component/projectOption";
 
 export default {
   name: 'Tags',
+  components: {ProjectOption},
   data() {
     return {
       active: '',
       contentmenuX: '',
       contentmenuY: '',
-      contextmenuFlag: false,
-      options: [],
-      value: this.$store.getters.projectId
+      contextmenuFlag: false
     }
   },
   watch: {
@@ -92,7 +93,6 @@ export default {
   },
   mounted() {
     this.setActive()
-    this.getProjectOption()
   },
   computed: {
     ...mapGetters(['tagWel', 'tagList', 'tag', 'website']),
@@ -104,21 +104,6 @@ export default {
     }
   },
   methods: {
-    // 获取项目选择项
-    getProjectOption() {
-      getProjectOption(1, 10).then(res => {
-        const data = res.data.data
-        this.options = data.records
-        if (this.value === null) {
-          this.value = this.options[0].id
-          this.$store.dispatch('SetProjectId', this.value)
-        }
-      })
-    },
-    // 项目改变时触发
-    projectIdChange(val) {
-      this.$store.dispatch('SetProjectId', val)
-    },
     generateTitle(item) {
       return this.$router.$avueRouter.generateTitle(
         item.label,
