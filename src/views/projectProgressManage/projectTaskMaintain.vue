@@ -20,8 +20,8 @@
     >
       <template slot-scope="{row}" slot="menuLeft">
         <el-button type="primary" size="mini" icon="el-icon-plus" @click="rowAdd()">新增</el-button>
-        <el-button type="primary" size="mini" icon="el-icon-upload2" @click="rowImport(row)">导入</el-button>
-        <el-button type="primary" size="mini" icon="el-icon-download" @click="rowExport(row)">导出</el-button>
+        <el-button type="primary" size="mini" icon="el-icon-download" @click="rowImport(row)">导入</el-button>
+        <el-button type="primary" size="mini" icon="el-icon-upload2" @click="rowExport(row)">导出</el-button>
         <el-button type="primary" size="mini" icon="el-icon-download" @click="downloadTemplate(row)">下载模板</el-button>
       </template>
       <template slot="menu" slot-scope="{row,size,type,index}">
@@ -104,7 +104,7 @@ export default {
         selection: true,
         rowKey: 'id',
         rowParentKey: 'parentId',
-        // defaultExpandAll:true,
+        defaultExpandAll:true,
         searchBtnText: '查询',
         searchBtnIcon: 'el-icon-search',
         emptyBtnText: '重置',
@@ -233,7 +233,7 @@ export default {
             },
             props: {
               label: 'realName',
-              value: 'id'
+              value: 'userId'
             }
           },
           {
@@ -263,10 +263,30 @@ export default {
             prop: 'preTaskId',
             type: 'tree',
             props: {
-              label: 'taskName',
-              value: 'taskNo'
+              label: 'taskNo',
+              value: 'taskNo',
+              desc: 'taskName'
             },
             dicUrl: '/api/projectTask/projectTask/getTask?projectId=' + this.$store.getters.projectId,
+            nodeClick:(data, node, nodeComp)=> {
+              if(this.form.taskNo ===  node.data.taskNo) {
+                this.$message({
+                  type: 'warning',
+                  message: '不能选择自己作为前置任务!'
+                })
+                data.preTaskId = undefined
+                this.form.preTaskId = undefined
+              }
+            },
+            // change: ({value,column}) => {
+            //   if(this.form.taskNo ===  value) {
+            //     this.$message({
+            //       type: 'warning',
+            //       message: '不能选择自己作为前置任务!'
+            //     })
+            //     this.form.preTaskId = undefined
+            //   }
+            // },
             cell: true,
             labelWidth: 120,
             width: 130,
@@ -284,11 +304,11 @@ export default {
             labelWidth: 120,
             width: 150,
             order: 9,
-            pickerOptions: {
-              disabledDate(time) {
-                return time.getTime() < Date.now() - 8.64e7
-              }
-            },
+            // pickerOptions: {
+            //   disabledDate(time) {
+            //     return time.getTime() < Date.now() - 8.64e7
+            //   }
+            // },
             blur: ({ value, column }) => {
               if (this.form.planBeginTime !== '' &&
                 this.form.planBeginTime !== null &&
@@ -360,7 +380,7 @@ export default {
             hide: true,
             type: 'select',
             filterable: true,
-            dicUrl: '/api/blade-projectDemand/projectDemand/page',
+            dicUrl: '/api/blade-projectDemand/projectDemand/page?projectId=' + this.$store.getters.projectId,
             dicFormatter: (res) => {
               return res.data.records
             },
@@ -377,7 +397,7 @@ export default {
             hide: true,
             type: 'select',
             filterable: true,
-            // dicUrl: '/api/blade-user/pageNewEntity',
+            dicUrl: '/api/blade-projectMilepost/projectMilepost/list?projectId=' + this.$store.getters.projectId,
             dicFormatter: (res) => {
               return res.data.records
             },
@@ -392,7 +412,8 @@ export default {
             labelWidth: 120,
             order: 1,
             hide: true,
-            maxlength: 50,
+            maxlength: 200,
+            minRows:3,
             span: 24,
             showWordLimit: true
           }
@@ -525,7 +546,7 @@ export default {
       this.form = row
       if (row.$cellEdit) {
         update(row).then(() => {
-          // this.onLoad(this.page)
+          this.onLoad(this.page)
           row.$cellEdit = false
           this.$message({
             type: 'success',
@@ -591,15 +612,15 @@ export default {
     },
     // 导出
     rowExport() {
-      const account = func.toStr(this.search.account)
-      const realName = func.toStr(this.search.realName)
+      const taskName = func.toStr(this.query.taskName)
+      const ownerId = func.toStr(this.query.ownerId)
       this.$confirm('是否导出用户数据?', '提示', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
         type: 'warning'
       }).then(() => {
         NProgress.start()
-        exportBlob(`/api/projectTask/projectTask/exportTask?${this.website.tokenHeader}=${getToken()}&account=${account}&realName=${realName}`).then(res => {
+        exportBlob(`/api/projectTask/projectTask/exportTask?${this.website.tokenHeader}=${getToken()}&taskName=${taskName}&ownerId=${ownerId}`).then(res => {
           downloadXls(res.data, `项目任务数据表${dateNow()}.xlsx`)
           NProgress.done()
         })
