@@ -299,7 +299,7 @@ export default {
           {
             label: '计划开始时间',
             prop: 'planBeginTime',
-            type: 'datetime',
+            type: 'date',
             cell: true,
             dataType: 'string',
             format: 'yyyy-MM-dd',
@@ -329,7 +329,7 @@ export default {
           {
             label: '计划完成时间',
             prop: 'planEndTime',
-            type: 'datetime',
+            type: 'date',
             format: 'yyyy-MM-dd',
             valueFormat: 'yyyy-MM-dd HH:mm:ss',
             // formatter: (val, value, label) => {
@@ -610,13 +610,32 @@ export default {
     refreshChange() {
       this.onLoad(this.page, this.query)
     },
-    onLoad(page, params = {}) {
+    async onLoad(page, params = {}) {
+      await this.getList(page, params = {})
+      await this.loopListData(this.data)
+    },
+    getList(page, params = {}) {
       this.loading = true
-      getTreeList(page.currentPage, page.pageSize, Object.assign(params, this.query)).then(res => {
-        const data = res.data.data
-        // this.page.total = data.total
-        this.data = data
-        this.loading = false
+      return new Promise((resolve) => {
+        getTreeList(page.currentPage, page.pageSize, Object.assign(params, this.query)).then(res => {
+          const data = res.data.data
+          // this.page.total = data.total
+          this.data = data
+          this.loading = false
+          resolve();
+          return
+        })
+      })
+    },
+    // 格式化数据
+    loopListData(data) {
+      data.forEach(item => {
+        if(item.children.length > 0) {
+          this.loopListData(item.children)
+        }
+        if(item.preTaskId === 0) {
+          item.preTaskId = ''
+        }
       })
     },
     // 导入
@@ -660,9 +679,10 @@ export default {
 }
 </script>
 
-<style scoped>
+<style lang="scss">
   /** el-table 内的 el-form-item */
-  .intable-form-item {
-    margin-bottom: 3px;
+  /deep/ .el-table__row{
+    height: 100px !important;
+    padding: 0 !important;
   }
 </style>

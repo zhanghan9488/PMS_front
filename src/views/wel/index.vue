@@ -7,15 +7,15 @@
     </el-row>
     <el-row>
       <!-- 高管面板-----LeaderShip-->
-      <template v-if="this.userInfo && ['LeaderShip'].includes(this.userInfo.role_name)">
+      <template v-if="userInfo && ['LeaderShip'].includes(userInfo.role_name)">
         <seniorPanel ref="seniorPanel" />
       </template>
       <!--  项目经理---PM-->
-      <template v-else-if="this.userInfo && ['PM'].includes(this.userInfo.role_name)">
+      <template v-else-if="userInfo && ['PM'].includes(userInfo.role_name)">
         <projectManager ref="projectManager" />
       </template>
       <!--个人-----（研发人员，产品经理、测试人员）-->
-      <template v-else-if="this.userInfo && ['Developer','ProductM','Tester'].includes(this.userInfo.role_name)">
+      <template v-else-if="userInfo && ['Developer','ProductM','Tester'].includes(userInfo.role_name)">
         <personal ref="personal" />
       </template>
       <template v-else>
