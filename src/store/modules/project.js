@@ -18,7 +18,7 @@ const project = {
       commit('SET_PROJECT_ID', projectId)
     },
     SetProjectName({ commit }, projectName) {
-      commit('SET_PROJECT_Name', projectName)
+      commit('SET_PROJECT_NAME', projectName)
     }
   }
 }

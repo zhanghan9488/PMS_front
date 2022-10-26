@@ -5,7 +5,7 @@ import {isURL, validatenull} from '@/util/validate'
 import {deepClone} from '@/util/util'
 import website from '@/config/website'
 import {loginByUsername, loginBySocial, loginBySso, getUserInfo, logout, refreshToken, getButtons} from '@/api/user'
-import {getTopMenu, getRoutes} from '@/api/system/menu'
+import {getTopMenu, getRoutes, getAuthorityRoutes} from '@/api/system/menu'
 import md5 from 'js-md5'
 
 
@@ -198,7 +198,7 @@ const user = {
         })
       })
     },
-    //获取系统菜单
+    //获取系统菜单  topMenuId是项目id，获取的是项目人员权限菜单
     GetMenu({commit, dispatch}, topMenuId) {
       return new Promise(resolve => {
         getRoutes(topMenuId).then((res) => {

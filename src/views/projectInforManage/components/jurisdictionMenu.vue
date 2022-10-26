@@ -30,7 +30,7 @@
           <el-scrollbar>
             <basic-container>
               <div>
-                <span>已选 <b> {{ menuSelectData.length }}/30</b></span>
+                <span>已选 <b></b></span>
                 <span style="float: right">
                 <el-button size="mini" type="text" style="padding-top: 0" @click="clear">清空</el-button></span>
               </div>
@@ -114,20 +114,23 @@ export default {
     },
     menuLoopBack(data) {
       data.forEach(e => {
-        if (e.choose === '0') {
+        if (e.choose === 0) {
           this.menuCheckedKeys.push(e.id) // 回显keys
         }
-        if (e.roleChoose === '0') {
+        if (e.roleChoose === 0) {
           this.menuCheckedKeys.push(e.id) // 回显keys
         }
         if (e.children !== undefined) {
           this.menuLoopBack(e.children)
+        }  else {
+          e.menuId = e.id // id转换
         }
       })
     },
     menuRightLoad() {
       getSelectedMenu(this.projectId, this.userId).then(res => {
         this.menuSelectData = res.data.data
+        this.$emit('selectData', this.selectData)
       })
     },
     menuFilterNode(value, data) {
@@ -135,13 +138,15 @@ export default {
       return data.name.indexOf(value) !== -1
     },
     menuHandleNodeClick(node, isSelect) {
+      console.log(this.$refs.tree.getHalfCheckedNodes())
       if (isSelect === true) {
         if (this.menuSelectData.indexOf(node) === -1) {
           this.menuSelectData.push(node)
         }
-      } else if (isSelect === false) {
+      } else
+      if (isSelect === false) {
         this.menuSelectData.forEach((item, i) => {
-          if (item.id === node.id) {
+          if (item.menuId === node.id) {
             this.menuSelectData.splice(i, 1)
           }
         })
@@ -154,6 +159,8 @@ export default {
       const children = parent.data.children || parent.data
       const index = children.findIndex(d => d.id === data.id)
       children.splice(index, 1)
+      this.$refs.tree.setChecked(data.menuId, false)
+      this.$emit('selectData', this.selectData)
     },
     // 清空
     clear() {

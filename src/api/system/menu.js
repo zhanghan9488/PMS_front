@@ -97,10 +97,13 @@ export const getTopMenu = () => request({
   method: 'get'
 });
 
-export const getRoutes = (topMenuId) => request({
-  url: '/api/blade-system/menu/routes',
+// 获取角色菜单--获取项目人员权限菜单
+export const getRoutes = (projectId) => request({
+  // url: '/api/blade-system/menu/routes',
+  url: '/api/blade-system/menu/routesNew',
   method: 'get',
   params: {
-    topMenuId,
+    // topMenuId,
+    projectId
   }
 });
