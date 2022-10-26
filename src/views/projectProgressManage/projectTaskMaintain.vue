@@ -618,16 +618,16 @@ export default {
     },
     // 导出
     rowExport() {
-
       const taskName = func.toStr(this.query.taskName)
       const ownerId = func.toStr(this.query.ownerId)
+      const projectId = func.toStr(this.projectId)
       this.$confirm('是否导出用户数据?', '提示', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
         type: 'warning'
       }).then(() => {
         NProgress.start()
-        exportBlob(`/api/projectTask/projectTask/exportTask?${this.website.tokenHeader}=${getToken()}&taskName=${taskName}&ownerId=${ownerId}`).then(res => {
+        exportBlob(`/api/projectTask/projectTask/exportTask?${this.website.tokenHeader}=${getToken()}&projectId=${projectId}&taskName=${taskName}&ownerId=${ownerId}`).then(res => {
           downloadXls(res.data, `项目任务数据表${dateNow()}.xlsx`)
           NProgress.done()
         })
