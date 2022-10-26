@@ -19,12 +19,30 @@
           <el-option label="完成" :value="4"></el-option>
         </el-select>
       </template> -->
-      <template slot-scope="{row,index}" slot="menu">
-        <el-button type="primary" size="mini" icon="el-icon-edit" @click="$refs.crud.rowEdit(row,index)">编辑</el-button>
-        <el-button type="danger" size="mini" icon="el-icon-delete" @click="$refs.crud.rowDel(row,index)">删除</el-button>
-      </template>
 
+      <template slot="menuLeft">
+        <el-button type="primary" size="small" icon="el-icon-upload2" @click="handleImport(row)">导入
+        </el-button>
+        <el-button type="primary" size="small" icon="el-icon-download" @click="handleExport(row)">导出
+        </el-button>
+        <el-button type="primary" size="small" icon="el-icon-download" @click="handleTemplate(row)">下载模板
+        </el-button>
+      </template>
+      <template slot-scope="{row,index}" slot="menu">
+        <el-button type="primary" size="mini" icon="el-icon-edit" @click="$refs.crud.rowEdit(row, index)">编辑</el-button>
+        <el-button type="danger" size="mini" icon="el-icon-delete" @click="$refs.crud.rowDel(row, index)">删除</el-button>
+      </template>
     </avue-crud>
+
+    <el-dialog title="用户数据导入" append-to-body :visible.sync="excelBox" width="555px">
+      <avue-form :option="excelOption" v-model="excelForm" :upload-before="uploadBefore" :upload-after="uploadAfter">
+        <template slot="excelTemplate">
+          <el-button type="primary" @click="handleTemplate">
+            点击下载<i class="el-icon-download el-icon--right"></i>
+          </el-button>
+        </template>
+      </avue-form>
+    </el-dialog>
   </basic-container>
 </template>
 
@@ -32,12 +50,20 @@
 import { getList, getDetail, add, update, remove } from "@/api/projectMilepost/projectMilepost";
 import option from "@/const/projectMilepost/projectMilepost";
 import { mapGetters } from "vuex";
+import func from "@/util/func";
+import { exportBlob } from "@/api/common";
+import { getToken } from '@/util/auth';
+import { downloadXls } from "@/util/util";
+import { dateNow } from "@/util/date";
+import NProgress from 'nprogress';
+import 'nprogress/nprogress.css';
 
 export default {
   data() {
     return {
+      excelBox: false,
       form: {},
-      query: {},
+      query: { projectId: this.$store.getters.projectId },
       loading: true,
       page: {
         pageSize: 10,
@@ -46,10 +72,42 @@ export default {
       },
       selectionList: [],
       option: option,
-      data: []
+      data: [],
+      excelForm: {},
+      excelOption: {
+        submitBtn: false,
+        emptyBtn: false,
+        column: [
+          {
+            label: '模板上传',
+            prop: 'excelFile',
+            type: 'upload',
+            drag: true,
+            loadText: '模板上传中，请稍等',
+            span: 24,
+            propsHttp: {
+              res: 'data'
+            },
+            data: {
+              projectId: this.$store.getters.projectId
+            },
+            tip: '请上传 .xls,.xlsx 标准格式文件',
+            action: "/api/blade-projectDemand/projectDemand/importDemand"
+          },
+
+          {
+            label: '模板下载',
+            prop: 'excelTemplate',
+            formslot: true,
+            span: 24,
+          }
+        ]
+      },
+      avatar: '',
     };
   },
   computed: {
+    ...mapGetters(['projectId']),
     ...mapGetters(["permission"]),
     permissionList() {
       return {
@@ -67,9 +125,32 @@ export default {
       return ids.join(",");
     }
   },
+  watch: {
+    projectId(val) {
+      this.query.projectId = val
+      this.onLoad(this.page, this.query)
+    }
+  },
 
   methods: {
+    'excelForm.isCovered'() {
+      if (this.excelForm.isCovered !== '') {
+        const column = this.findObject(this.excelOption.column, "excelFile");
+        column.action = `/api/blade-projectDemand/projectDemand/importDemand?isCovered=${this.excelForm.isCovered}`;
+      }
+    },
+    //下载模板
+    handleTemplate() {
+      exportBlob(`/api/blade-projectDemand/projectDemand/downTemplate?${this.website.tokenHeader}=${getToken()}`).then(res => {
+        downloadXls(res.data, "需求数据模板.xlsx");
+      })
+    },
+    //导入弹窗
+    handleImport() {
+      this.excelBox = true;
+    },
     rowSave(row, done, loading) {
+      row.projectId = this.projectId
       add(row).then(() => {
         this.onLoad(this.page);
         this.$message({
@@ -143,12 +224,14 @@ export default {
       done();
     },
     searchReset() {
-      this.query = {};
+      this.query = {
+        projectId: this.projectId
+      }
       this.onLoad(this.page);
     },
     searchChange(params, done) {
       this.query = params;
-      
+      this.query.projectId = this.projectId
       this.page.currentPage = 1;
       this.onLoad(this.page, params);
       done();

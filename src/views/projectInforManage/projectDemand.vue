@@ -83,6 +83,8 @@ export default {
       },
       selectionList: [],
       option: option,
+
+
       excelForm: {},
       excelOption: {
         submitBtn: false,
@@ -139,7 +141,7 @@ export default {
     'excelForm.isCovered'() {
       if (this.excelForm.isCovered !== '') {
         const column = this.findObject(this.excelOption.column, "excelFile");
-        column.action = `/api/blade-user/import-userNewEntity?isCovered=${this.excelForm.isCovered}`;
+        column.action = `/api/blade-projectDemand/projectDemand/importDemand?isCovered=${this.excelForm.isCovered}`;
       }
     },
 
@@ -160,7 +162,7 @@ export default {
       }).then(() => {
         NProgress.start();
         exportBlob(`/api/blade-projectDemand/projectDemand/exportDemand?${this.website.tokenHeader}=${getToken()}&projectId=${projectId}&demandName=${demandName}`).then(res => {
-          downloadXls(res.data, `项目需求数据表${dateNow()}.xlsx`);
+          downloadXls(res.data, `需求数据表${dateNow()}.xlsx`);
           NProgress.done();
         })
       });
@@ -168,7 +170,9 @@ export default {
     //点击下载模板
     handleTemplate() {
       exportBlob(`/api/blade-projectDemand/projectDemand/downTemplate?${this.website.tokenHeader}=${getToken()}`).then(res => {
-        downloadXls(res.data, "项目需求数据模板.xlsx");
+
+        downloadXls(res.data, "需求数据模板.xlsx");
+
       })
     },
     //导入弹窗

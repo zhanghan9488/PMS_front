@@ -22,6 +22,8 @@
             </el-button>
             <el-button type="primary" size="small" icon="el-icon-delete" @click="handleDelete">删 除
             </el-button>
+            <el-button type="primary" size="small" icon="el-icon-refresh" @click="handleReset">密码重置
+            </el-button>
             <el-button type="primary" size="small" icon="el-icon-upload2" @click="handleImport">导入
             </el-button>
             <el-button type="primary" size="small" icon="el-icon-download" @click="handleExport">导出
@@ -208,6 +210,7 @@ export default {
             label: "所属租户",
             prop: "tenantName",
             slot: true,
+            hide: true,
             display: false
           },
           {
@@ -239,6 +242,7 @@ export default {
             label: "用户平台",
             prop: "userTypeName",
             slot: true,
+            hide: true,
             display: false
           },
           {
@@ -282,6 +286,7 @@ export default {
             label: "人员所属地",
             prop: "affiliatingArea",
             type: "input",
+            hide: true,
             display: false,
             search: false,
             span: 12,
@@ -295,12 +300,10 @@ export default {
             span: 12,
           },
           {
-            label: "本专业工作开始日期",
+            label: "工作年限",
             display: false,
-            prop: "devWorkStart",
-            type: "date",
-            format: 'yyyy-MM-dd ',
-            valueFormat: "yyyy-MM-dd ",
+            prop: "workYear",
+            type: "input",
             span: 12,
           },
           {
@@ -317,6 +320,7 @@ export default {
             label: '擅长语言',
             prop: 'developLanguage',
             display: false,
+            hide: true,
             type: 'checkbox',
             span: 24,
             dicData: [{
@@ -348,6 +352,7 @@ export default {
             type: 'textarea',
             display: false,
             span: 24,
+            hide: true,
             minRows: 3,
             maxRows: 9
           },

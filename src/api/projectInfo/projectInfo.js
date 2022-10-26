@@ -105,8 +105,8 @@ export const startUp = (row) => {
 export const getLaunchInfoSelectById = (projectId) => {
   return request({
     url: '/api/blade-projectStartup/projectStartup/selectById',
-    method: 'post',
-    data: {
+    method: 'get',
+    params: {
       projectId
     }
   })
