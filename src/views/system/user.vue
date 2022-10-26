@@ -26,7 +26,7 @@
             </el-button>
             <el-button type="primary" size="small" icon="el-icon-download" @click="handleExport">导出
             </el-button>
-            <el-button type="primary" size="small" icon="el-icon-download" @click="downloadTemplate(row)">下载模板
+            <el-button type="primary" size="small" icon="el-icon-download" @click="handleTemplate(row)">下载模板
             </el-button>
           </template>
           <template slot-scope="{row}" slot="tenantName">
@@ -229,12 +229,12 @@ export default {
             display: false
           },
           {
-                label: "手机号码",
-                prop: "phone",
-                search: true,
-                display:false,
-                overHidden: true
-              },
+            label: "手机号码",
+            prop: "phone",
+            search: true,
+            display: false,
+            overHidden: true
+          },
           {
             label: "用户平台",
             prop: "userTypeName",
@@ -842,12 +842,6 @@ export default {
     // }
   },
   methods: {
-    //模板下载
-    downloadTemplate() {
-      exportBlob(`/api/blade-user/downTemplate?${this.website.tokenHeader}=${getToken()}`).then(res => {
-        downloadXls(res.data, '项目任务数据模板.xlsx')
-      })
-    },
 
     //  头像 上传后
     uploadAfterInitItem(res, done, loading, column) {
