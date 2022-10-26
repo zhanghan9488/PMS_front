@@ -151,15 +151,16 @@ export default {
   methods: {
     //导出
     handleExport() {
-      const demandName = func.toStr(this.search.demandName);
-      this.$confirm("是否导出用户数据?", "提示", {
+      const demandName = func.toStr(this.query.demandName);
+      const projectId = func.toStr(this.projectId);
+      this.$confirm("是否导出项目需求数据?", "提示", {
         confirmButtonText: "确定",
         cancelButtonText: "取消",
         type: "warning"
       }).then(() => {
         NProgress.start();
-        exportBlob(`/api/blade-projectDemand/projectDemand/exportDemand?${this.website.tokenHeader}=${getToken()}&demandName=${demandName}`).then(res => {
-          downloadXls(res.data, `用户数据表${dateNow()}.xlsx`);
+        exportBlob(`/api/blade-projectDemand/projectDemand/exportDemand?${this.website.tokenHeader}=${getToken()}&projectId=${projectId}&demandName=${demandName}`).then(res => {
+          downloadXls(res.data, `项目需求数据表${dateNow()}.xlsx`);
           NProgress.done();
         })
       });
@@ -167,7 +168,7 @@ export default {
     //点击下载模板
     handleTemplate() {
       exportBlob(`/api/blade-projectDemand/projectDemand/downTemplate?${this.website.tokenHeader}=${getToken()}`).then(res => {
-        downloadXls(res.data, "用户数据模板.xlsx");
+        downloadXls(res.data, "项目需求数据模板.xlsx");
       })
     },
     //导入弹窗
