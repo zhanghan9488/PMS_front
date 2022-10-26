@@ -3,10 +3,10 @@
       <div>
   
   
-        <el-row>
+        <el-row style="margin-top:10px"> 
   
-          <el-button type="info" size="small" @click="dialogFormVisible = true">新增任务</el-button>
-          <el-dialog title="新增任务" :visible.sync="dialogFormVisible" :append-to-body="true"
+          <el-button type="primary"  style="width:105px" @click="dialogFormVisible = true">保存</el-button>
+          <!-- <el-dialog title="新增任务" :visible.sync="dialogFormVisible" :append-to-body="true"
             style="width:1500px;margin:auto">
             <el-form :model="form">
               <el-form-item label="任务名称" :label-width="formLabelWidth">
@@ -23,15 +23,15 @@
               <el-button @click="dialogFormVisible = false">取 消</el-button>
               <el-button type="primary" @click="dialogFormVisible = false">确 定</el-button>
             </div>
-          </el-dialog>
+          </el-dialog> -->
   
         </el-row>
   
         <el-tag type="warning"
-          style="width:120px;text-align: center;margin-top: 5px;font-size: 14px;height: 31px; margin-left: -10px;color:chocolate">前 端
+          style="width:120px;text-align: center;margin-top: 5px;font-size: 14px;height: 31px;background-color: #ffffff;font-weight: 600;padding-left: 23px; margin-left: -10px;color:#2183d8">前 端
         </el-tag>
-        <div style="display:flex;flex-direction:column; border-top: 1px solid red;">
-          <div v-for="index in prope" style="border-bottom:1px solid red;text-align:center;height: 29px;"> {{index}}</div>
+        <div style="display:flex;flex-direction:column;" class="date">
+          <div v-for="index in prope" style="text-align:center;height: 29px;border-bottom: 1px solid #cbcbcb; font-size: 14px; line-height: 29px; background-color: #f8f8f8;"> {{index}}</div>
         </div>
         <!-- <el-tag type="warning"
           style="width:120px;text-align: center;margin-top: 5px;font-size: 14px; margin-left: -10px;color:chocolate">后 端
@@ -59,20 +59,25 @@
       </div> -->
   
       <el-main style="line-height:14px;width: 1500px;">
-        <div style="display:flex; width: 2000px;margin-bottom: 5px;">
-          <div v-for="(item,index) in date.dateArr" style="width:212.8px; text-align: center;">
+        <div style="height: 55px; background-color:white;">
+
+        
+        <div style="display:flex; width: 2000px;">
+          <div v-for="(item,index) in date.dateArr" style="width:209.3px; text-align: center; margin-bottom: -8px;border-right: 1px solid #cbcbcb;line-height: 32px;">
             {{item}}
           </div>
         </div>
   
         <div style="display:flex; width: 2000px; margin-bottom: 5px;">
-          <div v-for="(item,index) in date.newArrN" style="width:30px; text-align: center;">
+          <div v-for="(item,index) in date.newArrN" style="width:29px; height: 22px; text-align: center;line-height: 22px; border-top: 0.5px solid #cbcbcb;border-left: 0.5px solid #cbcbcb;border-bottom: 0.5px solid #cbcbcb; margin-top: 7.5px;">
             {{item}}
           </div>
         </div>
   
+      </div>
+
         <div style="display:flex;position:relative; top: 0; float: left;">
-          <div v-for="(n,index) in date.dateArr" :key="index" style="background:darkturquoise;width: 60px; height: 720px; margin-left: 150px; float: left;"></div>
+          <div v-for="(n,index) in date.dateArr" :key="index" style="background:#d1cece;width: 60px; height: 650px; margin-left: 150px; float: left;opacity:0.3;z-index: 1;"></div>
         </div>
   
         <div id="my_map">
@@ -86,6 +91,8 @@
   import { Graph, Cell, Node, Color, Dom } from '@antv/x6';
   import {getPlannerList,getPeopleList} from '@/api/projectInforManage/planner';
   import insertCss from 'insert-css'
+import { index } from "@antv/x6/lib/util/dom/elem";
+import { absolute } from "@antv/x6/lib/registry/port-layout/absolute";
   insertCss(`
     .x6-cell {
       cursor: default;
@@ -100,7 +107,7 @@
         plannerData:[],
         value1: '',
         xx:'',
-        
+        arrx:[],
         endy:[], //获取点击之后的同轴
         //   app_data:{
         ceshi:[],
@@ -164,9 +171,6 @@
       this.getPlannerList()
       this.getPeopleList()
       this.date = this.getWeek('2022-10-03', '2022-11-13', 1)
-      console.log('date', this.date)
-      console.log('this', this)
-      // console.log('日期',this.getAll('2019-12-01', '2019-12-04'))
       this.getDate()
       
     },
@@ -183,7 +187,6 @@
       getPeopleList(){
         let projectId = '1583261147616178177'
         getPeopleList(projectId).then(res =>{
-          console.log('EDG',res)
         })
       },
       msToDate(msec) {
@@ -225,8 +228,6 @@
         let eveArr = new Array();
         var stimeArr = begin.split("-");//=>["2018", "01", "01"]
         var etimeArr = end.split("-");//=>["2018", "01", "30"]
-        // console.log(stimeArr,etimeArr);
-  
         var stoday = new Date();
         stoday.setUTCFullYear(stimeArr[0], stimeArr[1] - 1, stimeArr[2]);
         var etoday = new Date();
@@ -282,13 +283,16 @@
       initposition(sum) {
       },
       initmap(app_data) {
-        console.log('app_____',app_data)
         this.initposition(app_data.length)
         var graph = new Graph({
           container: document.getElementById('my_map'),
           width: 2000,
-          height: 840,
+          height: 800,
           grid: this.grid,
+          zIndex:-11,
+          background: {
+            color: '#fff', // 设置画布背景颜色
+          },
           autoResize: true,
           // snapline: true,   //对齐线
           embedding: {
@@ -317,6 +321,9 @@
             },
           },
         })
+        // graph.drawBackground({
+        //     color: '#ffffff',
+        //   })
         //定义背景，但是只有一张
         // graph.drawBackground({
         //   image : 'https://gimg2.baidu.com/image_search/src=http%3A%2F%2Fc-ssl.duitang.com%2Fuploads%2Fitem%2F202003%2F26%2F20200326170754_EeH5y.jpeg&refer=http%3A%2F%2Fc-ssl.duitang.com&app=2002&size=f9999,10000&q=a80&n=0&g=0n&fmt=auto?sec=1668221267&t=753d71f3d90b485df188f0226957a716',
@@ -359,8 +366,8 @@
           // disableMove : false,
           attrs: {
             body: {
-              fill: '#fffbe6',
-              stroke: '#ffe7ba',
+              fill: '#fcfcfc',
+              stroke: '#fcfcfc',
             },
             label: {
               fontSize: 12,
@@ -378,17 +385,10 @@
         //     },
         //   })
         // })
-        console.log('app_data',app_data) 
         this.arrDate = []
         // this.arryList = []
         // this.addNode(graph, app_data.nodes[2], 0, 650, 300)
-        for (let i = 0; i < app_data.length; i++) {
-          // this.arrDate = []
-          // console.log('111',app_data.nodes.length)
-          // this.addNode(graph, app_data.nodes[i], 1, this.getposx(app_data.nodes.length - 1, i - 1), this.getposy(app_data.nodes.length - 1, i - 1)) //原版
-          // this.addNode(graph, app_data.nodes[i], 1, this.getposx(app_data.nodes.length - 1, i - 1), this.getposy(1, 1)) //动态生成target
-          //
-          
+        for (let i = 0; i < app_data.length; i++) {  
           this.arrDate.push(this.addNode(graph, app_data[i], 1, this.getposx(app_data[i]), this.getposy(app_data[i]))) //存储所有的target
         }
         // console.log('target', this.arrDate)
@@ -463,7 +463,7 @@
           id:node.id,
           x: x,
           y: y,
-          zIndex: 1,
+          zIndex: 10,
           width: width,       //控制按钮的长宽
           height: 30,
           //第二种写法
@@ -473,20 +473,21 @@
             wrap.style.width = '100%'
             wrap.style.height = '100%'
             wrap.style.display = 'flex'
+            wrap.style.color ='#fff'
             wrap.style.alignItems = 'center'
             wrap.style.justifyContent = 'center'
             wrap.style.textAlign = 'center'
             wrap.style.borderRadius = '1px'
             wrap.style.margin = '0 auto'
+            wrap.style.zIndex='11'
             wrap.innerHTML = `<div href="#" class="my-btn" data-title="${node.taskName}">${name}</div>`
             if (node.taskState == 3) {
-              wrap.style.background = 'yellow'
+              wrap.style.background = '#2183d8'
               // wrap.style.border = '1px solid #fff'
   
             } else {
-              wrap.style.background = '#f64040'
+              wrap.style.background = '#2183d8'
               // wrap.style.border = '1px solid #000'
-  
             }
             return wrap
           },
@@ -494,7 +495,6 @@
         
         insertCss(`
           .my-btn{
-            
             margin-left: 4px;
             position: relative;
           }
@@ -504,9 +504,10 @@
             position: absolute;
             left: -50px;
             top:-25px; 
+            background-color:red;
             width: 150px;
             height: 20px;
-            z-index:100;
+            z-index:10;
           }
         `)
         // const parent = graph.addNode({
@@ -548,17 +549,16 @@
         let distance = '' //距离
         let startw = ''     //点击之前的宽度
         let starth = ''    //点击之前的高度
-        let arrx = [] //x坐标集合
+        // let arrx = [] //x坐标集合
         let nodexid ={
           
         }
         // console.log('再之前',this.arryList)
         graph.on('node:mousedown', (e) => {  //鼠标按下
           // this.wrap.style.background = 'red'
-          console.log('e', this.arrDate)
-          console.log('e2', e)
           this.arryList = []
           this.ceshi = []
+          this.arrx = []
           //遍历所有节点获取所点击的那个
           this.arrDate.forEach(item => {
             if (item.id == e.cell.id) {
@@ -567,6 +567,7 @@
               starth = target.size().height //获取点击之前的高度
             }
           })
+          
           starty = target.position().y //获取点击之前的y坐标
           startx = target.position().x //获取点击之前的x坐标
           //获取所点击节点同轴的所有
@@ -574,68 +575,14 @@
             if (item.position().y == starty) {
               this.arryList.push(item)
             }
-            nodexid.nodeid = item.id
-            nodexid.nodex = item.position().x
-            nodexid.nodew = item.position().x + item.size().width
-            arrx.push(nodexid)
-            nodexid = {}
+            // nodexid.nodeid = item.id
+            // nodexid.nodex = item.position().x
+            // nodexid.nodew = item.position().x + item.size().width
+            // this.arrx.push(nodexid)
+            // nodexid = {}
           })
-
-          //拿到所有节点移动以前的坐标
-
-          console.log('arrx',arrx)  //同轴
-          console.log('this.plannerData',this.plannerData)  //后端
-          console.log('this.arrDate',this.arrDate) //antvx6
-          //判断所点击节点是否是前置任务，将所有任务存入同一个数组
-          //循环所有的后端数据
-          // for(let i = 0; i < this.plannerData.length; i++){
-          //   //判断所点击的节点是否是前置任务
-          //   if(this.plannerData[i].id == target.id && this.plannerData[i].preTaskId == 0){      
-          //       this.nodey.push(target)
-          //       //遍历后端数据，找到和所点击前置任务相同的preTaskId的后续任务
-          //       this.plannerData.forEach(item =>{
-          //         if(this.plannerData[i].taskNo == item.preTaskId ){
-          //           //找到后续任务后在target中找到该任务并存在nodey
-          //           // this.getY(item)
-          //           this.arrDate.forEach(itemm =>{
-          //             if(itemm.id == item.id){
-          //               this.nodey.push(itemm)
-          //             }
-          //           })
-          //           // this.getY()
-          //         } 
-          //         // if(item.taskNo == item.preTaskId){
-          //         //   this.arrDate.forEach(itemm =>{
-          //         //     if(itemm.id == item.id){
-          //         //       this.nodey.push(itemm)
-          //         //     }
-          //         //   })
-          //         // } 
-          //       })
-          //   }
-          //   if(this.plannerData[i].id == target.id && this.plannerData[i].preTaskId != 0){
-          //     this.nodey.push(target)
-          //     this.plannerData.forEach(item =>{
-          //         // if(this.plannerData[i].taskNo == item.preTaskId ){
-          //         //   this.arrDate.forEach(itemm =>{
-          //         //     if(itemm.id == item.id){
-          //         //       this.nodey.push(itemm)
-          //         //     }
-          //         //   })
-          //         // } 
-          //         console.log('item',item)
-          //       })
-          //   }
-          // }
-          
-
-          //同组任务
-          
-
           this.getY(target)
           this.getYtwo(target)
-          
-          
           //同轴排序
           for (var i = 0; i < this.arryList.length - 1; i++) {
             for (var j = 0; j < this.arryList.length - 1 - i; j++) {
@@ -657,59 +604,66 @@
             }
           }
           this.deweight(this.ceshi)
-          console.log('ceshi',this.ceshi)
           //第一种情况所点击的节点为第一个
           // if (this.arryList[0].id == target.id) {
           //   // 获取第一个节点距离第二个节点的距离
           //   distance = this.arryList[1].position().x - target.position().x
           // }
-  
+          //获取同组节点点击之前的坐标
+          this.ceshi.forEach(item => {
+            nodexid.nodeid = item.id
+            nodexid.nodex = item.position().x
+            nodexid.nodew = item.position().x + item.size().width
+            this.arrx.push(nodexid)
+            nodexid = {}
+          })
         })
-
+        
         //鼠标抬起
         graph.on('node:mouseup', (e) => {
           // this.endy = []
+          // console.log('123444',arrx)
           this.arrDate.forEach(item => {
             if (item.position().y == starty) {
               this.endy.push(item)
             }
           })
-          console.log('点击之后的同轴',this.arryList)
-          //后续节点不允许拖拽到前置节点(完成)
+          //后续节点不允许拖拽到前置节点(后续节点只认第一个)
           for (let y = 1; y < this.ceshi.length; y++) {
-            if (e.cell.id == this.ceshi[y].id) {
-              if (this.ceshi[y].position().x < this.ceshi[0].position().x + this.ceshi[0].size().width) {
+            if (target.id == this.ceshi[y].id) {
+              if (this.ceshi[y].position().x < this.ceshi[y - 1 ].position().x + this.ceshi[y - 1].size().width) {
                 this.ceshi[y].position(startx, starty)
+              }
+              console.log(this.ceshi[y].position().x)
+              console.log(this.ceshi[y - 1 ].position().x + this.ceshi[y - 1].size().width)
+            }
+          }
+
+          //拖拽移动到周末节点延长
+          if(target.position().x != startx){ 
+          this.lengthen(target,starth,startx)
+          }
+
+          console.log(this.arrx)
+          console.log(this.datecoo)
+          //节点缩小
+          for(let i = 0; i < this.arrx.length; i++){
+            for (let y = 0; y < this.datecoo.length; y++) {
+              if(this.arrx[i].nodex <= this.datecoo[y].six && this.arrx[i].nodew >= this.datecoo[y].seven && this.arrx[i].nodeid != target.id){
+                this.ceshi.forEach(item =>{
+                  if(this.arrx[i].nodeid == item.id){
+                    if(item.position().x <= this.datecoo[y].seven && item.position().x + item.size().width <= this.datecoo[y+1].six){
+                      item.size(item.size().width - 60 ,30)
+                    }
+                  }
+                })
               }
             }
           }
-          //拖拽移动到周末节点延长
-          this.lengthen(target,starth)
-          //由假期移动缩小 每一个节点的默认高度就是55（完成）
-          console.log('123444',arrx)
-          //节点缩小
-          // for(let i = 0; i < arrx.length; i++){
-          //   for (let y = 0; y < this.datecoo.length; y++) {
-          //     if(arrx[i].nodex == this.datecoo[y].seven){
-          //       this.arrDate.forEach(item =>{
-          //         if(arrx[i].nodeid == item.id){
-          //           item.size(item.size().width - 30 , )
-          //         }
-          //       })
-          //     }
-          //   }
-          // }
-          
+
+          if(target.position().x != startx){    
           for (let i = 0; i < this.datecoo.length; i++) {
-            // if(startx == this.datecoo[i].seven){
-            //   // if(target.position().x == this.datecoo[i].six){
-            //   //   target.size(target.size().widt + 30 , 30)
-            //   // }
-            //   console.log('fang',startx)
-            //   console.log('fang',target.position().x)
-            //   console.log('pp',this.datecoo[i].seven)
-            // }
-            if (this.datecoo[i].seven == startx) {  //第一种情况
+            if (this.datecoo[i].seven == startx) {  //第一种情况 有个bug
               target.size(target.size().width - 30, 30)
             }
             if (this.datecoo[i].six == startx) {
@@ -719,24 +673,13 @@
               target.size(target.size().width - 60, 30)
             }
           }
-          // //拖拽到占据周7后续节点移动的情况(完成)
-          // console.log('target.position().x + target.size().width', target.position().x + target.size().width)
-          // this.datecoo.forEach(item => {
-          //   //如果移动后的x坐标等于某日期中的周7
-          //   if (item.seven == target.position().x + target.size().width) {
-          //     target.size(target.size().width + 30, starth)
-          //   }
-          //同组处理
-          // this.ceshi.forEach((item,index) =>{
-          //   console.log('王',item,index)
-          // })
+          }
           for(let i = 0; i < this.ceshi.length; i ++){
             if(target.id == this.ceshi[i].id){
               this.xx = i
             }
           }
           for(let i = this.xx; i < this.ceshi.length - 1; i ++){
-            console.log('xx',this.xx)
             if(this.ceshi.length != 1){
               // if(target.position().x + target.size().width > this.ceshi[i].position().x){
               //   this.ceshi[i].position(target.position().x + target.size().width,this.ceshi[i].position().y)
@@ -748,11 +691,15 @@
               }
             }
           }
-          //   //判断拖拽到占据周67后续节点移动的情况(完成)
-          //   if (item.six < target.position().x + target.size().width && target.position().x + target.size().width <= item.seven) {
-          //     target.size(target.size().width + 60, starth)
+          //同轴
+          // console.log(this.arryList)
+          // for(let i = 0; i < this.arryList.length; i++){
+          //   for(let y = 0; y < this.arryList.length; y++){
+          //     if(this.arryList[i].position().x < this.arryList[y].position().x + this.arryList[y].width && this.arryList[i].position().x > this.arryList[y].position().x){
+          //       this.arryList[i].position(this.arryList[y].position().x + this.arryList[y].width,this.arryList[i].position().y)
+          //     }
           //   }
-          // })
+          // }
           for(let i = 0; i < this.arrDate.length; i++){
               if(target.position().y == this.arrDate[i].position().y & this.arrDate[i].id != target.id){
                 //第一种情况当前所选节点被另外一个节点覆盖
@@ -762,7 +709,6 @@
                 this.lengthen(this.arrDate[i],starth)
                 // console.log(this.arrDate[i])
                 // if(target.size().width){
-
                 // }
                 if(target.size().width > startw){
                   this.arrDate[i].size(this.arrDate[i].size().width - 60,30)
@@ -773,122 +719,8 @@
                 // }
                 // if( target.position().x )
               }
-              // for(let y = 0; y < this.arrDate.length; y++){
-              //   if(this.arrDate[i].position().y == this.arrDate[y].position().y){
-              //     if( this.arrDate[i].position().x + this.arrDate[i].size().width <= this.arrDate[y].position().x + this.arrDate[y].size().width && this.arrDate[i].position().x + this.arrDate[i].size().width > this.arrDate[y].position().x){
-              //     //   this.arrDate[y].position(this.arrDate[i].position().x + this.arrDate[i].size().width,this.arrDate[i].position().y)
-              //     console.log('222')
-              //     }
-              //     console.log('11111')
-              //   }
-              // }
               
           }
-          // this.
-            // console.log(item)
-            // for(let i = 0; i < this.arrDate.length; i++){
-            //   if(item.position().x <= this.arrDate[i].position().x){
-            //     console.log(item)
-            //   }
-            // }
-            // console.log(target)
-            // this.arrDate.forEach(itemm =>{
-   
-            //     // if(item.position().x + item.size().width <= itemm.position().x + itemm.size().width & item.position().x + item.size().width > itemm.position().x){
-            //     //   console.log(itemm)
-            //     // }
-            //     if(item.position().x <=  itemm.position().x + itemm.size().width && itemm.position().x + itemm.size().width  <= item.position().x + item.size().width ){
-            //       console.log('21')
-            //     }
-            //     // if()
-            //     // console.log(item.position().x + item.size().width)
-            //     // console.log(item.position().x + item.size().width <= itemm.position().x + itemm.size().width & item.position().x + item.size().width > itemm.position().x)
-            //     // if(item.position().x  && itemm.position().y == 30){
-            //     //   console.log(itemm.position())
-            //     // }
-              
-            // })
-          // })
-                    //   // if(i + 1 != this.arryList.length){
-          //     //第一种情况i节点被当前节点完全覆盖
-          //     // if(this.arryList[i].id == target.id){
-          //       if( this.arryList[i].position().x >= target.position().x && this.arryList[i].position().x + this.arryList[i].size().width < target.position().x + target.size().width){ 
-          //         this.arryList[i].position(target.position().x + target.size().width,this.arryList[i].position().y)
-          //       }
-          //       //第二种情况i节点把当前节点完全覆盖
-          //       if( this.arryList[i].position().x <= target.position().x && this.arryList[i].position().x + this.arryList[i].size().width >= target.position().x + target.size().width){ 
-          //         this.arryList[i].position(target.position().x + target.size().width,this.arryList[i].position().y)
-          //       }
-          //     // }
-
-
-          //**********************************************
-          // this.arryList.forEach(item =>{
-          //   for(let i = 1; i < this.arryList.length; i++){
-          //     if(item.id != this.arryList[i].id){
-          //       if(item.position(). x + item.size().width <= this.arryList[i].position().x + this.arryList[i].size().width && item.position(). x + item.size().width > this.arryList[i].position().x){
-          //       // console.log('11',item.position(). x + item.size().width)
-          //       // console.log('11',this.arryList[i].position().x)
-          //       // cosole.log('xx')
-          //       item.position(this.arryList[i].position.x + this.arryList[i].size().width,this.arryList[i].position().y)
-          //       }
-          //     }
-              
-          //   }
-            
-          // })
-          //********************************************* */
-        //   console.log('708', target.size()) //获取所选节点大小
-        //   //前置节点和后续节点重合以及在后续节点之后
-        //   if (this.arryList[0].id == target.id) {
-        //     console.log('982', this.arryList)
-        //     console.log('1077', target.position().x + target.size().width )
-        //     for (let i = 1; i < this.arryList.length; i++) {
-        //       console.log('this.arryList[i]',this.arryList[i].position().x)
-        //       console.log('this.arryList[i]',target.position().x + target.size().width )
-        //       if (this.arryList[i].position().x <= target.position().x + target.size().width ) {
-        //         console.log('nnmmllxxss')
-                
-        //         // if (i == 1) {
-        //           // let xx = this.arryList[i].size().width 
-        //           console.log('前1', this.arryList[i].position())
-        //           if(i == 1 ){
-  
-                  
-        //           this.arryList[i].position(target.position().x + target.size().width , target.position().y)
-        //           }
-                  
-        //           console.log('前2', this.arryList[i].position())
-        //           for(let x = 0; x <= this.datecoo.length - 2; x ++){
-        //             if(this.datecoo[x].seven + 30 <= this.arryList[i].position().x && this.arryList[i].position().x + this.arryList[i].size().width <= this.datecoo[x + 1].six){
-        //               this.arryList[i].size(60,starth)
-        //               if(this.arryList[i].position().x + this.arryList[i].size().width > this.arryList[i + 1].position().x){
-        //                 this.arryList[i + 1].position(this.arryList[i].position().x + this.arryList[i].size().width,target.position().y)
-        //               }
-        //             }
-        //             // else{
-        //             //   this.arryList[i].size(this.arryList[i].size().width + 60, starth)
-        //             // }
-        //             if( this.datecoo[x].six < this.arryList[i].position().x + this.arryList[i].size().width  && this.arryList[i].position().x + this.arryList[i].size().width  <= this.datecoo[x].seven + 30){
-        //               this.arryList[i].size(this.arryList[i].size().width + 60, starth)
-        //               if(this.arryList[i].position().x + this.arryList[i].size().width > this.arryList[i + 1].position().x){
-        //                 this.arryList[i + 1].position(this.arryList[i].position().x + this.arryList[i].size().width,target.position().y)
-        //               }
-        //             }
-        //           // }
-        //         }
-        //       }
-        //     }
-        //   }
-        //   else{
-        //     // for(let i = 1; i < this.arryList.length -2 )
-        //     // console.log('arry',this.arryList)
-        //     for(let i = 2; i< this.arryList.length ; i ++){
-        //       if(this.arryList[i-1].position().x + this.arryList[i-1].size().width + 2 > this.arryList[i].position().x){
-        //         this.arryList[i].position(this.arryList[i-1].position().x + this.arryList[i-1].size().width + 2,target.position().y)
-        //       }
-        //     }
-        //   }
         })
         // this.arryList = []
         this.nodey = []
@@ -924,15 +756,15 @@
         // console.log('封装',target.position())
         return target.position()
       },
-      lengthen(target,starth){
+      lengthen(target,starth,startx){
         this.datecoo.forEach(item => {
             //第一种情况末尾在6和7之间
             if(item.seven == target.position().x + target.size().width){
              return target.size(target.size().width + 60, starth)
             }
             //第二种情况尾部在星期7
-            if(item.seven + 30 == target.position().x + target.size().width){
-             return target.size(target.size().width + 30, starth)
+            if(item.seven + 30 == target.position().x + target.size().width && target.position().x <= item.seven - 60){
+             return target.size(target.size().width + 60, starth)
             }
             //第三种情况头部在星期6
             if(item.six == target.position().x){
@@ -946,9 +778,28 @@
             if(target.position().x < item.six && target.position().x + target.size().width > item.seven + 30){
               return target.size(target.size().width + 60, starth)
             }
-            //第6种情况 节点在周7拖到周6
+            //第6种情况 节点在周7拖到周6  存疑
+            if(startx == item.seven){
+              if(target.position().x == item.six && target.position().x + 60 == item.seven){
+                return target.size(target.size().width + 30, starth)
+              }
+            }
           })
       },
+      // calculate(){
+      //   // return console.log(this.ceshi)
+      //   for(let i = 0; i < this.arrx.length; i++ ){
+      //     for(let y = 0; y < this.datecoo.length; y ++){
+      //       if(this.arrx[i].nodex == this.datecoo[y].six){
+      //         for(let x = 0; x < this.ceshi.length; x ++){
+      //           if(this.arrx[i].id == this.ceshi[x].id){
+      //             this.ceshi[x].
+      //           }
+      //         }
+      //       }
+      //     }
+      //   }
+      // },
       getDate() {
         let a = {
           six: '',
@@ -964,7 +815,6 @@
           }
   
         })
-        console.log('this.datecoo', this.datecoo)
       },
       //向上
       getY(target){
@@ -1096,7 +946,9 @@
     text-align: center;
     line-height: 160px;
   }
-  
+  /* .date div.list{
+    border-right: 1px solid red;
+  } */
   body>.el-container {
     margin-bottom: 40px;
   }
