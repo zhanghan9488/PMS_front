@@ -44,8 +44,8 @@ export default {
       span: 24
     },
     {
-      label: '所属地',
-      prop: 'affiliatingArea',
+      label: '岗位',
+      prop: 'postName',
       addDisplay: false,
       editDisplay: false,
       span: 24,
@@ -58,20 +58,12 @@ export default {
       editDisplay: false,
       span: 24
     },
-    {
-      label: '本月完成工作项',
-      prop: 'tenantId',
-      type: 'tree',
-      addDisplay: false,
-      editDisplay: false,
-      span: 24
-    },
-    {
-      label: '状态',
-      prop: 'status',
-      addDisplay: false,
-      editDisplay: false,
-      span: 24
-    }
+    // {
+    //   label: '状态',
+    //   prop: 'status',
+    //   addDisplay: false,
+    //   editDisplay: false,
+    //   span: 24
+    // }
   ]
 }

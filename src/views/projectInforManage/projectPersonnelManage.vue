@@ -58,6 +58,7 @@
         title="选择成员"
         append-to-body
         destroy-on-close
+        :close-on-click-modal="false"
         class="avue-dialog"
         @opened="personDialogOpened"
       >
@@ -74,6 +75,7 @@
         title="权限管理"
         append-to-body
         destroy-on-close
+        :close-on-click-modal="false"
         class="avue-dialog"
         @opened="menuDialogOpened"
       >
@@ -89,7 +91,8 @@
         :visible.sync="detailBox"
         title="人员详情"
         append-to-body
-        class="avue-dialog avue-dialog--top"
+        :close-on-click-modal="false"
+        class="avue-dialog"
         @opened="dialogOpened"
       >
         <personnel-profile-details-info ref="personneldetails" :user-id="form.id"/>
