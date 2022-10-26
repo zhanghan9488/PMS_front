@@ -242,6 +242,8 @@
           cancelButtonText: this.$t("cancelText"),
           type: "warning"
         }).then(() => {
+          this.$store.dispatch('DelProjectId', null)
+          this.$store.dispatch('DelProjectName', null)
           this.$store.dispatch("LogOut").then(() => {
             resetRouter();
             this.$router.push({path: "/login"});

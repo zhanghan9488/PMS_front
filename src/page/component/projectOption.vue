@@ -64,8 +64,6 @@ export default {
   },
   created() {
     this.getDictionary()
-  },
-  mounted() {
     this.getProjectOption()
   },
   methods: {
@@ -76,7 +74,7 @@ export default {
         const data = res.data.data
         this.options = data.records
         this.total = data.total
-        if (this.value === null) {
+        if (this.value === null && this.options.length > 0) {
           this.value = this.options[0].projectName
           this.$store.dispatch('SetProjectId', this.options[0].id)
         }

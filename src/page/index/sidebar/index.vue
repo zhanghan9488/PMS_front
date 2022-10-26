@@ -24,6 +24,7 @@
   import {mapGetters} from "vuex";
   import logo from "../logo";
   import sidebarItem from "./sidebarItem";
+  import { getProjectOption } from "../../../api/projectInfo/projectInfo";
 
   export default {
     name: "sidebar",
@@ -33,7 +34,7 @@
       return {};
     },
     created() {
-      this.index.openMenu();
+      this.onLoad()
     },
     computed: {
       ...mapGetters(["website", "menu", "tag", "keyCollapse", "screen", "menuId"]),
@@ -41,7 +42,26 @@
         return this.$router.$avueRouter.getValue(this.$route);
       }
     },
-    methods: {}
+    methods: {
+      getProjectOption() {
+        return new Promise((resolve) => {
+          getProjectOption({size: 8, current: 1}).then(res => {
+              const data = res.data.data
+              // this.id = data.records[0].id
+            if(this.$store.getters.projectId === null && data.records.length > 0) {
+              this.$store.dispatch('SetProjectId', data.records[0].id)
+            }
+              resolve();
+              return
+            })
+
+        })
+      },
+      async onLoad() {
+        await this.getProjectOption()
+        await this.index.openMenu();
+      },
+    }
   };
 </script>
 <style lang="scss" scoped>

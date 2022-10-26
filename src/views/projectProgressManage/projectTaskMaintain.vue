@@ -342,6 +342,13 @@ export default {
             order: 8
           },
           {
+            label: '顺序号',
+            prop: 'sortIndex',
+            labelWidth: 120,
+            order: 7,
+            formslot: true
+          },
+          {
             label: '实际工数',
             prop: 'actualDays',
             labelWidth: 120,
