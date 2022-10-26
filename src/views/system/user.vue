@@ -127,7 +127,7 @@ export default {
       }
     };
     return {
-    
+
       form: {},
       search: {},
       roleBox: false,
@@ -229,6 +229,13 @@ export default {
             display: false
           },
           {
+                label: "手机号码",
+                prop: "phone",
+                search: true,
+                display:false,
+                overHidden: true
+              },
+          {
             label: "用户平台",
             prop: "userTypeName",
             slot: true,
@@ -243,7 +250,7 @@ export default {
               value: "dictKey"
             },
             dataType: "number",
-            search: true,
+
             hide: true,
             display: false,
             prop: "userType",
@@ -430,68 +437,6 @@ export default {
                 editDisplay: false,
                 viewDisplay: false,
                 rules: [{ required: true, validator: validatePass2, trigger: 'blur' }]
-              },
-              {
-                label: "用户昵称",
-                prop: "name",
-                hide: true,
-                rules: [{
-                  required: true,
-                  message: "请输入用户昵称",
-                  trigger: "blur"
-                }]
-              },
-              {
-                label: "用户姓名",
-                prop: "realName",
-                rules: [{
-                  required: true,
-                  message: "请输入用户姓名",
-                  trigger: "blur"
-                }, {
-                  min: 2,
-                  max: 5,
-                  message: '姓名长度在2到5个字符'
-                }]
-              },
-              {
-                label: "手机号码",
-                prop: "phone",
-                overHidden: true
-              },
-              {
-                label: "电子邮箱",
-                prop: "email",
-                hide: true,
-                overHidden: true
-              },
-              {
-                label: "用户性别",
-                prop: "sex",
-                type: "select",
-                dicData: [
-                  {
-                    label: "男",
-                    value: 1
-                  },
-                  {
-                    label: "女",
-                    value: 2
-                  },
-                  {
-                    label: "未知",
-                    value: 3
-                  }
-                ],
-                hide: true
-              },
-              {
-                label: "用户生日",
-                type: "date",
-                prop: "birthday",
-                format: "yyyy-MM-dd ",
-                valueFormat: "yyyy-MM-dd",
-                hide: true
               },
               {
                 label: "账号状态",
@@ -774,7 +719,7 @@ export default {
               value: "dictKey"
             },
             dataType: "number",
-            search: true,
+
             hide: true,
             display: false,
             prop: "userType",
@@ -899,7 +844,7 @@ export default {
   methods: {
     //模板下载
     downloadTemplate() {
-      exportBlob(`/api/projectTask/projectTask/exportTaskTemplate?${this.website.tokenHeader}=${getToken()}`).then(res => {
+      exportBlob(`/api/blade-user/downTemplate?${this.website.tokenHeader}=${getToken()}`).then(res => {
         downloadXls(res.data, '项目任务数据模板.xlsx')
       })
     },
@@ -1135,13 +1080,16 @@ export default {
     handleExport() {
       const account = func.toStr(this.search.account);
       const realName = func.toStr(this.search.realName);
+      const phone = func.toStr(this.search.phone);
+      const identityCode = func.toStr(this.search.identityCode);
+
       this.$confirm("是否导出用户数据?", "提示", {
         confirmButtonText: "确定",
         cancelButtonText: "取消",
         type: "warning"
       }).then(() => {
         NProgress.start();
-        exportBlob(`/api/blade-user/export-userNewEntity?${this.website.tokenHeader}=${getToken()}&account=${account}&realName=${realName}`).then(res => {
+        exportBlob(`/api/blade-user/export-userNewEntity?${this.website.tokenHeader}=${getToken()}&account=${account}&realName=${realName}&phone=${phone}&identityCode=${identityCode}`).then(res => {
           downloadXls(res.data, `用户数据表${dateNow()}.xlsx`);
           NProgress.done();
         })
