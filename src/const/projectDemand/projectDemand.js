@@ -44,6 +44,10 @@ export default {
       prop: "demandName",
       type: "input",
       search: true,
+      html:true,
+      formatter:(val)=>{
+        return '<b style="color:primary">'+val.name+'</b>'
+      }
     }, {
       label: "状态",
       prop: "status",
