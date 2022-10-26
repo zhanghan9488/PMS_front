@@ -30,6 +30,7 @@
       :visible.sync="detailBox"
       title="人员档案详情"
       append-to-body
+      :close-on-click-modal="false"
       class="avue-dialog avue-dialog--top"
       @opened="dialogOpened"
     >

@@ -95,13 +95,6 @@ export default {
           type: 'warning'
         })
           .then(() => {
-            this.$store.commit('DEL_ALL_TAG')
-            this.$router.push({
-              path: this.$router.$avueRouter.getPath({
-                src: this.tagWel.value
-              }),
-              query: this.tagWel.query
-            })
             this.$store.dispatch('SetProjectId', row.id)
             this.$store.dispatch('SetProjectName', row.projectName)
             this.$store.dispatch("GetMenu", row.id).then(data => {

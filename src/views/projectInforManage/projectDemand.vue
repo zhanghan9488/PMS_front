@@ -153,16 +153,26 @@ export default {
   methods: {
     //导出
     handleExport() {
+<<<<<<< HEAD
       const projectId = func.toStr(this.projectId)
       const demandName = func.toStr(this.query.demandName);
       this.$confirm("是否导出用户数据?", "提示", {
+=======
+      const demandName = func.toStr(this.query.demandName);
+      const projectId = func.toStr(this.projectId);
+      this.$confirm("是否导出项目需求数据?", "提示", {
+>>>>>>> b08baad196ae37df7632877ef5009e2d1d706dc8
         confirmButtonText: "确定",
         cancelButtonText: "取消",
         type: "warning"
       }).then(() => {
         NProgress.start();
         exportBlob(`/api/blade-projectDemand/projectDemand/exportDemand?${this.website.tokenHeader}=${getToken()}&projectId=${projectId}&demandName=${demandName}`).then(res => {
+<<<<<<< HEAD
           downloadXls(res.data, `需求数据表${dateNow()}.xlsx`);
+=======
+          downloadXls(res.data, `项目需求数据表${dateNow()}.xlsx`);
+>>>>>>> b08baad196ae37df7632877ef5009e2d1d706dc8
           NProgress.done();
         })
       });
@@ -170,7 +180,11 @@ export default {
     //点击下载模板
     handleTemplate() {
       exportBlob(`/api/blade-projectDemand/projectDemand/downTemplate?${this.website.tokenHeader}=${getToken()}`).then(res => {
+<<<<<<< HEAD
         downloadXls(res.data, "需求数据模板.xlsx");
+=======
+        downloadXls(res.data, "项目需求数据模板.xlsx");
+>>>>>>> b08baad196ae37df7632877ef5009e2d1d706dc8
       })
     },
     //导入弹窗
