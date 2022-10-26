@@ -28,7 +28,7 @@
           <el-button icon="el-icon-delete" @click="handleEmpty">取消</el-button>
         </template>
       </avue-form>-->
-      <template slot="projectState" slot-scope="{row}">
+      <!--<template slot="projectState" slot-scope="{row}">
         <el-select size="mini" v-model="row.projectState" @change="changeProjectState(row)">
           <el-option label="未开始" :value="0"></el-option>
           <el-option label="进行中" :value="1"></el-option>
@@ -36,13 +36,16 @@
           <el-option label="延迟完成" :value="3"></el-option>
           <el-option label="完成" :value="4"></el-option>
         </el-select>
+      </template>-->
+      <!--  富文本编辑-->
+      <template slot-scope="{type,disabled}" slot="projectIntroduceForm">
+        <AvueUeditor v-model="form.projectIntroduce" />
       </template>
-
       <!-- 项目立项 ---- start-------->
       <template slot="menuLeft">
         <el-button type="primary" size="small" @click="handleInitItem">立项信息</el-button>
         <el-dialog title="项目立项" width="80%" @close="closeInitItemDialog" class="avue-dialog avue-dialog--top" top="0"
-          :visible.sync="dialogFormInitItem" append-to-body="true">
+          :visible.sync="dialogFormInitItem" :append-to-body="true" :close-on-click-modal="false">
           <el-form size="small" ref="formInitItem" :model="formInitItem" label-position="top" :rules="rulesInitItem">
             <el-row :gutter="30">
               <el-col :span="12">
@@ -79,37 +82,42 @@
               </el-col>
               <el-col :span="24">
                 <el-form-item label="项目背景" prop="background">
-                  <el-input type="textarea" v-model="formInitItem.background" :autosize="{ minRows: 3, maxRows: 4}"
+                  <!--<el-input type="textarea" v-model="formInitItem.background" :autosize="{ minRows: 3, maxRows: 4}"
                     placeholder="项目简介或概览、项目背景、为什么要启动项目必要性说明">
-                  </el-input>
+                  </el-input>-->
+                  <AvueUeditor v-model="formInitItem.background" placeholder="项目简介或概览、项目背景、为什么要启动项目必要性说明" />
                 </el-form-item>
               </el-col>
               <el-col :span="24">
                 <el-form-item label="研发内容" prop="developContent">
-                  <el-input type="textarea" v-model="formInitItem.developContent" :autosize="{ minRows: 3, maxRows: 4}"
+                  <!--<el-input type="textarea" v-model="formInitItem.developContent" :autosize="{ minRows: 3, maxRows: 4}"
                     placeholder="项目简介或概览、项目背景、为什么要启动项目必要性说明">
-                  </el-input>
+                  </el-input>-->
+                  <AvueUeditor v-model="formInitItem.developContent" placeholder="项目简介或概览、项目背景、为什么要启动项目必要性说明" />
                 </el-form-item>
               </el-col>
               <el-col :span="24">
                 <el-form-item label="项目目标" prop="target">
-                  <el-input type="textarea" v-model="formInitItem.target" :autosize="{ minRows: 3, maxRows: 4}"
+                  <!--<el-input type="textarea" v-model="formInitItem.target" :autosize="{ minRows: 3, maxRows: 4}"
                     placeholder="实施项目所要达到的期望结果，即项目所能交付的成果或服务，包括可测量的项目成功标准">
-                  </el-input>
+                  </el-input>-->
+                  <AvueUeditor v-model="formInitItem.target" placeholder="实施项目所要达到的期望结果，即项目所能交付的成果或服务，包括可测量的项目成功标准" />
                 </el-form-item>
               </el-col>
               <el-col :span="24">
                 <el-form-item label="项目成果" prop="achievement">
-                  <el-input type="textarea" v-model="formInitItem.achievement" :autosize="{ minRows: 3, maxRows: 4}"
+                  <!--<el-input type="textarea" v-model="formInitItem.achievement" :autosize="{ minRows: 3, maxRows: 4}"
                     placeholder="请输入">
-                  </el-input>
+                  </el-input>-->
+                  <AvueUeditor v-model="formInitItem.achievement" placeholder="请输入" />
                 </el-form-item>
               </el-col>
               <el-col :span="24">
                 <el-form-item label="效益分析" prop="benefitAnalysis">
-                  <el-input type="textarea" v-model="formInitItem.benefitAnalysis" :autosize="{ minRows: 3, maxRows: 4}"
+                  <!--<el-input type="textarea" v-model="formInitItem.benefitAnalysis" :autosize="{ minRows: 3, maxRows: 4}"
                     placeholder="[提示:产品开发前与投入使用后对公司其他部分的带动作用及质量、技术与管理等方面有哪些变化及显著效果]">
-                  </el-input>
+                  </el-input>-->
+                  <AvueUeditor v-model="formInitItem.benefitAnalysis" placeholder="[提示:产品开发前与投入使用后对公司其他部分的带动作用及质量、技术与管理等方面有哪些变化及显著效果]" />
                 </el-form-item>
               </el-col>
             </el-row>
@@ -127,7 +135,7 @@
       <template slot="menuLeft">
         <el-button type="primary" size="small" @click="handleLaunchItem">启动信息</el-button>
         <el-dialog title="项目启动" width="80%" @close="closeLaunchItemDialog" class="avue-dialog avue-dialog--top" top="0"
-                   :visible.sync="dialogFormLaunchItem" append-to-body="true">
+                   :visible.sync="dialogFormLaunchItem" :append-to-body="true" :close-on-click-modal="false">
           <el-form size="small" ref="formLaunchItem" :model="formLaunchItem" label-position="top" :rules="rulesLaunchItem">
             <el-row :gutter="30">
               <el-col :span="12">
@@ -174,22 +182,25 @@
               </el-col>
               <el-col :span="24">
                 <el-form-item label="项目内容" prop="projectIntroduce">
-                  <el-input type="textarea" v-model="formLaunchItem.projectIntroduce" :disabled="disabledLaunchItem" :autosize="{ minRows: 3, maxRows: 4}"
+                  <!--<el-input type="textarea" v-model="formLaunchItem.projectIntroduce" :disabled="disabledLaunchItem" :autosize="{ minRows: 3, maxRows: 4}"
                             placeholder="">
-                  </el-input>
+                  </el-input>-->
+                  <AvueUeditor v-model="formLaunchItem.projectIntroduce" />
                 </el-form-item>
               </el-col>
               <el-col :span="24">
                 <el-form-item label="启动信息" prop="message">
-                  <el-input type="textarea" v-model="formLaunchItem.message" :autosize="{ minRows: 3, maxRows: 4}"
+                  <!--<el-input type="textarea" v-model="formLaunchItem.message" :autosize="{ minRows: 3, maxRows: 4}"
                             placeholder="请输入启动信息">
-                  </el-input>
+                  </el-input>-->
+                  <AvueUeditor v-model="formLaunchItem.message" />
                 </el-form-item>
               </el-col>
               <el-col :span="24">
                 <el-form-item label="里程碑计划">
                   <el-table
-                    border size="small"
+                    border size="mini"
+                    :header-cell-class-name="headerCellClassName"
                     :data="milepostList"
                     style="width: 100%">
                     <el-table-column type="index" align="center" label="序号" width="80" :index="indexMethod"></el-table-column>
@@ -209,7 +220,7 @@
                 </avue-form>
               </el-col>
               <el-col :span="24">
-                <el-form-item label="附件信息">
+                <el-form-item label="附件信息：">
                   <template v-for="item in enclosureFileList">
                     <p @click="downloadFile(item.link)">{{ item.originalName }}</p>
                   </template>
@@ -332,8 +343,12 @@ export default {
       disabledLaunchItem: true,//项目启动中的禁用
       formLaunchItem: {
         id: '',
-        projectId: 'null',
-        projectName: null,
+        projectId: '',
+        projectName: '',
+        leader: '',
+        planStart: '',
+        planEnd: '',
+        projectIntroduce: '',
         startupTime: '',
         message: '',
       },//项目启动的表单
@@ -408,10 +423,12 @@ export default {
 
       fileListProject: null,
       selectedProjectId:'',//选中的项目id
+      selectedProjectName: '',////选中的项目名称
+      headerCellClassName: 'headerCellClassName',//样式name
     };
   },
   computed: {
-    ...mapGetters(["permission",'projectId']),
+    ...mapGetters(["permission",'projectId','projectName']),
     permissionList() {
       return {
         addBtn: this.vaildData(this.permission.projectInfo_add, false),
@@ -538,7 +555,7 @@ export default {
       this.fileFormInitItem.fileList = [];
     },
     //项目立项 弹出框 报告 超出上传限制回调
-    uploadExceedInitItem(limit, files, fileList, column) {
+    uploadExceedInitItem() {
       // console.log(limit, files, fileList, column);
       this.$message.error('超出上传限制文件数量');
     },
@@ -602,7 +619,6 @@ export default {
     // 启动部分 ------start ---------------------
     //点击启动按钮
     handleLaunchItem() {
-      let that = this;
       // console.log('this.selectionList==>',this.selectionList);
       if (this.selectionList.length === 0) {
         this.$message.warning("请选择一条数据");
@@ -625,19 +641,21 @@ export default {
       let planStart = this.selectionList[0].planStart;
       let planEnd = this.selectionList[0].planEnd;
       let projectIntroduce = this.selectionList[0].projectIntroduce;
-      // console.log('launchItemProjectId==>',this.launchItemProjectId);
+      // console.log('基本信息==>',this.launchItemProjectId,projectName,projectManager,planStart,planEnd);
       getLaunchInfoSelectById(this.launchItemProjectId).then((res) => {
         this.dialogFormLaunchItem = true;
+        // console.log('res==>',res);
         let resData = res.data.data;
-        this.formLaunchItem = resData;
+        if(resData) this.formLaunchItem = resData;
+        // console.log('this.formLaunchItem==>',this.formLaunchItem);
         this.formLaunchItem.projectName = projectName;
         this.formLaunchItem.leader = projectManager;
         this.formLaunchItem.planStart = planStart;
         this.formLaunchItem.planEnd = planEnd;
         this.formLaunchItem.projectIntroduce = projectIntroduce;
         //处理 上传后的文件
-        let fileArrayList = resData.fileArrayList;
-        fileArrayList && fileArrayList.map((item,index)=>{
+        let fileArrayList = resData && resData.fileArrayList;
+        fileArrayList && fileArrayList.map((item)=>{
           if(item.fileType == '2') {
             this.fileFormLaunchItem.fileListInstructions = [{ label: item.originalName, value: item.link }];
             this.fileListInstructions = item;
@@ -709,8 +727,8 @@ export default {
       let fileListSummaryCopy = {};
       fileListSummaryCopy = this.fileListSummary && JSON.parse(JSON.stringify(this.fileListSummary));
       let fileArrayList = [];
-      fileArrayList.push(fileListInstructionsCopy);
-      fileArrayList.push(fileListSummaryCopy);
+      if(fileListInstructionsCopy) fileArrayList.push(fileListInstructionsCopy);
+      if(fileListSummaryCopy) fileArrayList.push(fileListSummaryCopy);
       // console.log('fileArrayList==>',fileArrayList);
       this.$refs[formName].validate((valid) => {
         if (valid) {
@@ -912,11 +930,13 @@ export default {
         return false;
       }
       this.selectedProjectId = this.selectionList[0].id;
-      // this.$store.dispatch('SetProjectId', this.selectedProjectId);
-      this.$store.dispatch("SetProjectId",this.selectedProjectId).then(() => {
-        this.$router.push({path: path});
+      this.selectedProjectName = this.selectionList[0].projectName;
+      this.$store.dispatch("SetProjectName",this.selectedProjectName).then(() => {
+        this.$store.dispatch('SetProjectId', this.selectedProjectId).then(()=>{
+          this.$router.push({path: path});
+        });
       });
-      console.log('projectId==>',this.projectId);
+      console.log('projectId，projectName==>',this.projectId,this.projectName);
     },
     //里程碑计划
     goPathMilepost() {
@@ -941,5 +961,10 @@ export default {
 <style scoped>
   .el-date-editor.el-input {
     width: 100% !important;
+  }
+</style>
+<style>
+  .headerCellClassName {
+    background-color: #eeeeee!important;
   }
 </style>

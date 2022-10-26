@@ -117,7 +117,8 @@ export default {
           {
             label: '擅长技能',
             prop: 'expertSkill',
-            type: 'input',
+            type: 'textarea',
+            minRows: 3,
             placeholder: ' ',
             span: 24
           }

@@ -39,7 +39,7 @@ export default {
       addDisplay: false,
       editDisplay: false,
       viewDisplay: false,
-      minWidth: 130,
+      width: 140,
       overHidden: true,
     },
     {
@@ -74,57 +74,42 @@ export default {
       }],
     },
 
-    {
-      label: "项目状态",
-      prop: "projectState",
-      type: "select",
-      solt:true,
-      width: 120,
-      span: 12,
-      dicData:[{
-        label:'未开始',
-        value:0
-      },{
-        label:'进行中',
-        value:1
-      },{
-        label:'进度延迟',
-        value:2
-      },{
-        label:'延迟完成',
-        value:3
-      },{
-        label:'完成',
-        value:4
-      }],
-      order: 6,
-     },
+
     {
       label: "是否星标",
       prop: "starTarget",
       // type: "select",
       type: 'radio',
       solt:true,
-      width: 80,
+      width: 70,
       span: 12,
-      value: '1',
+      value: 1,
       dicData:[{
         label:'是',
-        value:'0'
+        value: 0
       },{
         label:'否',
-        value:'1'
+        value: 1
       }],
+      dataType: "number",
       order: 6,
       formatter:(val,value,label)=>{
-        return value == '0' ?'是':'否'
+        return value == 0 ?'是':'否'
       }
+    },
+    {
+      label: "客户名称",
+      prop: "customer",
+      type: "input",
+      minWidth: 180,
+      order: 9,
+      span: 12,
     },
     {
       label: "项目经理",
       prop: "projectManager",
       type: "select",
-      width: 80,
+      width: 100,
       order: 10,
       span: 12,
       dicUrl: "/api/blade-projectInfo/projectInfo/roleUserId",
@@ -173,12 +158,29 @@ export default {
       }],
     },
     {
-      label: "客户名称",
-      prop: "customer",
-      type: "input",
-      width: 80,
-      order: 9,
+      label: "项目状态",
+      prop: "projectState",
+      type: "select",
+      // solt:true,
+      width: 100,
       span: 12,
+      dicData:[{
+        label:'未开始',
+        value:0
+      },{
+        label:'进行中',
+        value:1
+      },{
+        label:'进度延迟',
+        value:2
+      },{
+        label:'延迟完成',
+        value:3
+      },{
+        label:'完成',
+        value:4
+      }],
+      order: 6,
     },
     {
 
@@ -196,7 +198,7 @@ export default {
 
       label: "项目介绍",
       prop: "projectIntroduce",
-      type: "textarea",
+      // type: "textarea",
       minRows: 5,
       maxlength:500,
       overHidden:true,
@@ -204,6 +206,7 @@ export default {
       span:24,
       order: 4,
       row: true,
+      formslot: true,//自定义
     },
 
     // {
