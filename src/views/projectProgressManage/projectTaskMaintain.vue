@@ -210,11 +210,11 @@ export default {
           },
           {
             label: '父节点任务名称',
-            prop: 'parentTaskId',
+            prop: 'parentId',
             type: 'tree',
             props: {
               label: 'taskName',
-              value: 'taskNo'
+              value: 'parentId'
             },
             dicUrl: '/api/projectTask/projectTask/getTask?projectId=' + this.$store.getters.projectId,
             labelWidth: 120,
@@ -518,12 +518,12 @@ export default {
     },
     // 新增子任务
     handleAdd(row, index) {
-      const column = this.findObject(this.option.column, 'parentTaskId')
+      this.$refs.crud.rowAdd()
+      const column = this.findObject(this.option.column, 'parentId')
       column.value = row.id
       this.form.status = 0
       this.form.parentTaskName = row.taskName
       this.form.parentId = row.id
-      this.$refs.crud.rowAdd()
     },
     // 保存
     rowSave(row, done, loading) {
