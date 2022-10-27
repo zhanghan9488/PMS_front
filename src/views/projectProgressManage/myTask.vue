@@ -380,12 +380,18 @@
           }
       },
     computed: {
-      ...mapGetters(['projectId'])
+      ...mapGetters(['projectId']),
+      $route: function () {
+        this.$store.dispatch('SetHide', true)
+      },
     },
     watch: {
       projectId(val) {
         this.query.projectId = val
         this.onLoad(this.page, this.query)
+      },
+      '$route'() {
+        console.log('route')
       }
     },
     created(){
@@ -469,7 +475,11 @@
         handleTabChange(column) {
           this.type = column
         }
-      }
+      },
+    beforeRouteLeave(to, form, next) {
+      this.$store.dispatch('SetHide', false)
+      next()
+    }
     }
 </script>
 

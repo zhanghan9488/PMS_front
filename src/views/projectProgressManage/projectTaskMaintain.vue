@@ -128,7 +128,7 @@ export default {
             addDisplay: false,
             display: false,
             fixed: true,
-            width: 80
+            width: 100
           },
           {
             label: '任务名称',
@@ -439,11 +439,11 @@ export default {
         emptyBtn: false,
         column: [
           {
-            label: '模板上传',
+            label: '数据上传',
             prop: 'excelFile',
             type: 'upload',
             drag: true,
-            loadText: '模板上传中，请稍等',
+            loadText: '数据上传中，请稍等',
             span: 24,
             propsHttp: {
               res: 'data'
@@ -465,12 +465,18 @@ export default {
     }
   },
   computed: {
-    ...mapGetters(['projectId'])
+    ...mapGetters(['projectId']),
+    $route: function () {
+      this.$store.dispatch('SetHide', true)
+    },
   },
   watch: {
     projectId(val) {
       this.query.projectId = val
       this.onLoad(this.page, this.query)
+    },
+    '$route'() {
+      console.log('route')
     }
   },
   methods: {
@@ -573,6 +579,7 @@ export default {
       }
     },
     rowCancel(row, taskNo) {
+      this.onLoad(this.page)
       this.loopData(this.data, taskNo, false)
     },
     // 数据插入
@@ -636,6 +643,9 @@ export default {
         if(item.preTaskId === 0) {
           item.preTaskId = ''
         }
+        if(item.ownerId === 0) {
+          item.ownerId = ''
+        }
       })
     },
     // 导入
@@ -675,6 +685,10 @@ export default {
         downloadXls(res.data, '项目任务数据模板.xlsx')
       })
     }
+  },
+  beforeRouteLeave(to, form, next) {
+    this.$store.dispatch('SetHide', false)
+    next()
   }
 }
 </script>

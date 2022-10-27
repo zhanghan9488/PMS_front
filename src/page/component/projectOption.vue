@@ -60,11 +60,16 @@ export default {
     }
   },
   computed: {
-    ...mapGetters(['tagWel']),
+    ...mapGetters(['tagWel','projectName']),
   },
   created() {
     this.getDictionary()
     this.getProjectOption()
+  },
+  watch: {
+    projectName(val) {
+      this.value = val
+    }
   },
   methods: {
     // 获取项目选择项
@@ -75,8 +80,9 @@ export default {
         this.options = data.records
         this.total = data.total
         if (this.value === null && this.options.length > 0) {
-          this.value = this.options[0].projectName
-          this.$store.dispatch('SetProjectId', this.options[0].id)
+          this.$store.dispatch('SetProjectId', this.options[0].id).then(() => {
+            this.value = this.options[0].projectName
+          })
         }
       })
     },

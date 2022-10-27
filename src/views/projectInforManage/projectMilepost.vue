@@ -123,12 +123,18 @@ export default {
         ids.push(ele.id);
       });
       return ids.join(",");
-    }
+    },
+    $route: function () {
+      this.$store.dispatch('SetHide', true)
+    },
   },
   watch: {
     projectId(val) {
       this.query.projectId = val
       this.onLoad(this.page, this.query)
+    },
+    '$route'() {
+      console.log('route')
     }
   },
 
@@ -262,6 +268,10 @@ export default {
         this.selectionClear();
       });
     }
+  },
+  beforeRouteLeave(to, form, next) {
+    this.$store.dispatch('SetHide', false)
+    next()
   }
 };
 </script>
