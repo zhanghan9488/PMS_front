@@ -11,6 +11,14 @@ const project = {
     SET_PROJECT_NAME: (state, projectName) => {
       localStorage.setItem('SET_PROJECT_NAME', projectName)
       state.projectName = projectName
+    },
+    DEL_PROJECT_ID: (state, projectId) => {
+      localStorage.removeItem('SET_PROJECT_ID')
+      state.projectId = projectId
+    },
+    DEL_PROJECT_NAME: (state, projectName) => {
+      localStorage.removeItem('SET_PROJECT_NAME')
+      state.projectName = projectName
     }
   },
   actions: {
@@ -19,6 +27,12 @@ const project = {
     },
     SetProjectName({ commit }, projectName) {
       commit('SET_PROJECT_NAME', projectName)
+    },
+    DelProjectId({ commit }, projectId) {
+      commit('DEL_PROJECT_ID', projectId)
+    },
+    DelProjectName({ commit }, projectName) {
+      commit('DEL_PROJECT_NAME', projectName)
     }
   }
 }

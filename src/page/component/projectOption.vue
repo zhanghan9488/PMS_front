@@ -64,8 +64,6 @@ export default {
   },
   created() {
     this.getDictionary()
-  },
-  mounted() {
     this.getProjectOption()
   },
   methods: {
@@ -76,7 +74,7 @@ export default {
         const data = res.data.data
         this.options = data.records
         this.total = data.total
-        if (this.value === null) {
+        if (this.value === null && this.options.length > 0) {
           this.value = this.options[0].projectName
           this.$store.dispatch('SetProjectId', this.options[0].id)
         }
@@ -95,14 +93,15 @@ export default {
           type: 'warning'
         })
           .then(() => {
-            this.$store.dispatch('SetProjectId', row.id)
-            this.$store.dispatch('SetProjectName', row.projectName)
+            this.$store.dispatch('SetProjectId', row.id).then(() => {
+              this.$store.dispatch('SetProjectName', row.projectName)
+              this.value = row.projectName
+            })
             this.$store.dispatch("GetMenu", row.id).then(data => {
               if (data.length !== 0) {
                 this.$router.$avueRouter.formatRoutes(data, true);
               }
             })
-            this.value = row.projectName
             this.disabled = true
           })
           .then(() => {

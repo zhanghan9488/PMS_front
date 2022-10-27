@@ -20,3 +20,12 @@ export const getPeopleList = (projectId) => {
     }
     })
 }
+
+//修改
+export const amendNode = (list) => {
+    return request({
+        url: '/api/projectTask/projectTask/updateProgramme',
+        method: 'post',
+        data:list
+    })
+}

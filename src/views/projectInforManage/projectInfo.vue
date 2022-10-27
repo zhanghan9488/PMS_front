@@ -7,6 +7,8 @@
                :permission="permissionList"
                :before-open="beforeOpen"
                v-model="form"
+               :cell-style="cellStyle"
+               @cell-click="cellClick"
                ref="crud"
                :upload-after="uploadAfterProject"
                :upload-delete="uploadDeleteProject"
@@ -22,20 +24,9 @@
                @size-change="sizeChange"
                @refresh-change="refreshChange"
                @on-load="onLoad">
-      <!--<avue-form ref="form" v-model="form" :option="option1">
-        <template slot="menuForm">
-          <el-button icon="el-icon-user" type="primary" @click="handleSubmit">确定</el-button>
-          <el-button icon="el-icon-delete" @click="handleEmpty">取消</el-button>
-        </template>
-      </avue-form>-->
-      <!--<template slot="projectState" slot-scope="{row}">
-        <el-select size="mini" v-model="row.projectState" @change="changeProjectState(row)">
-          <el-option label="未开始" :value="0"></el-option>
-          <el-option label="进行中" :value="1"></el-option>
-          <el-option label="进度延迟" :value="2"></el-option>
-          <el-option label="延迟完成" :value="3"></el-option>
-          <el-option label="完成" :value="4"></el-option>
-        </el-select>
+      <!-- 项目名称点击跳转-->
+      <!--<template slot="projectName" slot-scope="{row}">
+        <el-link type="primary" :underline="false" @click="goPath(row.id)">{{ row.projectName }}</el-link>
       </template>-->
       <!--  富文本编辑-->
       <template slot-scope="{type,disabled}" slot="projectIntroduceForm">
@@ -222,7 +213,7 @@
               <el-col :span="24">
                 <el-form-item label="附件信息：">
                   <template v-for="item in enclosureFileList">
-                    <p @click="downloadFile(item.link)">{{ item.originalName }}</p>
+                    <p @click="downloadFile(item.link,item.originalName)">{{ item.originalName }}</p>
                   </template>
                 </el-form-item>
               </el-col>
@@ -408,16 +399,7 @@ export default {
           { required: true, message: '请选择启动日期', trigger: 'change' },
         ],
       },
-      milepostList: [
-        {
-          id:1,
-          milepostName:'111',
-          milepostDesc:'111',
-          milepostState: 1,
-          planStart:'2022-02-09',
-          planEnd:'2022-02-10',
-        }
-      ],//启动里面的里程碑列表数据
+      milepostList: [],//启动里面的里程碑列表数据
       enclosureFileList: [],//启动里的附件信息列表
       //项目启动部分代码---end---
 
@@ -721,7 +703,6 @@ export default {
 
     //启动弹出框点击确定按钮
     handleSubmitLaunchItem(formName) {
-      let that = this;
       let fileListInstructionsCopy = {};
       fileListInstructionsCopy = this.fileListInstructions && JSON.parse(JSON.stringify(this.fileListInstructions));
       let fileListSummaryCopy = {};
@@ -769,16 +750,23 @@ export default {
       return milepostStateOption.find(o=>row.milepostState==o.value).label;
     },
     //启动，附件信息，点击可下载
-    downloadFile(link) {  //link是文件的下载链接
-      let a_link = document.createElement('a')
-      // 这里是将url转成blob地址，
-      fetch(link).then(res => res.blob()).then(blob => { // 将链接地址字符内容转变成blob地址
-        a_link.href = URL.createObjectURL(blob)
-        console.log(a_link.href)
-        a_link.download = '' //下载的文件的名字
-        document.body.appendChild(a_link)
-        a_link.click()
-      })
+    downloadFile(link,originalName) {  //link是文件的下载链接
+      // console.log('下载的文件地址和文件名==》',link,originalName);
+      const xhr = new XMLHttpRequest();
+      xhr.open('GET', link, true);
+      xhr.responseType = 'blob';
+      xhr.onload = function() {
+        if (this.status === 200) {
+          const blob = new Blob([this.response]);
+          const blobUrl = window.URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = blobUrl;
+          a.download = originalName;
+          a.click();
+          window.URL.revokeObjectURL(blobUrl);
+        }
+      };
+      xhr.send();
     },
     // 启动部分 --------- end ---------------------
   // ------------------------------------------------------------------------------------------
@@ -896,7 +884,7 @@ export default {
     },
     selectionClear() {
       this.selectionList = [];
-      this.$refs.crud.toggleSelection();
+      // this.$refs.crud.toggleSelection();
     },
     currentChange(currentPage) {
       this.page.currentPage = currentPage;
@@ -953,6 +941,29 @@ export default {
     //项目计划管理--跳转任务维护页面
     goPathItemPlan() {
       this.getSelectedProjectId('/projectProgressManage/projectTaskMaintain');
+    },
+
+    // 行样式
+    cellStyle({ columnIndex }) {
+      if (columnIndex === 3) {
+        return {
+          color: '#409EFF',
+          cursor: 'pointer'
+        }
+      }
+    },
+    // 列表 单元格点击 项目名称，跳转页面
+    cellClick(row, column) {
+      if (column.property === 'projectName') {
+        let path = '/taskPanel/projectManager';//项目经理页面 路径
+        let projectId = row.id;
+        let projectName = row.projectName;
+        this.$store.dispatch("SetProjectName",projectName).then(() => {
+          this.$store.dispatch('SetProjectId', projectId).then(()=>{
+            this.$router.push({path: path});
+          });
+        });
+      }
     },
   }
 };

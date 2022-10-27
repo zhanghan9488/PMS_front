@@ -59,6 +59,7 @@ export default {
         message: "请输入项目名称",
         trigger: "blur"
       }],
+      slot: true,
     },
     {
       label: "项目简称",
