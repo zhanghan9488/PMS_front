@@ -311,8 +311,8 @@ export default {
             display: false,
             prop: "entryDate",
             type: "date",
-            format: 'yyyy-MM-dd ',
-            valueFormat: "yyyy-MM-dd ",
+            format: 'yyyy-MM-dd',
+            valueFormat: "yyyy-MM-dd",
             span: 12,
           },
           {
@@ -543,8 +543,8 @@ export default {
                 label: "本专业工作开始日期",
                 prop: "devWorkStart",
                 type: "date",
-                format: 'yyyy-MM-dd ',
-                valueFormat: "yyyy-MM-dd ",
+                format: 'yyyy-MM-dd',
+                valueFormat: "yyyy-MM-dd",
                 span: 12,
               },
               {

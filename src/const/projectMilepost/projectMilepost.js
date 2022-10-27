@@ -84,16 +84,26 @@ export default {
       label: "计划开始日期",
       prop: "planStart",
       type: "date",
-      format: 'yyyy-MM-dd ',
-      valueFormat: 'yyyy-MM-dd'
+      format: 'yyyy-MM-dd',
+      valueFormat: 'yyyy-MM-dd',
+      rules: [{
+        required: true,
+        message: "请选择计划开始日期",
+        trigger: "change"
+      }],
     },
     {
       labelWidth: 100,
       label: "计划结束日期",
       prop: "planEnd",
       type: "date",
-      format: 'yyyy-MM-dd ',
-      valueFormat: 'yyyy-MM-dd '
+      format: 'yyyy-MM-dd',
+      valueFormat: 'yyyy-MM-dd',
+      rules: [{
+        required: true,
+        message: "请选择计划结束日期",
+        trigger: "change"
+      }],
     },
     {
       labelWidth: 100,
