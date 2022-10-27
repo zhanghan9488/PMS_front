@@ -399,9 +399,9 @@ export default {
       // }),
       graph.addNode({
         x: 2,
-        y: 652,
+        y: 600,
         width: 1840,
-        height: 187,
+        height: 200,
         zIndex: 0,
         label: '任务区域',
         // disableMove : false,
@@ -435,7 +435,7 @@ export default {
       }
       for (let i = 0; i < noDispatchTask.length; i++) {  
         // this.arrDate.push(this.addNode(graph, app_data[i], 1, this.getposx(app_data[i]), this.getposy(app_data[i]))) //存储所有的target
-        this.arrDate.push(this.addNodeB(graph,noDispatchTask[i], 1, this.getposxB(noDispatchTask[i]),this.getposyB(noDispatchTask[i])))
+        this.arrDate.push(this.addNodeB(graph,noDispatchTask[i], 1, this.getposxB(noDispatchTask[i]),this.getposyB(i)))
       }
       // console.log('target', this.arrDate)
       this.addddd(graph)
@@ -465,9 +465,9 @@ export default {
         }
       }
     },
-    getposxB(app_data) {
+    getposxB(i) {
       // console.log('切割',app_data)
-      return 30 +  390
+      return 30
     },
     //计算y坐标
     getposy(app_data) {
@@ -486,10 +486,10 @@ export default {
         }
       }
     },
-    getposyB(noDispatchTask) {
+    getposyB(i) {
       // for(let i = 0; i<=this.prope.length; i ++ ){
         // if(app_data.ownerName == this.prope[i]){
-          return 30 +  650
+          return 30 * i +  600
         // }
       // }
     },
