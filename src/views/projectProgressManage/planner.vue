@@ -973,21 +973,23 @@ export default {
       this.datecoo.forEach(item => {
           //第一种情况末尾在6和7之间
           if(item.seven == target.position().x + target.size().width){
-           return target.size(target.size().width + 60, starth)
-          // return target.position(target.position().x + 60 ,target.position().y)
+          //  return target.size(target.size().width + 60, starth)
+          return target.position(target.position().x - 30 ,target.position().y)
           }
           //第二种情况尾部在星期7
           if(item.seven + 30 == target.position().x + target.size().width && target.position().x <= item.seven - 60){
-           return target.size(target.size().width + 60, starth)
+          //  return target.size(target.size().width - 60, starth)
+          return target.position(target.position().x - 60 ,target.position().y)
           }
           //第三种情况头部在星期6
           if(item.six == target.position().x){
-            return target.size(target.size().width + 60, starth)
-            // return target.position(target.position().x + 60 ,target.position().y)
+            // return target.size(target.size().width + 60, starth)
+            return target.position(target.position().x + 60 ,target.position().y)
           }
           //第四种情况头部在67之间
-          if(target.position().x == item.seven){
-            return target.size(target.size().width + 30, starth)
+          if(target.position().x == item.seven){  
+            // return target.size(target.size().width + 30, starth)
+            return target.position(target.position().x + 30 ,target.position().y)
           }
           //第五种情况节点把周末覆盖了
           if(target.position().x < item.six && target.position().x + target.size().width > item.seven + 30){
