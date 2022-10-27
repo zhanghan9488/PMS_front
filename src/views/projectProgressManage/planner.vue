@@ -177,8 +177,9 @@ export default {
     }
   },
   mounted() {
-    this.getPlannerList()
     this.getPeopleList()
+    this.getPlannerList()
+    
     this.date = this.getWeek('2022-10-03', '2022-11-20', 1)
     this.getDate()
     
