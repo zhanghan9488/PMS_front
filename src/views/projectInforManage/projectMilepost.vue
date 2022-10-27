@@ -92,7 +92,7 @@ export default {
               projectId: this.$store.getters.projectId
             },
             tip: '请上传 .xls,.xlsx 标准格式文件',
-            action: "/api/blade-projectDemand/projectDemand/importDemand"
+            action: "/api/blade-projectMilepost/projectMilepost/importMilepost"
           },
 
           {
@@ -129,6 +129,13 @@ export default {
     },
   },
   watch: {
+    'excelForm.isCovered'() {
+      if (this.excelForm.isCovered !== '') {
+        const column = this.findObject(this.excelOption.column, "excelFile");
+        column.action = `/api/blade-projectMilepost/projectMilepost/importMilepost?isCovered=${this.excelForm.isCovered}`;
+      }
+    },
+
     projectId(val) {
       this.query.projectId = val
       this.onLoad(this.page, this.query)
@@ -139,21 +146,44 @@ export default {
   },
 
   methods: {
-    'excelForm.isCovered'() {
-      if (this.excelForm.isCovered !== '') {
-        const column = this.findObject(this.excelOption.column, "excelFile");
-        column.action = `/api/blade-projectDemand/projectDemand/importDemand?isCovered=${this.excelForm.isCovered}`;
-      }
+    // 导出
+    handleExport() {
+      const milepostName = func.toStr(this.query.milepostName);
+      const projectId = func.toStr(this.projectId);
+      this.$confirm("是否导出里程碑求数据?", "提示", {
+        confirmButtonText: "确定",
+        cancelButtonText: "取消",
+        type: "warning"
+      }).then(() => {
+        NProgress.start();
+        exportBlob(`/api/blade-projectMilepost/projectMilepost/exportMilepost?${this.website.tokenHeader}=${getToken()}&projectId=${projectId}&milepostName=${milepostName}`).then(res => {
+          downloadXls(res.data, `里程碑数据表${dateNow()}.xlsx`);
+          NProgress.done();
+        })
+      });
     },
+
     //下载模板
     handleTemplate() {
-      exportBlob(`/api/blade-projectDemand/projectDemand/downTemplate?${this.website.tokenHeader}=${getToken()}`).then(res => {
-        downloadXls(res.data, "需求数据模板.xlsx");
+      exportBlob(`/api/blade-projectMilepost/projectMilepost/exportMilepostTemplate?${this.website.tokenHeader}=${getToken()}`).then(res => {
+        downloadXls(res.data, "里程碑数据模板.xlsx");
       })
     },
     //导入弹窗
     handleImport() {
       this.excelBox = true;
+    },
+    //导入之前的代码
+    uploadBefore(file, done, loading, column) {
+      var newFile = new File([file], file.name, { projectId: this.projectId })
+      done(newFile)
+    },
+    //导入之后的代码
+    uploadAfter(res, done, loading, column) {
+      window.console.log(column);
+      this.excelBox = false;
+      this.refreshChange();
+      done();
     },
     rowSave(row, done, loading) {
       row.projectId = this.projectId

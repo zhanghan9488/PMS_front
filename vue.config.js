@@ -28,15 +28,16 @@ module.exports = {
         //本地服务接口地址
         // target: 'http://localhost:19081',
         // target: 'http://192.168.10.118:19081',
-        // target: 'http://192.168.20.15:19081',
+
+        target: 'http://192.168.10.105:19081',
 
         // target: 'http://4bahb5.natappfree.cc',
         // target: 'http://192.168.20.18:19081',
-        // target: 'http://mulc.cn:19081',
+        target: 'http://mulc.cn:19081',
         //测试服务器接口地址
 
 
-        target: 'http://36.137.246.156:19081',
+        // target: 'http://36.137.246.156:19081',
 
 
         ws: true,
