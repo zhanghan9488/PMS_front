@@ -77,14 +77,15 @@ export const personnelSave = (data) => {
   })
 }
 /* 新增权限--左侧树形*/
-export const getMenuTree = (projectId, roleId) => {
+export const getMenuTree = (projectId, roleId, userId) => {
   return request({
     // url: '/api/blade-system/menu/allMenuList',--废弃url
     url: '/api/blade-system/menu/routesProjectMember',
     method: 'get',
     params: {
       projectId,
-      roleId
+      roleId,
+      userId
     }
   })
 }

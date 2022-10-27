@@ -147,8 +147,10 @@ export default {
     }
   },
   computed: {
-    ...mapGetters(['projectId'])
-
+    ...mapGetters(['projectId']),
+    $route: function () {
+      this.$store.dispatch('SetHide', true)
+    },
   },
   watch: {
     filterText(val) {
@@ -157,6 +159,9 @@ export default {
     projectId(val) {
       this.query.projectId = val
       this.onLoad(this.page, this.query)
+    },
+    '$route'() {
+      console.log('route')
     }
   },
   methods: {
@@ -347,6 +352,10 @@ export default {
         this.selectionClear()
       })
     }
+  },
+  beforeRouteLeave(to, form, next) {
+    this.$store.dispatch('SetHide', false)
+    next()
   }
 
 }
