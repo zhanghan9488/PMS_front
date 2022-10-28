@@ -214,7 +214,7 @@ export default {
             type: 'tree',
             props: {
               label: 'taskName',
-              value: 'parentId'
+              value: 'id'
             },
             dicUrl: '/api/projectTask/projectTask/getTask?projectId=' + this.$store.getters.projectId,
             labelWidth: 120,
