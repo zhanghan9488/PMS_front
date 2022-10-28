@@ -83,8 +83,6 @@
               border: true,
               index: false,
               selection: true,
-              rowKey: 'id',
-              rowParentKey: 'parentId',
               defaultExpandAll:true,
               searchBtnText: '查询',
               searchBtnIcon: 'el-icon-search',
@@ -137,7 +135,7 @@
                 },
                 {
                   label: '状态',
-                  prop: 'status',
+                  prop: 'taskState',
                   type: 'select',
                   addDisabled: true,
                   dicUrl: '/api/blade-system/dict/dictionary?code=project_task_state',
@@ -147,7 +145,7 @@
                   },
                   dataType: 'number',
                   labelWidth: 120,
-                  width: 60,
+                  width: 100,
                   order: 2,
                   rules: [{
                     required: true,
@@ -227,7 +225,7 @@
                   dicUrl: '/api/projectTask/projectTask/getTask?projectId=' + this.$store.getters.projectId,
                   disabled: true,
                   labelWidth: 120,
-                  width: 130,
+                  width: 100,
                   order: 10
                 },
                 {
@@ -259,19 +257,17 @@
                   order: 8
                 },
                 {
-                  label: '顺序号',
-                  prop: 'sortIndex',
-                  labelWidth: 120,
-                  order: 7,
-                  formslot: true
-                },
-                {
                   label: '实际工数',
                   prop: 'actualDays',
                   labelWidth: 120,
                   order: 7,
                   formslot: true,
-                  hide: true
+                  hide: true,
+                  rules: [{
+                    pattern: /^^\d+(\.\d+)?$/,
+                    message: '实际工数大于等于0',
+                    trigger: 'blur'
+                  }]
                 },
                 {
                   label: '实际开始时间',
@@ -305,11 +301,6 @@
                   width: 100,
                   order: 5,
                   rules: [{
-                    required: true,
-                    message: '不能为空',
-                    trigger: 'blur'
-                  },
-                    {
                       pattern: /^(0\.\d+|[1-9][0-9]|1|0)$/,
                       message: '实际进度率大于0小于等于1',
                       trigger: 'blur'
@@ -415,8 +406,8 @@
         },
         // 更新
         rowUpdate(row, index, done, loading) {
-          row.projectId = this.projectId
-          update(row).then(() => {
+          row.projectId = this.projectId // 项目id
+          update(row).then((res) => {
             this.onLoad(this.page)
             this.$message({
               type: 'success',
@@ -466,7 +457,7 @@
           }
           getTreeList(page.currentPage, page.pageSize, Object.assign(params, this.query)).then(res => {
             const data = res.data.data
-            // this.page.total = data.total
+            this.page.total = data.total
             this.data = data.records
             this.loading = false
           })
