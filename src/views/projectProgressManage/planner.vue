@@ -1025,8 +1025,6 @@ export default {
       
       //鼠标抬起
       graph.on('node:mouseup', (e) => {
-        // if(starty)
-        // this.endy = []
         if(target.position().y == 0 || target.position().y == (this.webPeople.length + 1) * 30){
           target.position(startx,starty)
         }
@@ -1049,8 +1047,6 @@ export default {
             }
           })
         }
-        // console.log('123444',(this.webPeople.length + this.javaPeope.length + 2)*30)  
-      //  if(target.position().y < (this.webPeople.length + this.javaPeope.length + 2)*30){
         if(starty >= 570){
           this.noDispatchTask.forEach(item =>{
             if(target.id == item.id){
@@ -1064,8 +1060,8 @@ export default {
 
 
         //排期拖回备战
-        // if(startx != target.position().x || starty != target.position().y ){
-          if(starty <= (((this.javaPeope.length + this.webPeople.length)+2)*30)){
+        if(startx != target.position().x || starty != target.position().y ){
+          if(starty <= (((this.javaPeope.length + this.webPeople.length)+2)*30) && target.position().y > 570){
           this.nodeData.id = target.id
           // if(target.position().y / 30 >= this.webPeople.length + 2 ){
           //   let num = target.position().y - ((this.webPeople.length + 2) * 30)
@@ -1090,11 +1086,15 @@ export default {
               console.log( this.ownerId )
             }
           })
+          //拖拽回备选之后节点缩小2
           this.list.push(this.nodeData)
+          if(target.size().width / 30 >=7 && target.size().width / 30 <= 12){
+            target.size(target.size().width - 60, starth)
+          }
           this.amendNode()
         }
-        // }
-        ////
+        }
+        //
         if (startx != target.position().x) {
           
           this.arrDate.forEach(item => {
@@ -1212,9 +1212,10 @@ export default {
 
           }
         }
-
+        //备战席拖拽到上面
         if(startx != target.position().x || starty != target.position().y ){
-          this.lengthen(target,starth,startx)
+          if(target.position().y <= (this.webPeople.length + this.javaPeope.length + 2)*30){
+          this.lengthen(target,starth,startx,starty)
           if(target.position().y <= (((this.javaPeope.length + this.webPeople.length)+2)*30)){
           this.nodeData.id = target.id
           if(target.position().y / 30 >= this.webPeople.length + 2 ){
@@ -1226,7 +1227,7 @@ export default {
             this.nodeData.ownerId = this.webPeople[numA].ownerId
             console.log('前端',this.webPeople[numA].ownerName)
           }
-          console.log('target.id',this.plannerData)
+          console.log('target.id',this.date.eveArr[target.position().x / 30])
           this.nodeData.planBeginTime = this.date.eveArr[target.position().x / 30] + ' ' + '00:00:00'
           this.nodeData.planEndTime = this.date.eveArr[(target.position().x + target.size().width)/30 - 1 ] + ' ' + '00:00:00'
           this.plannerData.forEach(item =>{
@@ -1244,6 +1245,7 @@ export default {
           this.amendNode()
         }
         }
+      }
         // }
       })
       //鼠标双击
@@ -1296,8 +1298,14 @@ export default {
       // console.log('封装',target.position())
       return target.position()
     },
-    lengthen(target,starth,startx){
+    lengthen(target,starth,startx,starty){
+          if(target.size().width / 30 >= 7 && starty >= 570 && target.position().y <= (this.webPeople.length + this.javaPeope.length + 2)*30){
+                return target.size(target.size().width + 60, starth)
+                console.log('比爱')
+          }
       this.datecoo.forEach(item => {
+          //如果该节点比较长
+          
           //第一种情况末尾在6和7之间
           if(item.seven == target.position().x + target.size().width){
           //  return target.size(target.size().width + 60, starth)
@@ -1319,7 +1327,7 @@ export default {
             return target.position(target.position().x + 30 ,target.position().y)
           }
           //第五种情况节点把周末覆盖了
-          if(target.position().x < item.six && target.position().x + target.size().width > item.seven + 30){
+          if(target.position().x < item.six && target.position().x + target.size().width > item.seven + 30 && target.size().width /30 < 7){
             return target.size(target.size().width + 60, starth)
           }
           //第6种情况 节点在周7拖到周6  存疑
