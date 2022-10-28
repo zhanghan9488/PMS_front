@@ -1036,7 +1036,7 @@ export default {
         if(starty > 570 && target.position().y < (this.webPeople.length + this.javaPeope.length + 1)*30){
           this.datecoo.forEach(item => {
             if(target.position().x < item.six && target.position().x + target.size().width > item.seven + 30){
-            return target.size(target.size().width + 60, starth)
+            // return target.size(target.size().width + 60, starth)
             }
             if(item.seven + 30 == target.position().x + target.size().width && target.position().x <= item.seven - 60){
             //  return target.size(target.size().width - 60, starth)
