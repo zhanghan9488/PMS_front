@@ -171,7 +171,7 @@ export default {
           },
           {
             label: '状态',
-            prop: 'status',
+            prop: 'taskState',
             type: 'select',
             addDisabled: true,
             dicUrl: '/api/blade-system/dict/dictionary?code=project_task_state',
@@ -181,7 +181,7 @@ export default {
             },
             dataType: 'number',
             labelWidth: 120,
-            width: 60,
+            width: 100,
             order: 2,
             rules: [{
               required: true,
@@ -264,7 +264,13 @@ export default {
               required: true,
               message: '计划工数不能为空',
               trigger: 'blur'
-            }]
+            },
+              {
+                pattern: /^\d+(\.\d+)?$/,
+                message: '计划工数大于等于0',
+                trigger: 'blur'
+              }
+            ]
           },
           {
             label: '前置任务',
