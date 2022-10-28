@@ -38,14 +38,7 @@
 
       </el-tabs>
       <!--项目选择-->
-      <!--<el-select v-model="value" size="mini" filterable placeholder="请选择项目" class="avue-tags__select" @focus="getProjectOption" @change="projectIdChange">-->
-        <!--<el-option-->
-          <!--v-for="item in options"-->
-          <!--:key="item.id"-->
-          <!--:label="item.projectName"-->
-          <!--:value="item.id"/>-->
-      <!--</el-select>-->
-      <project-option class="avue-tags__select"/>
+      <project-option v-if="visible" class="avue-tags__select"/>
       <el-dropdown class="avue-tags__menu">
         <el-button
           type="primary"
@@ -65,7 +58,6 @@
   </div>
 </template>
 <script>
-import { getProjectOption } from '../../api/projectInfo/projectInfo'
 import { mapGetters, mapState } from 'vuex'
 import { clearCache } from '@/api/user'
 import ProjectOption from "../component/projectOption";
@@ -78,7 +70,8 @@ export default {
       active: '',
       contentmenuX: '',
       contentmenuY: '',
-      contextmenuFlag: false
+      contextmenuFlag: false,
+      visible: false
     }
   },
   watch: {
@@ -87,6 +80,9 @@ export default {
     },
     contextmenuFlag() {
       window.addEventListener('mousedown', this.watchContextmenu)
+    },
+    hide(val) {
+      this.visible = val
     }
   },
   created() {
@@ -95,7 +91,7 @@ export default {
     this.setActive()
   },
   computed: {
-    ...mapGetters(['tagWel', 'tagList', 'tag', 'website']),
+    ...mapGetters(['tagWel', 'tagList', 'tag', 'website', 'hide']),
     ...mapState({
       showTag: state => state.common.showTag
     }),

@@ -14,6 +14,7 @@
       @row-update="rowUpdate"
       @row-del="rowDel"
       @current-change="currentChange"
+      @selection-change="selectionChange"
       @size-change="sizeChange"
       @refresh-change="refreshChange"
       @on-load="onLoad"
@@ -23,9 +24,11 @@
       </template>
       <template slot-scope="{row}" slot="menuLeft">
         <el-button type="primary" size="mini" icon="el-icon-plus" @click="rowAdd()">新增</el-button>
+        <el-button type="primary" size="mini" icon="el-icon-delete" @click="handleDelete()">批量删除</el-button>
         <el-button type="primary" size="mini" icon="el-icon-download" @click="rowImport(row)">导入</el-button>
         <el-button type="primary" size="mini" icon="el-icon-upload2" @click="rowExport(row)">导出</el-button>
         <el-button type="primary" size="mini" icon="el-icon-download" @click="downloadTemplate(row)">下载模板</el-button>
+        <el-button type="primary" size="mini" icon="el-icon-sort" @click="handlePlann()">任务规划器</el-button>
       </template>
       <template slot="menu" slot-scope="{row,size,type,index}">
         <el-button :size="size" type="text" icon="el-icon-plus" @click="handleAdd(row,row.index)">添加</el-button>
@@ -97,6 +100,7 @@ export default {
       query: {
         projectId: this.$store.getters.projectId
       },
+      selectionList: [],
       data: [],
       option: {
         height: 'calc(70vh)',
@@ -128,7 +132,7 @@ export default {
             addDisplay: false,
             display: false,
             fixed: true,
-            width: 80
+            width: 100
           },
           {
             label: '任务名称',
@@ -206,11 +210,11 @@ export default {
           },
           {
             label: '父节点任务名称',
-            prop: 'parentTaskId',
+            prop: 'parentId',
             type: 'tree',
             props: {
               label: 'taskName',
-              value: 'taskNo'
+              value: 'parentId'
             },
             dicUrl: '/api/projectTask/projectTask/getTask?projectId=' + this.$store.getters.projectId,
             labelWidth: 120,
@@ -439,11 +443,11 @@ export default {
         emptyBtn: false,
         column: [
           {
-            label: '模板上传',
+            label: '数据上传',
             prop: 'excelFile',
             type: 'upload',
             drag: true,
-            loadText: '模板上传中，请稍等',
+            loadText: '数据上传中，请稍等',
             span: 24,
             propsHttp: {
               res: 'data'
@@ -465,12 +469,25 @@ export default {
     }
   },
   computed: {
-    ...mapGetters(['projectId'])
+    ...mapGetters(['projectId']),
+    ids() {
+      let ids = [];
+      this.selectionList.forEach(ele => {
+        ids.push(ele.id);
+      });
+      return ids.join(",");
+    },
+    $route: function () {
+      this.$store.dispatch('SetHide', true)
+    },
   },
   watch: {
     projectId(val) {
       this.query.projectId = val
       this.onLoad(this.page, this.query)
+    },
+    '$route'() {
+      console.log('route')
     }
   },
   methods: {
@@ -501,12 +518,12 @@ export default {
     },
     // 新增子任务
     handleAdd(row, index) {
-      const column = this.findObject(this.option.column, 'parentTaskId')
+      this.$refs.crud.rowAdd()
+      const column = this.findObject(this.option.column, 'parentId')
       column.value = row.id
       this.form.status = 0
       this.form.parentTaskName = row.taskName
       this.form.parentId = row.id
-      this.$refs.crud.rowAdd()
     },
     // 保存
     rowSave(row, done, loading) {
@@ -572,7 +589,31 @@ export default {
         this.loopData(this.data, taskNo, true)
       }
     },
+    // 批量删除
+    handleDelete() {
+      if (this.selectionList.length === 0) {
+        this.$message.warning("请选择至少一条数据");
+        return;
+      }
+      this.$confirm("确定将选择数据删除?", {
+        confirmButtonText: "确定",
+        cancelButtonText: "取消",
+        type: "warning"
+      })
+        .then(() => {
+          return remove(this.ids);
+        })
+        .then(() => {
+          this.onLoad(this.page);
+          this.$message({
+            type: "success",
+            message: "操作成功!"
+          });
+          this.$refs.crud.toggleSelection();
+        });
+    },
     rowCancel(row, taskNo) {
+      this.onLoad(this.page)
       this.loopData(this.data, taskNo, false)
     },
     // 数据插入
@@ -587,6 +628,9 @@ export default {
           this.loopData(item.children, taskNo, FT)
         }
       })
+    },
+    selectionChange(list) {
+      this.selectionList = list;
     },
     searchReset() {
       this.query = {
@@ -636,6 +680,9 @@ export default {
         if(item.preTaskId === 0) {
           item.preTaskId = ''
         }
+        if(item.ownerId === 0) {
+          item.ownerId = ''
+        }
       })
     },
     // 导入
@@ -674,7 +721,15 @@ export default {
       exportBlob(`/api/projectTask/projectTask/exportTaskTemplate?${this.website.tokenHeader}=${getToken()}`).then(res => {
         downloadXls(res.data, '项目任务数据模板.xlsx')
       })
+    },
+    // 跳转至任务规划器
+    handlePlann() {
+      this.$router.push({path: '/projectProgressManage/planner'});
     }
+  },
+  beforeRouteLeave(to, form, next) {
+    this.$store.dispatch('SetHide', false)
+    next()
   }
 }
 </script>

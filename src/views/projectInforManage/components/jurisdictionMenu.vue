@@ -107,7 +107,7 @@ export default {
   methods: {
     // 左侧树
     menuLeftLoad() {
-      getMenuTree(this.projectId, this.roleId).then(res => {
+      getMenuTree(this.projectId, this.roleId, this.userId).then(res => {
         this.menuLeftData = res.data.data
         this.menuLoopBack(this.menuLeftData)
       })
@@ -117,9 +117,9 @@ export default {
         if (e.choose === 0) {
           this.menuCheckedKeys.push(e.id) // 回显keys
         }
-        if (e.roleChoose === 0) {
-          this.menuCheckedKeys.push(e.id) // 回显keys
-        }
+        // if (e.roleChoose === 0) {
+        //   this.menuCheckedKeys.push(e.id) // 回显keys
+        // }
         if (e.children !== undefined) {
           this.menuLoopBack(e.children)
         }  else {
@@ -160,11 +160,12 @@ export default {
       const index = children.findIndex(d => d.id === data.id)
       children.splice(index, 1)
       this.$refs.tree.setChecked(data.menuId, false)
-      this.$emit('selectData', this.selectData)
+      this.$emit('selectData', this.menuSelectData)
     },
     // 清空
     clear() {
       this.menuSelectData = []
+      this.$emit('selectData', this.menuSelectData)
     }
   }
 }

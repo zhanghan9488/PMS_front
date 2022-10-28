@@ -218,7 +218,10 @@ export default {
     console.log('x',this.projectId)
   },
   computed: {
-    ...mapGetters(['projectId'])
+    ...mapGetters(['projectId']),
+    $route: function () {
+      this.$store.dispatch('SetHide', true)
+    }
   },
   watch: {
   projectId(val) {
@@ -227,6 +230,9 @@ export default {
     this.getPlannerList()
     this.getPeopleList()
     // window.location.reload();
+    },
+    '$route'() {
+      console.log('route')
     }
   },
   methods: {
@@ -1477,6 +1483,10 @@ export default {
           },
         }))
     }
+  },
+  beforeRouteLeave(to, form, next) {
+    this.$store.dispatch('SetHide', false)
+    next()
   }
 };
 </script>
@@ -1532,4 +1542,3 @@ export default {
     opacity: 1
   }
   </style>
-  

@@ -1,12 +1,40 @@
 <template>
     <basic-container>
-      <avue-crud
+      <avue-tabs :option="tabOption" @change="handleTabChange"></avue-tabs>
+      <span v-if="type.prop==='tab1'">
+      <el-row>
+        <el-col>
+          <avue-crud
+            ref="crud"
+            v-model="form"
+            :option="option"
+            :data="data"
+            :table-loading="loading"
+            :page.sync="page"
+            @row-update="rowUpdate"
+            @row-save="rowSave"
+            @search-change="searchChange"
+            @search-reset="searchReset"
+            @current-change="currentChange"
+            @size-change="sizeChange"
+            @refresh-change="refreshChange"
+            @on-load="onLoad"
+          >
+
+      </avue-crud>
+        </el-col>
+      </el-row>
+    </span>
+      <span v-else-if="type.prop==='tab2'">
+        <avue-crud
         ref="crud"
         v-model="form"
         :option="option"
         :data="data"
         :table-loading="loading"
         :page.sync="page"
+        @row-update="rowUpdate"
+        @row-save="rowSave"
         @search-change="searchChange"
         @search-reset="searchReset"
         @current-change="currentChange"
@@ -15,11 +43,12 @@
         @on-load="onLoad"
       >
       </avue-crud>
+      </span>
     </basic-container>
 </template>
 
 <script>
-  import { getTreeList } from "../../api/projectProgress/myTask";
+  import { getTreeList, update } from "../../api/projectProgress/myTask";
   import { mapGetters } from 'vuex'
 
   export default {
@@ -43,6 +72,7 @@
               currentPage: 1
             },
             query: {
+              taskState: 0, // 默认未完成
               projectId: this.$store.getters.projectId
             },
             data: [],
@@ -64,7 +94,6 @@
               searchShow: true,
               searchMenuSpan: 10,
               addBtn: false,
-              editBtn: false,
               delBtn: false,
               cellBtn: false,
               menuWidth: 300,
@@ -88,11 +117,7 @@
                   order: 15,
                   fixed: true,
                   overHidden: true,
-                  rules: [{
-                    required: true,
-                    message: '任务名称不能为空',
-                    trigger: 'blur'
-                  }]
+                  disabled: true,
                 },
                 {
                   label: '任务类型',
@@ -107,11 +132,8 @@
                   labelWidth: 120,
                   width: 70,
                   order: 2,
-                  rules: [{
-                    required: true,
-                    message: '任务类型不能为空',
-                    trigger: '[change, blur]'
-                  }]
+                  disabled: true,
+
                 },
                 {
                   label: '状态',
@@ -145,12 +167,8 @@
                   dataType: 'number',
                   labelWidth: 120,
                   width: 60,
-                  order: 14,
-                  rules: [{
-                    required: true,
-                    message: '优先级不能为空',
-                    trigger: 'blur'
-                  }]
+                  order: 13,
+                  disabled: true,
                 },
                 {
                   label: '父节点任务名称',
@@ -162,11 +180,12 @@
                   },
                   dicUrl: '/api/projectTask/projectTask/getTask?projectId=' + this.$store.getters.projectId,
                   labelWidth: 120,
-                  order: 13,
+                  order: 12,
                   hide: true,
                   formslot: true,
                   fixed: true,
-                  overHidden: true
+                  overHidden: true,
+                  disabled: true,
 
                 },
                 // {
@@ -193,22 +212,8 @@
                   prop: 'planDays',
                   labelWidth: 120,
                   order: 11,
-                  cell: true,
-                  blur: ({ value, column }) => {
-                    if (this.form.planBeginTime !== '' &&
-                      this.form.planBeginTime !== null &&
-                      this.form.planDays !== '' &&
-                      this.form.planDays !== null) {
-                      getEndDate(this.form.planBeginTime, this.form.planDays).then(res => {
-                        this.form.planEndTime = res.data.data
-                      })
-                    }
-                  },
-                  rules: [{
-                    required: true,
-                    message: '计划工数不能为空',
-                    trigger: 'blur'
-                  }]
+                  disabled: true,
+                  hide: true
                 },
                 {
                   label: '前置任务',
@@ -220,26 +225,7 @@
                     desc: 'taskName'
                   },
                   dicUrl: '/api/projectTask/projectTask/getTask?projectId=' + this.$store.getters.projectId,
-                  nodeClick:(data, node, nodeComp)=> {
-                    if(this.form.taskNo ===  node.data.taskNo) {
-                      this.$message({
-                        type: 'warning',
-                        message: '不能选择自己作为前置任务!'
-                      })
-                      data.preTaskId = undefined
-                      this.form.preTaskId = undefined
-                    }
-                  },
-                  // change: ({value,column}) => {
-                  //   if(this.form.taskNo ===  value) {
-                  //     this.$message({
-                  //       type: 'warning',
-                  //       message: '不能选择自己作为前置任务!'
-                  //     })
-                  //     this.form.preTaskId = undefined
-                  //   }
-                  // },
-                  cell: true,
+                  disabled: true,
                   labelWidth: 120,
                   width: 130,
                   order: 10
@@ -247,7 +233,7 @@
                 {
                   label: '计划开始时间',
                   prop: 'planBeginTime',
-                  type: 'datetime',
+                  type: 'date',
                   dataType: 'string',
                   format: 'yyyy-MM-dd',
                   valueFormat: 'yyyy-MM-dd HH:mm:ss',
@@ -255,11 +241,12 @@
                   labelWidth: 120,
                   width: 150,
                   order: 9,
+                  disabled: true
                 },
                 {
                   label: '计划完成时间',
                   prop: 'planEndTime',
-                  type: 'datetime',
+                  type: 'date',
                   format: 'yyyy-MM-dd',
                   valueFormat: 'yyyy-MM-dd HH:mm:ss',
                   // formatter: (val, value, label) => {
@@ -284,50 +271,49 @@
                   labelWidth: 120,
                   order: 7,
                   formslot: true,
-                  disabled: true
+                  hide: true
                 },
                 {
                   label: '实际开始时间',
                   prop: 'actualBeginTime',
-                  type: 'datetime',
-                  format: 'yyyy-MM-dd HH:mm:ss',
+                  type: 'date',
+                  format: 'yyyy-MM-dd',
                   valueFormat: 'yyyy-MM-dd HH:mm:ss',
                   overHidden: true,
-                  disabled: true,
-                  hide: true,
                   labelWidth: 120,
                   width: 150,
                   order: 6,
-                  cell: true,
                 },
                 {
                   label: '实际结束时间',
                   prop: 'actualEndTime',
-                  type: 'datetime',
-                  format: 'yyyy-MM-dd HH:mm:ss',
+                  type: 'date',
+                  format: 'yyyy-MM-dd',
                   valueFormat: 'yyyy-MM-dd HH:mm:ss',
                   overHidden: true,
-                  disabled: true,
-                  hide: true,
                   labelWidth: 120,
                   width: 150,
                   order: 5,
-                  cell: true,
 
                 },
                 {
                   label: '实际进度率',
-                  prop: 'actualEndTime',
-                  type: 'datetime',
-                  format: 'yyyy-MM-dd HH:mm:ss',
-                  valueFormat: 'yyyy-MM-dd HH:mm:ss',
+                  prop: 'actualProgressRate',
+                  type: 'number',
                   overHidden: true,
-                  disabled: true,
-                  hide: true,
                   labelWidth: 120,
-                  width: 150,
+                  width: 100,
                   order: 5,
-                  cell: true,
+                  rules: [{
+                    required: true,
+                    message: '不能为空',
+                    trigger: 'blur'
+                  },
+                    {
+                      pattern: /^(0\.\d+|[1-9][0-9]|1|0)$/,
+                      message: '实际进度率大于0小于等于1',
+                      trigger: 'blur'
+                    }]
 
                 },
                 {
@@ -345,7 +331,8 @@
                   props: {
                     label: 'demandName',
                     value: 'id'
-                  }
+                  },
+                  disabled: true,
                 },
                 {
                   label: '关联里程碑',
@@ -362,7 +349,8 @@
                   props: {
                     label: 'realName',
                     value: 'id'
-                  }
+                  },
+                  disabled: true,
                 },
                 {
                   label: '内容描述',
@@ -379,23 +367,79 @@
                 }
               ]
             },
+            type: {},
+            tabOption: {
+              column: [{
+                label: '未完成',
+                prop: 'tab1'
+              }, {
+                label: '所有',
+                prop: 'tab2'
+              }]
+            }
           }
       },
     computed: {
-      ...mapGetters(['projectId'])
+      ...mapGetters(['projectId']),
+      $route: function () {
+        this.$store.dispatch('SetHide', true)
+      },
     },
     watch: {
       projectId(val) {
         this.query.projectId = val
         this.onLoad(this.page, this.query)
+      },
+      '$route'() {
+        console.log('route')
       }
     },
+    created(){
+      this.type = this.tabOption.column[0];
+    },
       methods:{
+        // 保存
+        rowSave(row, done, loading) {
+          row.projectId =  this.projectId
+          update(row).then(() => {
+            this.onLoad(this.page)
+            this.$message({
+              type: 'success',
+              message: '操作成功!'
+            })
+            done()
+          }, error => {
+            window.console.log(error)
+            loading()
+          })
+        },
+        // 更新
+        rowUpdate(row, index, done, loading) {
+          row.projectId = this.projectId
+          update(row).then(() => {
+            this.onLoad(this.page)
+            this.$message({
+              type: 'success',
+              message: '操作成功!'
+            })
+            done()
+          }, error => {
+            window.console.log(error)
+            loading()
+          })
+        },
         searchReset() {
+          let taskState
+          if(this.type.prop === 'tab1') {
+            taskState = 0
+          } else {
+            taskState = undefined
+          }
           this.query = {
+            taskState: taskState,
             projectId: this.projectId
           }
-          this.onLoad(this.page)
+          this.onLoad(this.page, this.query)
         },
         searchChange(params, done) {
           this.query = params
@@ -415,14 +459,27 @@
         },
         onLoad(page, params = {}) {
           this.loading = true
+          if(this.type.prop === 'tab1') {
+            this.query.taskState = 0 // 未完成
+          } else {
+            this.query.taskState = undefined // 全部
+          }
           getTreeList(page.currentPage, page.pageSize, Object.assign(params, this.query)).then(res => {
             const data = res.data.data
             // this.page.total = data.total
-            this.data = data
+            this.data = data.records
             this.loading = false
           })
         },
-      }
+        // tab切换时触发
+        handleTabChange(column) {
+          this.type = column
+        }
+      },
+    beforeRouteLeave(to, form, next) {
+      this.$store.dispatch('SetHide', false)
+      next()
+    }
     }
 </script>
 
