@@ -5,7 +5,7 @@
 
       <el-row style="margin-top:10px;background-color: white;"> 
 
-        <el-button type="primary"  @click="open2" style="width:105px" :plain="true">切换</el-button>
+        <el-button type="primary"  @click="projectTaskMaintain()" style="width:105px" :plain="true">项目计划</el-button>
         <!-- <el-dialog title="新增任务" :visible.sync="dialogFormVisible" :append-to-body="true"
           style="width:1500px;margin:auto">
           <el-form :model="form">
@@ -236,6 +236,10 @@ export default {
     }
   },
   methods: {
+    //跳转
+    projectTaskMaintain(){
+      this.$router.push({path: '/projectProgressManage/projectTaskMaintain'});
+    },
     //修改节点
     amendNode(){
       let list = this.list
@@ -473,41 +477,20 @@ export default {
       //   })
       // })
       this.arrDate = []
-      // this.arryList = []
-      // this.addNode(graph, app_data.nodes[2], 0, 650, 300)
       for (let i = 0; i < app_data.length; i++) {  
         this.arrDate.push(this.addNode(graph, app_data[i], 1, this.getposx(app_data[i]), this.getposy(app_data[i]))) //存储所有的target
         // this.arrDate.push(this.addNodeB(graph , ))
       }
-      // for (let i = 0; i < noDispatchTask.length; i++) {  
-      //   // this.arrDate.push(this.addNode(graph, app_data[i], 1, this.getposx(app_data[i]), this.getposy(app_data[i]))) //存储所有的target
-      //   this.arrDate.push(this.addNodeB(graph,noDispatchTask[i], 1, this.getposxB(i),this.getposyB(i)))
-      // }
       for (let i = 0; i < noDispatchTask.length; i++) {  
-        // console.log('noDispatchTask',noDispatchTask)
         // this.arrDate.push(this.addNode(graph, app_data[i], 1, this.getposx(app_data[i]), this.getposy(app_data[i]))) //存储所有的target
         this.arrDate.push(this.addNodeC(graph,noDispatchTask[i], 1, this.getposxC(i,noDispatchTask[i].planDays),this.getposyC(i,noDispatchTask[i].planDays)))
       }
       // console.log('target', this.arrDate)
       this.addddd(graph)
-      // console.log(this.a)
-      // app_data.nodes.forEach((item,index) =>{
-      //   // console.log('item',item)
-      //   this.addNode(graph,item,1,this.getposx(index - 1, index - 1), this.getposy(index - 1, index - 1))
-      // })
-      // for (let i = 0; i < app_data.lines.length; i++) {
-      //   this.addLine(graph, app_data.lines[i])
-      // }
-      // console.log('graph',graph.on(target){
-      // graph.on('node:target', () => { console.log(1) })
-      // })
-      // parent.addChild(target)
-      // console.log('target',target)
     },
 
     //计算x坐标
     getposx(app_data) {
-      // console.log('切割',app_data)
       let x = ''
       for(let i = 0; i <= this.date.eveArr.length; i++){
         if(this.date.eveArr[i] == app_data.planBeginTime.split(" ")[0]){
@@ -534,33 +517,8 @@ export default {
         }
       }
     },
-
-    // getposxB(i) {
-    //   // console.log('切割',app_data)
-    //   return 30 + i * 150
-    // },
-    // getposyB(i) {
-    //   // for(let i = 0; i<=this.prope.length; i ++ ){
-    //     // if(app_data.ownerName == this.prope[i]){
-    //       return   570
-    //     // }
-    //   // }
-    // },
     getposxC(i,planDays) {
-      // console.log('切割',this.noDispatchTask[i].p)
-      // for(let y = 0; y < this.noDispatchTask.length; y ++){
-      //   if(i <= 10){
-      // // //   return 30 + i * 150
-      // // //   }
-      //   let x =''
-      //   x = this.noDispatchTask[i].planDays
-      //   let y = y + x
-      //   console.log(y)
-      // //   // return y * 30
-      // }
-      
       if(i <= 10){
-        // console.log(this.noDispatchTask[i].planDays)
         return 30 + i * 150
         }
         if(i <= 20){
@@ -574,7 +532,6 @@ export default {
         }
     },
     getposyC(i) {
-      // for(let i = 0; i<=this.prope.length; i ++ ){
         if(i <= 10){
           return   570
         }
@@ -701,30 +658,7 @@ export default {
           z-index:10;
         }
       `)
-      // const parent = graph.addNode({
-      //   x: 200,
-      //   y: 0,
-      //   width: 240,
-      //   height: 130.4,
-      //   zIndex: 1,
-      //   // label: 'Parent',
-      //   attrs: {
-      //     body: {
-      //       fill: '#fffbe6',
-      //       stroke: '#ffe7ba',
-      //     },
-      //     label: {
-      //       fontSize: 12,
-      //     },
-      //   },
-      //   data: {
-      //     parent: true,
-      //   },
-      // })
-      // parent.addChild(target)
       return target
-      // this.alineaw(target)
-
     },
     addNodeB(graph, node, type, x, y) {
       let name = node.taskName.slice(0,4)
@@ -1025,6 +959,10 @@ export default {
       
       //鼠标抬起
       graph.on('node:mouseup', (e) => {
+        if(target.position().x < 0 || target.position().x + target.size().width > (this.date.eveArr.length) * 30){
+          target.position(startx,starty)
+        }
+        // console.log('日期',target.size().watch)
         if(target.position().y == 0 || target.position().y == (this.webPeople.length + 1) * 30){
           target.position(startx,starty)
         }
