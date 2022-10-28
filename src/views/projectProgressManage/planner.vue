@@ -1106,7 +1106,7 @@ export default {
               console.log(this.ceshi[y - 1].position().x + this.ceshi[y - 1].size().width)
             }
           }
-
+          if(starty < 570){
           //拖拽移动到周末节点延长
           if (target.position().x != startx) {
             if(target.size().width / 30 < 8){
@@ -1143,7 +1143,7 @@ export default {
               }
             }
           }
-
+        }
           if (target.position().x != startx || target.position().y != starty) {
             if(target.size().width / 30 < 8){
 

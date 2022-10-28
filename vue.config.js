@@ -29,7 +29,7 @@ module.exports = {
         // target: 'http://localhost:19081',
         // target: 'http://192.168.10.118:19081',
 
-        target: 'http://192.168.10.105:19081',
+        // target: 'http://192.168.10.105:19081',
 
         // target: 'http://4bahb5.natappfree.cc',
         // target: 'http://192.168.20.18:19081',
