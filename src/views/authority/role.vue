@@ -320,6 +320,10 @@
           this.$message.warning("只能选择一条数据");
           return;
         }
+        if (this.selectionList[0].roleAlias === 'administrator') {
+          this.$message.warning("不能操作超级管理员角色");
+          return;
+        }
         this.menuTreeObj = [];
         this.dataScopeTreeObj = [];
         this.apiScopeTreeObj = [];

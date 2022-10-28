@@ -37,19 +37,19 @@ export default {
     color:#3DACFE
   }
   .bottom {
-    width: 100px;
-    height: 8px;
+    width: 75px;
+    height: 1px;
+    padding-top: 3px;
     background-color:#3DACFE;
   }
   .tag-margin {
-    width:200px;
-    height: 200px;
     position: relative;
     margin-bottom: 0.2rem;
     margin-top: 0.2rem;
   }
   .tag-label {
     color: #303133;
-    font-size: 0.9rem;
+    font-size: 1.2rem;
+    font-weight: bold;
   }
 </style>

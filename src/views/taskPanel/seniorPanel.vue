@@ -1,23 +1,46 @@
 <template>
   <basic-container>
-    <avue-tabs :option="option" @change="handleChange"/>
-    <span v-if="type.prop==='tab1'">
-      <el-row>
-        <el-col>
+  <el-row :gutter="8">
+    <el-col :span="12">
+      <el-card>
+        <div slot="header" class="clearfix">
           <panel-tag label="星标项目"/>
-        </el-col>
-      </el-row>
-    </span>
-    <span v-else-if="type.prop==='tab2'">选项卡内容2</span>
+        </div>
+        <star-project/>
+      </el-card>
+    </el-col>
+    <el-col :span="12">
+      <el-card>
+        <div slot="header" class="clearfix">
+          <panel-tag label="人员概览"/>
+        </div>
+        <personnel-overview/>
+      </el-card>
+
+    </el-col>
+  </el-row>
+    <el-row :gutter="8">
+      <el-col :span="24">
+        <el-card>
+        <div slot="header" class="clearfix">
+          <panel-tag label="所有项目"/>
+        </div>
+         <all-items/>
+        </el-card>
+      </el-col>
+    </el-row>
   </basic-container>
 </template>
 
 <script>
 
 import PanelTag from "./component/panel-tag";
+import StarProject from "./component/senior/starProject";
+import PersonnelOverview from "./component/senior/personnelOverview";
+import AllItems from "./component/senior/allItems";
 export default {
   name: 'SeniorPanel',
-  components: {PanelTag},
+  components: {AllItems, PersonnelOverview, StarProject, PanelTag},
   data() {
     return {
       msg: '高管面板',
