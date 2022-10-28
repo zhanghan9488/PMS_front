@@ -1132,9 +1132,6 @@ export default {
               })
             }
           }
-
-          console.log(this.arrx)
-          console.log(this.datecoo)
           //节点缩小
           for (let i = 0; i < this.arrx.length; i++) {
             for (let y = 0; y < this.datecoo.length; y++) {
@@ -1152,10 +1149,7 @@ export default {
         }
           if (target.position().x != startx || target.position().y != starty) {
             if(target.size().width / 30 < 8){
-
             if(starty < 570){
-
-            
             for (let i = 0; i < this.datecoo.length; i++) {
               if (this.datecoo[i].seven == startx) {  //第一种情况 有个bug
                 target.size(target.size().width - 30, 30)
@@ -1220,6 +1214,7 @@ export default {
         }
 
         if(startx != target.position().x || starty != target.position().y ){
+          this.lengthen(target,starth,startx)
           if(target.position().y <= (((this.javaPeope.length + this.webPeople.length)+2)*30)){
           this.nodeData.id = target.id
           if(target.position().y / 30 >= this.webPeople.length + 2 ){
