@@ -1064,8 +1064,8 @@ export default {
 
 
         //排期拖回备战
-        // if(startx != target.position().x || starty != target.position().y ){
-          if(starty <= (((this.javaPeope.length + this.webPeople.length)+2)*30)){
+        if(startx != target.position().x || starty != target.position().y ){
+          if(starty <= (((this.javaPeope.length + this.webPeople.length)+2)*30) && target.position().y > 570){
           this.nodeData.id = target.id
           // if(target.position().y / 30 >= this.webPeople.length + 2 ){
           //   let num = target.position().y - ((this.webPeople.length + 2) * 30)
@@ -1093,8 +1093,8 @@ export default {
           this.list.push(this.nodeData)
           this.amendNode()
         }
-        // }
-        ////
+        }
+        //
         if (startx != target.position().x) {
           
           this.arrDate.forEach(item => {
@@ -1214,6 +1214,7 @@ export default {
         }
 
         if(startx != target.position().x || starty != target.position().y ){
+          if(target.position().y <= (this.webPeople.length + this.javaPeope.length + 2)*30){
           this.lengthen(target,starth,startx)
           if(target.position().y <= (((this.javaPeope.length + this.webPeople.length)+2)*30)){
           this.nodeData.id = target.id
@@ -1226,7 +1227,7 @@ export default {
             this.nodeData.ownerId = this.webPeople[numA].ownerId
             console.log('前端',this.webPeople[numA].ownerName)
           }
-          console.log('target.id',this.plannerData)
+          console.log('target.id',this.date.eveArr[target.position().x / 30])
           this.nodeData.planBeginTime = this.date.eveArr[target.position().x / 30] + ' ' + '00:00:00'
           this.nodeData.planEndTime = this.date.eveArr[(target.position().x + target.size().width)/30 - 1 ] + ' ' + '00:00:00'
           this.plannerData.forEach(item =>{
@@ -1244,6 +1245,7 @@ export default {
           this.amendNode()
         }
         }
+      }
         // }
       })
       //鼠标双击
