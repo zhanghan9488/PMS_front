@@ -330,9 +330,12 @@ export default {
     ...mapGetters(['projectId'])
   },
   mounted() {
-    let params = this.$route.params;
+    /*let params = this.$route.params;
     console.log('params==>',params);
-    this.projectTask = params && params.projectTask;
+    this.projectTask = params && params.projectTask;*/
+    let query = this.$route.query;
+    console.log('query.projectTask==>',query.projectTask);
+    this.projectTask = query && query.projectTask;
     // this.projectTask = '1583026721314775041';//测试数据
     this.getList();
   },

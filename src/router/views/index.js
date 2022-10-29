@@ -109,11 +109,11 @@ export default [{
       component: () =>
         import( /* webpackChunkName: "views" */'@/views/personnelProfile/personnelProfileDetailsInfo')
     },
-    /*{
-      path: '/projectInfo/projectInfo',
-      name: '测试页面',
+    {
+      path: '/projectProgressManage/projectAssignTaskList',
+      name: '指定任务列表',
       component: () =>
-        import( /!* webpackChunkName: "views" *!/'@/views/projectInfo/projectInfo')
-    },*/
+        import( /* webpackChunkName: "views" */'@/views/projectProgressManage/projectAssignTaskList')
+    },
   ]
 }]

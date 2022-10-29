@@ -1,501 +1,487 @@
 <template>
+  <basic-container>
     <div class="all">
-        <!-- 左上 -->
-        <div class="upleft">
-            <el-card class="box-card">
-                <div slot="header" class="clearfix">
-                    <span>基本信息</span>
-                    <el-button style="float: right; padding: 3px 0" type="text"></el-button>
+      <div class="page-up">
+        <div class="page-up-left">
+          <div class="up-left-head">基本信息</div>
+          <div class="up-left-info">
+            <div class="left-info">
+              <div class="info-div grid-content bg-purple">
+                <span class="info-label">状态：</span>
+                <span class="setProjectStateClass" :style="setProjectStateStyle(upleft.projectStateName)">{{ upleft.projectStateName }}</span>
+<!--                <el-tag effect="dark" size="small" >{{ upleft.projectStateName }}</el-tag>-->
+              </div>
+              <div class="info-div grid-content bg-purple" style="display:flex; flex-direction:row; align-items:center;">
+                <span  class="info-label">负责人：</span>
+                <el-image
+                  style="width: 50px; height: 50px;border-radius: 25px;"
+                  :src="upleft.avatar"
+                  :fit="cover"></el-image>
+                <span style="margin-left: 20px;">{{ upleft.projectManagerName }}</span>
+              </div>
+              <div class="info-div">
+                <div style="width:48%;display: inline-block;">
+                  <span>开始时间： {{ upleft.planStart }}</span>
                 </div>
-                <div  class="text item">
-                  <el-row :gutter="20" style="line-height:50px">
-                    <el-col :span="8">
-                      <div class="grid-content bg-purple">
-                        <span>项目名称：{{name}}</span>
-                      </div>
-                    </el-col>
-
-                    <el-col :span="8">
-                      <div class="grid-content bg-purple">
-                        <span>状态：</span>
-                        <el-tag v-if="name == 'PMS'" effect="dark" size="small" type="success">正常</el-tag>
-                      </div>
-                    </el-col>
-  
-                    <el-col :span="8">
-                      <div class="grid-content bg-purple" style="display:flex; flex-direction:row; align-items:center;">
-                        <span>负责人：</span>
-                        <el-image
-                        style="width: 50px; height: 50px;border-radius: 25px;"
-                        :src="url"
-                        :fit="cover"></el-image>
-                      </div>
-                    </el-col>
-                  </el-row>
-
-                  <el-row :gutter="20" style="margin-top:10px">
-                    <el-col :span="12"><div class="grid-content bg-purple"></div>开始日期：2022-08-01</el-col>
-                    <el-col :span="12"><div class="grid-content bg-purple"></div>结束日期：2022-10-01</el-col>
-                  </el-row>
-
-                  <div style="margin-top:20px">
-                    <span>我的进度</span>
-
-                    <el-progress :text-inside="true" :stroke-width="24" :percentage="jd" status="success" style="margin-top:10px"></el-progress>
-                  </div>
-
-                  <div>
-                    <el-steps :active="1" style="margin-top:25px">
-                      <el-step title="开始" description="这是一段很长很长很长的描述性"></el-step>
-                      <el-step title="一阶段" description="这是一段很长很长很长的描"></el-step>
-                      <el-step title="二阶段" description="这是一段很长很长很长的文字"></el-step>
-                      <el-step title="结束" description="这是一段很长很长很性文字"></el-step>
-                    </el-steps>
-                  </div>
+                <div style="width: 48%;display: inline-block;">
+                  <span>结束时间： {{ upleft.planEnd }}</span>
                 </div>
-            </el-card>
+              </div>
+              <div class="info-div">
+                <span class="info-label" style="margin-bottom: 10px;">项目进度：</span>
+                <el-progress :text-inside="true" :percentage="upleft.progressRate" :stroke-width="18" color="#67c23a"></el-progress>
+              </div>
+            </div>
+          </div>
         </div>
-        <!-- 右上 -->
-        <div class="upright">
-            <el-card class="box-card">
-                <div slot="header" class="clearfix">
-                    <span>项目概览</span>
-                    <el-button  style="float: right; padding: 3px 0" type="text"></el-button>
-                </div>
-                <div>
-                    <div  class="echart" id="mychart" style="width: 800px;height:300px;"></div>
-                </div>
-            </el-card>
+        <div class="page-up-right">
+          <div>任务跟踪统计</div>
+          <div>
+            <div id="chartLineBox" style="width: 600px;height:200px;"> </div>
+          </div>
         </div>
-        <!-- 左下 -->
-        <div class="leftlower">
-            <el-card class="box-card">
-                <div slot="header" class="clearfix">
-                    <span>我的任务</span>
-                </div>
-                <div>
-                    <div id="chartLineBox" style="width: 750px;height:300px;"> </div>
-                </div>
-            </el-card>
-        </div>
-        <!-- 右下 -->
-        <div class="rightlower">
-            <el-card class="box-card">
-                <el-tabs v-model="activeName" @tab-click="handleClick" style="margin-top:-23px">
-                    <el-tab-pane label="用户管理" name="first">
-                      <span slot="label">
-                        <span class="span-box">
-                          <i class="el-icon-tableware" style="margin-right:5px;"></i>
-                          <span>已延迟任务</span>           
-                        </span>
-                      </span>
-                        <template>
-                        <el-table
-                            border
-                            :row-class-name="tableRowClassName"
-                            :data="rightlower"
-                            style="width: 100%"
-                            height="390">
-                            <el-table-column
-                            fixed
-                            prop="taskName"
-                            label="任务名称"
-                            width="150">
-                            </el-table-column>
-                            <el-table-column
-                                prop="taskState"
-                                label="状态"
-                                show-overflow-tooltip
-                                width="100"
-                                column-key="taskState"
-                                :filters="[{ text: '一', value: '3' }, { text: '二', value: 4 }]"
-                                :filter-method="filterHandler"
-                                :filter-multiple="true"
-                                filter-placement="bottom-end"
-                                >
-                                <template slot-scope="scope">
-                                  <span v-if="scope.row.taskState == 3" style="color:red">一级</span>
-                                  <span v-if="scope.row.taskState == 4" style="color:aqua">一级</span>
-                                </template>
-                            </el-table-column>
-                            <el-table-column
-                            prop="priorityLevel"
-                            label="优先级"
-                            width="120">
-                            </el-table-column>
-                            <el-table-column
-                            prop="planDays"
-                            label="计划工数"
-                            width="120">
-                            </el-table-column>
-                            <el-table-column
-                            prop="planEndTime"
-                            label="计划完成时间"
-                            width="120">
-                            </el-table-column>
-                            <el-table-column
-                            prop="remark"
-                            label="备注"
-                            width="320">
-                            </el-table-column>
-                        </el-table>
-                        </template>
-                    </el-tab-pane>
-                    <el-tab-pane label="已延迟里程碑" name="second">
-                      <template>
-                        <el-table
-                            border
-                            :data="rightlowertwo"
-                            style="width: 100%"
-                            height="390">
-                            <el-table-column
-                            fixed
-                            prop="milepostName"
-                            label="里程碑名称"
-                            width="150">
-                            </el-table-column>
-                            <el-table-column
-                                prop="milepostState"
-                                label="状态"
-                                show-overflow-tooltip
-                                width="100"
-                                >
-                                <template slot-scope="scope">
-                                  <span v-if="scope.row.milepostState == 2" style="color:red">延期</span>
-                                  <span v-if="scope.row.milepostState == 4" style="color:aqua">一级</span>
-                                </template>
-                            </el-table-column>
-                            <el-table-column
-                            prop="planStart"
-                            label="计划开始时间"
-                            width="120">
-                            </el-table-column>
-                            <el-table-column
-                            prop="planEnd"
-                            label="计划完成时间"
-                            width="120">
-                            </el-table-column>
-                            <el-table-column
-                            prop="remark"
-                            label="备注"
-                            width="320">
-                            </el-table-column>
-                        </el-table>
-                        </template>
-                    </el-tab-pane>
-                </el-tabs>
-            </el-card>
-        </div>
+      </div>
+      <div class="page-down">
+        <el-card>
+          <el-tabs v-model="activeName" @tab-click="handleClick" style="margin-top:-23px">
+            <el-tab-pane label="已延迟任务" name="first">
+              <span slot="label">
+                <span class="span-box">
+                  <i class="el-icon-tableware" style="margin-right:5px;"></i>
+                  <span>已延迟任务</span>
+                </span>
+              </span>
+              <template>
+                <avue-crud :option="optionDelayTaskList"
+                           :table-loading="loadingDelayTaskList"
+                           :data="DelayTaskList"
+                           :page.sync="pageDelayTask"
+                           :cell-style="cellStyle"
+                           @cell-click="cellClick"
+                           ref="crudDelayList"
+                           @on-load="onLoadDelayTaskList">
+                </avue-crud>
+              </template>
+            </el-tab-pane>
+            <el-tab-pane label="已延迟里程碑" name="second">
+              <template>
+                <avue-crud :option="optionDelayList"
+                           :table-loading="loadingDelayList"
+                           :data="DelayList"
+                           :page.sync="pageDelay"
+                           :cell-style="cellStyle"
+                           @cell-click="cellClick"
+                           ref="crudDelayList"
+                           @on-load="onLoadDelayList">
+                </avue-crud>
+              </template>
+            </el-tab-pane>
+          </el-tabs>
+        </el-card>
+      </div>
     </div>
+  </basic-container>
 </template>
 
 <script>
-import * as echarts from "echarts";
-import {getUpleft,getUpRight,getLeftLower,getRightLowerOne,getRightLowerTwo } from '@/api/taskPanel/projectManager';
-export default {
-  data() {
-    return {
-      upleft: {
-        name: '',//项目名称
-        avatar: '',//头像
-        state: '',//状态
-        createtime: '',//开始时间
-        endtime: '',//结束时间
-        progressRate: '',//项目进度
-      },
-      jd: '80',
-      name: 'PMS',
-      url: 'https://fuss10.elemecdn.com/e/5d/4a731a90594a4af544c0c25941171jpeg.jpeg',
-      source: [
-        ['product', '2015', '2016', '2017'],
-        ['Matcha Latte', 43.3, 85.8, 93.7],
-        ['Milk Tea', 83.1, 73.4, 55.1],
-        ['Cheese Cocoa', 86.4, 65.2, 82.5],
-        ['Walnut Brownie', 72.4, 53.9, 39.1]
-      ],
-      activeName: 'second',
-      rightlower: [],
-      rightlowertwo: [],
-    }
-  },
-  mounted() {
-    this.initEcharts();
-    this.lineEcharts()
-    this.getUpleft()
-    this.getUpRight()
-    this.getLeftLower()
-    this.getRightLowerOne()
-    this.getRightLowerTwo()
-  },
-  methods: {
-    //获取左上信息
-    getUpleft() {
-      let projectId = 1
-      getUpleft(projectId).then(res => {
-        console.log('左上', res)
-        this.upleft.avatar = res.data.data.avatar //头像
-        this.upleft.name = res.data.data.projectName//项目名称
-        this.upleft.state = res.data.data.projectState //状态
-        this.upleft.createtime = res.data.data.planStart //项目开始时间
-        this.upleft.endtime = res.data.data.planEnd //项目结束时间
-        this.upleft.progressRate = res.data.data.progressRate //项目进度
-        // this.upleft.projectMilepostEntityList = res.data.data.projectMilepostEntityList //进度
-      })
-    },
-    //右上
-    getUpRight() {
-      let projectId = 1
-      getUpRight(projectId).then(res => {
-        console.log('右上', res)
-      })
-    },
-    //左下
-    getLeftLower() {
-      let projectId = 1
-      getLeftLower(projectId).then(res => {
-        console.log('左下', res)
-      })
-    },
-    //右下1
-    getRightLowerOne() {
-      let projectId = 1
-      getRightLowerOne(projectId).then(res => {
-
-        this.rightlower = res.data.data
-        console.log('右下1', this.rightlower)
-      })
-    },
-    //右下2
-    getRightLowerTwo() {
-      let projectId = 1
-      getRightLowerTwo(projectId).then(res => {
-        // console.log('右2',res)
-        this.rightlowertwo = res.data.data
-        console.log('右2', this.rightlowertwo)
-      })
-    },
-    //echarts
-    initEcharts() {
-      // 基本柱状图
-      const option = {
-        tooltip: {
-          trigger: 'axis',
-          axisPointer: {
-            type: 'cross',
-            crossStyle: {
-              color: '#999'
-            }
-          }
+  import * as echarts from "echarts";
+  import {queryProjectBasicInfo,queryCurrentDelayTaskList,queryCurrentDelayList,queryAlProjectProgress,getUpRight,getLeftLower,getRightLowerOne,getRightLowerTwo } from '@/api/taskPanel/projectManager';
+  import {mapGetters} from "vuex";
+  export default {
+    data() { //项目经理面板
+      return {
+        upleft: {
+          projectName: '',//项目名称
+          projectManagerName: '',//负责人
+          avatar: '',//头像
+          projectStateName: '',//状态
+          planStart: '',//开始时间
+          planEnd: '',//结束时间
+          progressRate: '',//项目进度
         },
-        legend: {
-          icon: 'rect',//形状  类型包括 circle，rect,line，roundRect，triangle，diamond，pin，arrow，none
-          itemWidth: 10,  // 设置宽度
-          itemHeight: 4, // 设置高度
-          itemGap: 24, // 设置间距
-          data: ['最高温', '最低温'],
-          textStyle: {
-            //文字样式
-            color: '#c1dafc',
-            fontSize: '12'
-          },
-          right: '30%'
+        activeName: 'first',
+        DelayTaskList: [],
+        DelayList: [],
+        pageDelayTask: {
+          pageSize: 10,
+          currentPage: 1,
+          total: 0
         },
-        xAxis: [
-          {
-            type: 'category',
-            data: ['人员', '需求', '任务', '里程碑'],
-            axisPointer: { type: 'shadow' }
-          }
-        ],
-        yAxis: [
-          {
-            type: 'value',
-            name: '单位：个',
-            min: 0,
-            max: 100,
-            interval: 20,
-            axisLabel: {
-              formatter: '{value}'
-            }
-          }
-        ],
-        series: [
-          {
-            name: '总人数',
-            type: 'bar',
-            barWidth: '30%',
-            data: [2.0, 4.9, 7.0, 23.2, 25.6, 76.7, 135.6, 162.2, 32.6, 20.0]
-          },
-          {
-            name: '正常',
-            type: 'bar',
-            barWidth: '30%',
-            data: [2.6, 5.9, 9.0, 26.4, 28.7, 70.7, 175.6, 182.2, 48.7, 18.8]
-          },
-
-        ],
-        color: ['#b1de6a', '#4ab0ee']
-      };
-      const myChart = echarts.init(document.getElementById("mychart"));
-      myChart.setOption(option);
-      //随着屏幕大小调节图表
-      window.addEventListener("resize", () => {
-        myChart.resize();
-      });
-    },
-    lineEcharts() {
-      const option = {
-        tooltip: {              //设置tip提示
-          trigger: 'axis'
+        loadingDelayTaskList: true,
+        optionDelayTaskList: {
+          menu: false,
+          // height: '400',
+          selection: false,
+          addBtn: false,
+          column: [
+            {label: "任务名称", prop: "taskName", type: "input",fixed: true, minWidth: 150,},
+            {label: "状态", prop: "taskStateName", type: "input", minWidth: 100,},
+            {label: "优先级", prop: "priorityLevelName", type: "input", minWidth: 100,},
+            {label: "计划工数", prop: "planDays", type: "input", minWidth: 100,},
+            {label: "计划开始时间", prop: "planBeginTimeYMD", type: "input", minWidth: 120,},
+            {label: "计划完成时间", prop: "planEndTimeYMD", type: "input", minWidth: 120,},
+            {label: "实际工数", prop: "actualDays", type: "input", minWidth: 120,},
+            {label: "实际开始时间", prop: "actualBeginTimeYMD", type: "input", minWidth: 120,},
+            {label: "实际完成时间", prop: "actualEndTimeYMD", type: "input", minWidth: 120,},
+            {label: "备注", prop: "remark", type: "input", minWidth: 120,},
+          ]
         },
-
-        legend: {               //设置区分（哪条线属于什么）
-          data: ['实际完成数', '计划完成数']
+        pageDelay: {
+          pageSize: 10,
+          currentPage: 1,
+          total: 0
         },
-        color: ['#8AE09F', '#FA6F53'],       //设置区分（每条线是什么颜色，和 legend 一一对应）
-        xAxis: {                //设置x轴
-          type: 'category',
-          boundaryGap: false,     //坐标轴两边不留白
-          data: ['2019-1-1', '2019-2-1', '2019-3-1', '2019-4-1', '2019-5-1', '2019-6-1', '2019-7-1',],
-          name: 'DATE',           //X轴 name
-          nameTextStyle: {        //坐标轴名称的文字样式
-            color: '#FA6F53',
-            fontSize: 16,
-            padding: [0, 0, 0, 20]
-          },
-          axisLine: {             //坐标轴轴线相关设置。
-            lineStyle: {
-              color: '#FA6F53',
-            }
-          }
+        loadingDelayList: true,
+        optionDelayList: {
+          menu: false,
+          selection: false,
+          addBtn: false,
+          column: [
+            {label: "里程碑名称", prop: "milepostName",fixed: true, type: "input", minWidth: 150,},
+            {label: "状态", prop: "milepostStateName", type: "input", minWidth: 100,},
+            {label: "计划开始时间", prop: "planStartYMD", type: "input", minWidth: 120,},
+            {label: "计划完成时间", prop: "planEndYMD", type: "input", minWidth: 120,},
+            {label: "备注", prop: "remark", type: "input", minWidth: 120,},
+          ]
         },
-        yAxis: {
-          name: 'SALES VOLUME',
-          nameTextStyle: {
-            color: '#FA6F53',
-            fontSize: 16,
-            padding: [0, 0, 10, 0]
-          },
-          axisLine: {
-            lineStyle: {
-              color: '#FA6F53',
-            }
-          },
-          type: 'value'
-        },
-        series: [
-          {
-            name: '实际完成数',
-            data: [220, 232, 201, 234, 290, 230, 220],
-            type: 'line',               // 类型为折线图
-            lineStyle: {                // 线条样式 => 必须使用normal属性
-              normal: {
-                color: '#8AE09F',
-              }
-            },
-          },
-          {
-            name: '计划完成数',
-            data: [120, 200, 150, 80, 70, 110, 130],
-            type: 'line',
-            lineStyle: {
-              normal: {
-                color: '#FA6F53',
-              }
-            },
-          }
-        ]
-      };
-
-      const myChart = echarts.init(document.getElementById("chartLineBox"));
-      myChart.setOption(option);
-      //随着屏幕大小调节图表
-      window.addEventListener("resize", () => {
-        myChart.resize();
-      });
-    },
-    //elem
-    handleClick(tab, event) {
-      console.log(tab, event);
-    },
-    filterHandler(value, row, column) {
-      const property = column['property'];
-      return row[property] === value;
-    },
-    filterHandlerOne(value, row, column) {
-      const property = column['property'];
-      return row[property] === value;
-    },
-    tableRowClassName({ row, rowIndex }) {
-      console.log('rowIndex', rowIndex)
-      if ((rowIndex & 1) === 0) {
-        return 'warning-row';
-      } else {
-        return 'success-row';
+        alProjectProgressData: [],//任务追踪
       }
-      return '';
-    }
-  },
-}
+    },
+    computed: {
+      ...mapGetters(['projectId','projectName','userInfo']),
+      setProjectStateStyle() {
+        return function(projectStateName) {
+          if(projectStateName=='正常') {
+            return 'background:#58a55c;'
+          }else if(projectStateName=='进度延迟'){
+            return 'background:rgb(227, 63, 23);'
+          }else {
+            return 'background:#409EFF;'
+          }
+        }
+      },
+    },
+    mounted() {
+      console.log('this.projectId==>',this.projectId);
+      // this.projectId = '1582893041189502978';//测试数据
+
+      this.queryProjectBasicInfo();//获取基本信息
+      this.queryAlProjectProgress();//任务跟踪统计
+
+    },
+    methods: {
+      // 行样式 备注
+      cellStyle({ column,columnIndex }) {
+        if (column.property === 'remark') {
+          return {
+            color: 'rgb(227, 63, 23)',
+          }
+        }
+        if (columnIndex === 0) {
+          return {
+            color: '#409EFF',
+            cursor: 'pointer'
+          }
+        }
+      },
+      // 列表 单元格点击 名称，跳转页面
+      cellClick(row, column) {
+        if (column.property === 'taskName' || column.property === 'milepostName') {
+          let rowId = row.id;
+          let path = '/projectProgressManage/projectAssignTaskList';//指定任务列表 路径
+          this.$router.push({path: path,query:{projectTask: rowId}});
+          // this.$router.push({name:'指定任务列表',params:{projectTask: rowId}});
+
+        }
+      },
+      //获取左上基本信息
+      queryProjectBasicInfo() {
+        queryProjectBasicInfo(this.projectId).then(res => {
+          // console.log('左上', res);
+          let resData = res.data.data;
+          this.upleft.avatar = resData.avatar; //头像
+          this.upleft.projectManagerName = resData.projectManagerName; //人名
+          this.upleft.projectName = resData.projectName;//项目名称
+          this.upleft.projectStateName = resData.projectStateName; //状态
+          this.upleft.planStart = resData.planStart; //项目开始时间
+          this.upleft.planEnd = resData.planEnd; //项目结束时间
+          this.upleft.progressRate = resData.progressRate && parseInt(resData.progressRate); //项目进度
+          // this.upleft.projectMilepostEntityList = res.data.data.projectMilepostEntityList //进度
+        })
+      },
+      //任务跟踪统计
+      queryAlProjectProgress() {
+        queryAlProjectProgress(this.projectId).then(res => {
+          // console.log('任务跟踪统计==》', res);
+          let resData = res.data.data;
+          this.alProjectProgressData = resData;
+          let xData = [];
+          let seriesDataPlan = [];
+          let seriesDataActual = [];
+          let legendData = ['实际完成总工数','计划完成总工数'];
+          let rotate = 0;
+          this.alProjectProgressData.map(item=>{
+            xData.push(item.progressDate);
+            seriesDataPlan.push(item.planComplete);
+            seriesDataActual.push(item.actualComplete);
+          });
+          if(xData.length>5){
+            rotate = 30;
+          }
+          this.setData(xData,legendData,seriesDataPlan,seriesDataActual,rotate);
+        })
+      },
+      //任务完成统计
+      setData(xData,legendData,seriesDataPlan,seriesDataActual,rotate) {
+        let echartData = document.getElementById('chartLineBox');
+        let myEchart = echarts.init(echartData);
+        let myEchartoption;
+        myEchartoption = {
+          color: [ '#0093FF','#58a55c'],
+          tooltip: {
+            trigger: 'axis',
+            axisPointer: {
+              type:'shadow',
+            }
+          },
+          legend: {
+            show: true,
+            data: legendData,
+            textStyle:{
+              // color: '#ffffff',
+              fontSize: 10,
+            },
+            x:'center',
+            y:'top',
+          },
+          grid: {
+            left: '4%',
+            right: '4%',
+            // top: '30%',
+            bottom: '2%',
+            // height: '80%',
+            containLabel: true
+          },
+          xAxis: {
+            show: true,
+            type: 'category',
+            boundaryGap: false,
+            data: xData,
+            axisLabel:{ //x轴文字的配置
+              show: true,
+              interval: 0,//使x轴坐标全都显示
+              rotate: rotate,//x轴文字倾斜角度
+              textStyle: {
+                // color: '#fff'
+              }
+            },
+            nameTextStyle: {        //坐标轴名称的文字样式
+              color: '#0093FF',
+            },
+            axisLine: {             //坐标轴轴线相关设置。
+              lineStyle: {
+                color: '#0093FF',
+              }
+            }
+          },
+
+          yAxis: {
+            type: 'value',
+            smooth: true,//
+            axisLabel: { //y轴文字的配置
+              show: true,
+              textStyle: {
+                // color: '#fff'
+              }
+            },
+          },
+          lineStyle: {
+            // color: '#0093FF'
+          },
+          series: [
+            {
+              name: '计划完成总工数',
+              type: 'line',
+              smooth: true,
+              data: seriesDataPlan,
+            },
+            {
+              name: '实际完成总工数',
+              type: 'line',
+              smooth: true,
+              data: seriesDataActual,
+            },
+          ]
+        };
+        setTimeout(function(){
+          myEchartoption && myEchart.setOption(myEchartoption);
+        },400);
+
+      },
+      //已延迟任务加分页
+      onLoadDelayTaskList(pageDelayTask, params = {}) {
+        this.loadingDelayTaskList = true;
+        let obj = { projectId: this.projectId };
+        queryCurrentDelayTaskList(pageDelayTask.currentPage, pageDelayTask.pageSize, obj).then(res => {
+          const data = res.data.data;
+          this.pageDelayTask.total = data.total;
+          this.DelayTaskList = data.records;
+          this.loadingDelayTaskList = false;
+        });
+      },
+      //已延迟里程碑加分页
+      onLoadDelayList(pageDelay, params = {}) {
+        this.loadingDelayList = true;
+        let obj = { projectId: this.projectId };
+        queryCurrentDelayList(pageDelay.currentPage, pageDelay.pageSize, obj).then(res => {
+          const data = res.data.data;
+          this.pageDelay.total = data.total;
+          this.DelayList = data.records;
+          this.loadingDelayList = false;
+        });
+      },
+
+
+      //elem
+      handleClick(tab, event) {
+        // console.log(tab, event);
+      },
+      filterHandler(value, row, column) {
+        const property = column['property'];
+        return row[property] === value;
+      },
+      filterHandlerOne(value, row, column) {
+        const property = column['property'];
+        return row[property] === value;
+      },
+      tableRowClassName({ row, rowIndex }) {
+        // console.log('rowIndex', rowIndex)
+        if ((rowIndex & 1) === 0) {
+          return 'warning-row';
+        } else {
+          return 'success-row';
+        }
+        return '';
+      }
+    },
+  }
 </script>
 
-  
+<style>
+  .page-down .avue-crud__menu {
+    display: none!important;
+  }
+  @media screen and (max-width: 992px)
+    .page-down .avue-crud__menu {
+      display: none!important;
+    }
+</style>
+
 <style scoped>
-.all {
+  .setProjectStateClass {
+    display: inline-block;
+    padding: 5px 10px;
+    font-size: 12px;
+    border-radius: 5px;
+    color: #fff;
+  }
+  .all {
     display: flex;
     flex-wrap: wrap;
-}
-/deep/.el-table .warning-row {
+  }
+  .page-up {
+    width: 100%;
+    overflow: hidden;
+    display: flex;
+  }
+  .page-up-left {
+    flex:1;
+    border: 1px solid #ccc;
+  }
+  .page-up-left .up-left-head {
+    box-sizing: border-box;
+    font-size: 18px;
+    border-bottom: 1px solid #ccc;
+    width: 100%;
+    height: 40px;
+    line-height: 40px;
+    font-weight: bolder;
+    padding-left: 20px;
+  }
+  .page-up-left .up-left-info {
+    padding: 20px;
+  }
+  .page-up-left .left-info .info-div{
+    margin: 10px 0;
+  }
+  .page-up-left .left-info .info-label {
+    display: inline-block;
+    width: 80px;
+    /*text-align: right;*/
+  }
+
+  .page-up-right {
+    flex:1;
+    margin-left: 20px;
+  }
+
+  .page-down {
+    width: 100%;
+    margin-top: 20px;
+  }
+
+
+  /deep/.el-table .warning-row {
     background: #f2f2f2;
-}
+  }
 
-/deep/.el-table .success-row {
+  /deep/.el-table .success-row {
     background: #ffffff;
-}
-.upleft .box-card {
+  }
+  .upleft .box-card {
     width: 800px;
     height: 350px;
     margin-right: 15px;
-}
+  }
 
-.upright .box-card {
+  .upright .box-card {
     width: 800px;
     height: 350px;
-    
-}
 
-.leftlower .box-card {
+  }
+
+  .leftlower .box-card {
     width: 800px;
     height: 450px;
     margin-right: 15px;
     margin-top: 15px;
-}
+  }
 
-.rightlower .box-card {
+  .rightlower .box-card {
     width: 800px;
     height: 450px;
     margin-top: 15px;
-}
+  }
 
-.text {
+  .text {
     font-size: 14px;
-}
+  }
 
-.item {
+  .item {
     margin-bottom: 18px;
-}
+  }
 
-.clearfix:before,
-.clearfix:after {
+  .clearfix:before,
+  .clearfix:after {
     display: table;
     content: "";
-}
+  }
 
-.clearfix:after {
+  .clearfix:after {
     clear: both
-}
+  }
 
-.box-card {
+  .box-card {
     width: 480px;
-}
+  }
 </style>

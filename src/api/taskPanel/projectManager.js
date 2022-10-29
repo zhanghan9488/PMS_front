@@ -2,7 +2,7 @@ import request from '@/router/axios';
 
 
 //左上
-export const getUpleft = (projectId) => {
+export const queryProjectBasicInfo = (projectId) => {
   return request({
     url: '/api/taskPanel/queryProjectBasicInfo',
     method: 'get',
@@ -31,23 +31,37 @@ export const getLeftLower = (projectId) => {
     }
   })
 }
-//右下1
-export const getRightLowerOne = (projectId) => {
+//任务跟踪统计
+export const queryAlProjectProgress = (projectId) => {
   return request({
-    url: '/api/projectTask/projectTask/queryCurrentDelayTaskList',
+    url: '/api/blade-projectProgress/projectProgress/queryAlProjectProgress',
     method: 'get',
     params:{
       projectId,
     }
   })
 }
-//右下2
-export const getRightLowerTwo = (projectId) => {
+//右下1  已延迟任务加分页
+export const queryCurrentDelayTaskList = (current, size, params) => {
+  return request({
+    url: '/api/projectTask/projectTask/queryCurrentDelayTaskList',
+    method: 'get',
+    params: {
+      ...params,
+      current,
+      size
+    }
+  })
+}
+//右下2 已延迟里程碑加分页
+export const queryCurrentDelayList = (current, size, params) => {
   return request({
     url: '/api/blade-projectMilepost/projectMilepost/queryCurrentDelayList',
     method: 'get',
-    params:{
-      projectId,
+    params: {
+      ...params,
+      current,
+      size
     }
   })
 }

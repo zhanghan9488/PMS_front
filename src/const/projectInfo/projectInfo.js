@@ -39,7 +39,7 @@ export default {
       addDisplay: false,
       editDisplay: false,
       viewDisplay: false,
-      width: 140,
+      minWidth: 140,
       overHidden: true,
     },
     {
@@ -65,7 +65,7 @@ export default {
       label: "项目简称",
       prop: "projectShortName",
       type: "input",
-      width: 120,
+      minWidth: 120,
       order: 11,
       span: 12,
       rules: [{
@@ -82,7 +82,7 @@ export default {
       // type: "select",
       type: 'radio',
       solt:true,
-      width: 70,
+      minWidth: 70,
       span: 12,
       value: 1,
       dicData:[{
@@ -110,7 +110,7 @@ export default {
       label: "项目经理",
       prop: "projectManager",
       type: "select",
-      width: 100,
+      minWidth: 100,
       order: 10,
       span: 12,
       dicUrl: "/api/blade-projectInfo/projectInfo/roleUserId",
@@ -133,7 +133,7 @@ export default {
       type: "date",
       format:'yyyy-MM-dd',
       valueFormat:'yyyy-MM-dd',
-      width: 100,
+      minWidth: 100,
       order: 8,
       span: 12,
       rules: [{
@@ -149,7 +149,7 @@ export default {
       type: "date",
       format:'yyyy-MM-dd',
       valueFormat:'yyyy-MM-dd',
-      width: 100,
+      minWidth: 100,
       order: 7,
       span: 12,
       rules: [{
@@ -163,7 +163,7 @@ export default {
       prop: "projectState",
       type: "select",
       // solt:true,
-      width: 100,
+      minWidth: 100,
       span: 12,
       dicData:[{
         label:'未开始',
