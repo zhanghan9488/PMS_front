@@ -188,8 +188,8 @@
       cellClick(row, column) {
         if (column.property === 'taskName' || column.property === 'milepostName') {
           let rowId = row.id;
-          let path = '/projectProgressManage/projectAssignTaskList';//指定任务列表 路径
-          this.$router.push({path: path,query:{projectTask: rowId}});
+          // let path = '/projectProgressManage/projectAssignTaskList';//指定任务列表 路径
+          // this.$router.push({path: path,query:{projectTask: rowId}});
           // this.$router.push({name:'指定任务列表',params:{projectTask: rowId}});
 
         }
