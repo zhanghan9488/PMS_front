@@ -1060,6 +1060,25 @@ export default {
           }
 
           if(target.size().width / 30 > 5){
+            //长节点假期情况
+            let y = 1;
+            for(let i = target.position().x / 30 + 1; i< (target.position().x + target.size().width)/30; i++){
+                if(this.date.newArrN[i].isHoliday == 1){
+                  y ++
+                }
+                if(this.date.newArrN[i].isHoliday == 0){
+                  console.log('xx111',i,y)
+                target.position(target.position().x + y * 30 , target.position().y)
+                break
+              }
+
+              
+              
+              // if(this.date.newArrN[i].is == 1){
+              //   target.position(startx,starty)
+              // }
+              
+            }
             //尾部在周6和7之间
             if(this.date.newArrN[(target.position().x + target.size().width)/30 - 1].isHoliday == 1 && this.date.newArrN[target.position().x / 30].isHoliday == 0 ){
               // if(target.size().width/30 <9){
