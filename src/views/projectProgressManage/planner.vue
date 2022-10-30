@@ -70,14 +70,25 @@
 
       <div style="display:flex; width: 2000px; margin-bottom: 5px;">
         <div v-for="(item,index) in date.newArrN" style="width:29px; height: 22px; text-align: center;line-height: 22px; border-top: 0.5px solid #cbcbcb;border-left: 0.5px solid #cbcbcb;border-bottom: 0.5px solid #cbcbcb; margin-top: 7.5px;">
-          {{item}}
+          <!-- {{item.dayOfWeek}} -->
+          <!-- v-if="item.dayOfWeek == 6" {{六}} -->
+          <span v-if="item.dayOfWeek == 6"> 六</span>
+          <span v-if="item.dayOfWeek == 1"> 一</span>
+          <span v-if="item.dayOfWeek == 2"> 二</span>
+          <span v-if="item.dayOfWeek == 3"> 三</span>
+          <span v-if="item.dayOfWeek == 4"> 四</span>
+          <span v-if="item.dayOfWeek == 5"> 五</span>
+          <span v-if="item.dayOfWeek == 7"> 七</span>
         </div>
       </div>
 
     </div>
 
       <div style="display:flex;position:relative; top: 0; float: left;">
-        <div v-for="(n,index) in date.dateArr" :key="index" style="background:#d1cece;width: 60px; height: 650px; margin-left: 150px; float: left;opacity:0.3;"></div>
+        <div v-for="(n,index) in date.newArrN" :key="index">
+          <div  v-if="n.isHoliday == 1"  style="background:#d1cece;width: 30px; height: 650px; float: left;opacity:0.3;"></div>
+          <div  v-if="n.isHoliday == 0"  style="width: 30px; height: 650px; float: left;opacity:0.3;"></div>
+        </div>
       </div>
 
       <div id="my_map">
@@ -113,7 +124,7 @@
 <script>
 import "@antv/x6-vue-shape";
 import { Graph, Cell, Node, Color, Dom } from '@antv/x6';
-import {getPlannerList,getPeopleList,amendNode,getProjectDetail} from '@/api/projectInforManage/planner';
+import {getPlannerList,getPeopleList,amendNode,getProjectDetail,getPlannerDate} from '@/api/projectInforManage/planner';
 import insertCss from 'insert-css'
 import { mapGetters } from 'vuex'
 import { index } from "@antv/x6/lib/util/dom/elem";
@@ -140,6 +151,8 @@ export default {
       plannerData:[],
       value1: '',
       xx:'',
+      plannerStart:'',
+      plannerEnd:'',
       noDispatchTask:'',
       query: {
         projectId: this.$store.getters.projectId
@@ -212,10 +225,11 @@ export default {
   mounted() {
     this.getPeopleList()
     this.getPlannerList()
-    
-    this.date = this.getWeek('2022-10-03', '2022-11-20', 1)
+    this.date = this.getWeek('2022-10-03', '2022-10-31', 1)
     this.getDate()
-    console.log('x',this.projectId)
+    console.log('x',this.plannerStart)
+    // this.getPlannerDate()
+    
   },
   computed: {
     ...mapGetters(['projectId']),
@@ -236,6 +250,14 @@ export default {
     }
   },
   methods: {
+    //日期
+    getPlannerDate(){
+      getPlannerDate(this.plannerStart,this.plannerEnd).then(res=>{
+       
+        this.date.newArrN = res.data.data
+         console.log('日期res',this.date.newArrN)
+      })
+    },
     //跳转
     projectTaskMaintain(){
       this.$router.push({path: '/projectProgressManage/projectTaskMaintain'});
@@ -265,7 +287,11 @@ export default {
        this.plannerData = res.data.data.dispatchTasks
        this.noDispatchTask = res.data.data.noDispatchTask
        this.noPlans = res.data.data.noPlans
+       this.plannerStart = res.data.data.start
+       this.plannerEnd = res.data.data.end
        this.initmap(this.plannerData,this.noDispatchTask,this.noPlans)
+      //  console.log('开始',this.plannerEnd)
+      this.getPlannerDate()
     })
     },
     //获取人员
@@ -959,10 +985,101 @@ export default {
       
       //鼠标抬起
       graph.on('node:mouseup', (e) => {
-        if(target.position().x < 0 || target.position().x + target.size().width > (this.date.eveArr.length) * 30){
-          target.position(startx,starty)
+        if(startx != target.position().x){
+
+       
+        // console.log('riqi',this.date.newArrN)
+        if((target.position().x + target.size().width)/30 <= this.date.newArrN.length  && target.position().y < 570){
+        // for( let i = target.position().x / 30; i< (target.position().x + target.size().width)/30; i ++){
+          //情况一拖拽的节点的头部和尾部都属于假期则回到初始位置
+          // if(this.date.newArrN[target.position().x / 30])
+          // if(this.date.newArrN[i].isHoliday == 1){
+            //回到初始位置
+            // console.log('111')
+            // target.position(startx,starty)
+          // }
+          // console.log(this.date.newArrN[i].isHoliday)
+          
+          if(target.size().width / 30 <=5){
+            //遇到长假期
+            // if(this.this.date.newArrN[(target.position().x + target.size().width) / 30 ])
+            
+            //头部在周天
+            if(this.date.newArrN[(target.position().x + target.size().width)/30 ].isHoliday == 1){
+              target.position(target.position().x - 30,target.position().y)
+            // }
+            }
+            //头部在周六
+            if(this.date.newArrN[(target.position().x + target.size().width) / 30 -1].isHoliday == 1 && this.date.newArrN[(target.position().x + target.size().width) / 30 -2].isHoliday == 1 && this.date.newArrN[target.position().x / 30].isHoliday == 0){
+              target.position(target.position().x - 60,target.position().y)
+            }
+            //情况二如果节点的长度小于等于5该节点的末尾在周7则
+            
+            
+            //情况4头部在周6 后续还得判断假期3天和4天的情况
+            if(this.date.newArrN[target.position().x /30].isHoliday == 1 && this.date.newArrN[target.position().x /30 + 1].isHoliday == 1 && this.date.newArrN[(target.position().x + target.size().width)/30].isHoliday == 0){
+              target.position(target.position().x + 60,target.position().y)
+            }
+            //情况3头部在周天
+            if(this.date.newArrN[target.position().x / 30].isHoliday == 1){
+              target.position(target.position().x + 30,target.position().y)
+            }
+            //占据周末且长度大于3
+            if(target.size().width / 30 >= 4){
+              if(this.date.newArrN[target.position().x / 30].isHoliday == 0 && this.date.newArrN[(target.position().x + target.size().width)/ 30].isHoliday == 0){
+                // console.log('放心')
+                for(let i = target.position().x / 30 + 1; i<(target.position().x + target.size().width)/ 30 -1; i ++){
+                  if(this.date.newArrN[i].isHoliday == 1){
+                    target.size(target.size().width + 30,30)
+                  }
+                }
+              }
+            }
+            // for(let i = target.position().x / 30 -1; i< (target.position().x + target.size().width)/30 + 1; i++){
+            //   if(this.date.newArrN[i].is == 1){
+            //     target.position(startx,starty)
+            //   }
+              
+            // }
+          }
+
+          if(target.size().width / 30 > 5){
+            //尾部在周6和7之间
+            if(this.date.newArrN[(target.position().x + target.size().width)/30 - 1].isHoliday == 1 && this.date.newArrN[target.position().x / 30].isHoliday == 0 ){
+              
+              target.size(target.size().width + 60 , 30)
+              target.position(target.position().x - 90,target.position().y)
+            // }
+            }
+            //头部在周6
+            if(this.date.newArrN[target.position().x /30].isHoliday == 1 && this.date.newArrN[target.position().x /30 + 1].isHoliday == 1){
+              target.size(target.size().width + 60 , 30)
+              target.position(target.position().x + 60,target.position().y)
+              
+            }
+            //头部在67之间
+            if(this.date.newArrN[target.position().x / 30].isHoliday == 1 && this.date.newArrN[target.position().x / 30 + 1].isHoliday == 0){
+              target.position(target.position().x + 30,target.position().y)
+              target.size(target.size().width + 60 , 30)
+            }
+            //把67覆盖了
+            if(this.date.newArrN[target.position().x / 30].isHoliday == 0 && this.date.newArrN[(target.position().x + target.size().width)/ 30].isHoliday == 0){
+                // console.log('放心')
+                for(let i = target.position().x / 30 + 1; i<(target.position().x + target.size().width)/ 30 -1; i ++){
+                  if(this.date.newArrN[i].isHoliday == 1){
+                    target.size(target.size().width + 30,30)
+                    // target.position(target.position().x + 30 , target.position().y)
+                  }
+                }
+            }
+          }
         }
-        // console.log('日期',target.size().watch)
+      }
+
+      //   if(target.position().x < 0 || target.position().x + target.size().width > (this.date.eveArr.length) * 30){
+      //     target.position(startx,starty)
+      //   }
+      //   // console.log('日期',target.size().watch)
         if(target.position().y == 0 || target.position().y == (this.webPeople.length + 1) * 30){
           target.position(startx,starty)
         }
@@ -993,11 +1110,11 @@ export default {
           })
           // this.plannerData.push(target)
           }
-        //备战席拖拽到排期
+      //   //备战席拖拽到排期
        
 
 
-        //排期拖回备战
+      //   //排期拖回备战
         if(startx != target.position().x || starty != target.position().y ){
           if(starty <= (((this.javaPeope.length + this.webPeople.length)+2)*30) && target.position().y > 570){
           this.nodeData.id = target.id
@@ -1032,7 +1149,7 @@ export default {
           this.amendNode()
         }
         }
-        //
+      //   //
         if (startx != target.position().x) {
           
           this.arrDate.forEach(item => {
@@ -1054,7 +1171,7 @@ export default {
           //拖拽移动到周末节点延长
           if (target.position().x != startx) {
             if(target.size().width / 30 < 8){
-            this.lengthen(target, starth, startx)
+            // this.lengthen(target, starth, startx)
             }
             console.log('11',target.size().width)
             if(target.size().width / 30 >= 8){
@@ -1071,37 +1188,37 @@ export default {
             }
           }
           //节点缩小
-          for (let i = 0; i < this.arrx.length; i++) {
-            for (let y = 0; y < this.datecoo.length; y++) {
-              if (this.arrx[i].nodex <= this.datecoo[y].six && this.arrx[i].nodew >= this.datecoo[y].seven && this.arrx[i].nodeid != target.id) {
-                this.ceshi.forEach(item => {
-                  if (this.arrx[i].nodeid == item.id) {
-                    if (item.position().x <= this.datecoo[y].seven && item.position().x + item.size().width <= this.datecoo[y + 1].six) {
-                      item.size(item.size().width - 60, 30)
-                    }
-                  }
-                })
-              }
-            }
-          }
+          // for (let i = 0; i < this.arrx.length; i++) {
+          //   for (let y = 0; y < this.datecoo.length; y++) {
+          //     if (this.arrx[i].nodex <= this.datecoo[y].six && this.arrx[i].nodew >= this.datecoo[y].seven && this.arrx[i].nodeid != target.id) {
+          //       this.ceshi.forEach(item => {
+          //         if (this.arrx[i].nodeid == item.id) {
+          //           if (item.position().x <= this.datecoo[y].seven && item.position().x + item.size().width <= this.datecoo[y + 1].six) {
+          //             item.size(item.size().width - 60, 30)
+          //           }
+          //         }
+          //       })
+          //     }
+          //   }
+          // }
         }
-          if (target.position().x != startx || target.position().y != starty) {
-            if(target.size().width / 30 < 8){
-            if(starty < 570){
-            for (let i = 0; i < this.datecoo.length; i++) {
-              if (this.datecoo[i].seven == startx) {  //第一种情况 有个bug
-                target.size(target.size().width - 30, 30)
-              }
-              if (this.datecoo[i].six == startx) {
-                target.size(target.size().width - 60, 30)
-              }
-              if (startx < this.datecoo[i].six && this.datecoo[i].seven < startx + startw) {
-                target.size(target.size().width - 60, 30)
-              }
-            }
-          }
-          }
-          }
+          // if (target.position().x != startx || target.position().y != starty) {
+          //   if(target.size().width / 30 < 8){
+          //   if(starty < 570){
+          //   for (let i = 0; i < this.datecoo.length; i++) {
+          //     if (this.datecoo[i].seven == startx) {  //第一种情况 有个bug
+          //       target.size(target.size().width - 30, 30)
+          //     }
+          //     if (this.datecoo[i].six == startx) {
+          //       target.size(target.size().width - 60, 30)
+          //     }
+          //     if (startx < this.datecoo[i].six && this.datecoo[i].seven < startx + startw) {
+          //       target.size(target.size().width - 60, 30)
+          //     }
+          //   }
+          // }
+          // }
+          // }
           for (let i = 0; i < this.ceshi.length; i++) {
             if (target.id == this.ceshi[i].id) {
               this.xx = i
@@ -1114,7 +1231,7 @@ export default {
               // }
               if (this.ceshi[i].position().x + this.ceshi[i].size().width > this.ceshi[i + 1].position().x) {
                 this.ceshi[i + 1].position(this.ceshi[i].position().x + this.ceshi[i].size().width, this.ceshi[i + 1].position().y)
-                this.lengthen(this.ceshi[i + 1], starth)
+                // this.lengthen(this.ceshi[i + 1], starth)
                 // if(this.ceshi[i + 1].position)
               }
             }
@@ -1134,7 +1251,7 @@ export default {
               if (target.position().x <= this.arrDate[i].position().x && target.position().x + target.size().width >= this.arrDate[i].position().x + this.arrDate[i].size().width) {
                 this.arrDate[i].position(target.position().x + target.size().width, target.position().y)
                 // this.lengthen( this.arrDate[i],starth)
-                this.lengthen(this.arrDate[i], starth)
+                // this.lengthen(this.arrDate[i], starth)
                 // console.log(this.arrDate[i])
                 // if(target.size().width){
                 // }
@@ -1150,10 +1267,10 @@ export default {
 
           }
         }
-        //备战席拖拽到上面
+      //   //备战席拖拽到上面
         if(startx != target.position().x || starty != target.position().y ){
           if(target.position().y <= (this.webPeople.length + this.javaPeope.length + 2)*30){
-          this.lengthen(target,starth,startx,starty)
+          // this.lengthen(target,starth,startx,starty)
           if(target.position().y <= (((this.javaPeope.length + this.webPeople.length)+2)*30)){
           this.nodeData.id = target.id
           if(target.position().y / 30 >= this.webPeople.length + 2 ){
@@ -1168,6 +1285,9 @@ export default {
           console.log('target.id',this.date.eveArr[target.position().x / 30])
           this.nodeData.planBeginTime = this.date.eveArr[target.position().x / 30] + ' ' + '00:00:00'
           this.nodeData.planEndTime = this.date.eveArr[(target.position().x + target.size().width)/30 - 1 ] + ' ' + '00:00:00'
+          if(this.nodeData.planBeginTime == this.nodeData.planEndTime){
+            this.nodeData.planDays = 1
+          }
           this.plannerData.forEach(item =>{
             // console.log('item',item.id)
             // console.log('item',target.id)
@@ -1236,48 +1356,48 @@ export default {
       // console.log('封装',target.position())
       return target.position()
     },
-    lengthen(target,starth,startx,starty){
-          if(target.size().width / 30 >= 7 && starty >= 570 && target.position().y <= (this.webPeople.length + this.javaPeope.length + 2)*30){
-                return target.size(target.size().width + 60, starth)
-                console.log('比爱')
-          }
-      this.datecoo.forEach(item => {
-          //如果该节点比较长
+    // lengthen(target,starth,startx,starty){
+    //       if(target.size().width / 30 >= 7 && starty >= 570 && target.position().y <= (this.webPeople.length + this.javaPeope.length + 2)*30){
+    //             return target.size(target.size().width + 60, starth)
+    //             console.log('比爱')
+    //       }
+    //   this.datecoo.forEach(item => {
+    //       //如果该节点比较长
           
-          //第一种情况末尾在6和7之间
-          if(item.seven == target.position().x + target.size().width){
-          //  return target.size(target.size().width + 60, starth)
-          return target.position(target.position().x - 30 ,target.position().y)
-          }
-          //第二种情况尾部在星期7
-          if(item.seven + 30 == target.position().x + target.size().width && target.position().x <= item.seven - 60){
-          //  return target.size(target.size().width - 60, starth)
-          return target.position(target.position().x - 60 ,target.position().y)
-          }
-          //第三种情况头部在星期6
-          if(item.six == target.position().x){
-            // return target.size(target.size().width + 60, starth)
-            return target.position(target.position().x + 60 ,target.position().y)
-          }
-          //第四种情况头部在67之间
-          if(target.position().x == item.seven){  
-            // return target.size(target.size().width + 30, starth)
-            return target.position(target.position().x + 30 ,target.position().y)
-          }
-          //第五种情况节点把周末覆盖了
-          if(target.position().x < item.six && target.position().x + target.size().width > item.seven + 30 && target.size().width /30 < 7){
-            return target.size(target.size().width + 60, starth)
-          }
-          //第6种情况 节点在周7拖到周6  存疑
-          if(startx == item.seven){
-            if(target.position().x == item.six && target.position().x + 60 == item.seven){
-              return target.size(target.size().width + 30, starth)
-            }
-          }
-          //第7种情况
+    //       //第一种情况末尾在6和7之间
+    //       if(item.seven == target.position().x + target.size().width){
+    //       //  return target.size(target.size().width + 60, starth)
+    //       return target.position(target.position().x - 30 ,target.position().y)
+    //       }
+    //       //第二种情况尾部在星期7
+    //       if(item.seven + 30 == target.position().x + target.size().width && target.position().x <= item.seven - 60){
+    //       //  return target.size(target.size().width - 60, starth)
+    //       return target.position(target.position().x - 60 ,target.position().y)
+    //       }
+    //       //第三种情况头部在星期6
+    //       if(item.six == target.position().x){
+    //         // return target.size(target.size().width + 60, starth)
+    //         return target.position(target.position().x + 60 ,target.position().y)
+    //       }
+    //       //第四种情况头部在67之间
+    //       if(target.position().x == item.seven){  
+    //         // return target.size(target.size().width + 30, starth)
+    //         return target.position(target.position().x + 30 ,target.position().y)
+    //       }
+    //       //第五种情况节点把周末覆盖了
+    //       if(target.position().x < item.six && target.position().x + target.size().width > item.seven + 30 && target.size().width /30 < 7){
+    //         return target.size(target.size().width + 60, starth)
+    //       }
+    //       //第6种情况 节点在周7拖到周6  存疑
+    //       if(startx == item.seven){
+    //         if(target.position().x == item.six && target.position().x + 60 == item.seven){
+    //           return target.size(target.size().width + 30, starth)
+    //         }
+    //       }
+    //       //第7种情况
 
-        })
-    },
+    //     })
+    // },
     // calculate(){
     //   // return console.log(this.ceshi)
     //   for(let i = 0; i < this.arrx.length; i++ ){
