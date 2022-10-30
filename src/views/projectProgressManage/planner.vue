@@ -621,7 +621,7 @@ export default {
           const wrap = document.createElement('div')
           wrap.style.fontSize = '12px'
           wrap.style.width = '100%'
-          wrap.style.height = '100%'
+          wrap.style.height = '92%'
           wrap.style.display = 'flex'
           wrap.style.color ='#fff'
           wrap.style.alignItems = 'center'
@@ -1059,7 +1059,7 @@ export default {
             // }
           }
 
-          if(target.size().width / 30 > 5){
+          if(target.size().width / 30 > 5 && target.size().width /30 <7){
             //长节点假期情况
             let y = 1;
             for(let i = target.position().x / 30 + 1; i< (target.position().x + target.size().width)/30; i++){
@@ -1115,6 +1115,72 @@ export default {
                   }
                 }
             }
+          }
+          }
+
+          if(target.size().width / 30 >= 7){
+            let y = 0
+            if(starty >= 570){
+              for(let i = target.position().x / 30 + 1; i< (target.position().x + target.size().width)/30; i++){
+                if(this.date.newArrN[i].isHoliday == 1){
+                  y ++
+                  // if(this.date.newArrN[i].isHoliday == 1){
+                  // console.log('xx111',i,y)
+                  // console.log('yyyyyyyyyyyyyyyy')
+
+                  
+                  //   if(this.date.newArrN[i + 1].isHoliday == 0){
+                  //     // break
+                  //   }
+                // }
+               }
+               if(y != 0 && this.date.newArrN[i].isHoliday == 0){
+                target.size(target.size().width + y * 30 , 30)
+                console.log(target.position().x)
+                break
+               }
+               
+            }
+           
+            }
+            else {
+              let y = 0
+              if(this.date.newArrN[(target.position().x + target.size().width)/30 ].isHoliday == 1){
+              // if(target.size().width/30 <9){
+              // target.size(target.size().width + 30 , 30)
+              // }
+              // console.log('111111111111111111111')
+              target.position(target.position().x - 30,target.position().y)
+            // }
+              }
+              if(this.date.newArrN[target.position().x / 30].isHoliday == 1 && this.date.newArrN[target.position().x / 30 + 1].isHoliday == 0){
+              target.position(target.position().x + 30,target.position().y)
+              if(target.size().width/30 <9){
+              target.size(target.size().width + 60 , 30)
+              }
+              }
+              //头部在67甚至更多之前
+              for(let i = target.position().x / 30 ; i< (target.position().x + target.size().width)/30; i++){
+                if(this.date.newArrN[i].isHoliday == 1){
+                  y ++
+                }
+                if(this.date.newArrN[i].isHoliday == 0){
+                  console.log('xx111',i,y)
+                target.position(target.position().x + y * 30 , target.position().y)
+                break
+              }
+              }
+              //尾部更多
+              for(let i = (target.position().x + target.size().width)/30 -1;  i<target.position().x; i--){
+                if(this.date.newArrN[i].isHoliday == 1){
+                  y ++
+                }
+                if(this.date.newArrN[i].isHoliday == 0){
+                  console.log('xx111',i,y)
+                target.position(target.position().x - y * 30 , target.position().y)
+                break
+              }
+              }
           }
           }
         }
