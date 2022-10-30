@@ -24,13 +24,9 @@
                @size-change="sizeChange"
                @refresh-change="refreshChange"
                @on-load="onLoad">
-      <!-- 项目名称点击跳转-->
-      <!--<template slot="projectName" slot-scope="{row}">
-        <el-link type="primary" :underline="false" @click="goPath(row.id)">{{ row.projectName }}</el-link>
-      </template>-->
       <!--  富文本编辑-->
       <template slot-scope="{type,disabled}" slot="projectIntroduceForm">
-        <AvueUeditor v-model="form.projectIntroduce" />
+        <AvueUeditor v-model="form.projectIntroduce" :options="optionsAvueUeditor" />
       </template>
       <!-- 项目立项 ---- start-------->
       <template slot="menuLeft">
@@ -73,42 +69,27 @@
               </el-col>
               <el-col :span="24">
                 <el-form-item label="项目背景" prop="background">
-                  <!--<el-input type="textarea" v-model="formInitItem.background" :autosize="{ minRows: 3, maxRows: 4}"
-                    placeholder="项目简介或概览、项目背景、为什么要启动项目必要性说明">
-                  </el-input>-->
-                  <AvueUeditor v-model="formInitItem.background" placeholder="项目简介或概览、项目背景、为什么要启动项目必要性说明" />
+                  <AvueUeditor v-model="formInitItem.background" :options="optionsAvueUeditor"  placeholder="项目简介或概览、项目背景、为什么要启动项目必要性说明" />
                 </el-form-item>
               </el-col>
               <el-col :span="24">
                 <el-form-item label="研发内容" prop="developContent">
-                  <!--<el-input type="textarea" v-model="formInitItem.developContent" :autosize="{ minRows: 3, maxRows: 4}"
-                    placeholder="项目简介或概览、项目背景、为什么要启动项目必要性说明">
-                  </el-input>-->
-                  <AvueUeditor v-model="formInitItem.developContent" placeholder="项目简介或概览、项目背景、为什么要启动项目必要性说明" />
+                  <AvueUeditor v-model="formInitItem.developContent"  :options="optionsAvueUeditor" placeholder="项目简介或概览、项目背景、为什么要启动项目必要性说明" />
                 </el-form-item>
               </el-col>
               <el-col :span="24">
                 <el-form-item label="项目目标" prop="target">
-                  <!--<el-input type="textarea" v-model="formInitItem.target" :autosize="{ minRows: 3, maxRows: 4}"
-                    placeholder="实施项目所要达到的期望结果，即项目所能交付的成果或服务，包括可测量的项目成功标准">
-                  </el-input>-->
-                  <AvueUeditor v-model="formInitItem.target" placeholder="实施项目所要达到的期望结果，即项目所能交付的成果或服务，包括可测量的项目成功标准" />
+                  <AvueUeditor v-model="formInitItem.target"  :options="optionsAvueUeditor" placeholder="实施项目所要达到的期望结果，即项目所能交付的成果或服务，包括可测量的项目成功标准" />
                 </el-form-item>
               </el-col>
               <el-col :span="24">
                 <el-form-item label="项目成果" prop="achievement">
-                  <!--<el-input type="textarea" v-model="formInitItem.achievement" :autosize="{ minRows: 3, maxRows: 4}"
-                    placeholder="请输入">
-                  </el-input>-->
-                  <AvueUeditor v-model="formInitItem.achievement" placeholder="请输入" />
+                  <AvueUeditor v-model="formInitItem.achievement" :options="optionsAvueUeditor" placeholder="请输入" />
                 </el-form-item>
               </el-col>
               <el-col :span="24">
                 <el-form-item label="效益分析" prop="benefitAnalysis">
-                  <!--<el-input type="textarea" v-model="formInitItem.benefitAnalysis" :autosize="{ minRows: 3, maxRows: 4}"
-                    placeholder="[提示:产品开发前与投入使用后对公司其他部分的带动作用及质量、技术与管理等方面有哪些变化及显著效果]">
-                  </el-input>-->
-                  <AvueUeditor v-model="formInitItem.benefitAnalysis" placeholder="[提示:产品开发前与投入使用后对公司其他部分的带动作用及质量、技术与管理等方面有哪些变化及显著效果]" />
+                  <AvueUeditor v-model="formInitItem.benefitAnalysis" :options="optionsAvueUeditor" placeholder="[提示:产品开发前与投入使用后对公司其他部分的带动作用及质量、技术与管理等方面有哪些变化及显著效果]" />
                 </el-form-item>
               </el-col>
             </el-row>
@@ -173,18 +154,12 @@
               </el-col>
               <el-col :span="24">
                 <el-form-item label="项目内容" prop="projectIntroduce">
-                  <!--<el-input type="textarea" v-model="formLaunchItem.projectIntroduce" :disabled="disabledLaunchItem" :autosize="{ minRows: 3, maxRows: 4}"
-                            placeholder="">
-                  </el-input>-->
-                  <AvueUeditor v-model="formLaunchItem.projectIntroduce" />
+                  <AvueUeditor v-model="formLaunchItem.projectIntroduce" :options="optionsAvueUeditor" />
                 </el-form-item>
               </el-col>
               <el-col :span="24">
                 <el-form-item label="启动信息" prop="message">
-                  <!--<el-input type="textarea" v-model="formLaunchItem.message" :autosize="{ minRows: 3, maxRows: 4}"
-                            placeholder="请输入启动信息">
-                  </el-input>-->
-                  <AvueUeditor v-model="formLaunchItem.message" />
+                  <AvueUeditor v-model="formLaunchItem.message" :options="optionsAvueUeditor" />
                 </el-form-item>
               </el-col>
               <el-col :span="24">
@@ -407,10 +382,31 @@ export default {
       selectedProjectId:'',//选中的项目id
       selectedProjectName: '',////选中的项目名称
       headerCellClassName: 'headerCellClassName',//样式name
+      optionsAvueUeditor: {
+        //普通图片上传
+        action: "/api/blade-resource/oss/endpoint/put-file-attach",
+        customConfig: {
+          // 编辑器不自动被内容撑高
+          autoHeightEnabled: true,
+          // 初始容器高度
+          initialFrameHeight: 240,
+          elementPathEnabled: false,
+          wordCount: false,
+          enableAutoSave: false,
+          // 初始容器宽度
+          initialFrameWidth: '100%',
+        }, //wangEditor编辑的配置
+        props: {
+          res: 'data',
+          url: 'link',
+          name: 'originalName',
+        },
+      },
+      userId:'',//登陆用户的id值
     };
   },
   computed: {
-    ...mapGetters(["permission",'projectId','projectName']),
+    ...mapGetters(["permission",'projectId','projectName','userInfo']),
     permissionList() {
       return {
         addBtn: this.vaildData(this.permission.projectInfo_add, false),
@@ -428,7 +424,8 @@ export default {
     }
   },
   mounted() {
-
+    // console.log('this.userInfo==>',this.userInfo);
+    this.userId = this.userInfo.user_id;
   },
   methods: {
     indexMethod(index) {
@@ -851,6 +848,9 @@ export default {
         });
     },
     beforeOpen(done, type) {
+      if (["add"].includes(type)) {
+        this.form.projectManager = this.userId;//默认选中当前登陆账号的经理
+      }
       if (["edit", "view"].includes(type)) {
         updatePlus(this.form.id).then(res => {
           let resData = res.data.data;
