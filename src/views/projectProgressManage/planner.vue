@@ -985,25 +985,39 @@ export default {
       
       //鼠标抬起
       graph.on('node:mouseup', (e) => {
+        let arrs = []
+       
         if(startx != target.position().x){
 
        
         // console.log('riqi',this.date.newArrN)
         if((target.position().x + target.size().width)/30 <= this.date.newArrN.length  && target.position().y < 570){
-        // for( let i = target.position().x / 30; i< (target.position().x + target.size().width)/30; i ++){
-          //情况一拖拽的节点的头部和尾部都属于假期则回到初始位置
-          // if(this.date.newArrN[target.position().x / 30])
-          // if(this.date.newArrN[i].isHoliday == 1){
-            //回到初始位置
-            // console.log('111')
-            // target.position(startx,starty)
-          // }
+        
           // console.log(this.date.newArrN[i].isHoliday)
           
           if(target.size().width / 30 <=5){
             //遇到长假期
             // if(this.this.date.newArrN[(target.position().x + target.size().width) / 30 ])
+          //   for( let i = target.position().x / 30 -1; i<= (target.position().x + target.size().width)/30 ; i ++){
+          // // console.log(i)
+          // //情况一拖拽的节点的头部和尾部都属于假期则回到初始位置
+          // // if(this.date.newArrN[target.position().x / 30])
+          
+          // if(this.date.newArrN[i].isHoliday == 1){
+          //   //回到初始位置
             
+          //   arrs.push(i)
+          //   // console.log('111',arrs)
+          //   if(arrs.push.length == target.size().width / 30 + 2){
+          //     
+          //   }
+            
+          // }
+          //   }
+            //短节点遇到假期
+            if(this.date.newArrN[target.position().x / 30 -1].isHoliday == 1 && this.date.newArrN[(target.position().x + target.size().width)/30 ].isHoliday == 1){
+              target.position(startx,starty)
+            }
             //头部在周天
             if(this.date.newArrN[(target.position().x + target.size().width)/30 ].isHoliday == 1){
               target.position(target.position().x - 30,target.position().y)
