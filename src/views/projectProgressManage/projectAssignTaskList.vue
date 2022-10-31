@@ -16,14 +16,8 @@
 
 <script>
 import { getTreeList,} from '../../api/projectProgress/projectAssignTaskList'
-import { getToken } from '@/util/auth'
-import { downloadXls } from '@/util/util'
-import { dateNow } from '@/util/date'
-import { exportBlob } from '@/api/common'
 import { mapGetters } from 'vuex'
-import NProgress from 'nprogress'
 import 'nprogress/nprogress.css'
-import func from '@/util/func'
 
 export default {
   name: 'ProjectAssignTask',
@@ -330,13 +324,9 @@ export default {
     ...mapGetters(['projectId'])
   },
   mounted() {
-    /*let params = this.$route.params;
-    console.log('params==>',params);
-    this.projectTask = params && params.projectTask;*/
     let query = this.$route.query;
     console.log('query.projectTask==>',query.projectTask);
     this.projectTask = query && query.projectTask;
-    // this.projectTask = '1583026721314775041';//测试数据
     this.getList();
   },
   methods: {
