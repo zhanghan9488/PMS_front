@@ -90,9 +90,7 @@
     watch: {
 
     },
-    mounted() {
 
-    },
     methods: {
       //点击 查看历史 按钮
       lookHistory(row) {
@@ -136,7 +134,6 @@
         getList(page.currentPage, page.pageSize, Object.assign(params, this.query)).then(res => {
           const data = res.data.data;
           this.page.total = data.total;
-          // console.log(data.records);
           this.data = data.records;
           this.loading = false;
           this.selectionClear();

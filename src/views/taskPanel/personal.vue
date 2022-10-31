@@ -13,7 +13,6 @@
               <div class="info-div grid-content bg-purple">
                 <span class="info-label">状态：</span>
                 <span class="setProjectStateClass"  v-if="upleft.projectStateName"  :style="setProjectStateStyle(upleft.projectStateName)">{{ upleft.projectStateName }}</span>
-<!--                <el-tag effect="dark" size="small" >{{ upleft.projectStateName }}</el-tag>-->
               </div>
               <div class="info-div grid-content bg-purple" style="display:flex; flex-direction:row; align-items:center;">
                 <span  class="info-label">负责人：</span>
@@ -44,11 +43,11 @@
       </div>
       <div class="page-down">
         <el-card>
-          <el-tabs v-model="activeName" @tab-click="handleClick" style="margin-top:-23px">
+          <el-tabs v-model="activeName" style="margin-top:-23px">
             <el-tab-pane label="我的任务" name="first">
               <span slot="label">
                 <span class="span-box">
-                  <i class="el-icon-tableware" style="margin-right:5px;"></i>
+                  <icon class="el-icon-tableware" style="margin-right:5px;"></icon>
                   <span>我的任务</span>
                 </span>
               </span>
@@ -78,7 +77,6 @@
                            :data="DelayList"
                            :page.sync="pageDelay"
                            :cell-style="cellStyle"
-                           @cell-click="cellClick"
                            ref="crudDelayList"
                            @current-change="currentChangeDelay"
                            @size-change="sizeChangeDelay"
@@ -95,7 +93,6 @@
 </template>
 
 <script>
-import * as echarts from "echarts";
 import {queryProjectBasicInfo,homepageProjectTask,homepageProjectTaskDefer } from '@/api/taskPanel/personal';
 import { update } from "../../api/projectProgress/myTask";
 import {mapGetters} from "vuex";
@@ -385,7 +382,6 @@ export default {
     },
     watch: {
       projectId(val) {
-        // console.log('this.projectId==>',this.projectId);
         this.queryProjectBasicInfo();//获取基本信息
         this.onLoadHomepageProjectTask(this.pageDelayTask);//获取我的任务列表
         this.onLoadHomepageProjectTaskDefer(this.pageDelay);//获取已延迟任务列表
@@ -396,7 +392,6 @@ export default {
     },
     mounted(){
       console.log('this.projectId==>',this.projectId);
-      // this.projectId = '1582893041189502978';//测试数据
       this.queryProjectBasicInfo();
     },
     methods: {
@@ -414,36 +409,22 @@ export default {
           }
         }
       },
-      // 列表 单元格点击 名称，跳转页面
-      cellClick(row, column) {
-        // if (column.property === 'taskName' || column.property === 'milepostName') {
-        //   let rowId = row.id;
-        //   // let path = '/projectProgressManage/projectAssignTaskList';//指定任务列表 路径
-        //   // this.$router.push({path: path,query:{projectTask: rowId}});
-        //   // this.$router.push({name:'指定任务列表',params:{projectTask: rowId}});
-        //
-        // }
-      },
       //获取左上基本信息
       queryProjectBasicInfo() {
         queryProjectBasicInfo(this.projectId).then(res => {
-          // console.log('左上==>', res);
           let resData = res.data.data;
           this.upleft.avatar = resData.avatar; //头像
-          // this.upleft.avatar = 'https://fuss10.elemecdn.com/e/5d/4a731a90594a4af544c0c25941171jpeg.jpeg';//头像
           this.upleft.projectManagerName = resData.projectManagerName; //人名
           this.upleft.projectName = resData.projectName;//项目名称
           this.upleft.projectStateName = resData.projectStateName; //状态
           this.upleft.planStart = resData.planStart; //项目开始时间
           this.upleft.planEnd = resData.planEnd; //项目结束时间
           this.upleft.progressRate = resData.progressRate && parseInt(resData.progressRate*100); //项目进度
-          // this.upleft.projectMilepostEntityList = res.data.data.projectMilepostEntityList //进度
         })
       },
       // 更新1
       rowUpdateTask(row, index, done, loading) {
         row.projectId = this.projectId // 项目id
-        // console.log('更新1 row==>',row);
         update(row).then((res) => {
           this.onLoadHomepageProjectTask(this.pageDelayTask);
           this.$message({
@@ -472,10 +453,8 @@ export default {
         let obj = { id: this.projectId };
         homepageProjectTask(pageDelayTask.currentPage, pageDelayTask.pageSize, obj).then(res => {
           const data = res.data.data;
-          // console.log('res1==>',res);
           this.pageDelayTask.total = data.total;
           this.DelayTaskList = data.records;
-          // this.DelayTaskList = data.projectTaskEntity;
           this.loadingDelayTaskList = false;
         });
       },
@@ -511,7 +490,6 @@ export default {
           this.loadingDelayList = true;
           let obj = { id: this.projectId };
         homepageProjectTaskDefer(pageDelay.currentPage, pageDelay.pageSize, obj).then(res => {
-            // console.log('res2==>',res);
             const data = res.data.data;
             this.pageDelay.total = data.total;
             this.DelayList = data.records;
@@ -519,22 +497,9 @@ export default {
           });
         },
 
-        //elem
-        handleClick(tab, event) {
-          // console.log(tab, event);
-        },
         filterHandler(value, row, column) {
           const property = column['property'];
           return row[property] === value;
-        },
-        tableRowClassName({row, rowIndex}) {
-          // console.log('rowIndex',rowIndex)
-          if ((rowIndex&1)===0) {
-            return 'warning-row';
-          } else{
-            return 'success-row';
-          }
-          return '';
         },
     },
     beforeRouteLeave(to, form, next) {

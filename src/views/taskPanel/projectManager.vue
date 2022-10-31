@@ -9,7 +9,6 @@
               <div class="info-div grid-content bg-purple">
                 <span class="info-label">状态：</span>
                 <span class="setProjectStateClass" v-if="upleft.projectStateName" :style="setProjectStateStyle(upleft.projectStateName)">{{ upleft.projectStateName }}</span>
-<!--                <el-tag effect="dark" size="small" >{{ upleft.projectStateName }}</el-tag>-->
               </div>
               <div class="info-div grid-content bg-purple" style="display:flex; flex-direction:row; align-items:center;">
                 <span  class="info-label">负责人：</span>
@@ -43,11 +42,11 @@
       </div>
       <div class="page-down">
         <el-card>
-          <el-tabs v-model="activeName" @tab-click="handleClick" style="margin-top:-23px">
+          <el-tabs v-model="activeName"  style="margin-top:-23px">
             <el-tab-pane label="已延迟任务" name="first">
               <span slot="label">
                 <span class="span-box">
-                  <i class="el-icon-tableware" style="margin-right:5px;"></i>
+                  <icon class="el-icon-tableware" style="margin-right:5px;"></icon>
                   <span>已延迟任务</span>
                 </span>
               </span>
@@ -93,7 +92,7 @@
 
 <script>
   import * as echarts from "echarts";
-  import {queryProjectBasicInfo,queryCurrentDelayTaskList,queryCurrentDelayList,queryAlProjectProgress,getUpRight,getLeftLower,getRightLowerOne,getRightLowerTwo } from '@/api/taskPanel/projectManager';
+  import {queryProjectBasicInfo,queryCurrentDelayTaskList,queryCurrentDelayList,queryAlProjectProgress, } from '@/api/taskPanel/projectManager';
   import {mapGetters} from "vuex";
   import {update} from "../../api/projectProgress/myTask";
   import {getEndDate} from "../../api/projectProgress/projectTaskMaintain";
@@ -385,7 +384,6 @@
     },
     watch: {
       projectId(val) {
-        // console.log('this.projectId==>',this.projectId);
         this.queryProjectBasicInfo();//获取基本信息
         this.queryAlProjectProgress();//任务跟踪统计
         this.onLoadDelayTaskList(this.pageDelayTask);//已延迟任务加分页
@@ -397,7 +395,6 @@
     },
     mounted() {
       console.log('this.projectId==>',this.projectId);
-      // this.projectId = '1582893041189502978';//测试数据
 
       this.queryProjectBasicInfo();//获取基本信息
       this.queryAlProjectProgress();//任务跟踪统计
@@ -418,20 +415,9 @@
           }
         }
       },
-      // 列表 单元格点击 名称，跳转页面
-      cellClick(row, column) {
-        // if (column.property === 'taskName' || column.property === 'milepostName') {
-        //   let rowId = row.id;
-        //   // let path = '/projectProgressManage/projectAssignTaskList';//指定任务列表 路径
-        //   // this.$router.push({path: path,query:{projectTask: rowId}});
-        //   // this.$router.push({name:'指定任务列表',params:{projectTask: rowId}});
-        //
-        // }
-      },
       //获取左上基本信息
       queryProjectBasicInfo() {
         queryProjectBasicInfo(this.projectId).then(res => {
-          // console.log('左上', res);
           let resData = res.data.data;
           this.upleft.avatar = resData.avatar; //头像
           this.upleft.projectManagerName = resData.projectManagerName; //人名
@@ -440,13 +426,11 @@
           this.upleft.planStart = resData.planStart; //项目开始时间
           this.upleft.planEnd = resData.planEnd; //项目结束时间
           this.upleft.progressRate = resData.progressRate && parseInt(resData.progressRate); //项目进度
-          // this.upleft.projectMilepostEntityList = res.data.data.projectMilepostEntityList //进度
         })
       },
       //任务跟踪统计
       queryAlProjectProgress() {
         queryAlProjectProgress(this.projectId).then(res => {
-          // console.log('任务跟踪统计==》', res);
           let resData = res.data.data;
           this.alProjectProgressData = resData;
           let xData = [];
@@ -627,9 +611,6 @@
 
 
       //elem
-      handleClick(tab, event) {
-        // console.log(tab, event);
-      },
       filterHandler(value, row, column) {
         const property = column['property'];
         return row[property] === value;
@@ -638,15 +619,6 @@
         const property = column['property'];
         return row[property] === value;
       },
-      tableRowClassName({ row, rowIndex }) {
-        // console.log('rowIndex', rowIndex)
-        if ((rowIndex & 1) === 0) {
-          return 'warning-row';
-        } else {
-          return 'success-row';
-        }
-        return '';
-      }
     },
     beforeRouteLeave(to, form, next) {
       this.$store.dispatch('SetHide', false)
