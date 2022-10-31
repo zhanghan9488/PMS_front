@@ -7,6 +7,7 @@
       :data="data"
       :table-loading="loading"
       :page.sync="page"
+      :permission="permissionList"
       :before-open="beforeOpen"
       @search-change="searchChange"
       @search-reset="searchReset"
@@ -57,7 +58,7 @@
       <avue-form :option="excelOption" v-model="excelForm" :upload-before="uploadBefore" :upload-after="uploadAfter">
         <template slot="excelTemplate">
           <el-button type="primary" @click="downloadTemplate">
-            点击下载<i class="el-icon-download el-icon--right"/>
+            点击下载<em class="el-icon-download el-icon--right"/>
           </el-button>
         </template>
       </avue-form>
@@ -120,6 +121,7 @@ export default {
         searchShow: true,
         searchMenuSpan: 10,
         addBtn: false,
+        dialogWidth: '70%',
         addTitle: '新增任务',
         editTitle: '编辑任务',
         cellBtn: false,
@@ -192,12 +194,12 @@ export default {
           {
             label: '优先级',
             prop: 'priorityLevel',
-            type: 'select',
-            dicUrl: '/api/blade-system/dict/dictionary?code=project_task_priority',
-            props: {
-              label: 'dictValue',
-              value: 'dictKey'
-            },
+            type: 'input',
+            // dicUrl: '/api/blade-system/dict/dictionary?code=project_task_priority',
+            // props: {
+            //   label: 'dictValue',
+            //   value: 'dictKey'
+            // },
             dataType: 'number',
             labelWidth: 120,
             width: 60,
@@ -216,6 +218,7 @@ export default {
               label: 'taskName',
               value: 'id'
             },
+            dicData: [],
             dicUrl: '/api/projectTask/projectTask/getTask?projectId=' + this.$store.getters.projectId,
             labelWidth: 120,
             order: 13,
@@ -250,6 +253,7 @@ export default {
             labelWidth: 120,
             order: 11,
             cell: true,
+            suffixIcon:"天",
             blur: ({ value, column }) => {
               if (this.form.planBeginTime !== '' &&
                 this.form.planBeginTime !== null &&
@@ -277,10 +281,11 @@ export default {
             prop: 'preTaskId',
             type: 'tree',
             props: {
-              label: 'taskNo',
+              label: 'taskName',
               value: 'taskNo',
-              desc: 'taskName'
+              desc: 'taskNo'
             },
+            dicData: [],
             dicUrl: '/api/projectTask/projectTask/getTask?projectId=' + this.$store.getters.projectId,
             nodeClick:(data, node, nodeComp)=> {
               if(this.form.taskNo ===  node.data.taskNo) {
@@ -292,15 +297,6 @@ export default {
                 this.form.preTaskId = undefined
               }
             },
-            // change: ({value,column}) => {
-            //   if(this.form.taskNo ===  value) {
-            //     this.$message({
-            //       type: 'warning',
-            //       message: '不能选择自己作为前置任务!'
-            //     })
-            //     this.form.preTaskId = undefined
-            //   }
-            // },
             cell: true,
             labelWidth: 120,
             width: 130,
@@ -355,7 +351,7 @@ export default {
             label: '顺序号',
             prop: 'sortIndex',
             labelWidth: 120,
-            order: 7,
+            order: 10,
             formslot: true
           },
           {
@@ -475,7 +471,15 @@ export default {
     }
   },
   computed: {
-    ...mapGetters(['projectId']),
+    ...mapGetters(['permission','projectId']),
+    permissionList() {
+      return {
+        addBtn: this.vaildData(this.permission.projectTask_add, false),
+        viewBtn: this.vaildData(this.permission.projectTask_view, false),
+        delBtn: this.vaildData(this.permission.projectTask_delete, false),
+        editBtn: this.vaildData(this.permission.projectTask_edit, false)
+      };
+    },
     ids() {
       let ids = [];
       this.selectionList.forEach(ele => {
@@ -499,35 +503,32 @@ export default {
   methods: {
     initData() {
       getTreeList(undefined, undefined, { projectId: this.projectId }).then(res => {
-        const column = this.findObject(this.option.column, 'parentTaskId')
+        const column = this.findObject(this.option.column, 'parentId')
         const precolumn = this.findObject(this.option.column, 'preTaskId')
         column.dicData = res.data.data
         precolumn.dicData = res.data.data
       })
     },
-    beforeOpen(done, type) {
+    async beforeOpen(done, type) {
+      await this.initData()
       if (['edit'].includes(type)) {
-        this.initData()
         getProjectDetail(this.form.id).then(res => {
           this.form = res.data.data
         })
-      }
-      if (['add'].includes(type)) {
-        this.initData()
       }
       done()
     },
     // 新增
     rowAdd() {
       this.$refs.crud.rowAdd()
-      this.form.status = 0
+      this.form.taskState = 0
     },
     // 新增子任务
     handleAdd(row, index) {
       this.$refs.crud.rowAdd()
       const column = this.findObject(this.option.column, 'parentId')
       column.value = row.id
-      this.form.status = 0
+      this.form.taskState = 0
       this.form.parentTaskName = row.taskName
       this.form.parentId = row.id
     },
@@ -579,6 +580,7 @@ export default {
         })
     },
     rowCell(row, taskNo) {
+      this.initData()
       this.form = row
       if (row.$cellEdit) {
         update(row).then(() => {
