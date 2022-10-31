@@ -1021,7 +1021,7 @@ export default {
               target.position(startx,starty)
             }
             //头部在周天
-            if(this.date.newArrN[(target.position().x + target.size().width)/30 ].isHoliday == 1){
+            if(this.date.newArrN[(target.position().x + target.size().width)/30 - 1].isHoliday == 1){
               target.position(target.position().x - 30,target.position().y)
             // }
             }
