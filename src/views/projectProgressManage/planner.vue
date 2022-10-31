@@ -621,7 +621,7 @@ export default {
           const wrap = document.createElement('div')
           wrap.style.fontSize = '12px'
           wrap.style.width = '100%'
-          wrap.style.height = '100%'
+          wrap.style.height = '92%'
           wrap.style.display = 'flex'
           wrap.style.color ='#fff'
           wrap.style.alignItems = 'center'
@@ -989,7 +989,9 @@ export default {
        
         if(startx != target.position().x){
 
-       
+          // if(startw / 30 >=9 && starty < 570){
+          //   target.size(startw,30)
+          // }
         // console.log('riqi',this.date.newArrN)
         if((target.position().x + target.size().width)/30 <= this.date.newArrN.length  && target.position().y < 570){
         
@@ -1019,7 +1021,7 @@ export default {
               target.position(startx,starty)
             }
             //头部在周天
-            if(this.date.newArrN[(target.position().x + target.size().width)/30 ].isHoliday == 1){
+            if(this.date.newArrN[(target.position().x + target.size().width)/30 - 1].isHoliday == 1){
               target.position(target.position().x - 30,target.position().y)
             // }
             }
@@ -1057,26 +1059,53 @@ export default {
             // }
           }
 
-          if(target.size().width / 30 > 5){
+          if(target.size().width / 30 > 5 && target.size().width /30 <7){
+            //长节点假期情况
+            let y = 1;
+            for(let i = target.position().x / 30 + 1; i< (target.position().x + target.size().width)/30; i++){
+                if(this.date.newArrN[i].isHoliday == 1){
+                  y ++
+                }
+                if(this.date.newArrN[i].isHoliday == 0){
+                  console.log('xx111',i,y)
+                target.position(target.position().x + y * 30 , target.position().y)
+                break
+              }
+
+              
+              
+              // if(this.date.newArrN[i].is == 1){
+              //   target.position(startx,starty)
+              // }
+              
+            }
             //尾部在周6和7之间
             if(this.date.newArrN[(target.position().x + target.size().width)/30 - 1].isHoliday == 1 && this.date.newArrN[target.position().x / 30].isHoliday == 0 ){
-              
-              target.size(target.size().width + 60 , 30)
-              target.position(target.position().x - 90,target.position().y)
+              // if(target.size().width/30 <9){
+              // target.size(target.size().width + 30 , 30)
+              // }
+              target.position(target.position().x - 30,target.position().y)
             // }
             }
             //头部在周6
             if(this.date.newArrN[target.position().x /30].isHoliday == 1 && this.date.newArrN[target.position().x /30 + 1].isHoliday == 1){
+              if(target.size().width/30 <9){
               target.size(target.size().width + 60 , 30)
+              }
               target.position(target.position().x + 60,target.position().y)
               
             }
             //头部在67之间
             if(this.date.newArrN[target.position().x / 30].isHoliday == 1 && this.date.newArrN[target.position().x / 30 + 1].isHoliday == 0){
               target.position(target.position().x + 30,target.position().y)
+              if(target.size().width/30 <9){
               target.size(target.size().width + 60 , 30)
+              }
             }
             //把67覆盖了
+            if(target.size().width/30 <9){
+
+            
             if(this.date.newArrN[target.position().x / 30].isHoliday == 0 && this.date.newArrN[(target.position().x + target.size().width)/ 30].isHoliday == 0){
                 // console.log('放心')
                 for(let i = target.position().x / 30 + 1; i<(target.position().x + target.size().width)/ 30 -1; i ++){
@@ -1086,6 +1115,73 @@ export default {
                   }
                 }
             }
+          }
+          }
+
+          if(target.size().width / 30 >= 7){
+            let y = 0
+            if(starty >= 570){
+              for(let i = target.position().x / 30 + 1; i< (target.position().x + target.size().width)/30; i++){
+                if(this.date.newArrN[i].isHoliday == 1){
+                  y ++
+                  // if(this.date.newArrN[i].isHoliday == 1){
+                  // console.log('xx111',i,y)
+                  // console.log('yyyyyyyyyyyyyyyy')
+
+                  
+                  //   if(this.date.newArrN[i + 1].isHoliday == 0){
+                  //     // break
+                  //   }
+                // }
+               }
+               if(y != 0 && this.date.newArrN[i].isHoliday == 0){
+                target.size(target.size().width + y * 30 , 30)
+                console.log(target.position().x)
+                break
+               }
+               
+            }
+           
+            }
+            else {
+              let y = 0
+              if(this.date.newArrN[(target.position().x + target.size().width)/30 ].isHoliday == 1){
+              // if(target.size().width/30 <9){
+              // target.size(target.size().width + 30 , 30)
+              // }
+              // console.log('111111111111111111111')
+              target.position(target.position().x - 30,target.position().y)
+            // }
+              }
+              if(this.date.newArrN[target.position().x / 30].isHoliday == 1 && this.date.newArrN[target.position().x / 30 + 1].isHoliday == 0){
+              target.position(target.position().x + 30,target.position().y)
+              if(target.size().width/30 <9){
+              target.size(target.size().width + 60 , 30)
+              }
+              }
+              //头部在67甚至更多之前
+              for(let i = target.position().x / 30 ; i< (target.position().x + target.size().width)/30; i++){
+                if(this.date.newArrN[i].isHoliday == 1){
+                  y ++
+                }
+                if(this.date.newArrN[i].isHoliday == 0){
+                  console.log('xx111',i,y)
+                target.position(target.position().x + y * 30 , target.position().y)
+                break
+              }
+              }
+              //尾部更多
+              for(let i = (target.position().x + target.size().width)/30 -1;  i<target.position().x; i--){
+                if(this.date.newArrN[i].isHoliday == 1){
+                  y ++
+                }
+                if(this.date.newArrN[i].isHoliday == 0){
+                  console.log('xx111',i,y)
+                target.position(target.position().x - y * 30 , target.position().y)
+                break
+              }
+              }
+          }
           }
         }
       }
@@ -1183,24 +1279,24 @@ export default {
           }
           if(starty < 570){
           //拖拽移动到周末节点延长
-          if (target.position().x != startx) {
-            if(target.size().width / 30 < 8){
-            // this.lengthen(target, starth, startx)
-            }
-            console.log('11',target.size().width)
-            if(target.size().width / 30 >= 8){
-              this.datecoo.forEach(item => {
-                if(target.position().x == item.seven){  
-                  // return target.size(target.size().width + 30, starth)
-                  return target.position(target.position().x + 30 ,target.position().y)
-                }
-                if(item.six == target.position().x){
-                  // return target.size(target.size().width + 60, starth)
-                  return target.position(target.position().x + 60 ,target.position().y)
-                }
-              })
-            }
-          }
+          // if (target.position().x != startx) {
+          //   if(target.size().width / 30 < 8){
+          //   // this.lengthen(target, starth, startx)
+          //   }
+          //   console.log('11',target.size().width)
+          //   if(target.size().width / 30 >= 8){
+          //     this.datecoo.forEach(item => {
+          //       if(target.position().x == item.seven){  
+          //         // return target.size(target.size().width + 30, starth)
+          //         return target.position(target.position().x + 30 ,target.position().y)
+          //       }
+          //       if(item.six == target.position().x){
+          //         // return target.size(target.size().width + 60, starth)
+          //         return target.position(target.position().x + 60 ,target.position().y)
+          //       }
+          //     })
+          //   }
+          // }
           //节点缩小
           // for (let i = 0; i < this.arrx.length; i++) {
           //   for (let y = 0; y < this.datecoo.length; y++) {

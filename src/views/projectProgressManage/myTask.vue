@@ -11,6 +11,7 @@
             :data="data"
             :table-loading="loading"
             :page.sync="page"
+            :permission="permissionList"
             @row-update="rowUpdate"
             @row-save="rowSave"
             @search-change="searchChange"
@@ -147,6 +148,7 @@
                   labelWidth: 120,
                   width: 100,
                   order: 2,
+                  disabled: true,
                   rules: [{
                     required: true,
                     message: '状态不能为空',
@@ -168,24 +170,24 @@
                   order: 13,
                   disabled: true,
                 },
-                {
-                  label: '父节点任务名称',
-                  prop: 'parentTaskId',
-                  type: 'tree',
-                  props: {
-                    label: 'taskName',
-                    value: 'taskNo'
-                  },
-                  dicUrl: '/api/projectTask/projectTask/getTask?projectId=' + this.$store.getters.projectId,
-                  labelWidth: 120,
-                  order: 12,
-                  hide: true,
-                  formslot: true,
-                  fixed: true,
-                  overHidden: true,
-                  disabled: true,
-
-                },
+                // {
+                //   label: '父节点任务名称',
+                //   prop: 'parentTaskId',
+                //   type: 'tree',
+                //   props: {
+                //     label: 'taskName',
+                //     value: 'taskNo'
+                //   },
+                //   dicUrl: '/api/projectTask/projectTask/getTask?projectId=' + this.$store.getters.projectId,
+                //   labelWidth: 120,
+                //   order: 12,
+                //   hide: true,
+                //   formslot: true,
+                //   fixed: true,
+                //   overHidden: true,
+                //   disabled: true,
+                //
+                // },
                 // {
                 //   label: '负责人',
                 //   prop: 'ownerId',
@@ -308,41 +310,49 @@
 
                 },
                 {
-                  label: '关联需求',
-                  prop: 'demandId',
+                  label: '顺序号',
+                  prop: 'sortIndex',
                   labelWidth: 120,
-                  order: 4,
-                  hide: true,
-                  type: 'select',
-                  filterable: true,
-                  dicUrl: '/api/blade-projectDemand/projectDemand/page?projectId=' + this.$store.getters.projectId,
-                  dicFormatter: (res) => {
-                    return res.data.records
-                  },
-                  props: {
-                    label: 'demandName',
-                    value: 'id'
-                  },
+                  order: 7,
+                  formslot: true,
                   disabled: true,
                 },
-                {
-                  label: '关联里程碑',
-                  prop: 'milepostName',
-                  labelWidth: 120,
-                  order: 3,
-                  hide: true,
-                  type: 'select',
-                  filterable: true,
-                  dicUrl: '/api/blade-projectMilepost/projectMilepost/list?projectId=' + this.$store.getters.projectId,
-                  dicFormatter: (res) => {
-                    return res.data.records
-                  },
-                  props: {
-                    label: 'realName',
-                    value: 'id'
-                  },
-                  disabled: true,
-                },
+                // {
+                //   label: '关联需求',
+                //   prop: 'demandId',
+                //   labelWidth: 120,
+                //   order: 4,
+                //   hide: true,
+                //   type: 'select',
+                //   filterable: true,
+                //   dicUrl: '/api/blade-projectDemand/projectDemand/page?projectId=' + this.$store.getters.projectId,
+                //   dicFormatter: (res) => {
+                //     return res.data.records
+                //   },
+                //   props: {
+                //     label: 'demandName',
+                //     value: 'id'
+                //   },
+                //   disabled: true,
+                // },
+                // {
+                //   label: '关联里程碑',
+                //   prop: 'milepostName',
+                //   labelWidth: 120,
+                //   order: 3,
+                //   hide: true,
+                //   type: 'select',
+                //   filterable: true,
+                //   dicUrl: '/api/blade-projectMilepost/projectMilepost/list?projectId=' + this.$store.getters.projectId,
+                //   dicFormatter: (res) => {
+                //     return res.data.records
+                //   },
+                //   props: {
+                //     label: 'realName',
+                //     value: 'id'
+                //   },
+                //   disabled: true,
+                // },
                 {
                   label: '内容描述',
                   prop: 'remark',
@@ -371,7 +381,15 @@
           }
       },
     computed: {
-      ...mapGetters(['projectId']),
+      ...mapGetters(['permission','projectId']),
+      permissionList() {
+        return {
+          addBtn: this.vaildData(this.permission.myTask_add, false),
+          viewBtn: this.vaildData(this.permission.myTask_view, false),
+          delBtn: this.vaildData(this.permission.myTask_delete, false),
+          editBtn: this.vaildData(this.permission.myTask_edit, false)
+        };
+      },
       $route: function () {
         this.$store.dispatch('SetHide', true)
       },

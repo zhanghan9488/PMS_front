@@ -7,7 +7,7 @@
               <span class="tag-split">|</span>
             </el-col>
             <el-col :span="6">
-              <el-image :src="url" style="width: 20px; height: 20px" fit="fit"></el-image>
+              <el-image :src="url" style="width: 25px; height: 25px" fit="fit"></el-image>
               <el-tooltip  class="item" effect="dark" :content="item.projectName" placement="top-start">
               <span class="nameClass">{{ item.projectName.substring(0,6)}}</span>
               </el-tooltip>
@@ -16,8 +16,8 @@
               <el-progress :percentage="(item.progressRate) * 100"></el-progress>
             </el-col>
             <el-col :span="2">
-              <i v-if="item.starTarget === 1" class="el-icon-star-off" @click="handleStar(item)"></i>
-              <i v-else class="el-icon-star-on" @click="handleStar(item)"></i>
+              <strong v-if="item.starTarget === 1" class="el-icon-star-off" @click="handleStar(item)"></strong>
+              <strong v-else class="el-icon-star-on" @click="handleStar(item)"></strong>
             </el-col>
           </el-row>
         </li>
@@ -38,6 +38,9 @@
             projectOption:[]
           }
       },
+    computed: {
+
+    },
       methods: {
           load() {
             getStarProjectList().then(res => {
@@ -60,12 +63,19 @@
           }).then(res => {
             this.$message({
               type: 'success',
-              message: '设置成功!'
+              message: text + '成功!'
             })
+            this.load()
           }).catch(function() {
             item.starTarget = item.starTarget === 0 ? 1 : 0
           })
 
+        },
+        busEvent() {
+          this.$bus.$on("sendEvent",(data)=>{
+            console.log("已接收到数据", data);
+            this.load()
+          });
         }
       }
     }
@@ -83,7 +93,7 @@
   }
 .nameClass {
   display: inline;
-  vertical-align:middle;
+  vertical-align:super;
   padding-left: 5px;
 }
   .infinite-list {

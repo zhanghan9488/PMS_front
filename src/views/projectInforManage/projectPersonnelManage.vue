@@ -9,6 +9,7 @@
           :table-loading="loading"
           :data="data"
           :page.sync="page"
+          :permission="permissionList"
           :before-open="beforeOpen"
           v-model="form"
           :cell-style="cellStyle"
@@ -44,6 +45,7 @@
               size="mini"
               @click="rowAdd()">新增</el-button>
             <el-button
+              v-if="permission.projectPersonnel_authority"
               type="primary"
               icon="el-icon-plus"
               size="mini"
@@ -147,7 +149,22 @@ export default {
     }
   },
   computed: {
-    ...mapGetters(['projectId']),
+    ...mapGetters(['permission','projectId']),
+    permissionList() {
+      return {
+        addBtn: this.vaildData(this.permission.projectPersonnel_add, false),
+        viewBtn: this.vaildData(this.permission.projectPersonnel_view, false),
+        delBtn: this.vaildData(this.permission.projectPersonnel_delete, false),
+        editBtn: this.vaildData(this.permission.projectPersonnel_edit, false)
+      };
+    },
+    ids() {
+      let ids = [];
+      this.selectionList.forEach(ele => {
+        ids.push(ele.id);
+      });
+      return ids.join(",");
+    },
     $route: function () {
       this.$store.dispatch('SetHide', true)
     },
@@ -219,7 +236,7 @@ export default {
         if (item.children) {
           this.loopMenu(item.children)
         }
-        this.saveArr.push(item.id)
+        this.saveArr.push(item.menuId)
       })
     },
     // 菜单权限保存

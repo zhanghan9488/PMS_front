@@ -7,7 +7,7 @@ import './permission'; // 权限
 import './error'; // 日志
 import './cache';//页面缓存
 import store from './store';
-import {loadStyle} from './util/util'
+import {loadStyle, handleTree, selectSetDicLabel} from './util/util'
 import * as urls from '@/config/env';
 import Element from 'element-ui';
 import {
@@ -55,6 +55,9 @@ Object.keys(urls).forEach(key => {
 Vue.use(window.WfDesignBase);
 // 加载website
 Vue.prototype.website = website;
+Vue.prototype.handleTree = handleTree // 构造树结构
+Vue.prototype.selectSetDicLabel = selectSetDicLabel // 回显数据字典
+Vue.prototype.$bus = new Vue() // 事件车
 // 动态加载阿里云字体库
 iconfontVersion.forEach(ele => {
   loadStyle(iconfontUrl.replace('$key', ele));
