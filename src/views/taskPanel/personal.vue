@@ -368,6 +368,9 @@ export default {
     },
     computed: {
       ...mapGetters(['projectId','projectName','userInfo']),
+      $route: function () {
+        this.$store.dispatch('SetHide', true)
+      },
       setProjectStateStyle() {
         return function(projectStateName) {
           if(projectStateName=='正常') {
@@ -379,6 +382,17 @@ export default {
           }
         }
       },
+    },
+    watch: {
+      projectId(val) {
+        // console.log('this.projectId==>',this.projectId);
+        this.queryProjectBasicInfo();//获取基本信息
+        this.onLoadHomepageProjectTask(this.pageDelayTask);//获取我的任务列表
+        this.onLoadHomepageProjectTaskDefer(this.pageDelay);//获取已延迟任务列表
+      },
+      '$route'() {
+        console.log('route')
+      }
     },
     mounted(){
       console.log('this.projectId==>',this.projectId);
@@ -522,6 +536,10 @@ export default {
           }
           return '';
         },
+    },
+    beforeRouteLeave(to, form, next) {
+      this.$store.dispatch('SetHide', false)
+      next()
     },
   }
 </script>
