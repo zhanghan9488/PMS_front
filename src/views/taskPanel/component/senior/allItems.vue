@@ -7,11 +7,14 @@
               <i v-if="item.starTarget === 1" class="el-icon-star-off" @click="handleStar(item)"></i>
               <i v-else class="el-icon-star-on" @click="handleStar(item)"></i>
             </el-descriptions-item>
-            <el-descriptions-item label="项目名称" label-class-name="mylabel">{{item.projectName}}</el-descriptions-item>
+            <el-descriptions-item label="项目名称">
+              <el-tooltip  class="item" effect="dark" :content="item.projectName" placement="top-start">
+                <span>{{ item.projectName.substring(0,6)}}</span>
+              </el-tooltip></el-descriptions-item>
             <el-descriptions-item label="计划开始时间">{{item.planStart}}</el-descriptions-item>
             <el-descriptions-item label="计划结束时间">{{item.planEnd}}</el-descriptions-item>
-            <el-descriptions-item label="项目经理">{{item.projectManager}}</el-descriptions-item>
-            <el-descriptions-item label="项目状态">{{item.projectState}}</el-descriptions-item>
+            <el-descriptions-item label="项目经理">{{item.projectManagerName}}</el-descriptions-item>
+            <el-descriptions-item label="项目状态">{{item.projectStateName}}</el-descriptions-item>
             <el-descriptions-item label="完成度">
               <el-progress :percentage="(item.progressRate) * 100"></el-progress>
             </el-descriptions-item>
@@ -75,15 +78,17 @@ export default {
             type: 'warning'
           }).then(function() {
             if (text === '设置') {
-              return getSetStar(item.id, 0)
+              return getSetStar({id: item.id,starTarget: 0})
             } else {
-              return getSetStar(item.id, 1)
+              return getSetStar({id: item.id,starTarget: 1})
             }
           }).then(res => {
             this.$message({
               type: 'success',
-              message: '设置成功!'
+              message: text + '成功!'
             })
+            this.$bus.$emit("sendEvent",text);
+            this.load()
           }).catch(function() {
             item.starTarget = item.starTarget === 0 ? 1 : 0
           })

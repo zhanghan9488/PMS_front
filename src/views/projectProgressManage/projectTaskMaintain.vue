@@ -204,11 +204,18 @@ export default {
             labelWidth: 120,
             width: 60,
             order: 14,
+            maxlength: 3,
             rules: [{
               required: true,
               message: '优先级不能为空',
               trigger: 'blur'
-            }]
+            },
+              {
+                pattern: /^\d{0,3}$/,
+                message: '优先级只能输入3位以内数字',
+                trigger: 'blur'
+              }
+            ]
           },
           {
             label: '父节点任务名称',

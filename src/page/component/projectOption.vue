@@ -20,7 +20,7 @@
         <el-table-column :show-overflow-tooltip="true" :formatter="nameFor" width="100" property="status" label="项目状态"/>
       </el-table>
         <el-pagination
-          style="padding-left: 170px"
+          style="padding-left: 70px"
           v-show="total>0"
           @size-change="handleSizeChange"
           @current-change="handleCurrentChange"
@@ -120,17 +120,7 @@ export default {
     },
     // 项目
     nameFor(row) {
-      return this.selectSetName(this.statusOptions, row.status)
-    },
-    selectSetName(datas, value) {
-      var actions = []
-      Object.keys(datas).map((key) => {
-        if (datas[key].dictKey === ('' +value)) {
-          actions.push(datas[key].dictValue)
-          return false
-        }
-      })
-      return actions.join('')
+      return this.selectSetDicLabel(this.statusOptions, row.status)
     },
     handleSizeChange(val) {
       this.queryParams.size = val

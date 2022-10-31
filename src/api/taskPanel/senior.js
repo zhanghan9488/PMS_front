@@ -3,7 +3,7 @@ import request from '@/router/axios';
 // 所有项目
 export const getAllProjectList = (params) => {
   return request({
-    url: '/api/blade-projectInfo/projectInfo/page',
+    url: '/api/blade-projectInfo/projectInfo/allProjectPage',
     method: 'get',
     params
   })
@@ -19,7 +19,7 @@ export const getStarProjectList = () => {
 export const getSetStar = (data) => {
   return request({
     url: '/api/blade-projectInfo/projectInfo/update',
-    method: 'get',
+    method: 'post',
     data: data
   })
 }
