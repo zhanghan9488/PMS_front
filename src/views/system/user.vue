@@ -59,7 +59,7 @@
           <avue-form :option="excelOption" v-model="excelForm" :upload-after="uploadAfter">
             <template slot="excelTemplate">
               <el-button type="primary" @click="handleTemplate">
-                点击下载<i class="el-icon-download el-icon--right"></i>
+                点击下载
               </el-button>
             </template>
           </avue-form>
@@ -129,7 +129,6 @@ export default {
       }
     };
     return {
-
       form: {},
       search: {},
       roleBox: false,
@@ -371,7 +370,7 @@ export default {
               url: 'link',
               name: 'originalName',
             },
-            tip: '只能上传jpg/png文件，且不超过500kb',
+            tip: '只能上传jpg/png文件,且不超过500kb',
             action: '/api/blade-resource/oss/endpoint/put-file'
           }
         ],
@@ -924,8 +923,7 @@ export default {
       // console.log(row.developLanguage);
       // row.developLanguage = row.developLanguage && row.developLanguage.join(",");
       row.avatar = this.avatar;
-      console.log('更新时候的row=》', row);
-
+      // console.log('更新时候的row=》', row);
       update(row).then(() => {
         this.initFlag = false;
         this.onLoad(this.page);
