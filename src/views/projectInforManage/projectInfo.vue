@@ -31,7 +31,7 @@
       <!-- 项目立项 ---- start-------->
       <template slot="menuLeft">
         <el-button type="primary" size="small" @click="handleInitItem">立项信息</el-button>
-        <el-dialog title="项目立项" width="80%" @close="closeInitItemDialog" class="avue-dialog avue-dialog--top" top="0"
+        <el-dialog title="项目立项" width="80%" class="avue-dialog avue-dialog--top" top="0"
           :visible.sync="dialogFormInitItem" :append-to-body="true" :close-on-click-modal="false">
           <el-form size="small" ref="formInitItem" :model="formInitItem" label-position="top" :rules="rulesInitItem">
             <el-row :gutter="30">
@@ -106,7 +106,7 @@
       <!-- 项目启动 ---- start-------->
       <template slot="menuLeft">
         <el-button type="primary" size="small" @click="handleLaunchItem">启动信息</el-button>
-        <el-dialog title="项目启动" width="80%" @close="closeLaunchItemDialog" class="avue-dialog avue-dialog--top" top="0"
+        <el-dialog title="项目启动" width="80%" class="avue-dialog avue-dialog--top" top="0"
                    :visible.sync="dialogFormLaunchItem" :append-to-body="true" :close-on-click-modal="false">
           <el-form size="small" ref="formLaunchItem" :model="formLaunchItem" label-position="top" :rules="rulesLaunchItem">
             <el-row :gutter="30">
@@ -225,7 +225,7 @@
 </template>
 
 <script>
-import { getList, getDetail, updatePlus,add, update, remove, getInitInfoSelectById, saveProjectApproval,startUp,getLaunchInfoSelectById, getMilepostList} from "@/api/projectInfo/projectInfo";
+import { getList, updatePlus,add, update, remove, getInitInfoSelectById, saveProjectApproval,startUp,getLaunchInfoSelectById, getMilepostList} from "@/api/projectInfo/projectInfo";
 import option from "@/const/projectInfo/projectInfo";
 import { mapGetters } from "vuex";
 const milepostStateOption = [
@@ -424,7 +424,6 @@ export default {
     }
   },
   mounted() {
-    // console.log('this.userInfo==>',this.userInfo);
     this.userId = this.userInfo.user_id;
   },
   methods: {
@@ -449,25 +448,20 @@ export default {
     },
     //  上传附件 上传后
     uploadAfterProject(res, done, loading, column) {
-      // console.log('上传后res==>',res);
       this.fileListProject = res;
       done();
     },
     //上传失败
     uploadErrorProject(error, column) {
       this.$message.error(error);
-      // console.log(error, column);
     },
     // 上传附件 删除后
     uploadDeleteProject(file, column) {
-      // console.log(file,column);
-      //清空上传
       this.fileListProject = null;
       this.form.fileList = [];
     },
     //上传附件 超出上传限制回调
     uploadExceedProject(limit, files, fileList, column) {
-      // console.log(limit, files, fileList, column);
       this.$message.error('超出上传限制文件数量');
     },
 
@@ -476,8 +470,6 @@ export default {
     // 立项部分 ------start ---------------------
     //点击立项按钮
     handleInitItem() {
-      let that = this;
-      // console.log('this.selectionList==>',this.selectionList);
       if (this.selectionList.length === 0) {
         this.$message.warning("请选择一条数据");
         return;
@@ -493,23 +485,21 @@ export default {
       this.initProjectId = this.selectionList[0].id;
       let projectName = this.selectionList[0].projectName;
       let projectManager = this.selectionList[0].projectManager;
-      // console.log('projectId==>',this.initProjectId);
       getInitInfoSelectById(this.initProjectId).then((res) => {
         this.dialogFormInitItem = true;
         let resData = res.data.data;
-        //处理 报告
-        let file = resData.bladeFile;
-        let fileBoolean =  (Object.keys(file).length == 0) ? false:true;
         this.formInitItem = resData;
 
         this.formInitItem.projectName = projectName;
         this.formInitItem.leader = projectManager;
+        //处理 报告
+        let file = resData.bladeFile;
+        let fileBoolean =  (file && Object.keys(file).length == 0) ? false:true;
+
         if (file && fileBoolean) {
           this.fileFormInitItem.fileList = [{ label: file.originalName, value: file.link }];
           this.fileListInitItem = file;
         }
-        // console.log('this.formInitItem==>',this.formInitItem);
-        // console.log('this.fileListInitItem==>',this.fileListInitItem);
       }, error => {
         window.console.log(error);
       });
@@ -517,35 +507,28 @@ export default {
     },
     // 项目立项 弹出框 报告 上传后
     uploadAfterInitItem(res, done, loading, column) {
-      // console.log('上传后res==>',res);
       this.fileListInitItem = res;
       done();
     },
     //上传失败
     uploadErrorInitItem(error, column) {
       this.$message.error(error);
-      // console.log(error, column);
     },
     // 项目立项 弹出框 报告 删除后
     uploadDeleteInitItem(file, column) {
-      // console.log(file,column);
       //清空上传
       this.fileListInitItem = null;
       this.fileFormInitItem.fileList = [];
     },
     //项目立项 弹出框 报告 超出上传限制回调
     uploadExceedInitItem() {
-      // console.log(limit, files, fileList, column);
       this.$message.error('超出上传限制文件数量');
     },
 
     //立项弹出框点击确定按钮
     handleSubmitInitItem(formName) {
-      let that = this;
-      // console.log('file==>',this.fileListInitItem);
       let fileListCopy = {};
       fileListCopy = this.fileListInitItem && JSON.parse(JSON.stringify(this.fileListInitItem));
-      // console.log('fileListCopy==>',fileListCopy);
       this.$refs[formName].validate((valid) => {
         if (valid) {
           let formObj = {
@@ -562,26 +545,19 @@ export default {
             target: this.formInitItem.target,
             bladeFile: fileListCopy,
           }
-          // console.log('保存时的参数=》',formObj);
           saveProjectApproval(formObj).then(() => {
             this.$message({
               type: "success",
               message: "操作成功!"
             });
             this.dialogFormInitItem = false;
-            // this.$refs.crud.clearSelection();//清空用户选择
           }, error => {
             window.console.log(error);
           });
         } else {
-          // console.log('error submit!!');
           return false;
         }
       });
-    },
-    //立项弹窗关闭
-    closeInitItemDialog() {
-      // this.clearSelectionList();
     },
     //清空表格多选
     clearSelectionList() {
@@ -598,7 +574,6 @@ export default {
     // 启动部分 ------start ---------------------
     //点击启动按钮
     handleLaunchItem() {
-      // console.log('this.selectionList==>',this.selectionList);
       if (this.selectionList.length === 0) {
         this.$message.warning("请选择一条数据");
         return;
@@ -620,13 +595,10 @@ export default {
       let planStart = this.selectionList[0].planStart;
       let planEnd = this.selectionList[0].planEnd;
       let projectIntroduce = this.selectionList[0].projectIntroduce;
-      // console.log('基本信息==>',this.launchItemProjectId,projectName,projectManager,planStart,planEnd);
       getLaunchInfoSelectById(this.launchItemProjectId).then((res) => {
         this.dialogFormLaunchItem = true;
-        // console.log('res==>',res);
         let resData = res.data.data;
         if(resData) this.formLaunchItem = resData;
-        // console.log('this.formLaunchItem==>',this.formLaunchItem);
         this.formLaunchItem.projectName = projectName;
         this.formLaunchItem.leader = projectManager;
         this.formLaunchItem.planStart = planStart;
@@ -664,37 +636,42 @@ export default {
     },
     // 项目启动 弹出框 报告 上传后
     uploadAfterLaunchItem(res, done, loading, column) {
-      // console.log('上传后res==>',res,column);
       if(column.prop == 'fileListInstructions') {
         this.fileListInstructions = res;
         this.fileListInstructions.fileType = '2';
       }else if(column.prop == 'fileListSummary'){
         this.fileListSummary = res;
         this.fileListSummary.fileType = '3';
-      }else{}
+      }else{
+        this.fileListInstructions = '';
+        this.fileListInstructions.fileType = '';
+        this.fileListSummary = '';
+        this.fileListSummary.fileType = '';
+      }
       done();
     },
     //上传失败
     uploadErrorLaunchItem(error, column) {
       this.$message.error(error);
-      // console.log(error, column);
     },
     // 项目启动 弹出框 报告 删除后
     uploadDeleteLaunchItem(file, column) {
-      // console.log(file,column);
-      //清空上传
       if(column.prop == 'fileListInstructions') {
         this.fileListInstructions = null;
         this.fileFormLaunchItem.fileListInstructions = [];
       }else if(column.prop == 'fileListSummary'){
         this.fileListSummary = null;
         this.fileFormLaunchItem.fileListSummary = [];
-      }else{}
+      }else{
+        this.fileListInstructions = null;
+        this.fileFormLaunchItem.fileListInstructions = [];
+        this.fileListSummary = null;
+        this.fileFormLaunchItem.fileListSummary = [];
+      }
 
     },
     //项目启动 弹出框 报告 超出上传限制回调
     uploadExceedLaunchItem(limit, files, fileList, column) {
-      // console.log(limit, files, fileList, column);
       this.$message.error('超出上传限制文件数量');
     },
 
@@ -707,7 +684,6 @@ export default {
       let fileArrayList = [];
       if(fileListInstructionsCopy) fileArrayList.push(fileListInstructionsCopy);
       if(fileListSummaryCopy) fileArrayList.push(fileListSummaryCopy);
-      // console.log('fileArrayList==>',fileArrayList);
       this.$refs[formName].validate((valid) => {
         if (valid) {
           let formObj = {
@@ -717,26 +693,19 @@ export default {
             startupTime: this.formLaunchItem.startupTime,
             fileArrayList: fileArrayList,
           }
-          // console.log('保存时的参数=》',formObj);
           startUp(formObj).then(() => {
             this.$message({
               type: "success",
               message: "操作成功!"
             });
             this.dialogFormLaunchItem = false;
-            // this.$refs.crud.clearSelection();//清空用户选择
           }, error => {
             window.console.log(error);
           });
         } else {
-          // console.log('error submit!!');
           return false;
         }
       });
-    },
-    //启动弹窗关闭
-    closeLaunchItemDialog() {
-      // this.clearSelectionList();
     },
     //启动弹出框 清空回调
     handleResetLaunchItem() {
@@ -748,7 +717,6 @@ export default {
     },
     //启动，附件信息，点击可下载
     downloadFile(link,originalName) {  //link是文件的下载链接
-      // console.log('下载的文件地址和文件名==》',link,originalName);
       const xhr = new XMLHttpRequest();
       xhr.open('GET', link, true);
       xhr.responseType = 'blob';
@@ -772,10 +740,7 @@ export default {
       row.developLanguage = row.developLanguage && row.developLanguage.join(',');
       let fileListCopy = {};
       fileListCopy = this.fileListProject && JSON.parse(JSON.stringify(this.fileListProject));
-      // console.log('fileListCopy==>',fileListCopy);
       row.bladeFile = fileListCopy;
-      // delete row.fileList;
-      // console.log('新增提交时候的row=>',row);
       add(row).then(() => {
         this.onLoad(this.page);
         this.$message({
@@ -792,10 +757,7 @@ export default {
       row.developLanguage = row.developLanguage && row.developLanguage.join(',');
       let fileListCopy = {};
       fileListCopy = this.fileListProject && JSON.parse(JSON.stringify(this.fileListProject));
-      // console.log('fileListCopy==>',fileListCopy);
       row.bladeFile = fileListCopy;
-      // delete row.fileList;
-      // console.log('修改提交时候的row=>',row);
       update(row).then(() => {
         this.onLoad(this.page);
         this.$message({
@@ -859,12 +821,12 @@ export default {
           this.form.developLanguage = resData.developLanguage && resData.developLanguage.split(',');
           //处理 上传附件
           let file = resData.bladeFile;
-          let fileBoolean =  (Object.keys(file).length == 0) ? false:true;
+          // let fileBoolean = (file == {}) ? false:true;
+          let fileBoolean =  (file && Object.keys(file).length == 0) ? false:true;
           if (file && fileBoolean) {
             this.form.fileList = [{ label: file.originalName, value: file.link }];
             this.fileListProject = file;
           }
-          // console.log(this.form.fileList);
         });
       }
       done();
@@ -884,7 +846,6 @@ export default {
     },
     selectionClear() {
       this.selectionList = [];
-      // this.$refs.crud.toggleSelection();
     },
     currentChange(currentPage) {
       this.page.currentPage = currentPage;
@@ -908,7 +869,6 @@ export default {
 
     //页面头部按钮点击跳转页面 公共部分
     getSelectedProjectId(path) {
-      // console.log('this.selectionId==>',this.selectionList[0].id);
       if (this.selectionList.length === 0) {
         this.$message.warning("请选择一条数据");
         return;
