@@ -64,8 +64,9 @@
 </template>
 
 <script>
-import { getTreeList, getProjectDetail, add, update, remove, getEndDate } from '../../api/projectProgress/projectTaskMaintain'
+import { getTreeList, getProjectDetail, add, update, remove, getEndDate } from '@/api/projectProgress/projectTaskMaintain'
 // import option from '@/const/projectTaskMaintain/projectTaskMaintain'
+import { getSelectedPersonnel } from "@/api/projectInforManage/projectPersonnelManage";
 import { getToken } from '@/util/auth'
 import { downloadXls } from '@/util/util'
 import { dateNow } from '@/util/date'
@@ -242,6 +243,7 @@ export default {
             dicFormatter: (res) => {
               return res.data
             },
+            dicData:[],
             props: {
               label: 'realName',
               value: 'userId'
@@ -508,26 +510,6 @@ export default {
             span: 24
           }
         ]
-      },
-      optionsAvueUeditor: {
-        //普通图片上传
-        action: "/api/blade-resource/oss/endpoint/put-file-attach",
-        customConfig: {
-          // 编辑器不自动被内容撑高
-          autoHeightEnabled: true,
-          // 初始容器高度
-          initialFrameHeight: 240,
-          elementPathEnabled: false,
-          wordCount: false,
-          enableAutoSave: false,
-          // 初始容器宽度
-          initialFrameWidth: '100%',
-        }, //wangEditor编辑的配置
-        props: {
-          res: 'data',
-          url: 'link',
-          name: 'originalName',
-        },
       }
     }
   },
@@ -568,6 +550,10 @@ export default {
         const precolumn = this.findObject(this.option.column, 'preTaskId')
         column.dicData = res.data.data
         precolumn.dicData = res.data.data
+      })
+      getSelectedPersonnel(this.projectId).then(res => {
+        const column = this.findObject(this.option.column, 'ownerId')
+        column.dicData = res.data.data
       })
     },
     async beforeOpen(done, type) {
@@ -724,6 +710,7 @@ export default {
       this.onLoad(this.page, this.query)
     },
     async onLoad(page, params) {
+      await this.initData()
       await this.getList(page, params)
       await this.loopListData(this.data)
     },

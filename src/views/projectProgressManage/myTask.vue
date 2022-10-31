@@ -52,7 +52,7 @@
 </template>
 
 <script>
-  import { getTreeList, update } from "../../api/projectProgress/myTask";
+  import { getTreeList, update } from "@/api/projectProgress/myTask";
   import { mapGetters } from 'vuex'
 
   export default {
