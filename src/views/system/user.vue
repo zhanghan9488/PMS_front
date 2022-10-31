@@ -88,7 +88,7 @@
 import {
   getList,
   getDetails,
-  getUser,
+  
   getUserPlatform,
   remove,
   update,
@@ -187,6 +187,7 @@ export default {
       },
       option: {
         menu: false,
+        searchSpan: 4,
         height: 'auto',
         calcHeight: 80,
         tip: false,
@@ -841,20 +842,19 @@ export default {
   },
   mounted() {
     // 非租户模式默认加载管理组数据
-    // if (!website.tenantMode) {
+    if (!website.tenantMode) {
     this.initData(website.tenantId);
-    // }
+    }
   },
   methods: {
-
-    //  头像 上传后
-    uploadAfterInitItem(res, done, loading, column) {
+    //  头像上传后
+    uploadAfterInitItem(res, done, ) {
       console.log('上传后res==>', res);
       this.avatar = res.link;
       done();
     },
-    //   头像 删除后
-    uploadDeleteInitItem(file, column) {
+    //   头像删除后
+    uploadDeleteInitItem() {
       // console.log(file,column);
       //清空上传
       this.avatar = null;
