@@ -368,6 +368,9 @@
     },
     computed: {
       ...mapGetters(['projectId','projectName','userInfo']),
+      $route: function () {
+        this.$store.dispatch('SetHide', true)
+      },
       setProjectStateStyle() {
         return function(projectStateName) {
           if(projectStateName=='正常') {
@@ -379,6 +382,11 @@
           }
         }
       },
+    },
+    watch: {
+      '$route'() {
+        console.log('route')
+      }
     },
     mounted() {
       console.log('this.projectId==>',this.projectId);
@@ -632,6 +640,10 @@
         }
         return '';
       }
+    },
+    beforeRouteLeave(to, form, next) {
+      this.$store.dispatch('SetHide', false)
+      next()
     },
   }
 </script>
