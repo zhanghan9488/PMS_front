@@ -40,3 +40,16 @@ export const getProjectDetail = (id) => {
       }
     })
   }
+
+  export const getPlannerDate = (start,end) => {
+    return request({
+      url: '/api/projectTask/projectTask/getTaskPlanCalendar',
+      method: 'get',
+      params: {
+        start,
+        end
+      }
+    })
+  }
+
+  
