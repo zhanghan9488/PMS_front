@@ -10,7 +10,7 @@
                 placeholder="输入菜单名称"/>
 
               <el-tree
-                ref="tree"
+                ref="menutree"
                 :data="menuLeftData"
                 :props="menuDefaultProps"
                 :default-checked-keys="menuCheckedKeys"
@@ -30,15 +30,16 @@
           <el-scrollbar>
             <basic-container>
               <div>
-                <span>已选 <b></b></span>
+                <span>已选</span>
                 <span style="float: right">
                 <el-button size="mini" type="text" style="padding-top: 0" @click="clear">清空</el-button></span>
               </div>
               <el-tree
                 ref="tree"
-                :data="menuSelectData"
+                :data="menuListTree"
                 :props="menuDefaultProps"
                 :filter-node-method="filterNode"
+                node-key="menuId"
                 class="filter-tree"
                 default-expand-all
                 style="padding-top: 5px"
@@ -49,7 +50,7 @@
                     type="text"
                     size="mini"
                     @click="() => nodeRemove(node, data)">
-                    <i class="el-icon-close"/>
+                    <em class="el-icon-close"/>
                   </el-button>
                 </span>
               </el-tree>
@@ -96,8 +97,10 @@ export default {
     }
   },
   computed: {
-    ...mapGetters(['projectId'])
-
+    ...mapGetters(['projectId']),
+    menuListTree: function() {
+      return this.handleTree(this.menuSelectData, 'menuId')
+    }
   },
   watch: {
     filterText(val) {
@@ -117,20 +120,19 @@ export default {
         if (e.choose === 0) {
           this.menuCheckedKeys.push(e.id) // 回显keys
         }
-        // if (e.roleChoose === 0) {
-        //   this.menuCheckedKeys.push(e.id) // 回显keys
-        // }
+        if (e.roleChoose === 0) {
+          this.menuCheckedKeys.push(e.id) // 回显keys
+        }
         if (e.children !== undefined) {
           this.menuLoopBack(e.children)
-        }  else {
-          e.menuId = e.id // id转换
         }
+        e.menuId = e.id // id转换
       })
     },
     menuRightLoad() {
       getSelectedMenu(this.projectId, this.userId).then(res => {
         this.menuSelectData = res.data.data
-        this.$emit('selectData', this.selectData)
+        this.$emit('selectData', this.menuSelectData)
       })
     },
     menuFilterNode(value, data) {
@@ -138,28 +140,38 @@ export default {
       return data.name.indexOf(value) !== -1
     },
     menuHandleNodeClick(node, isSelect) {
-      console.log(this.$refs.tree.getHalfCheckedNodes())
-      if (isSelect === true) {
-        if (this.menuSelectData.indexOf(node) === -1) {
-          this.menuSelectData.push(node)
-        }
-      } else
-      if (isSelect === false) {
-        this.menuSelectData.forEach((item, i) => {
-          if (item.menuId === node.id) {
-            this.menuSelectData.splice(i, 1)
-          }
-        })
-      }
+      this.menuSelectData = []
+      const nodes = this.$refs.menutree.getCheckedNodes() // 子节点
+      const halfNodes = this.$refs.menutree.getHalfCheckedNodes() // 半选节点
+      const  halfNodesP = JSON.parse(JSON.stringify(halfNodes)) // 转化数组指针地址
+      const  nodesP = JSON.parse(JSON.stringify(nodes)) // 转化数组指针地址
+      this.filterData(nodesP, this.menuSelectData)
+      this.filterData(halfNodesP, this.menuSelectData)
+      // const checkedArr = this.$refs.menutree.getCheckedKeys() // 全选
+     // const HalfCheckedArr = this.$refs.menutree.getHalfCheckedKeys() // 半选
       this.$emit('selectData', this.menuSelectData)
+    },
+    // 筛选已选择数据
+    filterData(node, data) {
+      node.forEach(item => {
+        if(item.children && item.children.length  > 0) {
+          delete item.children
+        }
+        const isExit = data.find(e => {
+          return e.menuId === item.menuId
+        })
+        if (!isExit) {
+          data.push(item)
+        }
+      })
     },
     // 右侧树删除--人员
     nodeRemove(node, data) {
       const parent = node.parent
       const children = parent.data.children || parent.data
-      const index = children.findIndex(d => d.id === data.id)
+      const index = children.findIndex(d => d.menuId === data.menuId)
       children.splice(index, 1)
-      this.$refs.tree.setChecked(data.menuId, false)
+      this.$refs.menutree.setChecked(data.menuId, false)
       this.$emit('selectData', this.menuSelectData)
     },
     // 清空
