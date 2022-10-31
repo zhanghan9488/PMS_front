@@ -53,3 +53,14 @@ export const getProjectDetail = (id) => {
   }
 
   
+  export const getEndDate = (begin,days) => {
+    return request({
+      url: '/api/projectTask/projectTask/getEndDate',
+      method: 'get',
+      params: {
+        begin,
+        days
+      }
+    })
+  }
+  
