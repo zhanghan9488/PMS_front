@@ -384,6 +384,13 @@
       },
     },
     watch: {
+      projectId(val) {
+        // console.log('this.projectId==>',this.projectId);
+        this.queryProjectBasicInfo();//获取基本信息
+        this.queryAlProjectProgress();//任务跟踪统计
+        this.onLoadDelayTaskList(this.pageDelayTask);//已延迟任务加分页
+        this.onLoadDelayList(this.pageDelay);//已延迟里程碑加分页
+      },
       '$route'() {
         console.log('route')
       }

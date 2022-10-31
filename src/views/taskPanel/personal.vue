@@ -384,6 +384,12 @@ export default {
       },
     },
     watch: {
+      projectId(val) {
+        // console.log('this.projectId==>',this.projectId);
+        this.queryProjectBasicInfo();//获取基本信息
+        this.onLoadHomepageProjectTask(this.pageDelayTask);//获取我的任务列表
+        this.onLoadHomepageProjectTaskDefer(this.pageDelay);//获取已延迟任务列表
+      },
       '$route'() {
         console.log('route')
       }
