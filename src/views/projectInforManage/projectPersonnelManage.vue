@@ -40,6 +40,7 @@
               size="mini"
               @click="searchReset()">重置</el-button>
             <el-button
+              v-if="permission.projectPersonnel_add"
               type="primary"
               icon="el-icon-plus"
               size="mini"
@@ -367,6 +368,7 @@ export default {
         this.data = data.records
         this.loading = false
         this.selectionClear()
+        console.log(this.permission)
       })
     }
   },

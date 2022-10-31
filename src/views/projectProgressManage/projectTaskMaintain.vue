@@ -20,12 +20,9 @@
       @refresh-change="refreshChange"
       @on-load="onLoad"
     >
-      <template slot-scope="{type,disabled}" slot="remarkForm">
-        <AvueUeditor v-model="form.remark" />
-      </template>
       <template slot-scope="{row}" slot="menuLeft">
-        <el-button type="primary" size="mini" icon="el-icon-plus" @click="rowAdd()">新增</el-button>
-        <el-button type="primary" size="mini" icon="el-icon-delete" @click="handleDelete()">批量删除</el-button>
+        <el-button v-if="permission.projectTask_add" type="primary" size="mini" icon="el-icon-plus" @click="rowAdd()">新增</el-button>
+        <el-button v-if="permission.projectTask_delete" type="primary" size="mini" icon="el-icon-delete" @click="handleDelete()">批量删除</el-button>
         <el-button type="primary" size="mini" icon="el-icon-download" @click="rowImport(row)">导入</el-button>
         <el-button type="primary" size="mini" icon="el-icon-upload2" @click="rowExport(row)">导出</el-button>
         <el-button type="primary" size="mini" icon="el-icon-download" @click="downloadTemplate(row)">下载模板</el-button>
@@ -34,7 +31,7 @@
       <template slot="menu" slot-scope="{row,size,type,index}">
         <el-button :size="size" type="text" icon="el-icon-plus" @click="handleAdd(row,row.index)">添加</el-button>
         <el-button
-          v-if="row.children.length === 0"
+          v-if="row.children.length === 0 && permission.projectTask_edit"
           :icon="row.$cellEdit?'el-icon-plus':'el-icon-edit'"
           type="text"
           size="mini"
@@ -112,7 +109,7 @@ export default {
         selection: true,
         rowKey: 'id',
         rowParentKey: 'parentId',
-        defaultExpandAll:true,
+        defaultExpandAll: true,
         searchBtnText: '查询',
         searchBtnIcon: 'el-icon-search',
         emptyBtnText: '重置',
@@ -196,10 +193,6 @@ export default {
             prop: 'priorityLevel',
             type: 'input',
             // dicUrl: '/api/blade-system/dict/dictionary?code=project_task_priority',
-            // props: {
-            //   label: 'dictValue',
-            //   value: 'dictKey'
-            // },
             dataType: 'number',
             labelWidth: 120,
             width: 60,
@@ -257,11 +250,12 @@ export default {
           {
             label: '计划工数',
             prop: 'planDays',
+            type: 'input',
             labelWidth: 120,
             order: 11,
             cell: true,
-            suffixIcon:"天",
-            blur: ({ value, column }) => {
+            append: '天',
+            blur: ({value, column}) => {
               if (this.form.planBeginTime !== '' &&
                 this.form.planBeginTime !== null &&
                 this.form.planDays !== '' &&
@@ -294,8 +288,8 @@ export default {
             },
             dicData: [],
             dicUrl: '/api/projectTask/projectTask/getTask?projectId=' + this.$store.getters.projectId,
-            nodeClick:(data, node, nodeComp)=> {
-              if(this.form.taskNo ===  node.data.taskNo) {
+            nodeClick: (data, node, nodeComp) => {
+              if (this.form.taskNo === node.data.taskNo) {
                 this.$message({
                   type: 'warning',
                   message: '不能选择自己作为前置任务!'
@@ -326,15 +320,15 @@ export default {
             //     return time.getTime() < Date.now() - 8.64e7
             //   }
             // },
-            blur: ({ value, column }) => {
+            blur: ({value, column}) => {
               if (this.form.planBeginTime !== '' &&
                 this.form.planBeginTime !== null &&
                 this.form.planDays !== '' &&
                 this.form.planDays !== null) {
                 getEndDate(this.form.planBeginTime, this.form.planDays).then(res => {
                   this.form.planEndTime = res.data.data
-                  const column = this.findObject(this.option.column, 'planEndTime')
-                  column.value = res.data.data
+                  const columnObj = this.findObject(this.option.column, 'planEndTime')
+                  columnObj.value = res.data.data
                 })
               }
             }
@@ -355,6 +349,16 @@ export default {
             order: 8
           },
           {
+            label: '计划进度率',
+            prop: 'planProgressRate',
+            labelWidth: 120,
+            order: 7,
+            formslot: true,
+            hide: true,
+            disabled: true,
+            display: false,
+          },
+          {
             label: '顺序号',
             prop: 'sortIndex',
             labelWidth: 120,
@@ -364,16 +368,18 @@ export default {
           {
             label: '实际工数',
             prop: 'actualDays',
+            append: '天',
             labelWidth: 120,
             order: 7,
             formslot: true,
+            hide: true,
             disabled: true
           },
           {
             label: '实际开始时间',
             prop: 'actualBeginTime',
-            type: 'datetime',
-            format: 'yyyy-MM-dd HH:mm:ss',
+            type: 'date',
+            format: 'yyyy-MM-dd',
             valueFormat: 'yyyy-MM-dd HH:mm:ss',
             overHidden: true,
             disabled: true,
@@ -385,8 +391,8 @@ export default {
           {
             label: '实际结束时间',
             prop: 'actualEndTime',
-            type: 'datetime',
-            format: 'yyyy-MM-dd HH:mm:ss',
+            type: 'date',
+            format: 'yyyy-MM-dd',
             valueFormat: 'yyyy-MM-dd HH:mm:ss',
             overHidden: true,
             disabled: true,
@@ -395,6 +401,16 @@ export default {
             width: 150,
             order: 5
 
+          },
+          {
+            label: '实际进度率',
+            prop: 'actualProgressRate',
+            labelWidth: 120,
+            order: 7,
+            formslot: true,
+            hide: true,
+            disabled: true,
+            display: false,
           },
           {
             label: '关联需求',
@@ -433,15 +449,33 @@ export default {
           {
             label: '内容描述',
             prop: 'remark',
-            // type:'textarea',
             labelWidth: 120,
             order: 1,
+            component: 'AvueUeditor',
+            params: {
+              options: {
+                action: '/api/blade-resource/oss/endpoint/put-file-attach',
+                customConfig: {
+                  // 编辑器不自动被内容撑高
+                  autoHeightEnabled: true,
+                  // 初始容器高度
+                  initialFrameHeight: 240,
+                  elementPathEnabled: false,
+                  wordCount: false,
+                  enableAutoSave: false,
+                  // 初始容器宽度
+                  initialFrameWidth: '100%',
+                },//wangEditor编辑的配置
+                props: {
+                  res: 'data',
+                  url: 'link',
+                  name: 'originalName',
+                },
+              }
+            },
             hide: true,
-            maxlength: 200,
-            minRows:3,
+            minRows: 3,
             span: 24,
-            showWordLimit: true,
-            formslot: true
           }
         ]
       },
@@ -474,6 +508,26 @@ export default {
             span: 24
           }
         ]
+      },
+      optionsAvueUeditor: {
+        //普通图片上传
+        action: "/api/blade-resource/oss/endpoint/put-file-attach",
+        customConfig: {
+          // 编辑器不自动被内容撑高
+          autoHeightEnabled: true,
+          // 初始容器高度
+          initialFrameHeight: 240,
+          elementPathEnabled: false,
+          wordCount: false,
+          enableAutoSave: false,
+          // 初始容器宽度
+          initialFrameWidth: '100%',
+        }, //wangEditor编辑的配置
+        props: {
+          res: 'data',
+          url: 'link',
+          name: 'originalName',
+        },
       }
     }
   },
@@ -669,8 +723,8 @@ export default {
     refreshChange() {
       this.onLoad(this.page, this.query)
     },
-    async onLoad(page, params = {}) {
-      await this.getList(page, params = {})
+    async onLoad(page, params) {
+      await this.getList(page, params)
       await this.loopListData(this.data)
     },
     getList(page, params = {}) {

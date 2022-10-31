@@ -21,6 +21,9 @@
             @refresh-change="refreshChange"
             @on-load="onLoad"
           >
+              <template slot-scope="{type,disabled}" slot="remarkForm">
+        <AvueUeditor v-model="form.remark" :option="optionsAvueUeditor"/>
+      </template>
 
       </avue-crud>
         </el-col>
@@ -158,12 +161,6 @@
                 {
                   label: '优先级',
                   prop: 'priorityLevel',
-                  type: 'select',
-                  dicUrl: '/api/blade-system/dict/dictionary?code=project_task_priority',
-                  props: {
-                    label: 'dictValue',
-                    value: 'dictKey'
-                  },
                   dataType: 'number',
                   labelWidth: 120,
                   width: 60,
@@ -211,6 +208,7 @@
                   label: '计划工数',
                   prop: 'planDays',
                   labelWidth: 120,
+                  append:'天',
                   order: 11,
                   disabled: true,
                   hide: true
@@ -262,6 +260,7 @@
                   label: '实际工数',
                   prop: 'actualDays',
                   labelWidth: 120,
+                  append:'天',
                   order: 7,
                   formslot: true,
                   hide: true,
@@ -377,6 +376,21 @@
                 label: '所有',
                 prop: 'tab2'
               }]
+            },
+            optionsAvueUeditor: {
+              //普通图片上传
+              action: process.env.VUE_APP_UPLOAD_API + '/minio/upload?bucketName=opendown',
+              customConfig: {
+                // 编辑器不自动被内容撑高
+                autoHeightEnabled: true,
+                // 初始容器高度
+                initialFrameHeight: 240,
+                elementPathEnabled: false,
+                wordCount: false,
+                enableAutoSave: false,
+                // 初始容器宽度
+                initialFrameWidth: '100%',
+              }, //wangEditor编辑的配置
             }
           }
       },
@@ -442,7 +456,7 @@
           if(this.type.prop === 'tab1') {
             taskState = 0
           } else {
-            taskState = undefined
+            taskState = ''
           }
           this.query = {
             taskState: taskState,

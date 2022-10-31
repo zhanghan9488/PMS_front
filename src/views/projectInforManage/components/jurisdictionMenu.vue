@@ -49,8 +49,8 @@
                   <el-button
                     type="text"
                     size="mini"
+                    icon="el-icon-close"
                     @click="() => nodeRemove(node, data)">
-                    <em class="el-icon-close"/>
                   </el-button>
                 </span>
               </el-tree>

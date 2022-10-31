@@ -30,7 +30,7 @@
           <el-scrollbar>
             <basic-container>
               <div>
-                <span>已选 <b> {{ selectData.length }}/30</b></span>
+                <span>已选 <strong> {{ selectData.length }}/30</strong></span>
                 <span style="float: right">
                 <el-button size="mini" type="text" style="padding-top: 0" @click="clear">清空</el-button></span>
               </div>
@@ -48,8 +48,8 @@
                   <el-button
                     type="text"
                     size="mini"
+                    icon="el-icon-close"
                     @click="() => nodeRemove(node, data)">
-                    <i class="el-icon-close"/>
                   </el-button>
                 </span>
               </el-tree>
