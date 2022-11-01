@@ -378,6 +378,7 @@ export default {
                 }
               }
             },
+            disabled: true,
             hide: true,
             span: 24
           }
