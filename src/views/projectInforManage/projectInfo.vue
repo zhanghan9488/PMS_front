@@ -154,7 +154,7 @@
               </el-col>
               <el-col :span="24">
                 <el-form-item label="项目内容" prop="projectIntroduce">
-                  <AvueUeditor v-model="formLaunchItem.projectIntroduce" :options="optionsAvueUeditor" />
+                  <AvueUeditor v-model="formLaunchItem.projectIntroduce" disabled="true" :options="optionsAvueUeditor" />
                 </el-form-item>
               </el-col>
               <el-col :span="24">
@@ -821,7 +821,6 @@ export default {
           this.form.developLanguage = resData.developLanguage && resData.developLanguage.split(',');
           //处理 上传附件
           let file = resData.bladeFile;
-          // let fileBoolean = (file == {}) ? false:true;
           let fileBoolean =  (file && Object.keys(file).length == 0) ? false:true;
           if (file && fileBoolean) {
             this.form.fileList = [{ label: file.originalName, value: file.link }];

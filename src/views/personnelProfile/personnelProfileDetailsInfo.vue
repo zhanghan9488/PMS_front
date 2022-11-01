@@ -3,7 +3,6 @@
     <div class="div-top">
       <div class="div-top-left">
         <div class="info-img">
-          <!--          <img :src="details.img" alt="头像">-->
           <img :src="details.avatar" alt="头像">
         </div>
         <div class="info-div">
