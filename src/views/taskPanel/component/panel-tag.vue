@@ -3,8 +3,7 @@
     <div>
       <label class="tag-label">{{ label }}</label>
     </div>
-    <div class="bottom">
-    </div>
+    <div class="bottom"/>
   </div>
 </template>
 
