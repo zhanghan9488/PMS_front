@@ -162,7 +162,7 @@ export default {
             dataType: 'number',
             labelWidth: 120,
             width: 70,
-            order: 2,
+            order: 7,
             rules: [{
               required: true,
               message: '任务类型不能为空',
@@ -353,7 +353,13 @@ export default {
           {
             label: '计划进度率',
             prop: 'planProgressRate',
+            type: 'number',
             labelWidth: 120,
+            append: '%',
+            formatter:(val,value,label)=>{
+              console.log(val,value, label )
+              return val.planProgressRate * 100
+            },
             order: 7,
             formslot: true,
             hide: true,
@@ -372,7 +378,7 @@ export default {
             prop: 'actualDays',
             append: '天',
             labelWidth: 120,
-            order: 7,
+            order: 2,
             formslot: true,
             hide: true,
             disabled: true
@@ -407,7 +413,13 @@ export default {
           {
             label: '实际进度率',
             prop: 'actualProgressRate',
+            type: 'number',
+            formatter:(val,value,label)=>{
+              console.log(val,value, label )
+              return (val.actualProgressRate) * 100
+            },
             labelWidth: 120,
+            append: '%',
             order: 7,
             formslot: true,
             hide: true,
@@ -537,6 +549,7 @@ export default {
   watch: {
     projectId(val) {
       this.query.projectId = val
+      console.log(this.permission)
       this.onLoad(this.page, this.query)
     },
     '$route'() {

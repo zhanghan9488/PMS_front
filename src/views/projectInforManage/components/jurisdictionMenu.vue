@@ -172,6 +172,7 @@ export default {
       const index = children.findIndex(d => d.menuId === data.menuId)
       children.splice(index, 1)
       this.$refs.menutree.setChecked(data.menuId, false)
+      // 判断id，然后如果有children 一块false
       this.$emit('selectData', this.menuSelectData)
     },
     // 清空

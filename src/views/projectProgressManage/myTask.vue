@@ -21,10 +21,6 @@
             @refresh-change="refreshChange"
             @on-load="onLoad"
           >
-              <template slot-scope="{type,disabled}" slot="remarkForm">
-        <AvueUeditor v-model="form.remark" :option="optionsAvueUeditor"/>
-      </template>
-
       </avue-crud>
         </el-col>
       </el-row>
@@ -297,6 +293,10 @@
                   label: '实际进度率',
                   prop: 'actualProgressRate',
                   type: 'number',
+                  formatter:(val,value,label)=>{
+                    console.log(val,value, label )
+                    return Number(val.planProgressRate) * 100
+                  },
                   overHidden: true,
                   labelWidth: 120,
                   width: 100,
@@ -358,12 +358,30 @@
                   // type:'textarea',
                   labelWidth: 120,
                   order: 1,
+                  component: 'AvueUeditor',
+                  params: {
+                    options: {
+                      action: '/api/blade-resource/oss/endpoint/put-file-attach',
+                      customConfig: {
+                        // 编辑器不自动被内容撑高
+                        autoHeightEnabled: true,
+                        // 初始容器高度
+                        initialFrameHeight: 240,
+                        elementPathEnabled: false,
+                        wordCount: false,
+                        enableAutoSave: false,
+                        // 初始容器宽度
+                        initialFrameWidth: '100%',
+                      },//wangEditor编辑的配置
+                      props: {
+                        res: 'data',
+                        url: 'link',
+                        name: 'originalName',
+                      },
+                    }
+                  },
                   hide: true,
-                  maxlength: 200,
-                  minRows:3,
                   span: 24,
-                  showWordLimit: true,
-                  formslot: true
                 }
               ]
             },
