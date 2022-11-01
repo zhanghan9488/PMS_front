@@ -62,9 +62,6 @@
             width="40"
           />
         </el-table-column>
-        <!--<el-table-column label="备注说明"  prop="remark" width="200">
-          <template slot-scope="scope">{{ scope.row.remark }}</template>
-        </el-table-column>-->
       </el-table>
       <div class="pagination-container">
         <el-pagination
@@ -180,14 +177,10 @@
       getNowDate() {
         let that = this;
         let date = new Date();
-        // let date1 = new Date();
-        // console.log('date==>',date);
         let year = date.getFullYear();//当前系统年份
         let month = date.getMonth() < 10 ? '0'+date.getMonth() : date.getMonth();//当前系统月份
-        let day = date.getDate() < 10 ? '0'+date.getDate() : date.getDate();//当前系统日
         let day_1 = '01';
         let startDate = `${year}-${month}-${day_1}`;
-        // console.log('startDate==>',startDate);
 
         let curDate = new Date();
         let y = curDate.getFullYear();
@@ -202,10 +195,8 @@
 
         this.daySection[0] = startDate;
         this.daySection[1] = endDate;
-        // console.log('this.daySection==>',this.daySection);
         that.listQuery.queryStartTime = startDate;
         that.listQuery.queryEndTime = endDate;
-        // that.listQuery.dateRange = that.daySection;
         if(this.daySection) {
           this.pushDateDataFunction();
         }
@@ -214,8 +205,6 @@
       // 点击查询按钮
       handleSearchList() {
         this.listQuery.current = 1;
-        // this.daySection = this.listQuery.dateRange;
-        // console.log('this.listQuery==>',this.listQuery);
         this.getList();
         this.getItemList();
         this.pushDateDataFunction();
@@ -229,25 +218,20 @@
       getList(){
         this.listLoading = true;
         this.tableData = [];
-        // console.log('this.listQuery===>', this.listQuery);
         this.listQuery.queryStartTime = this.daySection[0] + ' 00:00:00';
         this.listQuery.queryEndTime = this.daySection[1] + ' 23:00:00';
         getList(this.listQuery).then(response=>{
-          // console.log(response);
           this.listLoading = false;
           this.total = response.data.data.total;
           this.dataResult = response.data.data.records;
           let dataResult1 = JSON.parse(JSON.stringify(this.dataResult));
-          // console.log('this.dataResult==>',this.dataResult);
           //处理返回的数据
           this.tableData = this.handleData(dataResult1);
-          // console.log('this.tableData==>',this.tableData);
           if(this.tableData.length > 0 && this.mergeCols.length > 0) {
             this.newTableMergeData();
           }
         })
           .catch(error => {
-            // this.$message.error(error);
             this.listLoading = false;
           });
       },
@@ -257,38 +241,29 @@
         let list = data;
         let finalList = [];
         finalList = list.map((item,index)=>{
-          // console.log('item.task==>',item.task);
           let allArr = [];
           item.projectTaskEntityList.map((li,i)=>{
             let planBeginTime = (li.planBeginTime && li.planBeginTime.slice(0,10)) || '';
             let planEndTime = (li.planEndTime && li.planEndTime.slice(0,10)) || '';
-            // debugger
-            // if(planBeginTime && planEndTime) {
               li.dateRangeArr = that.getAllDate(planBeginTime,planEndTime);
               let aa = [];
               aa = li.dateRangeArr.map((lii,ii)=>{
                 let liiHandle = 'd'+lii.slice(5,7)+'_'+lii.slice(8,10);
-                // let liiHandle = lii.slice(5,7)+'-'+lii.slice(8,10);
                 return {
                   date: liiHandle,
                   projectShortName: li.projectShortName,
                 }
               });
-              // console.log('aa==>',aa);
               allArr = allArr.concat(aa);
             // }
 
           });
-          // console.log('allArr==>',allArr);
           item.allArr = allArr;
           // 数组转对象
           let obj = that.arrTransferObj(item.allArr, 'date', 'projectShortName')
-          // console.log('obj==>',obj);
-          // let bb = item;
           let final = {...item,...obj};
           return final;
         });
-        // console.log('list==>',finalList);
         return finalList;
       },
       /** 数组转对象
@@ -379,9 +354,7 @@
       },
       //处理日期数据
       pushDateDataFunction(daySection1) {
-        // console.log('daySection==>',this.daySection);
         let daySection = this.daySection && this.getAllDate(this.daySection[0],this.daySection[1]);
-        // console.log('daySection==>',daySection);
         daySection = daySection.map((item,index)=>{
           return {
             date: item,
@@ -391,9 +364,7 @@
             prop:'d'+ item.slice(5,7) +'_' + item.slice(8,10),
           }
         });
-        // console.log('daySection==>',daySection);
         let colsOption = this.handleSameTypeGroup(daySection);//数组依据 yearMonth 属性值分组
-        // console.log('colsOption==>',colsOption);
         this.colsOption = colsOption;
 
         let mergeCols = [];
@@ -409,8 +380,6 @@
           }
         });
         this.mergeCols = mergeCols;
-        // console.log('this.mergeCols==>',this.mergeCols);
-        // this.newTableMergeData();
 
       },
 
@@ -467,24 +436,14 @@
             // 初始化行、列坐标信息
             let rowIndex = 1;
             let columnIndex = 1;
-            // debugger
             // 比较横坐标左方的第一个元素
             if (j > 0 && this.tableData[i][this.mergeCols[j]['name']] == this.tableData[i][this.mergeCols[j - 1]['name']]) {
               columnIndex = 0;
             }
-            // 比较纵坐标上方的第一个元素
-            /*if (i > 0 && this.tableData[i][this.mergeCols[j]['name']] == this.tableData[i - 1][this.mergeCols[j]['name']]) {
-              rowIndex = 0;
-            }*/
             // 比较横坐标右方元素
             if (columnIndex > 0) {
               columnIndex = this.onColIndex(this.tableData[i], j, j + 1, 1, this.mergeCols.length);
             }
-            // 比较纵坐标下方元素
-            /*if (rowIndex > 0) {
-              // rowIndex = this.onRowIndex(this.tableData, i, i + 1, 1, this.mergeCols[j]['name']);
-              rowIndex = 1;
-            }*/
             let key = this.mergeCols[j]['index'] + '_' + i;
             this.tableMergeIndex[key] = [rowIndex, columnIndex];
           }
@@ -532,14 +491,10 @@
       getItemList() {
         let that = this;
         let obj = {};
-        // console.log('this.daySection==>',this.daySection);
         obj.queryStartTime = this.daySection[0] + ' 00:00:00' || '';
         obj.queryEndTime = this.daySection[1] + ' 23:00:00' || '';
-        // console.log('obj==>',obj);
         getItemList(obj).then(response=>{
-          // console.log(response);
           let itemList = response.data.data;
-          // console.log('itemList==>',itemList);
           itemList = itemList.map((item,index)=>{
             let i = index % 5;
             return {
@@ -549,9 +504,8 @@
             }
           });
           this.itemList = itemList;
-          // console.log('this.itemList==>',this.itemList);
         }).catch(error => {
-            // this.$message.error(error);
+            this.$message.error(error);
           });
 
       },
@@ -559,7 +513,6 @@
 
       //合并表头（暂无用）
       handerMethod ({ row, column, rowIndex, columnIndex }) {
-        // console.log(row,column, rowIndex,columnIndex);
         if (row[0].level == 1) {
           //这里有个非常坑的bug 必须是row[0]=0 row[1]=2才会生效
           row[0].colSpan = 0

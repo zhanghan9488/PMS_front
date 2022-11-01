@@ -59,7 +59,7 @@
           <avue-form :option="excelOption" v-model="excelForm" :upload-after="uploadAfter">
             <template slot="excelTemplate">
               <el-button type="primary" @click="handleTemplate">
-                点击下载<i class="el-icon-download el-icon--right"></i>
+                点击下载
               </el-button>
             </template>
           </avue-form>
@@ -88,7 +88,7 @@
 import {
   getList,
   getDetails,
-  getUser,
+  
   getUserPlatform,
   remove,
   update,
@@ -129,7 +129,6 @@ export default {
       }
     };
     return {
-
       form: {},
       search: {},
       roleBox: false,
@@ -188,6 +187,7 @@ export default {
       },
       option: {
         menu: false,
+        searchSpan: 4,
         height: 'auto',
         calcHeight: 80,
         tip: false,
@@ -371,7 +371,7 @@ export default {
               url: 'link',
               name: 'originalName',
             },
-            tip: '只能上传jpg/png文件，且不超过500kb',
+            tip: '只能上传jpg/png文件,且不超过500kb',
             action: '/api/blade-resource/oss/endpoint/put-file'
           }
         ],
@@ -842,20 +842,19 @@ export default {
   },
   mounted() {
     // 非租户模式默认加载管理组数据
-    // if (!website.tenantMode) {
+    if (!website.tenantMode) {
     this.initData(website.tenantId);
-    // }
+    }
   },
   methods: {
-
-    //  头像 上传后
-    uploadAfterInitItem(res, done, loading, column) {
+    //  头像上传后
+    uploadAfterInitItem(res, done, ) {
       console.log('上传后res==>', res);
       this.avatar = res.link;
       done();
     },
-    //   头像 删除后
-    uploadDeleteInitItem(file, column) {
+    //   头像删除后
+    uploadDeleteInitItem() {
       // console.log(file,column);
       //清空上传
       this.avatar = null;
@@ -924,8 +923,7 @@ export default {
       // console.log(row.developLanguage);
       // row.developLanguage = row.developLanguage && row.developLanguage.join(",");
       row.avatar = this.avatar;
-      console.log('更新时候的row=》', row);
-
+      // console.log('更新时候的row=》', row);
       update(row).then(() => {
         this.initFlag = false;
         this.onLoad(this.page);

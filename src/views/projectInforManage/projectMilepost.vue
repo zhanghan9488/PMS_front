@@ -4,22 +4,6 @@
       :before-open="beforeOpen" v-model="form" ref="crud" @row-update="rowUpdate" @row-save="rowSave" @row-del="rowDel"
       @search-change="searchChange" @search-reset="searchReset" @selection-change="selectionChange"
       @current-change="currentChange" @size-change="sizeChange" @refresh-change="refreshChange" @on-load="onLoad">
-      <!-- <template slot="menuLeft">
-        <el-button type="danger" size="small" icon="el-icon-delete" plain v-if="permission.projectMilepost_delete"
-          @click="handleDelete">删 除
-        </el-button>
-      </template> -->
-
-      <!-- <template slot="milepostState" slot-scope="{row}">
-        <el-select v-model="row.milepostState">
-          <el-option label="未开始" :value="0"></el-option>
-          <el-option label="进行中" :value="1"></el-option>
-          <el-option label="进度延迟" :value="2"></el-option>
-          <el-option label="延迟完成" :value="3"></el-option>
-          <el-option label="完成" :value="4"></el-option>
-        </el-select>
-      </template> -->
-
       <template slot="menuLeft">
         <el-button type="primary" size="small" icon="el-icon-upload2" @click="handleImport(row)">导入
         </el-button>
@@ -38,7 +22,7 @@
       <avue-form :option="excelOption" v-model="excelForm" :upload-before="uploadBefore" :upload-after="uploadAfter">
         <template slot="excelTemplate">
           <el-button type="primary" @click="handleTemplate">
-            点击下载<i class="el-icon-download el-icon--right"></i>
+            点击下载
           </el-button>
         </template>
       </avue-form>
@@ -135,7 +119,6 @@ export default {
         column.action = `/api/blade-projectMilepost/projectMilepost/importMilepost?isCovered=${this.excelForm.isCovered}`;
       }
     },
-
     projectId(val) {
       this.query.projectId = val
       this.onLoad(this.page, this.query)
@@ -144,7 +127,6 @@ export default {
       console.log('route')
     }
   },
-
   methods: {
     // 导出
     handleExport() {
@@ -162,7 +144,6 @@ export default {
         })
       });
     },
-
     //下载模板
     handleTemplate() {
       exportBlob(`/api/blade-projectMilepost/projectMilepost/exportMilepostTemplate?${this.website.tokenHeader}=${getToken()}`).then(res => {

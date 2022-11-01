@@ -195,7 +195,7 @@ export default {
       this.onLoad(this.page, this.query)
     },
     onLoad(page, params = {}) {
-       // this.getProjectDetails();
+       this.getProjectDetails();
     }
   }
 }
