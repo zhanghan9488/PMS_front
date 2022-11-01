@@ -24,7 +24,7 @@
         <el-button v-if="permission.projectTask_add" type="primary" size="mini" icon="el-icon-plus" @click="rowAdd()">新增</el-button>
         <el-button v-if="permission.projectTask_delete" type="primary" size="mini" icon="el-icon-delete" @click="handleDelete()">批量删除</el-button>
         <el-button type="primary" size="mini" icon="el-icon-download" @click="rowImport(row)">导入</el-button>
-        <el-button type="primary" size="mini" icon="el-icon-upload2" @click="rowExport(row)">导出</el-button>
+        <el-button :loading="buttonLoading.export" type="primary" size="mini" icon="el-icon-upload2" @click="rowExport(row)">导出</el-button>
         <el-button type="primary" size="mini" icon="el-icon-download" @click="downloadTemplate(row)">下载模板</el-button>
         <el-button type="primary" size="mini" icon="el-icon-sort" @click="handlePlann()">任务规划器</el-button>
       </template>
@@ -80,8 +80,12 @@ export default {
   name: 'ProjectTaskMaintain',
   data() {
     return {
-      msg: '项目任务维护',
+      msg: '项目进度计划',
       loading: false,
+      // 按钮loading
+      buttonLoading: {
+        export: false
+      },
       search: {},
       form: {},
       formOption: {
@@ -496,7 +500,7 @@ export default {
               projectId: this.$store.getters.projectId
             },
             tip: '请上传 .xls,.xlsx 标准格式文件',
-            action: '/api/projectTask/projectTask/importProject'
+            action: '/api/projectTask/projectTask/importProject',
           },
           {
             label: '模板下载',
@@ -760,15 +764,19 @@ export default {
       const taskName = func.toStr(this.query.taskName)
       const ownerId = func.toStr(this.query.ownerId)
       const projectId = func.toStr(this.projectId)
-      this.$confirm('是否导出用户数据?', '提示', {
+      this.$confirm('是否导出项目任务数据?', '提示', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
         type: 'warning'
       }).then(() => {
         NProgress.start()
+        this.buttonLoading.export = true
         exportBlob(`/api/projectTask/projectTask/exportTask?${this.website.tokenHeader}=${getToken()}&projectId=${projectId}&taskName=${taskName}&ownerId=${ownerId}`).then(res => {
           downloadXls(res.data, `项目任务数据表${dateNow()}.xlsx`)
           NProgress.done()
+          this.buttonLoading.export = false
+        }).catch(() => {
+          this.buttonLoading.export = false
         })
       })
     },
