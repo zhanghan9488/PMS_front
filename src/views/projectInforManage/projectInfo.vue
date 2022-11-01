@@ -154,7 +154,7 @@
               </el-col>
               <el-col :span="24">
                 <el-form-item label="项目内容" prop="projectIntroduce">
-                  <AvueUeditor v-model="formLaunchItem.projectIntroduce" :options="optionsAvueUeditor" />
+                  <AvueUeditor v-model="formLaunchItem.projectIntroduce" disabled="true" :options="optionsAvueUeditor" />
                 </el-form-item>
               </el-col>
               <el-col :span="24">
