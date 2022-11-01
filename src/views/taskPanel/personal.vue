@@ -19,7 +19,7 @@
                 <el-image
                   style="width: 50px; height: 50px;border-radius: 25px;"
                   :src="upleft.avatar"
-                  :fit="cover"></el-image>
+                  fit="cover"></el-image>
                 <span style="margin-left: 20px;">{{ upleft.projectManagerName }}</span>
               </div>
               <div class="info-div">
