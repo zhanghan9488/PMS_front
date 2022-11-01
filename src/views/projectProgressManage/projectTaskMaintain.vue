@@ -66,7 +66,7 @@
 <script>
 import { getTreeList, getProjectDetail, add, update, remove, getEndDate } from '@/api/projectProgress/projectTaskMaintain'
 // import option from '@/const/projectTaskMaintain/projectTaskMaintain'
-import { getSelectedPersonnel } from "@/api/projectInforManage/projectPersonnelManage";
+import { getSelectedPersonnel } from '@/api/projectInforManage/projectPersonnelManage'
 import { getToken } from '@/util/auth'
 import { downloadXls } from '@/util/util'
 import { dateNow } from '@/util/date'
@@ -204,11 +204,11 @@ export default {
               message: '优先级不能为空',
               trigger: 'blur'
             },
-              {
-                pattern: /^\d{0,3}$/,
-                message: '优先级只能输入3位以内数字',
-                trigger: 'blur'
-              }
+            {
+              pattern: /^\d{0,3}$/,
+              message: '优先级只能输入3位以内数字',
+              trigger: 'blur'
+            }
             ]
           },
           {
@@ -243,7 +243,7 @@ export default {
             dicFormatter: (res) => {
               return res.data
             },
-            dicData:[],
+            dicData: [],
             props: {
               label: 'realName',
               value: 'userId'
@@ -257,26 +257,20 @@ export default {
             order: 11,
             cell: true,
             append: '天',
-            blur: ({value, column}) => {
-              if (this.form.planBeginTime !== '' &&
-                this.form.planBeginTime !== null &&
-                this.form.planDays !== '' &&
-                this.form.planDays !== null) {
-                getEndDate(this.form.planBeginTime, this.form.planDays).then(res => {
-                  this.form.planEndTime = res.data.data
-                })
-              }
+            width: 150,
+            blur: ({ value, column }) => {
+              this.computingTime()
             },
             rules: [{
               required: true,
               message: '计划工数不能为空',
               trigger: 'blur'
             },
-              {
-                pattern: /^\d+(\.\d+)?$/,
-                message: '计划工数大于等于0',
-                trigger: 'blur'
-              }
+            {
+              pattern: /^\d+$/,
+              message: '计划工数为非负整数',
+              trigger: 'blur'
+            }
             ]
           },
           {
@@ -322,17 +316,8 @@ export default {
             //     return time.getTime() < Date.now() - 8.64e7
             //   }
             // },
-            blur: ({value, column}) => {
-              if (this.form.planBeginTime !== '' &&
-                this.form.planBeginTime !== null &&
-                this.form.planDays !== '' &&
-                this.form.planDays !== null) {
-                getEndDate(this.form.planBeginTime, this.form.planDays).then(res => {
-                  this.form.planEndTime = res.data.data
-                  const columnObj = this.findObject(this.option.column, 'planEndTime')
-                  columnObj.value = res.data.data
-                })
-              }
+            blur: ({ value, column }) => {
+              this.computingTime()
             }
           },
           {
@@ -356,15 +341,14 @@ export default {
             type: 'number',
             labelWidth: 120,
             append: '%',
-            formatter:(val,value,label)=>{
-              console.log(val,value, label )
-              return val.planProgressRate * 100
+            formatter: (val, value, label) => {
+              return Number(value) * 100
             },
             order: 7,
             formslot: true,
             hide: true,
             disabled: true,
-            display: false,
+            display: false
           },
           {
             label: '顺序号',
@@ -414,9 +398,8 @@ export default {
             label: '实际进度率',
             prop: 'actualProgressRate',
             type: 'number',
-            formatter:(val,value,label)=>{
-              console.log(val,value, label )
-              return (val.actualProgressRate) * 100
+            formatter: (val, value, label) => {
+              return Number(value) * 100
             },
             labelWidth: 120,
             append: '%',
@@ -424,7 +407,7 @@ export default {
             formslot: true,
             hide: true,
             disabled: true,
-            display: false,
+            display: false
           },
           {
             label: '关联需求',
@@ -456,7 +439,7 @@ export default {
               return res.data.records
             },
             props: {
-              label: 'realName',
+              label: 'milepostName',
               value: 'id'
             }
           },
@@ -478,18 +461,18 @@ export default {
                   wordCount: false,
                   enableAutoSave: false,
                   // 初始容器宽度
-                  initialFrameWidth: '100%',
-                },//wangEditor编辑的配置
+                  initialFrameWidth: '100%'
+                }, // wangEditor编辑的配置
                 props: {
                   res: 'data',
                   url: 'link',
-                  name: 'originalName',
-                },
+                  name: 'originalName'
+                }
               }
             },
             hide: true,
             minRows: 3,
-            span: 24,
+            span: 24
           }
         ]
       },
@@ -526,30 +509,29 @@ export default {
     }
   },
   computed: {
-    ...mapGetters(['permission','projectId']),
+    ...mapGetters(['permission', 'projectId']),
     permissionList() {
       return {
         addBtn: this.vaildData(this.permission.projectTask_add, false),
         viewBtn: this.vaildData(this.permission.projectTask_view, false),
         delBtn: this.vaildData(this.permission.projectTask_delete, false),
         editBtn: this.vaildData(this.permission.projectTask_edit, false)
-      };
+      }
     },
     ids() {
-      let ids = [];
+      const ids = []
       this.selectionList.forEach(ele => {
-        ids.push(ele.id);
-      });
-      return ids.join(",");
+        ids.push(ele.id)
+      })
+      return ids.join(',')
     },
-    $route: function () {
+    $route: function() {
       this.$store.dispatch('SetHide', true)
-    },
+    }
   },
   watch: {
     projectId(val) {
       this.query.projectId = val
-      console.log(this.permission)
       this.onLoad(this.page, this.query)
     },
     '$route'() {
@@ -639,6 +621,21 @@ export default {
           })
         })
     },
+    // 根据计划工数和计划开始计算计划完成
+    computingTime() {
+      const rules = /^\d+$/
+      if (this.form.planBeginTime !== '' &&
+        this.form.planBeginTime !== null &&
+        this.form.planDays !== '' &&
+        this.form.planDays !== null &&
+        rules.test(this.form.planDays) === true) {
+        getEndDate(this.form.planBeginTime, this.form.planDays).then(res => {
+          this.form.planEndTime = res.data.data
+        })
+      }
+
+    },
+    // 行修改
     rowCell(row, taskNo) {
       this.initData()
       this.form = row
@@ -657,29 +654,6 @@ export default {
         this.loopData(this.data, taskNo, true)
       }
     },
-    // 批量删除
-    handleDelete() {
-      if (this.selectionList.length === 0) {
-        this.$message.warning("请选择至少一条数据");
-        return;
-      }
-      this.$confirm("确定将选择数据删除?", {
-        confirmButtonText: "确定",
-        cancelButtonText: "取消",
-        type: "warning"
-      })
-        .then(() => {
-          return remove(this.ids);
-        })
-        .then(() => {
-          this.onLoad(this.page);
-          this.$message({
-            type: "success",
-            message: "操作成功!"
-          });
-          this.$refs.crud.toggleSelection();
-        });
-    },
     rowCancel(row, taskNo) {
       this.onLoad(this.page)
       this.loopData(this.data, taskNo, false)
@@ -697,8 +671,31 @@ export default {
         }
       })
     },
+    // 批量删除
+    handleDelete() {
+      if (this.selectionList.length === 0) {
+        this.$message.warning('请选择至少一条数据')
+        return
+      }
+      this.$confirm('确定将选择数据删除?', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      })
+        .then(() => {
+          return remove(this.ids)
+        })
+        .then(() => {
+          this.onLoad(this.page)
+          this.$message({
+            type: 'success',
+            message: '操作成功!'
+          })
+          this.$refs.crud.toggleSelection()
+        })
+    },
     selectionChange(list) {
-      this.selectionList = list;
+      this.selectionList = list
     },
     searchReset() {
       this.query = {
@@ -735,7 +732,7 @@ export default {
           // this.page.total = data.total
           this.data = data
           this.loading = false
-          resolve();
+          resolve()
           return
         })
       })
@@ -743,13 +740,13 @@ export default {
     // 格式化数据
     loopListData(data) {
       data.forEach(item => {
-        if(item.children.length > 0) {
+        if (item.children.length > 0) {
           this.loopListData(item.children)
         }
-        if(item.preTaskId === 0) {
+        if (item.preTaskId === 0) {
           item.preTaskId = ''
         }
-        if(item.ownerId === 0) {
+        if (item.ownerId === 0) {
           item.ownerId = ''
         }
       })
@@ -793,7 +790,7 @@ export default {
     },
     // 跳转至任务规划器
     handlePlann() {
-      this.$router.push({path: '/projectProgressManage/planner'});
+      this.$router.push({ path: '/projectProgressManage/planner' })
     }
   },
   beforeRouteLeave(to, form, next) {
