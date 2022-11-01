@@ -15,7 +15,7 @@
                 <el-image
                   style="width: 50px; height: 50px;border-radius: 25px;"
                   :src="upleft.avatar"
-                  :fit="cover"></el-image>
+                  fit="cover"></el-image>
                 <span style="margin-left: 20px;">{{ upleft.projectManagerName }}</span>
               </div>
               <div class="info-div">
@@ -51,13 +51,12 @@
                 </span>
               </span>
               <template>
-                <avue-crud   v-model="formDelayTask" @row-save="rowSaveDelayTask"
+                <avue-crud   v-model="formDelayTask"
                             :option="optionDelayTaskList"
                            :table-loading="loadingDelayTaskList"
                            :data="DelayTaskList"
                            :page.sync="pageDelayTask"
                            :cell-style="cellStyle"
-                           @cell-click="cellClick"
                            ref="crudDelayList"
                            @current-change="currentChangeDelayTask"
                            @size-change="sizeChangeDelayTask"
@@ -74,7 +73,6 @@
                            :data="DelayList"
                            :page.sync="pageDelay"
                            :cell-style="cellStyle"
-                           @cell-click="cellClick"
                            ref="crudDelayList"
                            @current-change="currentChangeDelay"
                            @size-change="sizeChangeDelay"
