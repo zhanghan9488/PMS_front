@@ -899,6 +899,9 @@ export default {
       
       //鼠标抬起
      graph.on('node:mouseup', async (e) => {
+            let y = 1;
+            let n = 0
+            let a = -1
             if(target.position().y == 0){
               target.position(startx,starty)
             }
@@ -914,14 +917,31 @@ export default {
             if(target.position().x + target.size().width > this.date.newArrN.length * 30){
               target.position(startx,starty)
             }
+            // if()
+            // for(let i = target.position().x / 30)
+            console.log( target.position().x / 30)
+            console.log((target.position().x + target.size().width)/30)
+            // for(let i = target.position().x / 30 ; i<(target.position().x + target.size().width) / 30; i++){
+              
+            //   // if(this.date.newArrN[i].isHoliday == 1){
+            //   //   // console.log(this.date.newArrN[i])
+            //   //   a++
+            //   //   console.log(a)
+                
+            //   // }
+            //   if(
+            //     a == (target.position().x + target.size().width)/30 - target.position().x / 30
+            //   ){
+            //     target.position(startx,starty)
+            //   }
+            // }
             console.log(this.webPeople)
-            let y = 1;
-            let n = 0
+            
             console.log(this.date.newArrN[(target.position().x + target.size().width)/30 -1])
             console.log((target.position().x + target.size().width)/30 -1)
             console.log((target.position().x / 30))
             if(this.date.newArrN[(target.position().x + target.size().width)/30 -1].isHoliday == 1){
-              for(let i = (target.position().x + target.size().width)/30 -1 ; i => target.position().x / 30; i--){
+              for(let i = (target.position().x + target.size().width)/30 -1 ; i > target.position().x / 30; i--){
               console.log('922',i)
               if(this.date.newArrN[i].isHoliday == 1){
                   n ++
@@ -1006,42 +1026,42 @@ export default {
             }
           })
           //后续节点不允许拖拽到前置节点(后续节点只认第一个)
-          for (let y = 1; y < this.ceshi.length; y++) {
-            if (target.id == this.ceshi[y].id) {
-              if (this.ceshi[y].position().x < this.ceshi[y - 1].position().x + this.ceshi[y - 1].size().width) {
-                this.ceshi[y].position(startx, starty)
-              }
-              console.log(this.ceshi[y].position().x)
-              console.log(this.ceshi[y - 1].position().x + this.ceshi[y - 1].size().width)
-            }
-          }
-          if(starty < 570){
-          for (let i = 0; i < this.ceshi.length; i++) {
-            if (target.id == this.ceshi[i].id) {
-              this.xx = i
-            }
-          }
-          for (let i = this.xx; i < this.ceshi.length - 1; i++) {
-            if (this.ceshi.length != 1) {
-              if (this.ceshi[i].position().x + this.ceshi[i].size().width > this.ceshi[i + 1].position().x) {
-                this.ceshi[i + 1].position(this.ceshi[i].position().x + this.ceshi[i].size().width, this.ceshi[i + 1].position().y)
-                // this.lengthen(this.ceshi[i + 1], starth)
-                // if(this.ceshi[i + 1].position)
-              }
-            }
-          }
-          for (let i = 0; i < this.arrDate.length; i++) {
-            if (target.position().y == this.arrDate[i].position().y & this.arrDate[i].id != target.id) {
-              if (target.position().x <= this.arrDate[i].position().x && target.position().x + target.size().width >= this.arrDate[i].position().x + this.arrDate[i].size().width) {
-                this.arrDate[i].position(target.position().x + target.size().width, target.position().y)
-                if (target.size().width > startw) {
-                  this.arrDate[i].size(this.arrDate[i].size().width - 60, 30)
-                }
-              }
-            }
+        //   for (let y = 1; y < this.ceshi.length; y++) {
+        //     if (target.id == this.ceshi[y].id) {
+        //       if (this.ceshi[y].position().x < this.ceshi[y - 1].position().x + this.ceshi[y - 1].size().width) {
+        //         this.ceshi[y].position(startx, starty)
+        //       }
+        //       console.log(this.ceshi[y].position().x)
+        //       console.log(this.ceshi[y - 1].position().x + this.ceshi[y - 1].size().width)
+        //     }
+        //   }
+        //   if(starty < 570){
+        //   for (let i = 0; i < this.ceshi.length; i++) {
+        //     if (target.id == this.ceshi[i].id) {
+        //       this.xx = i
+        //     }
+        //   }
+        //   for (let i = this.xx; i < this.ceshi.length - 1; i++) {
+        //     if (this.ceshi.length != 1) {
+        //       if (this.ceshi[i].position().x + this.ceshi[i].size().width > this.ceshi[i + 1].position().x) {
+        //         this.ceshi[i + 1].position(this.ceshi[i].position().x + this.ceshi[i].size().width, this.ceshi[i + 1].position().y)
+        //         // this.lengthen(this.ceshi[i + 1], starth)
+        //         // if(this.ceshi[i + 1].position)
+        //       }
+        //     }
+        //   }
+        //   for (let i = 0; i < this.arrDate.length; i++) {
+        //     if (target.position().y == this.arrDate[i].position().y & this.arrDate[i].id != target.id) {
+        //       if (target.position().x <= this.arrDate[i].position().x && target.position().x + target.size().width >= this.arrDate[i].position().x + this.arrDate[i].size().width) {
+        //         this.arrDate[i].position(target.position().x + target.size().width, target.position().y)
+        //         if (target.size().width > startw) {
+        //           this.arrDate[i].size(this.arrDate[i].size().width - 60, 30)
+        //         }
+        //       }
+        //     }
 
-          }
-        }
+        //   }
+        // }
       //   //备战席拖拽到上面
         if(startx != target.position().x || starty != target.position().y ){
           if(target.position().y <= (this.webPeople.length + this.javaPeope.length + 2)*30){
