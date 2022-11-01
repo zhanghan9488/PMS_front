@@ -79,10 +79,14 @@ export const registerGuest = (form, oauthId) => request({
     oauthId
   }
 });
-
-export const getButtons = () => request({
-  url: '/api/blade-system/menu/buttons',
-  method: 'get'
+// 获取角色按钮--获取项目人员权限按钮
+export const getButtons = (params) => request({
+  // url: '/api/blade-system/menu/buttons', // 原角色按钮
+  url: '/api/blade-system/menu/pageButtonAuth', // 现项目人员权限获取按钮
+  method: 'get',
+  params: {
+    ...params
+  }
 });
 
 export const getCaptcha = () => request({

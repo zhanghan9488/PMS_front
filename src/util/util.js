@@ -54,6 +54,19 @@ export const deepClone = data => {
   }
   return obj;
 };
+/*
+* 菜单menuId获取中
+* */
+const arr = []
+export const loopMenuId = data => {
+  data.forEach(e => {
+    if (e.children && e.children.length > 0) {
+      loopMenuId(e.children)
+    }
+    arr.push(e.id)
+  })
+  return arr.join(',');
+}
 /**
  * 设置灰度模式
  */
