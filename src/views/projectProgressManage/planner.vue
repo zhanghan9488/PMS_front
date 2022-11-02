@@ -118,6 +118,7 @@ export default {
       nodeEnddate:'',
       nodeEndday:'',
       days:'',
+      coaxial:[],
       readonly:true,
       ppannerK:'',
       ppannerE:'',
@@ -888,6 +889,7 @@ export default {
         
         this.arryList = []
         this.ceshi = []
+        this.coaxial  = []
         this.arrx = []
         this.list = []
         //遍历所有节点获取所点击的那个
@@ -955,6 +957,43 @@ export default {
       
       //鼠标抬起
      graph.on('node:mouseup', async (e) => {
+      let targetNum = ''
+              //获取同轴的集合
+              this.arrDate.forEach(item => {
+                if (target.position().y == item.position().y) {
+                  this.coaxial.push(item)
+                }
+              })
+              //同轴节点排序
+              for (var i = 0; i < this.coaxial.length - 1; i++) {
+                for (var j = 0; j < this.coaxial.length - 1 - i; j++) {
+                  if (this.coaxial[j].position().x > this.coaxial[j + 1].position().x) {
+                    var temp = this.coaxial[j];
+                    this.coaxial[j] = this.coaxial[j + 1];
+                    this.coaxial[j + 1] = temp;
+                  }
+                }
+                console.log(target.id)
+                console.log(this.coaxial)
+              }
+              //获取所选节点在位置
+              for (let i = 0; i < this.coaxial.length; i++) {
+                if (target.id == this.coaxial[i].id) {
+                  targetNum = i
+                }
+              }
+              //当前所点节点后续任务的情况
+              console.log(targetNum)
+              for (let i = targetNum + 1; i < this.coaxial.length; i++) {
+                if(target.position().x + target.size().width > this.coaxial[i].position().x){
+                  target.position(startx,starty)
+                }
+              }
+              for(let i = targetNum - 1; i >= 0; i --){
+                if(target.position().x < this.coaxial[i].position().x + this.coaxial[i].size().width){
+                  target.position(startx,starty)
+                }
+              }
             let y = 1;
             let n = 0
             let a = -1
@@ -992,7 +1031,7 @@ export default {
             //   }
             // }
             // console.log(this.webPeople)
-            
+              
             // console.log(this.date.newArrN[(target.position().x + target.size().width)/30 -1])
             // console.log((target.position().x + target.size().width)/30 -1)
             // console.log((target.position().x / 30))
@@ -1134,6 +1173,8 @@ export default {
         //     this.nodeData.ownerId = this.webPeople[numA].ownerId
         //     console.log('前端',this.webPeople[numA].ownerName)
         //   }
+
+        
           //拖到节点修改位置
           //获取任务id
           this.nodeData.id = target.id
