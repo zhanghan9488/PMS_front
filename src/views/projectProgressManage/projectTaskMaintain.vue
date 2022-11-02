@@ -228,7 +228,7 @@ export default {
               value: 'id'
             },
             dicData: [],
-            dicUrl: '/api/projectTask/projectTask/getTask?projectId=' + this.$store.getters.projectId,
+            // dicUrl: '/api/projectTask/projectTask/getTask?projectId=' + this.$store.getters.projectId,
             labelWidth: 120,
             order: 13,
             hide: true,
@@ -247,7 +247,7 @@ export default {
             type: 'select',
             cell: true,
             filterable: true,
-            dicUrl: '/api/blade-projectMember/projectMember/allMemberList?projectId=' + this.$store.getters.projectId,
+            // dicUrl: '/api/blade-projectMember/projectMember/allMemberList?projectId=' + this.$store.getters.projectId,
             dicFormatter: (res) => {
               return res.data
             },
@@ -291,7 +291,7 @@ export default {
               desc: 'taskNo'
             },
             dicData: [],
-            dicUrl: '/api/projectTask/projectTask/getTask?projectId=' + this.$store.getters.projectId,
+           // dicUrl: '/api/projectTask/projectTask/getTask?projectId=' + this.$store.getters.projectId,
             nodeClick: (data, node, nodeComp) => {
               if (this.form.taskNo === node.data.taskNo) {
                 this.$message({
@@ -642,7 +642,6 @@ export default {
     },
     // 行修改
     rowCell(row, taskNo) {
-      this.openInitData()
       this.form = row
       if (row.$cellEdit) {
         update(row).then(() => {
@@ -725,7 +724,7 @@ export default {
       this.onLoad(this.page, this.query)
     },
     async onLoad(page, params) {
-      // await this.initData()
+      await this.initData()
       await this.getList(page, params)
       await this.loopListData(this.data)
     },
@@ -738,8 +737,8 @@ export default {
           // 父节点和前置任务数据
           const column = this.findObject(this.option.column, 'parentId')
           const precolumn = this.findObject(this.option.column, 'preTaskId')
-          column.dicData = res.data.data
-          precolumn.dicData = res.data.data
+          column.dicData = JSON.parse(JSON.stringify(res.data.data)) // 序列化
+          precolumn.dicData = JSON.parse(JSON.stringify(res.data.data))
           this.data = data
           this.loading = false
           resolve()
