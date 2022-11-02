@@ -152,7 +152,10 @@ export default {
               required: true,
               message: '任务名称不能为空',
               trigger: 'blur'
-            }]
+            }],
+            enter: ({ value, column }) => {
+              console.log('回车事件', value, column)
+            }
           },
           {
             label: '任务类型',
@@ -187,6 +190,7 @@ export default {
             labelWidth: 120,
             width: 100,
             order: 2,
+            search: true,
             rules: [{
               required: true,
               message: '状态不能为空',
@@ -500,7 +504,7 @@ export default {
               projectId: this.$store.getters.projectId
             },
             tip: '请上传 .xls,.xlsx 标准格式文件',
-            action: '/api/projectTask/projectTask/importProject',
+            action: '/api/projectTask/projectTask/importProject'
           },
           {
             label: '模板下载',
@@ -536,6 +540,7 @@ export default {
   watch: {
     projectId(val) {
       this.query.projectId = val
+      this.initData()
       this.onLoad(this.page, this.query)
     },
     '$route'() {
@@ -543,20 +548,17 @@ export default {
     }
   },
   methods: {
-    initData() {
+    // openInitData弹窗获取父节点
+    openInitData() {
       getTreeList(undefined, undefined, { projectId: this.projectId }).then(res => {
         const column = this.findObject(this.option.column, 'parentId')
         const precolumn = this.findObject(this.option.column, 'preTaskId')
         column.dicData = res.data.data
         precolumn.dicData = res.data.data
       })
-      getSelectedPersonnel(this.projectId).then(res => {
-        const column = this.findObject(this.option.column, 'ownerId')
-        column.dicData = res.data.data
-      })
     },
     async beforeOpen(done, type) {
-      await this.initData()
+      await this.openInitData()
       if (['edit'].includes(type)) {
         getProjectDetail(this.form.id).then(res => {
           this.form = res.data.data
@@ -637,11 +639,10 @@ export default {
           this.form.planEndTime = res.data.data
         })
       }
-
     },
     // 行修改
     rowCell(row, taskNo) {
-      this.initData()
+      this.openInitData()
       this.form = row
       if (row.$cellEdit) {
         update(row).then(() => {
@@ -724,7 +725,7 @@ export default {
       this.onLoad(this.page, this.query)
     },
     async onLoad(page, params) {
-      await this.initData()
+      // await this.initData()
       await this.getList(page, params)
       await this.loopListData(this.data)
     },
@@ -734,6 +735,11 @@ export default {
         getTreeList(page.currentPage, page.pageSize, Object.assign(params, this.query)).then(res => {
           const data = res.data.data
           // this.page.total = data.total
+          // 父节点和前置任务数据
+          const column = this.findObject(this.option.column, 'parentId')
+          const precolumn = this.findObject(this.option.column, 'preTaskId')
+          column.dicData = res.data.data
+          precolumn.dicData = res.data.data
           this.data = data
           this.loading = false
           resolve()
@@ -799,7 +805,14 @@ export default {
     // 跳转至任务规划器
     handlePlann() {
       this.$router.push({ path: '/projectProgressManage/planner' })
-    }
+    },
+    // 切换项目时，获取负责人数据
+    initData() {
+      getSelectedPersonnel(this.projectId).then(res => {
+        const column = this.findObject(this.option.column, 'ownerId')
+        column.dicData = res.data.data
+      })
+    },
   },
   beforeRouteLeave(to, form, next) {
     this.$store.dispatch('SetHide', false)
