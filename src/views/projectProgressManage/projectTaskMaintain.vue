@@ -121,7 +121,7 @@ export default {
         emptyBtnIcon: 'el-icon-refresh-left',
         searchSize: 'mini',
         searchShow: true,
-        searchMenuSpan: 10,
+        searchMenuSpan: 6,
         addBtn: false,
         dialogWidth: '70%',
         addTitle: '新增任务',
