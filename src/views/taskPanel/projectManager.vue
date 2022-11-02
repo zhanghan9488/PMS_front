@@ -14,6 +14,7 @@
                 <span  class="info-label">负责人：</span>
                 <el-image
                   style="width: 50px; height: 50px;border-radius: 25px;"
+                  v-if="upleft.avatar"
                   :src="upleft.avatar"
                   fit="cover"></el-image>
                 <span style="margin-left: 20px;">{{ upleft.projectManagerName }}</span>
@@ -393,9 +394,10 @@
     },
     mounted() {
       console.log('this.projectId==>',this.projectId);
-
-      this.queryProjectBasicInfo();//获取基本信息
-      this.queryAlProjectProgress();//任务跟踪统计
+      if(this.projectId){
+        this.queryProjectBasicInfo();//获取基本信息
+        this.queryAlProjectProgress();//任务跟踪统计
+      }
 
     },
     methods: {

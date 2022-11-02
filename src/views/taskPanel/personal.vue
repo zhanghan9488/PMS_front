@@ -18,6 +18,7 @@
                 <span  class="info-label">负责人：</span>
                 <el-image
                   style="width: 50px; height: 50px;border-radius: 25px;"
+                  v-if="upleft.avatar"
                   :src="upleft.avatar"
                   fit="cover"></el-image>
                 <span style="margin-left: 20px;">{{ upleft.projectManagerName }}</span>
@@ -390,8 +391,9 @@ export default {
       }
     },
     mounted(){
-      console.log('this.projectId==>',this.projectId);
-      this.queryProjectBasicInfo();
+      if(this.projectId){
+        this.queryProjectBasicInfo();
+      }
     },
     methods: {
       // 行样式 备注
