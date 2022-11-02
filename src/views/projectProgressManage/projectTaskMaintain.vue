@@ -24,7 +24,7 @@
         <el-button v-if="permission.projectTask_add" type="primary" size="mini" icon="el-icon-plus" @click="rowAdd()">新增</el-button>
         <el-button v-if="permission.projectTask_delete" type="primary" size="mini" icon="el-icon-delete" @click="handleDelete()">批量删除</el-button>
         <el-button type="primary" size="mini" icon="el-icon-download" @click="rowImport(row)">导入</el-button>
-        <el-button type="primary" size="mini" icon="el-icon-upload2" @click="rowExport(row)">导出</el-button>
+        <el-button :loading="buttonLoading.export" type="primary" size="mini" icon="el-icon-upload2" @click="rowExport(row)">导出</el-button>
         <el-button type="primary" size="mini" icon="el-icon-download" @click="downloadTemplate(row)">下载模板</el-button>
         <el-button type="primary" size="mini" icon="el-icon-sort" @click="handlePlann()">任务规划器</el-button>
       </template>
@@ -80,8 +80,12 @@ export default {
   name: 'ProjectTaskMaintain',
   data() {
     return {
-      msg: '项目任务维护',
+      msg: '项目进度计划',
       loading: false,
+      // 按钮loading
+      buttonLoading: {
+        export: false
+      },
       search: {},
       form: {},
       formOption: {
@@ -117,7 +121,7 @@ export default {
         emptyBtnIcon: 'el-icon-refresh-left',
         searchSize: 'mini',
         searchShow: true,
-        searchMenuSpan: 10,
+        searchMenuSpan: 6,
         addBtn: false,
         dialogWidth: '70%',
         addTitle: '新增任务',
@@ -148,7 +152,10 @@ export default {
               required: true,
               message: '任务名称不能为空',
               trigger: 'blur'
-            }]
+            }],
+            enter: ({ value, column }) => {
+              console.log('回车事件', value, column)
+            }
           },
           {
             label: '任务类型',
@@ -183,6 +190,7 @@ export default {
             labelWidth: 120,
             width: 100,
             order: 2,
+            search: true,
             rules: [{
               required: true,
               message: '状态不能为空',
@@ -532,6 +540,7 @@ export default {
   watch: {
     projectId(val) {
       this.query.projectId = val
+      this.initData()
       this.onLoad(this.page, this.query)
     },
     '$route'() {
@@ -539,20 +548,17 @@ export default {
     }
   },
   methods: {
-    initData() {
+    // openInitData弹窗获取父节点
+    openInitData() {
       getTreeList(undefined, undefined, { projectId: this.projectId }).then(res => {
         const column = this.findObject(this.option.column, 'parentId')
         const precolumn = this.findObject(this.option.column, 'preTaskId')
         column.dicData = res.data.data
         precolumn.dicData = res.data.data
       })
-      getSelectedPersonnel(this.projectId).then(res => {
-        const column = this.findObject(this.option.column, 'ownerId')
-        column.dicData = res.data.data
-      })
     },
     async beforeOpen(done, type) {
-      await this.initData()
+      await this.openInitData()
       if (['edit'].includes(type)) {
         getProjectDetail(this.form.id).then(res => {
           this.form = res.data.data
@@ -633,11 +639,10 @@ export default {
           this.form.planEndTime = res.data.data
         })
       }
-
     },
     // 行修改
     rowCell(row, taskNo) {
-      this.initData()
+      this.openInitData()
       this.form = row
       if (row.$cellEdit) {
         update(row).then(() => {
@@ -720,7 +725,7 @@ export default {
       this.onLoad(this.page, this.query)
     },
     async onLoad(page, params) {
-      await this.initData()
+      // await this.initData()
       await this.getList(page, params)
       await this.loopListData(this.data)
     },
@@ -730,6 +735,11 @@ export default {
         getTreeList(page.currentPage, page.pageSize, Object.assign(params, this.query)).then(res => {
           const data = res.data.data
           // this.page.total = data.total
+          // 父节点和前置任务数据
+          const column = this.findObject(this.option.column, 'parentId')
+          const precolumn = this.findObject(this.option.column, 'preTaskId')
+          column.dicData = res.data.data
+          precolumn.dicData = res.data.data
           this.data = data
           this.loading = false
           resolve()
@@ -760,15 +770,19 @@ export default {
       const taskName = func.toStr(this.query.taskName)
       const ownerId = func.toStr(this.query.ownerId)
       const projectId = func.toStr(this.projectId)
-      this.$confirm('是否导出用户数据?', '提示', {
+      this.$confirm('是否导出项目任务数据?', '提示', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
         type: 'warning'
       }).then(() => {
         NProgress.start()
+        this.buttonLoading.export = true
         exportBlob(`/api/projectTask/projectTask/exportTask?${this.website.tokenHeader}=${getToken()}&projectId=${projectId}&taskName=${taskName}&ownerId=${ownerId}`).then(res => {
           downloadXls(res.data, `项目任务数据表${dateNow()}.xlsx`)
           NProgress.done()
+          this.buttonLoading.export = false
+        }).catch(() => {
+          this.buttonLoading.export = false
         })
       })
     },
@@ -791,7 +805,14 @@ export default {
     // 跳转至任务规划器
     handlePlann() {
       this.$router.push({ path: '/projectProgressManage/planner' })
-    }
+    },
+    // 切换项目时，获取负责人数据
+    initData() {
+      getSelectedPersonnel(this.projectId).then(res => {
+        const column = this.findObject(this.option.column, 'ownerId')
+        column.dicData = res.data.data
+      })
+    },
   },
   beforeRouteLeave(to, form, next) {
     this.$store.dispatch('SetHide', false)
