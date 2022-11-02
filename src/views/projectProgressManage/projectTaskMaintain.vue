@@ -148,6 +148,7 @@ export default {
             order: 15,
             fixed: true,
             overHidden: true,
+            maxlength: 50,
             rules: [{
               required: true,
               message: '任务名称不能为空',
@@ -269,6 +270,7 @@ export default {
             blur: ({ value, column }) => {
               this.computingTime()
             },
+            maxlength: 50,
             rules: [{
               required: true,
               message: '计划工数不能为空',
@@ -362,7 +364,8 @@ export default {
             prop: 'sortIndex',
             labelWidth: 120,
             order: 10,
-            formslot: true
+            formslot: true,
+            maxlength: 3,
           },
           {
             label: '实际工数',
