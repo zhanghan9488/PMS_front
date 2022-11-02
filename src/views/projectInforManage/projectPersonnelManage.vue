@@ -369,7 +369,6 @@ export default {
         this.data = data.records
         this.loading = false
         this.selectionClear()
-        console.log(this.permission)
       })
     }
   },
