@@ -615,7 +615,7 @@ export default {
           const wrap = document.createElement('div')
           wrap.style.fontSize = '12px'
           wrap.style.width = '100%'
-          wrap.style.height = '100%'
+          wrap.style.height = '80%'
           wrap.style.display = 'flex'
           wrap.style.color ='#fff'
           wrap.style.alignItems = 'center'
@@ -624,7 +624,7 @@ export default {
           wrap.style.borderRadius = '1px'
           wrap.style.margin = '0 auto'
           // wrap.style.borderLeft='2px solid red'
-          // wrap.style.marginTop = '3px'
+          wrap.style.marginTop = '3.5px'
           // wrap.style.marginLeft='3px'
           // wrap.style.marginRight='3px'
           wrap.style.zIndex='11'
@@ -683,7 +683,7 @@ export default {
         }
         .child2{
           position: absolute;
-          height:26px;
+          height:23px;
           width:100%;
           border:3px solid white;
         }
@@ -765,7 +765,7 @@ export default {
         }
         .child2{
           position: absolute;
-          height:26px;
+          height:23px;
           width:100%;
           border:3px solid white;
         }
@@ -855,7 +855,7 @@ export default {
         }
         .child2{
           position: absolute;
-          height:26px;
+          height:23px;
           width:100%;
           border:3px solid white;
         }
@@ -991,24 +991,24 @@ export default {
             //     target.position(startx,starty)
             //   }
             // }
-            console.log(this.webPeople)
+            // console.log(this.webPeople)
             
-            console.log(this.date.newArrN[(target.position().x + target.size().width)/30 -1])
-            console.log((target.position().x + target.size().width)/30 -1)
-            console.log((target.position().x / 30))
-            if(this.date.newArrN[(target.position().x + target.size().width)/30 -1].isHoliday == 1){
-              for(let i = (target.position().x + target.size().width)/30 -1 ; i > target.position().x / 30; i--){
-              console.log('922',i)
-              if(this.date.newArrN[i].isHoliday == 1){
-                  n ++
-                }
-              if(this.date.newArrN[i].isHoliday == 0){
-                // console.log('n',n)
-                target.position(target.position().x - n * 30 , target.position().y)
-                break
-              }
-            }
-            }
+            // console.log(this.date.newArrN[(target.position().x + target.size().width)/30 -1])
+            // console.log((target.position().x + target.size().width)/30 -1)
+            // console.log((target.position().x / 30))
+            // if(this.date.newArrN[(target.position().x + target.size().width)/30 -1].isHoliday == 1){
+            //   for(let i = (target.position().x + target.size().width)/30 -1 ; i > target.position().x / 30; i--){
+            //   console.log('922',i)
+            //   if(this.date.newArrN[i].isHoliday == 1){
+            //       n ++
+            //     }
+            //   if(this.date.newArrN[i].isHoliday == 0){
+            //     // console.log('n',n)
+            //     target.position(target.position().x - n * 30 , target.position().y)
+            //     break
+            //   }
+            // }
+            // }
             if(this.date.newArrN[target.position().x/30].isHoliday==1 && this.date.newArrN[(target.position().x + target.size().width)/30 -1].isHoliday == 1){
               for(let i = target.position().x / 30; i < (target.position().x + target.size().width)/30; i++){
               // console.log('i',i)
