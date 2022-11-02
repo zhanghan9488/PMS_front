@@ -526,7 +526,7 @@ export default {
       }
       for(let i = 0; i< this.PM.length; i ++ ){
         if(app_data.ownerName == this.PM[i].ownerName){
-          let y= (this.webPeople.length + this.javaPeope.length + 2)*30
+          let y= (this.webPeople.length + this.javaPeope.length + 3)*30
           return y 
         }
       }
@@ -1076,7 +1076,7 @@ export default {
         }
         }
       //   //
-        if (startx != target.position().x) {
+        if (startx != target.position().x || starty != target.position().y) {
           
           this.arrDate.forEach(item => {
             if (item.position().y == starty) {
@@ -1120,22 +1120,39 @@ export default {
 
         //   }
         // }
-      //   //备战席拖拽到上面
-        if(startx != target.position().x || starty != target.position().y ){
-          if(target.position().y <= (this.webPeople.length + this.javaPeope.length + 2)*30){
-          // this.lengthen(target,starth,startx,starty)
-          if(target.position().y <= (((this.javaPeope.length + this.webPeople.length)+2)*30)){
+        // if(startx != target.position().x || starty != target.position().y ){
+        //   if(target.position().y <= (this.webPeople.length + this.javaPeope.length + 2)*30){
+        //   // this.lengthen(target,starth,startx,starty)
+        //   if(target.position().y <= (((this.javaPeope.length + this.webPeople.length)+2)*30)){
+        //   this.nodeData.id = target.id
+        //   if(target.position().y / 30 >= this.webPeople.length + 2 ){
+        //     let num = target.position().y - ((this.webPeople.length + 2) * 30)
+        //     this.nodeData.ownerId = this.javaPeope[num/30].ownerId
+        //     console.log('后端',this.javaPeope[num/30].ownerId)
+        //   }else{
+        //     let numA = (target.position().y - 30)/30
+        //     this.nodeData.ownerId = this.webPeople[numA].ownerId
+        //     console.log('前端',this.webPeople[numA].ownerName)
+        //   }
+          //拖到节点修改位置
+          //获取任务id
           this.nodeData.id = target.id
-          if(target.position().y / 30 >= this.webPeople.length + 2 ){
-            let num = target.position().y - ((this.webPeople.length + 2) * 30)
-            this.nodeData.ownerId = this.javaPeope[num/30].ownerId
-            console.log('后端',this.javaPeope[num/30].ownerId)
-          }else{
-            let numA = (target.position().y - 30)/30
-            this.nodeData.ownerId = this.webPeople[numA].ownerId
-            console.log('前端',this.webPeople[numA].ownerName)
+          if(target.position().y / 30 <= this.webPeople.length + 1){
+            // console.log('2222',this.webPeople[target.position().y / 30 - 1])
+           this.nodeData.ownerId =  this.webPeople[target.position().y / 30 -1 ].ownerId
           }
-          console.log('target.id',this.date.eveArr[target.position().x / 30])
+          if(target.position().y / 30 > this.webPeople.length + 1 && target.position().y/30 <=this.webPeople.length + this.javaPeope.length + 2){
+            this.nodeData.ownerId = this.javaPeope[target.position().y / 30 - this.webPeople.length -2].ownerId
+          }
+          if(target.position().y / 30 >= this.webPeople.length + 1 + this.javaPeope.length + 2 && target.position().y/30 < this.webPeople.length + this.javaPeope.length + 2 + this.PM.length + 2){
+            this.nodeData.ownerId = this.PM[target.position().y / 30 - (this.webPeople.length + this.javaPeope.length + 3)].ownerId
+          }
+          if(target.position().y / 30 >= this.webPeople.length + this.javaPeope.length + this.PM.length + 3 && target.position().y / 30 <= this.webPeople.length + this.javaPeope.length + this.PM.length + this.PMM.length + 3){
+            // console.log('草神')
+            this.nodeData.ownerId = this.PMM[target.position().y /30 - (this.webPeople.length + this.javaPeope.length +this.PM.length + 4)].ownerId
+          }
+          // console.log('target.id',target.position().y / 30)
+          // console.log('target.id',this.webPeople.length + this.javaPeope.length +this.PM.length + 4)
           this.nodeData.planBeginTime = this.date.eveArr[target.position().x / 30] + ' ' + '00:00:00'
           this.nodeData.planEndTime = this.date.eveArr[(target.position().x + target.size().width)/30 - 1 ] + ' ' + '00:00:00'
           if(this.nodeData.planBeginTime == this.nodeData.planEndTime){
@@ -1150,9 +1167,7 @@ export default {
           })
           this.list.push(this.nodeData)
           this.amendNode()
-        }
-        }
-      }
+        
         }
       })
       //鼠标双击
@@ -1238,6 +1253,16 @@ export default {
       for(let i = 0; i < this.javaPeope.length; i++){
         if(id == this.javaPeope[i].ownerId){
           return this.javaPeope[i].ownerName
+        }
+      }
+      for(let i = 0; i < this.PM.length; i++){
+        if(id == this.PM[i].ownerId){
+          return this.PM[i].ownerName
+        }
+      }
+      for(let i = 0; i < this.PMM.length; i++){
+        if(id == this.PMM[i].ownerId){
+          return this.PMM[i].ownerName
         }
       }
     },
