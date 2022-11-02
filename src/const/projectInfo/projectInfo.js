@@ -1,5 +1,3 @@
-import { Radio } from "element-ui"
-
 export default {
   dialogWidth: '80%',
   height: 'auto',
@@ -48,6 +46,7 @@ export default {
       type: "input",
       search: true,
       minWidth: 150,
+      maxlength: 50,
       overHidden: true,
       order: 12,
       span: 12,
@@ -66,6 +65,7 @@ export default {
       prop: "projectShortName",
       type: "input",
       minWidth: 120,
+      maxlength: 50,
       order: 11,
       span: 12,
       rules: [{
@@ -103,6 +103,7 @@ export default {
       prop: "customer",
       type: "input",
       minWidth: 180,
+      maxlength: 50,
       order: 9,
       span: 12,
     },
@@ -189,7 +190,8 @@ export default {
       prop: "remark",
       type: "textarea",
       minRows: 5,
-      maxlength:500,
+      maxlength:200,
+      showWordLimit:true,
       hide:true,
       span:24,
       order: 5,
@@ -201,7 +203,7 @@ export default {
       prop: "projectIntroduce",
       // type: "textarea",
       minRows: 5,
-      maxlength:500,
+      // maxlength:500,
       overHidden:true,
       hide: true,
       span:24,
@@ -265,6 +267,7 @@ export default {
       prop:'elseDevelopLanguage',
       type:"input",
       span:24,
+      maxlength: 50,
       hide:true,
       order: 2,
       placeholder:'请输入其他语言，用","隔开',

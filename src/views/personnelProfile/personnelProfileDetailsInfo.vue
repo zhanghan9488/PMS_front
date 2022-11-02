@@ -13,7 +13,10 @@
         </div>
       </div>
       <div class="div-top-right">
-        <avue-form :option="optionForm" :value="details"/>
+        <p>所在部门：{{ details.deptName }}</p>
+        <p>人员角色：{{ details.roleName }}</p>
+        <p>擅长语言：{{ details.developLanguage }}</p>
+        <p>擅长技能：{{ details.expertSkill }}</p>
       </div>
     </div>
     <div class="div-box">

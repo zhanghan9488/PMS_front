@@ -59,7 +59,6 @@
                            :data="DelayTaskList"
                            :page.sync="pageDelayTask"
                            :cell-style="cellStyle"
-                           @cell-click="cellClick"
                            ref="crudDelayList"
                           @current-change="currentChangeDelayTask"
                           @size-change="sizeChangeDelayTask"
