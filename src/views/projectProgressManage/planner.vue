@@ -525,14 +525,14 @@ export default {
         }
       }
       for(let i = 0; i< this.PM.length; i ++ ){
-        if(app_data.ownerName == this.javaPeope[i].ownerName){
-          let y= this.webPeople.length * 30 + 60 + i * 30
+        if(app_data.ownerName == this.PM[i].ownerName){
+          let y= (this.webPeople.length + this.javaPeope.length + 2)*30
           return y 
         }
       }
       for(let i = 0; i< this.PMM.length; i ++ ){
-        if(app_data.ownerName == this.javaPeope[i].ownerName){
-          let y= this.webPeople.length * 30 + 60 + i * 30
+        if(app_data.ownerName == this.PMM[i].ownerName){
+          let y= (this.webPeople.length + this.javaPeope.length + this.PM.length + 4)*30
           return y 
         }
       }
