@@ -35,14 +35,14 @@ export default {
 
     },
     {
-      labelWidth: 100,
+      labelWidth: 120,
       label: "里程碑名称",
       prop: "milepostName",
       type: "input",
       search: true,
     },
     {
-      labelWidth: 100,
+      labelWidth: 120,
       label: "里程碑状态",
       prop: "milepostState",
       type: "select",
@@ -80,7 +80,8 @@ export default {
     //     endPlaceholder: '时间日期结束范围自定义',
     // },
     {
-      labelWidth: 100,
+      
+      labelWidth: 120,
       label: "计划开始日期",
       prop: "planStart",
       type: "date",
@@ -93,7 +94,7 @@ export default {
       }],
     },
     {
-      labelWidth: 100,
+      labelWidth: 120,
       label: "计划结束日期",
       prop: "planEnd",
       type: "date",
@@ -106,7 +107,7 @@ export default {
       }],
     },
     {
-      labelWidth: 100,
+      labelWidth: 120,
       label: "里程碑描述",
       prop: "milepostDesc",
       type: "textarea",

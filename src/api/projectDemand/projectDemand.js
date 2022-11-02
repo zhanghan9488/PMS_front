@@ -42,7 +42,7 @@ export const add = (row) => {
 
 export const update = (row) => {
   return request({
-    url: '/api/blade-projectDemand/projectDemand/submit',
+    url: '/api/blade-projectDemand/projectDemand/update',
     method: 'post',
     data: row
   })
