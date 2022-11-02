@@ -37,17 +37,17 @@
             <el-row :gutter="30">
               <el-col :span="12">
                 <el-form-item label="项目名称" prop="projectName">
-                  <el-input v-model="formInitItem.projectName" :disabled="disabledInitItem" placeholder=""></el-input>
+                  <el-input v-model="formInitItem.projectName" :disabled="disabledInitItem" maxlength="50" placeholder=""></el-input>
                 </el-form-item>
               </el-col>
               <el-col :span="12">
                 <el-form-item label="项目负责人" prop="leader">
-                  <el-input v-model="formInitItem.leader" :disabled="disabledInitItem" placeholder=""></el-input>
+                  <el-input v-model="formInitItem.leader" :disabled="disabledInitItem" maxlength="50" placeholder=""></el-input>
                 </el-form-item>
               </el-col>
               <el-col :span="12">
                 <el-form-item label="承办单位" prop="undertaker">
-                  <el-input v-model="formInitItem.undertaker" :clearable="clearableInitItem" placeholder="请输入承办单位"></el-input>
+                  <el-input v-model="formInitItem.undertaker" maxlength="50" :clearable="clearableInitItem" placeholder="请输入承办单位"></el-input>
                 </el-form-item>
               </el-col>
               <el-col :span="12">
@@ -112,12 +112,12 @@
             <el-row :gutter="30">
               <el-col :span="12">
                 <el-form-item label="项目名称" prop="projectName">
-                  <el-input v-model="formLaunchItem.projectName" :disabled="disabledLaunchItem" placeholder=""></el-input>
+                  <el-input v-model="formLaunchItem.projectName" maxlength="50" :disabled="disabledLaunchItem" placeholder=""></el-input>
                 </el-form-item>
               </el-col>
               <el-col :span="12">
                 <el-form-item label="项目负责人" prop="leader">
-                  <el-input v-model="formLaunchItem.leader" :disabled="disabledLaunchItem" placeholder=""></el-input>
+                  <el-input v-model="formLaunchItem.leader" maxlength="50" :disabled="disabledLaunchItem" placeholder=""></el-input>
                 </el-form-item>
               </el-col>
               <el-col :span="8">
@@ -154,7 +154,7 @@
               </el-col>
               <el-col :span="24">
                 <el-form-item label="项目内容" prop="projectIntroduce">
-                  <AvueUeditor v-model="formLaunchItem.projectIntroduce" :options="optionsAvueUeditor" />
+                  <AvueUeditor v-model="formLaunchItem.projectIntroduce" disabled="true" :options="optionsAvueUeditor" />
                 </el-form-item>
               </el-col>
               <el-col :span="24">

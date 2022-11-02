@@ -97,6 +97,7 @@
         :close-on-click-modal="false"
         class="avue-dialog"
         @opened="dialogOpened"
+        width="80%"
       >
         <personnel-profile-details-info ref="personneldetails" :user-id="form.id"/>
 
@@ -368,7 +369,6 @@ export default {
         this.data = data.records
         this.loading = false
         this.selectionClear()
-        console.log(this.permission)
       })
     }
   },

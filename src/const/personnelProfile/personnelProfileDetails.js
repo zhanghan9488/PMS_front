@@ -59,6 +59,20 @@ export default {
       type: "input",
     },
     {
+      label: "人员状态",
+      prop: "status",
+      type: "select",
+      hide: true,
+      search: true,
+      searchLabel:'',
+      searchLabelWidth:5,
+      searchPlaceholder:'人员状态',
+      dicData:[
+        {label:'空闲', value: 0,},
+        {label:'任务进行中', value: 1,},
+      ],
+    },
+    {
       label: "最新项目名称",
       prop: "newInfoName",
       type: "input",

@@ -45,9 +45,6 @@ export default {
   computed: {
     ...mapGetters(['userInfo'])
   },
-  mounted() {
-    // console.log('this.userInfo.role_name==>',this.userInfo.role_name);
-  },
   methods: {
     handleChange(val) {
       window.console.log(val)

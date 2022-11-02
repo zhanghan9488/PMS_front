@@ -1,5 +1,6 @@
 <template>
   <div style="display:flex; background-color: white;" >
+    
     <div>
 
 
@@ -40,7 +41,7 @@
     <el-main style="line-height:14px;width: 1500px; background-color: white;">
       <div style="height: 55px; background-color:white;">
 
-      
+ 
       <div style="display:flex; width: 3000px;">
         <div v-for="(item,index) in date.dateArr" style="width:209.3px; text-align: center; margin-bottom: -8px;border-right: 1px solid #cbcbcb;line-height: 32px;">
           <!--  -->
@@ -49,7 +50,7 @@
       </div>
 
       <div style="display:flex; width: 3000px; margin-bottom: 5px;">
-        <div v-for="(item,index) in date.newArrN" style="width:29px; height: 22px; text-align: center;line-height: 22px; border-top: 0.5px solid #cbcbcb;border-left: 0.5px solid #cbcbcb;border-bottom: 0.5px solid #cbcbcb; margin-top: 7.5px;">
+        <div v-for="(item,index) in date.newArrN" style="width:29px; height: 22px; text-align: center;line-height: 22px; border-top: 0.5px solid #cbcbcb;border-left: 0.6px solid #cbcbcb;border-bottom: 0.5px solid #cbcbcb; margin-top: 7.5px;">
           <!-- {{item.dayOfWeek}} -->
           <span v-if="item.dayOfWeek == 6"> 六</span>
           <span v-if="item.dayOfWeek == 1"> 一</span>
@@ -186,7 +187,7 @@ export default {
     this.date = this.getWeek('2022-09-03', '2022-11-11', 1)
     this.getDate()
     console.log('x',this.plannerStart)
-    
+    // document.getElementById('orderFullScreen').addEventListener('scroll', this.handleScroll)
     // this.getPlannerDate()
      
   },
@@ -211,6 +212,8 @@ export default {
     }
   },
   methods: {
+    
+
     // async init() {
     //       await this.getPlannerList()his.getPlannerList()
     //       await this.$nextTick(()=>{
@@ -273,7 +276,7 @@ export default {
        this.ppannerK = res.data.data.end.split(' ')[0]
        console.log(this.ppannerE)
        console.log(this.ppannerK )
-       this.date = this.getWeek(this.ppannerE, this.ppannerK,6)
+       this.date = this.getWeek(this.ppannerE, this.ppannerK,1)
        this.initmap(this.plannerData,this.noDispatchTask,this.noPlans)
        
        
@@ -407,11 +410,26 @@ export default {
     },
     initposition(sum) {
     },
+    //计算俩日期天数
+    getDiffDay(date_1, date_2) {
+  // 计算两个日期之间的差值
+  let totalDays,diffDate
+  let myDate_1 = Date.parse(date_1)
+  let myDate_2 = Date.parse(date_2)
+  // 将两个日期都转换为毫秒格式，然后做差
+  diffDate = Math.abs(myDate_1 - myDate_2) // 取相差毫秒数的绝对值
+ 
+  totalDays = Math.floor(diffDate / (1000 * 3600 * 24)) // 向下取整
+  // console.log(totalDays)    
+ 
+  return totalDays    // 相差的天数
+},
+
     initmap(app_data,noDispatchTask,noPlans) {
       this.initposition(app_data.length)
       let graph = new Graph({
         container: document.getElementById('my_map'),
-        width: 2000,
+        width: 3000,
         height: 800,
         grid: this.grid,
         zIndex:-11,
@@ -434,15 +452,17 @@ export default {
             })
           },
         },
-        highlighting: {
-          embedding: {
-            name: 'stroke',
-            args: {
+        args: {
+              thickness: 11, 
               padding: -1,
               attrs: {
                 stroke: '#10d070',
               },
             },
+        highlighting: {
+          embedding: {
+            name: 'stroke',
+            
           },
         },
       })
@@ -478,11 +498,13 @@ export default {
 
     //计算x坐标
     getposx(app_data) {
-      console.log(this.date)
+      // console.log(this.date.eveArr)
       let x = ''
       for(let i = 0; i <= this.date.eveArr.length; i++){
         if(this.date.eveArr[i] == app_data.planBeginTime.split(" ")[0]){
+          
           x = i * 30
+          console.log(x)
           return x
         }
       }
@@ -503,14 +525,14 @@ export default {
         }
       }
       for(let i = 0; i< this.PM.length; i ++ ){
-        if(app_data.ownerName == this.javaPeope[i].ownerName){
-          let y= this.webPeople.length * 30 + 60 + i * 30
+        if(app_data.ownerName == this.PM[i].ownerName){
+          let y= (this.webPeople.length + this.javaPeope.length + 3)*30
           return y 
         }
       }
-      for(let i = 0; i< this.pmm.length; i ++ ){
-        if(app_data.ownerName == this.javaPeope[i].ownerName){
-          let y= this.webPeople.length * 30 + 60 + i * 30
+      for(let i = 0; i< this.PMM.length; i ++ ){
+        if(app_data.ownerName == this.PMM[i].ownerName){
+          let y= (this.webPeople.length + this.javaPeope.length + this.PM.length + 4)*30
           return y 
         }
       }
@@ -574,25 +596,26 @@ export default {
       // }
       // let name = node.taskName.slice(0,4)
       let name = node.taskName.slice(0,4)
-      
-      let width = node.planDays * 30 
-      if(node.planDays >= 6){
-        width = node.planDays * 30 + 60
-      }
+      let w = (this.getDiffDay(node.planEndTime,node.planBeginTime) + 1) * 30
+      console.log(w)
+      // let width = node.planDays * 30 
+      // if(node.planDays >= 6){
+      //   width = node.planDays * 30 + 60
+      // }
       const target = graph.addNode({
         shape: 'html',
         id:node.id,
         x: x,
         y: y,
         zIndex: 10,
-        width: width,       //控制按钮的长宽
+        width: w,       //控制按钮的长宽
         height: 30,
         //第二种写法
         html() {
           const wrap = document.createElement('div')
           wrap.style.fontSize = '12px'
-          wrap.style.width = '92%'
-          wrap.style.height = '90%'
+          wrap.style.width = '100%'
+          wrap.style.height = '80%'
           wrap.style.display = 'flex'
           wrap.style.color ='#fff'
           wrap.style.alignItems = 'center'
@@ -600,17 +623,21 @@ export default {
           wrap.style.textAlign = 'center'
           wrap.style.borderRadius = '1px'
           wrap.style.margin = '0 auto'
-          wrap.style.marginTop = '2px'
+          // wrap.style.borderLeft='2px solid red'
+          wrap.style.marginTop = '3.5px'
+          // wrap.style.marginLeft='3px'
+          // wrap.style.marginRight='3px'
           wrap.style.zIndex='11'
           wrap.innerHTML = `<div href="#" class="my-btn" data-title="${node.taskName}">${name}</div>`
+          wrap.innerHTML += '<div class="child2"></div>';
           if (node.taskType == 1) {
             wrap.style.background = '#a76565'
             // wrap.style.border = '1px solid #fff'
 
           }
           else if (node.taskType == 2) {
-            wrap.style.background = 'red'
-            // wrap.style.border = '1px solid #fff'
+            wrap.style.background = ' red'
+            // wrap.style.border = '2px solid #000'
 
           }
           else if (node.taskType == 3) {
@@ -654,6 +681,12 @@ export default {
           height: 20px;
           z-index:10;
         }
+        .child2{
+          position: absolute;
+          height:23px;
+          width:100%;
+          border:3px solid white;
+        }
       `)
       return target
     },
@@ -683,6 +716,7 @@ export default {
           wrap.style.margin = '0 auto'
           wrap.style.zIndex='11'
           wrap.innerHTML = `<div href="#" class="my-btn" data-title="${node.taskName}">${name}</div>`
+          wrap.innerHTML += '<div class="child2"></div>';
           if (node.taskType == 1) {
             wrap.style.background = '#a76565'
             // wrap.style.border = '1px solid #fff'
@@ -729,6 +763,12 @@ export default {
           height: 20px;
           z-index:10;
         }
+        .child2{
+          position: absolute;
+          height:23px;
+          width:100%;
+          border:3px solid white;
+        }
       `)
       return target
       // this.alineaw(target)
@@ -760,6 +800,7 @@ export default {
           wrap.style.margin = '0 auto'
           wrap.style.zIndex='11'
           wrap.innerHTML = `<div href="#" class="my-btn" data-title="${node.taskName}">${name}</div>`
+          wrap.innerHTML += '<div class="child2"></div>';
           if (node.taskType == 1) {
             wrap.style.background = '#a76565'
             // wrap.style.border = '1px solid #fff'
@@ -811,6 +852,12 @@ export default {
           width: 150px;
           height: 20px;
           z-index:10;
+        }
+        .child2{
+          position: absolute;
+          height:23px;
+          width:100%;
+          border:3px solid white;
         }
       `)
       return target
@@ -888,17 +935,29 @@ export default {
           this.arrx.push(nodexid)
           nodexid = {}
         })
-
+        if(starty >= 570){
+          this.noDispatchTask.forEach(item =>{
+            if(target.id == item.id){
+              this.plannerData.push(item)
+            }
+          })
+          // this.plannerData.push(target)
+          }
         // console.log('renwu',this.plannerData)
         this.plannerData.forEach(item =>{
           if(target.id == item.id){
+            console.log(this.plannerData)
             this.days = item.planDays
+            console.log( this.days)
           }
         })
       })
       
       //鼠标抬起
      graph.on('node:mouseup', async (e) => {
+            let y = 1;
+            let n = 0
+            let a = -1
             if(target.position().y == 0){
               target.position(startx,starty)
             }
@@ -914,25 +973,42 @@ export default {
             if(target.position().x + target.size().width > this.date.newArrN.length * 30){
               target.position(startx,starty)
             }
-            console.log(this.webPeople)
-            let y = 1;
-            let n = 0
-            console.log(this.date.newArrN[(target.position().x + target.size().width)/30 -1])
-            console.log((target.position().x + target.size().width)/30 -1)
-            console.log((target.position().x / 30))
-            if(this.date.newArrN[(target.position().x + target.size().width)/30 -1].isHoliday == 1){
-              for(let i = (target.position().x + target.size().width)/30 -1 ; i => target.position().x / 30; i--){
-              console.log('922',i)
-              if(this.date.newArrN[i].isHoliday == 1){
-                  n ++
-                }
-              if(this.date.newArrN[i].isHoliday == 0){
-                // console.log('n',n)
-                target.position(target.position().x - n * 30 , target.position().y)
-                break
-              }
-            }
-            }
+            // if()
+            // for(let i = target.position().x / 30)
+            console.log( target.size().width)
+            console.log((target.position().x + target.size().width)/30)
+            // for(let i = target.position().x / 30 ; i<(target.position().x + target.size().width) / 30; i++){
+              
+            //   // if(this.date.newArrN[i].isHoliday == 1){
+            //   //   // console.log(this.date.newArrN[i])
+            //   //   a++
+            //   //   console.log(a)
+                
+            //   // }
+            //   if(
+            //     a == (target.position().x + target.size().width)/30 - target.position().x / 30
+            //   ){
+            //     target.position(startx,starty)
+            //   }
+            // }
+            // console.log(this.webPeople)
+            
+            // console.log(this.date.newArrN[(target.position().x + target.size().width)/30 -1])
+            // console.log((target.position().x + target.size().width)/30 -1)
+            // console.log((target.position().x / 30))
+            // if(this.date.newArrN[(target.position().x + target.size().width)/30 -1].isHoliday == 1){
+            //   for(let i = (target.position().x + target.size().width)/30 -1 ; i > target.position().x / 30; i--){
+            //   console.log('922',i)
+            //   if(this.date.newArrN[i].isHoliday == 1){
+            //       n ++
+            //     }
+            //   if(this.date.newArrN[i].isHoliday == 0){
+            //     // console.log('n',n)
+            //     target.position(target.position().x - n * 30 , target.position().y)
+            //     break
+            //   }
+            // }
+            // }
             if(this.date.newArrN[target.position().x/30].isHoliday==1 && this.date.newArrN[(target.position().x + target.size().width)/30 -1].isHoliday == 1){
               for(let i = target.position().x / 30; i < (target.position().x + target.size().width)/30; i++){
               // console.log('i',i)
@@ -976,6 +1052,8 @@ export default {
           }
         }
           target.size((arrs - nodeB)*30 + 30, 30)
+
+         
       //   //排期拖回备战
         if(startx != target.position().x || starty != target.position().y ){
           if(starty <= (((this.javaPeope.length + this.webPeople.length)+2)*30) && target.position().y > 570){
@@ -998,7 +1076,7 @@ export default {
         }
         }
       //   //
-        if (startx != target.position().x) {
+        if (startx != target.position().x || starty != target.position().y) {
           
           this.arrDate.forEach(item => {
             if (item.position().y == starty) {
@@ -1006,58 +1084,75 @@ export default {
             }
           })
           //后续节点不允许拖拽到前置节点(后续节点只认第一个)
-          for (let y = 1; y < this.ceshi.length; y++) {
-            if (target.id == this.ceshi[y].id) {
-              if (this.ceshi[y].position().x < this.ceshi[y - 1].position().x + this.ceshi[y - 1].size().width) {
-                this.ceshi[y].position(startx, starty)
-              }
-              console.log(this.ceshi[y].position().x)
-              console.log(this.ceshi[y - 1].position().x + this.ceshi[y - 1].size().width)
-            }
-          }
-          if(starty < 570){
-          for (let i = 0; i < this.ceshi.length; i++) {
-            if (target.id == this.ceshi[i].id) {
-              this.xx = i
-            }
-          }
-          for (let i = this.xx; i < this.ceshi.length - 1; i++) {
-            if (this.ceshi.length != 1) {
-              if (this.ceshi[i].position().x + this.ceshi[i].size().width > this.ceshi[i + 1].position().x) {
-                this.ceshi[i + 1].position(this.ceshi[i].position().x + this.ceshi[i].size().width, this.ceshi[i + 1].position().y)
-                // this.lengthen(this.ceshi[i + 1], starth)
-                // if(this.ceshi[i + 1].position)
-              }
-            }
-          }
-          for (let i = 0; i < this.arrDate.length; i++) {
-            if (target.position().y == this.arrDate[i].position().y & this.arrDate[i].id != target.id) {
-              if (target.position().x <= this.arrDate[i].position().x && target.position().x + target.size().width >= this.arrDate[i].position().x + this.arrDate[i].size().width) {
-                this.arrDate[i].position(target.position().x + target.size().width, target.position().y)
-                if (target.size().width > startw) {
-                  this.arrDate[i].size(this.arrDate[i].size().width - 60, 30)
-                }
-              }
-            }
+        //   for (let y = 1; y < this.ceshi.length; y++) {
+        //     if (target.id == this.ceshi[y].id) {
+        //       if (this.ceshi[y].position().x < this.ceshi[y - 1].position().x + this.ceshi[y - 1].size().width) {
+        //         this.ceshi[y].position(startx, starty)
+        //       }
+        //       console.log(this.ceshi[y].position().x)
+        //       console.log(this.ceshi[y - 1].position().x + this.ceshi[y - 1].size().width)
+        //     }
+        //   }
+        //   if(starty < 570){
+        //   for (let i = 0; i < this.ceshi.length; i++) {
+        //     if (target.id == this.ceshi[i].id) {
+        //       this.xx = i
+        //     }
+        //   }
+        //   for (let i = this.xx; i < this.ceshi.length - 1; i++) {
+        //     if (this.ceshi.length != 1) {
+        //       if (this.ceshi[i].position().x + this.ceshi[i].size().width > this.ceshi[i + 1].position().x) {
+        //         this.ceshi[i + 1].position(this.ceshi[i].position().x + this.ceshi[i].size().width, this.ceshi[i + 1].position().y)
+        //         // this.lengthen(this.ceshi[i + 1], starth)
+        //         // if(this.ceshi[i + 1].position)
+        //       }
+        //     }
+        //   }
+        //   for (let i = 0; i < this.arrDate.length; i++) {
+        //     if (target.position().y == this.arrDate[i].position().y & this.arrDate[i].id != target.id) {
+        //       if (target.position().x <= this.arrDate[i].position().x && target.position().x + target.size().width >= this.arrDate[i].position().x + this.arrDate[i].size().width) {
+        //         this.arrDate[i].position(target.position().x + target.size().width, target.position().y)
+        //         if (target.size().width > startw) {
+        //           this.arrDate[i].size(this.arrDate[i].size().width - 60, 30)
+        //         }
+        //       }
+        //     }
 
-          }
-        }
-      //   //备战席拖拽到上面
-        if(startx != target.position().x || starty != target.position().y ){
-          if(target.position().y <= (this.webPeople.length + this.javaPeope.length + 2)*30){
-          // this.lengthen(target,starth,startx,starty)
-          if(target.position().y <= (((this.javaPeope.length + this.webPeople.length)+2)*30)){
+        //   }
+        // }
+        // if(startx != target.position().x || starty != target.position().y ){
+        //   if(target.position().y <= (this.webPeople.length + this.javaPeope.length + 2)*30){
+        //   // this.lengthen(target,starth,startx,starty)
+        //   if(target.position().y <= (((this.javaPeope.length + this.webPeople.length)+2)*30)){
+        //   this.nodeData.id = target.id
+        //   if(target.position().y / 30 >= this.webPeople.length + 2 ){
+        //     let num = target.position().y - ((this.webPeople.length + 2) * 30)
+        //     this.nodeData.ownerId = this.javaPeope[num/30].ownerId
+        //     console.log('后端',this.javaPeope[num/30].ownerId)
+        //   }else{
+        //     let numA = (target.position().y - 30)/30
+        //     this.nodeData.ownerId = this.webPeople[numA].ownerId
+        //     console.log('前端',this.webPeople[numA].ownerName)
+        //   }
+          //拖到节点修改位置
+          //获取任务id
           this.nodeData.id = target.id
-          if(target.position().y / 30 >= this.webPeople.length + 2 ){
-            let num = target.position().y - ((this.webPeople.length + 2) * 30)
-            this.nodeData.ownerId = this.javaPeope[num/30].ownerId
-            console.log('后端',this.javaPeope[num/30].ownerId)
-          }else{
-            let numA = (target.position().y - 30)/30
-            this.nodeData.ownerId = this.webPeople[numA].ownerId
-            console.log('前端',this.webPeople[numA].ownerName)
+          if(target.position().y / 30 <= this.webPeople.length + 1){
+            // console.log('2222',this.webPeople[target.position().y / 30 - 1])
+           this.nodeData.ownerId =  this.webPeople[target.position().y / 30 -1 ].ownerId
           }
-          console.log('target.id',this.date.eveArr[target.position().x / 30])
+          if(target.position().y / 30 > this.webPeople.length + 1 && target.position().y/30 <=this.webPeople.length + this.javaPeope.length + 2){
+            this.nodeData.ownerId = this.javaPeope[target.position().y / 30 - this.webPeople.length -2].ownerId
+          }
+          if(target.position().y / 30 >= this.webPeople.length + 1 + this.javaPeope.length + 2 && target.position().y/30 < this.webPeople.length + this.javaPeope.length + 2 + this.PM.length + 2){
+            this.nodeData.ownerId = this.PM[target.position().y / 30 - (this.webPeople.length + this.javaPeope.length + 3)].ownerId
+          }
+          if(target.position().y / 30 >= this.webPeople.length + this.javaPeope.length + this.PM.length + 3 && target.position().y / 30 <= this.webPeople.length + this.javaPeope.length + this.PM.length + this.PMM.length + 3){
+            // console.log('草神')
+            this.nodeData.ownerId = this.PMM[target.position().y /30 - (this.webPeople.length + this.javaPeope.length +this.PM.length + 4)].ownerId
+          }
+          // console.log('target.id',target.position().y / 30)
+          // console.log('target.id',this.webPeople.length + this.javaPeope.length +this.PM.length + 4)
           this.nodeData.planBeginTime = this.date.eveArr[target.position().x / 30] + ' ' + '00:00:00'
           this.nodeData.planEndTime = this.date.eveArr[(target.position().x + target.size().width)/30 - 1 ] + ' ' + '00:00:00'
           if(this.nodeData.planBeginTime == this.nodeData.planEndTime){
@@ -1072,9 +1167,7 @@ export default {
           })
           this.list.push(this.nodeData)
           this.amendNode()
-        }
-        }
-      }
+        
         }
       })
       //鼠标双击
@@ -1160,6 +1253,16 @@ export default {
       for(let i = 0; i < this.javaPeope.length; i++){
         if(id == this.javaPeope[i].ownerId){
           return this.javaPeope[i].ownerName
+        }
+      }
+      for(let i = 0; i < this.PM.length; i++){
+        if(id == this.PM[i].ownerId){
+          return this.PM[i].ownerName
+        }
+      }
+      for(let i = 0; i < this.PMM.length; i++){
+        if(id == this.PMM[i].ownerId){
+          return this.PMM[i].ownerName
         }
       }
     },
@@ -1323,5 +1426,14 @@ export default {
   .x6-graph-svg-stage rect {
     background-color: brown;
     opacity: 1
+  }
+  .pageFullScreen {
+    height: 100%;
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    overflow: auto;
   }
   </style>

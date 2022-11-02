@@ -99,8 +99,8 @@ export const getTopMenu = () => request({
 
 // 获取角色菜单--获取项目人员权限菜单
 export const getRoutes = (projectId) => request({
-  // url: '/api/blade-system/menu/routes',
-  url: '/api/blade-system/menu/routesNew',
+  // url: '/api/blade-system/menu/routes', // 原角色菜单
+  url: '/api/blade-system/menu/routesNew', // 现项目人员权限菜单
   method: 'get',
   params: {
     // topMenuId,

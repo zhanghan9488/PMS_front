@@ -2,7 +2,7 @@ import {setToken, setRefreshToken, removeToken, removeRefreshToken} from '@/util
 import {Message} from 'element-ui'
 import {setStore, getStore} from '@/util/store'
 import {isURL, validatenull} from '@/util/validate'
-import {deepClone} from '@/util/util'
+import {deepClone, loopMenuId} from '@/util/util'
 import website from '@/config/website'
 import {loginByUsername, loginBySocial, loginBySso, getUserInfo, logout, refreshToken, getButtons} from '@/api/user'
 import {getTopMenu, getRoutes, getAuthorityRoutes} from '@/api/system/menu'
@@ -204,20 +204,25 @@ const user = {
         getRoutes(topMenuId).then((res) => {
           const data = res.data.data
           let menu = deepClone(data);
+          let menuIds = loopMenuId(data)
           menu.forEach(ele => {
             addPath(ele, true);
           });
+          const params = {
+            projectId: topMenuId,
+            menuId: menuIds
+          }
           commit('SET_MENU_ALL', menu)
           commit('SET_MENU', menu)
-          dispatch('GetButtons');
+          dispatch('GetButtons',params);
           resolve(menu)
         })
       })
     },
     //获取系统按钮
-    GetButtons({commit}) {
+    GetButtons({commit}, params) {
       return new Promise((resolve) => {
-        getButtons().then(res => {
+        getButtons(params).then(res => {
           const data = res.data.data;
           commit('SET_PERMISSION', data);
           resolve();
