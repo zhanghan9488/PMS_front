@@ -716,6 +716,7 @@ export default {
           wrap.style.margin = '0 auto'
           wrap.style.zIndex='11'
           wrap.innerHTML = `<div href="#" class="my-btn" data-title="${node.taskName}">${name}</div>`
+          wrap.innerHTML += '<div class="child2"></div>';
           if (node.taskType == 1) {
             wrap.style.background = '#a76565'
             // wrap.style.border = '1px solid #fff'
@@ -762,6 +763,12 @@ export default {
           height: 20px;
           z-index:10;
         }
+        .child2{
+          position: absolute;
+          height:26px;
+          width:100%;
+          border:3px solid white;
+        }
       `)
       return target
       // this.alineaw(target)
@@ -793,6 +800,7 @@ export default {
           wrap.style.margin = '0 auto'
           wrap.style.zIndex='11'
           wrap.innerHTML = `<div href="#" class="my-btn" data-title="${node.taskName}">${name}</div>`
+          wrap.innerHTML += '<div class="child2"></div>';
           if (node.taskType == 1) {
             wrap.style.background = '#a76565'
             // wrap.style.border = '1px solid #fff'
@@ -844,6 +852,12 @@ export default {
           width: 150px;
           height: 20px;
           z-index:10;
+        }
+        .child2{
+          position: absolute;
+          height:26px;
+          width:100%;
+          border:3px solid white;
         }
       `)
       return target
