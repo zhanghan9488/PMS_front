@@ -238,8 +238,8 @@ export default {
               width: 100,
               order: 5,
               rules: [{
-                pattern: /^(0\.\d+|[1-9][0-9]|1|0)$/,
-                message: '实际进度率大于0小于等于1',
+                pattern: /^100$|^(\d|[1-9]\d)$/,
+                message: '实际进度率为0-100整数',
                 trigger: 'blur'
               }]
 
@@ -349,8 +349,8 @@ export default {
               width: 100,
               order: 5,
               rules: [{
-                pattern: /^(0\.\d+|[1-9][0-9]|1|0)$/,
-                message: '实际进度率大于0小于等于1',
+                pattern: /^100$|^(\d|[1-9]\d)(\.\d{1,2})*$/,
+                message: '实际进度率为0-100且最多2位小数',
                 trigger: 'blur'
               }]
 
@@ -424,6 +424,7 @@ export default {
       // 更新1
       rowUpdateTask(row, index, done, loading) {
         row.projectId = this.projectId // 项目id
+        row.actualProgressRate = ((row.actualProgressRate) / 100).toFixed(0) // 进度率传值为小数0-1
         update(row).then((res) => {
           this.onLoadHomepageProjectTask(this.pageDelayTask);
           this.$message({
@@ -462,6 +463,7 @@ export default {
       // 更新2
       rowUpdateDelay(row, index, done, loading) {
         row.projectId = this.projectId // 项目id
+        row.actualProgressRate = ((row.actualProgressRate) / 100).toFixed(0) // 进度率传值为小数0-1
         update(row).then((res) => {
           this.onLoadHomepageProjectTaskDefer(this.pageDelay);
           this.$message({

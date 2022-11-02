@@ -346,7 +346,6 @@ export default {
           {
             label: '计划进度率',
             prop: 'planProgressRate',
-            type: 'number',
             labelWidth: 120,
             append: '%',
             formatter: (val, value, label) => {
@@ -405,7 +404,6 @@ export default {
           {
             label: '实际进度率',
             prop: 'actualProgressRate',
-            type: 'number',
             formatter: (val, value, label) => {
               return Number(value) * 100
             },

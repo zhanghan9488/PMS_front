@@ -20,7 +20,9 @@
             @size-change="sizeChange"
             @refresh-change="refreshChange"
             @on-load="onLoad"
-          />
+          >
+
+          </avue-crud>
         </el-col>
       </el-row>
     </span>
@@ -161,43 +163,6 @@ export default {
             order: 13,
             disabled: true
           },
-          // {
-          //   label: '父节点任务名称',
-          //   prop: 'parentTaskId',
-          //   type: 'tree',
-          //   props: {
-          //     label: 'taskName',
-          //     value: 'taskNo'
-          //   },
-          //   dicUrl: '/api/projectTask/projectTask/getTask?projectId=' + this.$store.getters.projectId,
-          //   labelWidth: 120,
-          //   order: 12,
-          //   hide: true,
-          //   formslot: true,
-          //   fixed: true,
-          //   overHidden: true,
-          //   disabled: true,
-          //
-          // },
-          // {
-          //   label: '负责人',
-          //   prop: 'ownerId',
-          //   labelWidth: 120,
-          //   width: 110,
-          //   order: 12,
-          //   search: true,
-          //   type: 'select',
-          //   cell: true,
-          //   filterable: true,
-          //   dicUrl: '/api/blade-projectMember/projectMember/allMemberList?projectId=' + this.$store.getters.projectId,
-          //   dicFormatter: (res) => {
-          //     return res.data
-          //   },
-          //   props: {
-          //     label: 'realName',
-          //     value: 'userId'
-          //   }
-          // },
           {
             label: '计划工数',
             prop: 'planDays',
@@ -212,11 +177,12 @@ export default {
             prop: 'preTaskId',
             type: 'tree',
             props: {
-              label: 'taskNo',
+              label: 'taskName',
               value: 'taskNo',
               desc: 'taskName'
             },
-            dicUrl: '/api/projectTask/projectTask/getTask?projectId=' + this.$store.getters.projectId,
+            dicData: [],
+            // dicUrl: '/api/projectTask/projectTask/getTask?projectId=' + this.$store.getters.projectId,
             disabled: true,
             labelWidth: 120,
             width: 100,
@@ -290,18 +256,14 @@ export default {
           {
             label: '实际进度率%',
             prop: 'actualProgressRate',
-            type: 'number',
             append: '%',
-            formatter: (val, value, label) => {
-              return Number(value) * 100
-            },
             overHidden: true,
             labelWidth: 120,
             width: 100,
             order: 5,
             rules: [{
-              pattern: /^(0(\.\d{1,2})?|1(\.0{1,2})?)$/,
-              message: '实际进度率大于0小于等于1',
+              pattern: /^100$|^(\d|[1-9]\d)$/,
+              message: '实际进度率为0-100整数',
               trigger: 'blur'
             }]
 
@@ -456,6 +418,7 @@ export default {
     // 更新
     rowUpdate(row, index, done, loading) {
       row.projectId = this.projectId // 项目id
+      row.actualProgressRate = ((row.actualProgressRate) / 100).toFixed(0) // 进度率传值为小数0-1
       update(row).then((res) => {
         this.onLoad(this.page)
         this.$message({
@@ -514,6 +477,8 @@ export default {
           const data = res.data.data
           this.page.total = data.total
           this.data = data.records
+          const column = this.findObject(this.option.column, 'preTaskId')
+          column.dicData = JSON.parse(JSON.stringify(this.data)) // 序列化
           this.loading = false
           resolve()
           return
@@ -526,6 +491,7 @@ export default {
         // if (item.children.length > 0) {
         //   this.loopListData(item.children)
         // }
+        item.actualProgressRate = ((item.actualProgressRate) * 100).toFixed(0)
         if (item.preTaskId === 0) {
           item.preTaskId = ''
         }
