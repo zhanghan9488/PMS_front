@@ -8,34 +8,18 @@
 
         <el-button type="primary"  @click="projectTaskMaintain()" style="width:105px" :plain="true">项目计划</el-button>
       </el-row>
+      <div style="margin-top:3.3px">
 
-      <el-tag type="warning"
-        style="width:120px;text-align: center;margin-top: 5px;font-size: 14px;height: 31px;background-color: #ffffff;font-weight: 600;padding-left: 23px; margin-left: -10px;color:#2183d8">前端工程师
-      </el-tag>
-      <div style="display:flex;flex-direction:column;" class="date">
-        <div v-for="index in webPeople" style="text-align:center;height: 29px;border-bottom: 1px solid #cbcbcb; font-size: 14px; line-height: 29px; background-color: #f8f8f8;"> {{index.ownerName}}</div>
-      </div>
       
-      <el-tag type="warning"
-        style="width:120px;text-align: center;margin-top: -1px;font-size: 14px;height: 31px;background-color: #ffffff;font-weight: 600;padding-left: 23px; margin-left: -10px;color:#2183d8">Java工程师
+      <div v-for="(index,item) in webPeople" :key="index">
+        <el-tag type="warning"
+        style="width:120px;text-align: center;font-size: 14px;height: 31px;background-color: #ffffff;font-weight: 600;padding-left: 23px; margin-left: -10px;color:#2183d8">{{index.postName}}
       </el-tag>
       <div style="display:flex;flex-direction:column;" class="date">
-        <div v-for="index in javaPeope" style="text-align:center;height: 29px;border-bottom: 1px solid #cbcbcb; font-size: 14px; line-height: 29px; background-color: #f8f8f8;"> {{index.ownerName}}</div>
+        <div v-for="x in index.members " style="text-align:center;height: 29px;border-bottom: 1px solid #cbcbcb; font-size: 14px; line-height: 29px; background-color: #f8f8f8;"> {{x.ownerName}}</div>
+        </div>
       </div>
-
-      <el-tag type="warning"
-        style="width:120px;text-align: center;margin-top: -1px;font-size: 14px;height: 31px;background-color: #ffffff;font-weight: 600;padding-left: 23px; margin-left: -10px;color:#2183d8">产品经理
-      </el-tag>
-      <div style="display:flex;flex-direction:column;" class="date">
-        <div v-for="index in PM" style="text-align:center;height: 29px;border-bottom: 1px solid #cbcbcb; font-size: 14px; line-height: 29px; background-color: #f8f8f8;"> {{index.ownerName}}</div>
-      </div>
-
-      <el-tag type="warning"
-        style="width:120px;text-align: center;margin-top: -1px;font-size: 14px;height: 31px;background-color: #ffffff;font-weight: 600;padding-left: 23px; margin-left: -10px;color:#2183d8">项目经理
-      </el-tag>
-      <div style="display:flex;flex-direction:column;" class="date">
-        <div v-for="index in PMM" style="text-align:center;height: 29px;border-bottom: 1px solid #cbcbcb; font-size: 14px; line-height: 29px; background-color: #f8f8f8;"> {{index.ownerName}}</div>
-      </div>
+    </div>
     </div>
 
     <el-main style="line-height:14px;width: 1500px; background-color: white;">
@@ -307,15 +291,54 @@ export default {
     // },
     //获取人员
     getPeopleList(){
+      let tabs = []
+      let list = []
       console.log(this.ppannerE)
       getPeopleList(this.query.projectId).then(res =>{
-        this.webPeople = res.data.data.前端工程师
-        this.javaPeope = res.data.data.Java工程师
-        this.PM =  res.data.data.产品经理
-        this.PMM= res.data.data.项目经理
-        console.log(res)
-       
-      })
+        this.webPeople = res.data.data
+        // console.log(this.webPeople)
+        this.webPeople.forEach(item =>{
+          item.members.forEach(i =>{
+            this.PM.push(i)
+          })
+          this.javaPeope.push(item.postName)
+          // this.PM.push(item.members)
+          item.members.forEach(x =>{
+            this.javaPeope.push(x.ownerName)
+          })
+        })
+        // this.webPeople = Array.from(res.data.data); // ['a', 'b', 'c']         
+    //     Object.entries(res.data.data).forEach(([key, value]) => {
+    //                 tabs.push(key);
+    //                 list.push(value);
+    //     });
+
+    //     var all = []
+    // var arr1 = ['c','cc','ccc']
+    // var arr2 = ['c1','cc1','ccc1']
+    // var arr3 = {
+    //     'c':'c1',
+    // }
+    // var object =  {}
+    // for(var i=0;i<tabs.length;i++){
+    //     // object[arr1[i]] = arr2[i];
+    //     this.webPeople = Object.assign(object,{ [tabs[i]]: list[i] })
+    // }
+    // console.log(this.webPeople)
+      //   tabs.map((v, i) => {
+		  // const obj = {};
+		  // obj[v] = list[i];
+		  // this.webPeople.push(obj);
+        // console.log( tabs)
+        // console.log( list)
+      // })
+      // this.webPeople.combine(tabs,list);
+      
+	    })
+	// console.log(arr)
+      // this.webPeople.commit("updateHomeData", list);
+      
+      console.log(list)
     },
     msToDate(msec) {
       let datetime = new Date(msec);
@@ -513,27 +536,9 @@ export default {
     
     //计算y坐标
     getposy(app_data) {
-      for(let i = 0; i< this.webPeople.length; i ++ ){
-        if(app_data.ownerName == this.webPeople[i].ownerName){
-          let y= 30 + i * 30
-          return y 
-        }
-      }
       for(let i = 0; i< this.javaPeope.length; i ++ ){
-        if(app_data.ownerName == this.javaPeope[i].ownerName){
-          let y= this.webPeople.length * 30 + 60 + i * 30
-          return y 
-        }
-      }
-      for(let i = 0; i< this.PM.length; i ++ ){
-        if(app_data.ownerName == this.PM[i].ownerName){
-          let y= (this.webPeople.length + this.javaPeope.length + 3)*30
-          return y 
-        }
-      }
-      for(let i = 0; i< this.PMM.length; i ++ ){
-        if(app_data.ownerName == this.PMM[i].ownerName){
-          let y= (this.webPeople.length + this.javaPeope.length + this.PM.length + 4)*30
+        if(app_data.ownerName == this.javaPeope[i]){
+          let y= 30 + (i-1) * 30
           return y 
         }
       }
@@ -886,7 +891,7 @@ export default {
       
       // console.log('再之前',this.arryList)
       graph.on('node:mousedown', (e) => {  //鼠标按下
-        
+        console.log(this.javaPeope)
         this.arryList = []
         this.ceshi = []
         this.coaxial  = []
@@ -1003,6 +1008,7 @@ export default {
             if(target.position().y == (this.webPeople.length + 1)*30){
               target.position(startx,starty)
             }
+            console.log(',,,.',this.javaPeope)
             if(target.position().y == (this.webPeople.length + 1 + this.javaPeope.length + 1)*30){
               target.position(startx,starty)
             }
@@ -1178,20 +1184,29 @@ export default {
           //拖到节点修改位置
           //获取任务id
           this.nodeData.id = target.id
-          if(target.position().y / 30 <= this.webPeople.length + 1){
-            // console.log('2222',this.webPeople[target.position().y / 30 - 1])
-           this.nodeData.ownerId =  this.webPeople[target.position().y / 30 -1 ].ownerId
-          }
-          if(target.position().y / 30 > this.webPeople.length + 1 && target.position().y/30 <=this.webPeople.length + this.javaPeope.length + 2){
-            this.nodeData.ownerId = this.javaPeope[target.position().y / 30 - this.webPeople.length -2].ownerId
-          }
-          if(target.position().y / 30 >= this.webPeople.length + 1 + this.javaPeope.length + 2 && target.position().y/30 < this.webPeople.length + this.javaPeope.length + 2 + this.PM.length + 2){
-            this.nodeData.ownerId = this.PM[target.position().y / 30 - (this.webPeople.length + this.javaPeope.length + 3)].ownerId
-          }
-          if(target.position().y / 30 >= this.webPeople.length + this.javaPeope.length + this.PM.length + 3 && target.position().y / 30 <= this.webPeople.length + this.javaPeope.length + this.PM.length + this.PMM.length + 3){
-            // console.log('草神')
-            this.nodeData.ownerId = this.PMM[target.position().y /30 - (this.webPeople.length + this.javaPeope.length +this.PM.length + 4)].ownerId
-          }
+          console.log(this.javaPeope[target.position().y / 30])
+          // console.log(this.PM)
+          this.PM.forEach(item =>{
+            console.log(item.ownerName)
+            if(item.ownerName == this.javaPeope[target.position().y / 30]){
+              this.nodeData.ownerId = item.ownerId
+              console.log(this.nodeData.ownerId)
+            }
+          })
+          // if(target.position().y / 30 <= this.webPeople.length + 1){
+          //   // console.log('2222',this.webPeople[target.position().y / 30 - 1])
+          //  this.nodeData.ownerId =  this.webPeople[target.position().y / 30 -1 ].ownerId
+          // }
+          // if(target.position().y / 30 > this.webPeople.length + 1 && target.position().y/30 <=this.webPeople.length + this.javaPeope.length + 2){
+          //   this.nodeData.ownerId = this.javaPeope[target.position().y / 30 - this.webPeople.length -2].ownerId
+          // }
+          // if(target.position().y / 30 >= this.webPeople.length + 1 + this.javaPeope.length + 2 && target.position().y/30 < this.webPeople.length + this.javaPeope.length + 2 + this.PM.length + 2){
+          //   this.nodeData.ownerId = this.PM[target.position().y / 30 - (this.webPeople.length + this.javaPeope.length + 3)].ownerId
+          // }
+          // if(target.position().y / 30 >= this.webPeople.length + this.javaPeope.length + this.PM.length + 3 && target.position().y / 30 <= this.webPeople.length + this.javaPeope.length + this.PM.length + this.PMM.length + 3){
+          //   // console.log('草神')
+          //   this.nodeData.ownerId = this.PMM[target.position().y /30 - (this.webPeople.length + this.javaPeope.length +this.PM.length + 4)].ownerId
+          // }
           // console.log('target.id',target.position().y / 30)
           // console.log('target.id',this.webPeople.length + this.javaPeope.length +this.PM.length + 4)
           this.nodeData.planBeginTime = this.date.eveArr[target.position().x / 30] + ' ' + '00:00:00'
@@ -1207,6 +1222,7 @@ export default {
             }
           })
           this.list.push(this.nodeData)
+          console.log('da')
           this.amendNode()
         
         }
