@@ -601,8 +601,14 @@ export default {
       //   wrap.style.border = '2px solid #ffa940'
       // }
       // let name = node.taskName.slice(0,4)
-      let name = node.taskName.slice(0,4)
+      let name = ''
       let w = (this.getDiffDay(node.planEndTime,node.planBeginTime) + 1) * 30
+      if(w <= 90){
+        name = node.taskName.slice(0,4)
+      }
+      if(w > 90){
+        name = node.taskName.slice(0,8)
+      }
       console.log(w)
       // let width = node.planDays * 30 
       // if(node.planDays >= 6){
@@ -619,6 +625,7 @@ export default {
         //第二种写法
         html() {
           const wrap = document.createElement('div')
+          
           wrap.style.fontSize = '12px'
           wrap.style.width = '100%'
           wrap.style.height = '80%'
@@ -633,9 +640,10 @@ export default {
           wrap.style.marginTop = '3.5px'
           // wrap.style.marginLeft='3px'
           // wrap.style.marginRight='3px'
-          wrap.style.zIndex='11'
-          wrap.innerHTML = `<div href="#" class="my-btn" data-title="${node.taskName}">${name}</div>`
+          
           wrap.innerHTML += '<div class="child2"></div>';
+
+          wrap.innerHTML += `<div href="#" class="my-btn" data-title="${node.taskName}">${name}</div>`
           if (node.taskType == 1) {
             wrap.style.background = '#a76565'
             // wrap.style.border = '1px solid #fff'
@@ -682,7 +690,7 @@ export default {
           position: absolute;
           left: -50px;
           top:-25px; 
-          background-color:#999393;
+          background-color:#c9ffe6;
           width: 150px;
           height: 20px;
           z-index:10;
@@ -712,7 +720,7 @@ export default {
           const wrap = document.createElement('div')
           wrap.style.fontSize = '12px'
           wrap.style.width = '100%'
-          wrap.style.height = '100%'
+          wrap.style.height = '80%'
           wrap.style.display = 'flex'
           wrap.style.color ='#fff'
           wrap.style.alignItems = 'center'
@@ -720,9 +728,10 @@ export default {
           wrap.style.textAlign = 'center'
           wrap.style.borderRadius = '1px'
           wrap.style.margin = '0 auto'
-          wrap.style.zIndex='11'
-          wrap.innerHTML = `<div href="#" class="my-btn" data-title="${node.taskName}">${name}</div>`
+          wrap.style.marginTop = '3.5px'
           wrap.innerHTML += '<div class="child2"></div>';
+
+          wrap.innerHTML = `<div href="#" class="my-btn" data-title="${node.taskName}">${name}</div>`
           if (node.taskType == 1) {
             wrap.style.background = '#a76565'
             // wrap.style.border = '1px solid #fff'
@@ -764,7 +773,7 @@ export default {
           position: absolute;
           left: -50px;
           top:-25px; 
-          background-color:red;
+          background-color:#c9ffe6;
           width: 150px;
           height: 20px;
           z-index:10;
@@ -796,7 +805,7 @@ export default {
           const wrap = document.createElement('div')
           wrap.style.fontSize = '12px'
           wrap.style.width = '100%'
-          wrap.style.height = '100%'
+          wrap.style.height = '80%'
           wrap.style.display = 'flex'
           wrap.style.color ='#fff'
           wrap.style.alignItems = 'center'
@@ -804,9 +813,11 @@ export default {
           wrap.style.textAlign = 'center'
           wrap.style.borderRadius = '1px'
           wrap.style.margin = '0 auto'
-          wrap.style.zIndex='11'
+          wrap.style.zIndex = '0'
+          wrap.style.marginTop = '3.5px'
+          wrap.innerHTML += '<div class="child3"></div>';
+
           wrap.innerHTML = `<div href="#" class="my-btn" data-title="${node.taskName}">${name}</div>`
-          wrap.innerHTML += '<div class="child2"></div>';
           if (node.taskType == 1) {
             wrap.style.background = '#a76565'
             // wrap.style.border = '1px solid #fff'
@@ -854,12 +865,12 @@ export default {
           position: absolute;
           left: -50px;
           top:-25px; 
-          background-color:red;
+          background-color:#623e3e;
           width: 150px;
           height: 20px;
-          z-index:10;
+          z-index:100;
         }
-        .child2{
+        .child3{
           position: absolute;
           height:23px;
           width:100%;
@@ -1012,7 +1023,33 @@ export default {
             // if(target.position().y == (this.webPeople.length + 1)*30){
             //   target.position(startx,starty)
             // }
-            console.log(',,,.',this.javaPeope)
+            // console.log(this.javaPeope[target.position().y / 30])
+            if(this.javaPeope[target.position().y / 30] == '产品经理'){
+              target.position(startx,starty)
+            }
+            if(this.javaPeope[target.position().y / 30] == '前端工程师'){
+              target.position(startx,starty)
+            }
+            if(this.javaPeope[target.position().y / 30] == 'Java工程师'){
+              target.position(startx,starty)
+            }
+            if(this.javaPeope[target.position().y / 30] == '项目经理'){
+              target.position(startx,starty)
+            }
+            if(this.javaPeope[target.position().y / 30] == 'PHP工程师'){
+              target.position(startx,starty)
+            }
+            if(this.javaPeope[target.position().y / 30] == '测试工程师'){
+              target.position(startx,starty)
+            }
+            if(this.javaPeope[target.position().y / 30] == '总经理'){
+              target.position(startx,starty)
+            }
+            if(this.javaPeope[target.position().y / 30] == undefined){
+              target.position(startx,starty)
+            }
+            // if(this.javaPeope[target.position().y / 30 -1])
+            // if(this.PM[target.position().y / 30 - 1])
             // if(target.position().y == (this.webPeople.length + 1 + this.javaPeope.length + 1)*30){
             //   target.position(startx,starty)
             // }
@@ -1024,8 +1061,8 @@ export default {
             // }
             // if()
             // for(let i = target.position().x / 30)
-            console.log( target.size().width)
-            console.log((target.position().x + target.size().width)/30)
+            // console.log( target.size().width)
+            // console.log((target.position().x + target.size().width)/30)
             // for(let i = target.position().x / 30 ; i<(target.position().x + target.size().width) / 30; i++){
               
             //   // if(this.date.newArrN[i].isHoliday == 1){
@@ -1204,6 +1241,7 @@ export default {
           // if(target.position().y / 30 > this.webPeople.length + 1 && target.position().y/30 <=this.webPeople.length + this.javaPeope.length + 2){
           //   this.nodeData.ownerId = this.javaPeope[target.position().y / 30 - this.webPeople.length -2].ownerId
           // }
+          console.log('ceshi',this.ceshi)
           // if(target.position().y / 30 >= this.webPeople.length + 1 + this.javaPeope.length + 2 && target.position().y/30 < this.webPeople.length + this.javaPeope.length + 2 + this.PM.length + 2){
           //   this.nodeData.ownerId = this.PM[target.position().y / 30 - (this.webPeople.length + this.javaPeope.length + 3)].ownerId
           // }
