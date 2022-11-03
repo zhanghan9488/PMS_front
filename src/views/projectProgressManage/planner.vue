@@ -1005,19 +1005,23 @@ export default {
             if(target.position().y == 0){
               target.position(startx,starty)
             }
-            if(target.position().y == (this.webPeople.length + 1)*30){
+            if(target.position().x <0){
               target.position(startx,starty)
             }
+            // if(target.pos)
+            // if(target.position().y == (this.webPeople.length + 1)*30){
+            //   target.position(startx,starty)
+            // }
             console.log(',,,.',this.javaPeope)
-            if(target.position().y == (this.webPeople.length + 1 + this.javaPeope.length + 1)*30){
-              target.position(startx,starty)
-            }
-            if(target.position().y == (this.webPeople.length + 1 + this.javaPeope.length + 1 + this.PM.length+1)*30){
-              target.position(startx,starty)
-            }
-            if(target.position().x + target.size().width > this.date.newArrN.length * 30){
-              target.position(startx,starty)
-            }
+            // if(target.position().y == (this.webPeople.length + 1 + this.javaPeope.length + 1)*30){
+            //   target.position(startx,starty)
+            // }
+            // if(target.position().y == (this.webPeople.length + 1 + this.javaPeope.length + 1 + this.PM.length+1)*30){
+            //   target.position(startx,starty)
+            // }
+            // if(target.position().x + target.size().width > this.date.newArrN.length * 30){
+            //   target.position(startx,starty)
+            // }
             // if()
             // for(let i = target.position().x / 30)
             console.log( target.size().width)
