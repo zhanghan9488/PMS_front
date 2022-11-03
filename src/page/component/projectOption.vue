@@ -99,16 +99,7 @@ export default {
           type: 'warning'
         })
           .then(() => {
-            this.$store.dispatch('SetProjectId', row.id).then(() => {
-              this.$store.dispatch('SetProjectName', row.projectName)
-              this.value = row.projectName
-            })
-            this.$store.dispatch("GetMenu", row.id).then(data => {
-              if (data.length !== 0) {
-                this.$router.$avueRouter.formatRoutes(data, true);
-              }
-            })
-            this.disabled = true
+            this.switchProject(row)
           })
           .then(() => {
             this.$message({
@@ -117,6 +108,19 @@ export default {
             })
           })
       }
+    },
+    // 项目切换
+    switchProject(row) {
+      this.$store.dispatch('SetProjectId', row.id).then(() => {
+        this.$store.dispatch('SetProjectName', row.projectName)
+        this.value = row.projectName
+      })
+      this.$store.dispatch("GetMenu", row.id).then(data => {
+        if (data.length !== 0) {
+          this.$router.$avueRouter.formatRoutes(data, true);
+        }
+      })
+      this.disabled = true
     },
     // 项目
     nameFor(row) {

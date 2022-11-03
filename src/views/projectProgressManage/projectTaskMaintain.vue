@@ -18,6 +18,8 @@
       @selection-change="selectionChange"
       @size-change="sizeChange"
       @refresh-change="refreshChange"
+      @select-all="selectAll"
+      @select="select"
       @on-load="onLoad"
     >
       <template slot-scope="{row}" slot="menuLeft">
@@ -130,22 +132,13 @@ export default {
         menuWidth: 300,
         column: [
           {
-            label: '编号',
-            prop: 'taskNo',
-            sortable: true,
-            addDisplay: false,
-            display: false,
-            fixed: true,
-            width: 100
-          },
-          {
             label: '任务名称',
             prop: 'taskName',
             labelWidth: 120,
             width: 150,
             searchPlaceholder: '请输入任务名称',
             search: true,
-            order: 15,
+            order: 17,
             fixed: true,
             overHidden: true,
             maxlength: 50,
@@ -159,6 +152,16 @@ export default {
             }
           },
           {
+            label: '编号',
+            prop: 'taskNo',
+            type: 'index',
+            sortable: true,
+            addDisplay: false,
+            display: false,
+            fixed: true,
+            width: 70
+          },
+          {
             label: '任务类型',
             prop: 'taskType',
             type: 'select',
@@ -170,7 +173,7 @@ export default {
             dataType: 'number',
             labelWidth: 120,
             width: 70,
-            order: 7,
+            order: 15,
             rules: [{
               required: true,
               message: '任务类型不能为空',
@@ -190,7 +193,7 @@ export default {
             dataType: 'number',
             labelWidth: 120,
             width: 100,
-            order: 2,
+            order: 4,
             search: true,
             rules: [{
               required: true,
@@ -206,7 +209,7 @@ export default {
             dataType: 'number',
             labelWidth: 120,
             width: 60,
-            order: 14,
+            order: 16,
             maxlength: 3,
             rules: [{
               required: true,
@@ -231,7 +234,7 @@ export default {
             dicData: [],
             // dicUrl: '/api/projectTask/projectTask/getTask?projectId=' + this.$store.getters.projectId,
             labelWidth: 120,
-            order: 13,
+            order: 14,
             hide: true,
             formslot: true,
             fixed: true,
@@ -243,7 +246,7 @@ export default {
             prop: 'ownerId',
             labelWidth: 120,
             width: 110,
-            order: 12,
+            order: 15,
             search: true,
             type: 'select',
             cell: true,
@@ -259,11 +262,37 @@ export default {
             }
           },
           {
+            label: '前置任务',
+            prop: 'preTaskId',
+            type: 'tree',
+            props: {
+              label: 'taskName',
+              value: 'taskNo',
+              desc: 'taskNo'
+            },
+            dicData: [],
+            // dicUrl: '/api/projectTask/projectTask/getTask?projectId=' + this.$store.getters.projectId,
+            nodeClick: (data, node, nodeComp) => {
+              if (this.form.taskNo === node.data.taskNo) {
+                this.$message({
+                  type: 'warning',
+                  message: '不能选择自己作为前置任务!'
+                })
+                data.preTaskId = undefined
+                this.form.preTaskId = undefined
+              }
+            },
+            cell: true,
+            labelWidth: 120,
+            width: 130,
+            order: 13
+          },
+          {
             label: '计划工数',
             prop: 'planDays',
             type: 'input',
             labelWidth: 120,
-            order: 11,
+            order: 10,
             cell: true,
             append: '天',
             width: 150,
@@ -282,32 +311,6 @@ export default {
               trigger: 'blur'
             }
             ]
-          },
-          {
-            label: '前置任务',
-            prop: 'preTaskId',
-            type: 'tree',
-            props: {
-              label: 'taskName',
-              value: 'taskNo',
-              desc: 'taskNo'
-            },
-            dicData: [],
-           // dicUrl: '/api/projectTask/projectTask/getTask?projectId=' + this.$store.getters.projectId,
-            nodeClick: (data, node, nodeComp) => {
-              if (this.form.taskNo === node.data.taskNo) {
-                this.$message({
-                  type: 'warning',
-                  message: '不能选择自己作为前置任务!'
-                })
-                data.preTaskId = undefined
-                this.form.preTaskId = undefined
-              }
-            },
-            cell: true,
-            labelWidth: 120,
-            width: 130,
-            order: 10
           },
           {
             label: '计划开始时间',
@@ -353,7 +356,6 @@ export default {
             formatter: (val, value, label) => {
               return Number(value) * 100
             },
-            order: 7,
             formslot: true,
             hide: true,
             disabled: true,
@@ -363,7 +365,7 @@ export default {
             label: '顺序号',
             prop: 'sortIndex',
             labelWidth: 120,
-            order: 10,
+            order: 11,
             formslot: true,
             maxlength: 3,
           },
@@ -372,7 +374,7 @@ export default {
             prop: 'actualDays',
             append: '天',
             labelWidth: 120,
-            order: 2,
+            order: 7,
             formslot: true,
             hide: true,
             disabled: true
@@ -412,7 +414,6 @@ export default {
             },
             labelWidth: 120,
             append: '%',
-            order: 7,
             formslot: true,
             hide: true,
             disabled: true,
@@ -422,7 +423,7 @@ export default {
             label: '关联需求',
             prop: 'demandId',
             labelWidth: 120,
-            order: 4,
+            order: 2,
             hide: true,
             type: 'select',
             filterable: true,
@@ -456,7 +457,7 @@ export default {
             label: '内容描述',
             prop: 'remark',
             labelWidth: 120,
-            order: 1,
+            order: 0,
             component: 'AvueUeditor',
             params: {
               options: {
@@ -612,6 +613,13 @@ export default {
     },
     // 删除
     rowDel(row) {
+      if(row.children && row.children.length > 0) {
+        this.$message({
+          type: 'warning',
+          message: '父节点不能删除!'
+        })
+        return
+      }
       this.$confirm('确定将选择数据删除?', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
@@ -811,6 +819,83 @@ export default {
       getSelectedPersonnel(this.projectId).then(res => {
         const column = this.findObject(this.option.column, 'ownerId')
         column.dicData = res.data.data
+      })
+    },
+    // 全选
+    selectAll(selection) {
+      console.log(selection)
+      // tabledata第一层只要有在selection里面就是全选
+      const isSelect = selection.some(el => {
+        const tableDataIds = this.data.map(j => j.id)
+        return tableDataIds.includes(el.id)
+      })
+      // tableDate第一层只要有不在selection里面就是全不选
+      const isCancel = !this.data.every(el => {
+        const selectIds = selection.map(j => j.id)
+        return selectIds.includes(el.id)
+      })
+      if (isSelect) {
+        selection.map(el => {
+          if (el.children.length !== 0) {
+            // el.childList.map(j => {
+            //     this.toggleSelection(j, true)
+            // })
+            // 解决子组件没有被勾选到
+            this.splite(el.children, true)
+          }
+        })
+      }
+      if (isCancel) {
+        this.data.map(el => {
+          if (el.children.length !== 0) {
+            // el.childList.map(j => {
+            //     this.toggleSelection(j, false)
+            // })
+            // 解决子组件没有被勾选到
+            this.splite(el.children, false)
+          }
+        })
+      }
+    },
+    // 上下级联动
+    select(selection, row) {
+      if (selection.some(el => { return row.id === el.id })) {
+        if (row.children) {
+          // row.children.map(j => {
+          //     this.toggleSelection(j, true)
+          // })
+          // 解决子组件没有被勾选到
+          this.splite(row.children, true)
+        }
+      } else {
+        // // 子级中有一个不勾选，父级就不勾选
+        // selection.some(el => {
+        //   if (el.key === row.parentKey) {
+        //     this.$refs.crud.toggleRowSelection(el, false)
+        //   }
+        // })
+        if (row.children) {
+          // row.children.map(j => {
+          //     this.toggleSelection(j, false)
+          // })
+          this.splite(row.children, false)
+        }
+      }
+    },
+    /**
+     * 处理全选数据
+     */
+    splite(data, flag) {
+      data.forEach((row) => {
+        if (row) {
+          this.$nextTick(() => {
+              this.$refs.crud &&
+              this.$refs.crud.toggleRowSelection(row, flag)
+            })
+        }
+        if (row.children && row.children.length !== 0) {
+          this.splite(row.children, flag)
+        }
       })
     },
   },

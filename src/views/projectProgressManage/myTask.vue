@@ -112,7 +112,7 @@ export default {
             width: 150,
             searchPlaceholder: '请输入任务名称',
             search: true,
-            order: 15,
+            order: 14,
             fixed: true,
             overHidden: true,
             disabled: true
@@ -129,7 +129,7 @@ export default {
             dataType: 'number',
             labelWidth: 120,
             width: 70,
-            order: 2,
+            order: 8,
             disabled: true
 
           },
@@ -186,7 +186,7 @@ export default {
             disabled: true,
             labelWidth: 120,
             width: 100,
-            order: 10
+            order: 12
           },
           {
             label: '计划开始时间',
@@ -198,7 +198,7 @@ export default {
             overHidden: true,
             labelWidth: 120,
             width: 150,
-            order: 9,
+            order: 10,
             disabled: true
           },
           {
@@ -214,14 +214,14 @@ export default {
             disabled: true,
             labelWidth: 120,
             width: 150,
-            order: 8
+            order: 9
           },
           {
             label: '实际工数',
             prop: 'actualDays',
             labelWidth: 120,
             append: '天',
-            order: 7,
+            order: 3,
             formslot: true,
             hide: true,
             rules: [{
@@ -251,7 +251,6 @@ export default {
             labelWidth: 120,
             width: 150,
             order: 5
-
           },
           {
             label: '实际进度率%',
@@ -260,7 +259,7 @@ export default {
             overHidden: true,
             labelWidth: 120,
             width: 100,
-            order: 5,
+            order: 4,
             rules: [{
               pattern: /^100$|^(\d|[1-9]\d)$/,
               message: '实际进度率为0-100整数',
@@ -276,48 +275,12 @@ export default {
             formslot: true,
             disabled: true
           },
-          // {
-          //   label: '关联需求',
-          //   prop: 'demandId',
-          //   labelWidth: 120,
-          //   order: 4,
-          //   hide: true,
-          //   type: 'select',
-          //   filterable: true,
-          //   dicUrl: '/api/blade-projectDemand/projectDemand/page?projectId=' + this.$store.getters.projectId,
-          //   dicFormatter: (res) => {
-          //     return res.data.records
-          //   },
-          //   props: {
-          //     label: 'demandName',
-          //     value: 'id'
-          //   },
-          //   disabled: true,
-          // },
-          // {
-          //   label: '关联里程碑',
-          //   prop: 'milepostName',
-          //   labelWidth: 120,
-          //   order: 3,
-          //   hide: true,
-          //   type: 'select',
-          //   filterable: true,
-          //   dicUrl: '/api/blade-projectMilepost/projectMilepost/list?projectId=' + this.$store.getters.projectId,
-          //   dicFormatter: (res) => {
-          //     return res.data.records
-          //   },
-          //   props: {
-          //     label: 'realName',
-          //     value: 'id'
-          //   },
-          //   disabled: true,
-          // },
           {
             label: '内容描述',
             prop: 'remark',
             // type:'textarea',
             labelWidth: 120,
-            order: 1,
+            order: 0,
             component: 'AvueUeditor',
             params: {
               options: {
@@ -343,7 +306,20 @@ export default {
             disabled: true,
             hide: true,
             span: 24
-          }
+          },
+          {
+            label: '备注',
+            prop: 'myRemark',
+            type: 'textarea',
+            minRows: 3,
+            maxRows:5,
+            maxlength: 200,
+            showWordLimit:true,
+            labelWidth: 120,
+            span: 24,
+            order: 1,
+            hide: true,
+          },
         ]
       },
       type: {},
