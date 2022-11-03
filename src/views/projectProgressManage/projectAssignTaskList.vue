@@ -23,7 +23,8 @@ export default {
   name: 'ProjectAssignTask',
   data() {
     return {
-      projectTask: '',//来源id
+      rowId: '',
+      type: '',
       msg: '指定任务列表',
       loading: false,
       search: {},
@@ -140,6 +141,13 @@ export default {
             }]
           },
           {
+            label: '前置任务',
+            prop: 'preTaskName',
+            type: 'input',
+            width: 100,
+            order: 10
+          },
+          {
             label: '父节点任务名称',
             prop: 'parentTaskName',
             placeholder: '无',
@@ -180,20 +188,7 @@ export default {
             width: 70,
             order: 11
           },
-          {
-            label: '前置任务',
-            prop: 'preTaskId',
-            type: 'tree',
-            hide: true,
-            props: {
-              label: 'taskName',
-              value: 'taskNo'
-            },
-            dicUrl: '/api/projectTask/projectTask/getTask',
-            labelWidth: 120,
-            width: 100,
-            order: 10
-          },
+
           {
             label: '计划开始时间',
             prop: 'planBeginTime',
@@ -325,15 +320,31 @@ export default {
   },
   mounted() {
     let query = this.$route.query;
-    console.log('query.projectTask==>',query.projectTask);
-    this.projectTask = query && query.projectTask;
+    this.rowId = query && query.rowId;
+    this.type = query && query.type;
     this.getList();
   },
   methods: {
     //获取列表
     getList() {
       this.loading = true;
-      getTreeList(undefined, undefined, { projectId: this.projectId,projectTask: this.projectTask }).then(res => {
+      let obj = {};
+      if(this.type=='demandId') {//需求来的
+       obj = {
+         projectId: this.projectId,
+         demandId: this.rowId,
+       }
+      }else if(this.type=='milepostId') { //里程碑来的
+        obj = {
+          projectId: this.projectId,
+          milepostId: this.rowId,
+        }
+      }else{
+        obj = {
+          projectId: this.projectId,
+        }
+      }
+      getTreeList(undefined, undefined, obj).then(res => {
         const data = res.data.data;
         this.data = data;
         this.setTableIndex(this.data);
