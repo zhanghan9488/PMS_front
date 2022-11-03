@@ -44,7 +44,7 @@ export default {
       prop: "demandName",
       type: "input",
       search: true,
-      order:2
+      order: 2
     }, {
       label: "状态",
       prop: "status",
@@ -68,7 +68,7 @@ export default {
       label: "优先级",
       prop: "priorityLevel",
       type: "select",
-      order:2,
+      order: 2,
       solt: true,
       dicUrl: '/api/blade-system/dict/dictionary?code=priority',
       props: {
@@ -87,21 +87,22 @@ export default {
     },
 
     {
-      label: "验收标准",
-      prop: "acceptanceCriteria",
+      label: "需求来源",
+      prop: "demander",
       type: "input",
     },
-     {
+    {
       label: "开始时间",
       prop: "proposeDate",
       type: "date",
-      order:2,
+      order: 2,
       format: "yyyy-MM-dd",
       valueFormat: 'yyyy-MM-dd',
     },
+
     {
-      label: "需求来源",
-      prop: "demander",
+      label: "验收标准",
+      prop: "acceptanceCriteria",
       type: "textarea",
       minRows: 5,
       maxlength: 500,
@@ -110,7 +111,7 @@ export default {
     {
       label: '内容描述',
       prop: 'demandDesc',
-      span:24,
+      span: 24,
       component: 'AvueUeditor',
       params: {
         options: {
@@ -135,7 +136,7 @@ export default {
       },
       hide: true,
       minRows: 3,
-  
+
     }
   ]
 }
