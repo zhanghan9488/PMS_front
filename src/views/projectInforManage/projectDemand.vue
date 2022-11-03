@@ -1,9 +1,10 @@
 <template>
   <basic-container>
-    <avue-crud :option="option" :table-loading="loading" :data="data" :page.sync="page" :permission="permissionList"
-      :before-open="beforeOpen" v-model="form" ref="crud" @row-update="rowUpdate" @row-save="rowSave" @row-del="rowDel"
-      @search-change="searchChange" @search-reset="searchReset" @selection-change="selectionChange"
-      @current-change="currentChange" @size-change="sizeChange" @refresh-change="refreshChange" @on-load="onLoad">
+    <avue-crud :option="option" :cell-style="cellStyle" @cell-click="cellClick" :table-loading="loading" :data="data"
+      :page.sync="page" :permission="permissionList" :before-open="beforeOpen" v-model="form" ref="crud"
+      @row-update="rowUpdate" @row-save="rowSave" @row-del="rowDel" @search-change="searchChange"
+      @search-reset="searchReset" @selection-change="selectionChange" @current-change="currentChange"
+      @size-change="sizeChange" @refresh-change="refreshChange" @on-load="onLoad">
       <template slot="menuLeft">
         <el-button type="primary" size="small" icon="el-icon-delete" @click="handleDelete">删 除
         </el-button>
@@ -131,6 +132,23 @@ export default {
     }
   },
   methods: {
+    // 行样式
+    cellStyle({ columnIndex }) {
+      if (columnIndex === 3) {
+        return {
+          color: '#409EFF',
+          cursor: 'pointer'
+        }
+      }
+    },
+    // 列表 单元格点击需求名称，跳转页面
+    cellClick(row, column) {
+      if (column.property === 'demandName') {
+        let path = '/projectProgressManage/projectAssignTaskList';//指定任务列表 路径
+        let rowId = row.id;
+        this.$router.push({ path: path, query: { projectTask: rowId } });
+      }
+    },
     //导出
     handleExport() {
       const demandName = func.toStr(this.query.demandName);

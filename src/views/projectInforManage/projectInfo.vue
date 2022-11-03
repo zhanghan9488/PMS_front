@@ -737,7 +737,11 @@ export default {
   // ------------------------------------------------------------------------------------------
 
     rowSave(row, done, loading) {
-      row.developLanguage = row.developLanguage && row.developLanguage.join(',');
+      if(row.developLanguage && typeof (row.developLanguage)=="object") {
+        row.developLanguage = row.developLanguage.join(',');
+      }else{
+        row.developLanguage = row.developLanguage;
+      }
       let fileListCopy = {};
       fileListCopy = this.fileListProject && JSON.parse(JSON.stringify(this.fileListProject));
       row.bladeFile = fileListCopy;
@@ -754,7 +758,11 @@ export default {
       });
     },
     rowUpdate(row, index, done, loading) {
-      row.developLanguage = row.developLanguage && row.developLanguage.join(',');
+      if(row.developLanguage && typeof (row.developLanguage)=="object") {
+        row.developLanguage = row.developLanguage.join(',');
+      }else{
+        row.developLanguage = row.developLanguage;
+      }
       let fileListCopy = {};
       fileListCopy = this.fileListProject && JSON.parse(JSON.stringify(this.fileListProject));
       row.bladeFile = fileListCopy;
@@ -812,13 +820,20 @@ export default {
     beforeOpen(done, type) {
       if (["add"].includes(type)) {
         this.form.projectManager = this.userId;//默认选中当前登陆账号的经理
+        this.form.developLanguage = [];
+        this.fileListProject = {};
+        this.form.fileList = [];
       }
       if (["edit", "view"].includes(type)) {
         updatePlus(this.form.id).then(res => {
           let resData = res.data.data;
           this.form = res.data.data;
           //处理语言
-          this.form.developLanguage = resData.developLanguage && resData.developLanguage.split(',');
+          if(resData.developLanguage && typeof (resData.developLanguage) == 'string'){
+            this.form.developLanguage = resData.developLanguage.split(',');
+          }else {
+            this.form.developLanguage = resData.developLanguage;
+          }
           //处理 上传附件
           let file = resData.bladeFile;
           let fileBoolean =  (file && Object.keys(file).length == 0) ? false:true;
