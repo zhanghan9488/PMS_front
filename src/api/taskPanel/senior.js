@@ -1,11 +1,15 @@
 import request from '@/router/axios';
 
 // 所有项目
-export const getAllProjectList = (params) => {
+export const getAllProjectList = (current, size, params) => {
   return request({
     url: '/api/blade-projectInfo/projectInfo/allProjectPage',
     method: 'get',
-    params
+    params: {
+      ...params,
+      current,
+      size
+    }
   })
 }
 // 星标项目

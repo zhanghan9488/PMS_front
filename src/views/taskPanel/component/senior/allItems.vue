@@ -1,37 +1,27 @@
 <template>
   <div>
-    <ul v-infinite-scroll="load" class="infinite-list" style="overflow:auto">
-      <li v-for="(item, index) in projectOption" class="infinite-list-item" >
-        <el-descriptions :column="7" direction="vertical" size="medium" border>
-          <el-descriptions-item>
-            <icon v-if="item.starTarget === 1" class="el-icon-star-off" @click="handleStar(item)"/>
-            <icon v-else class="el-icon-star-on" @click="handleStar(item)"/>
-          </el-descriptions-item>
-          <el-descriptions-item label="项目名称">
-            <el-tooltip :content="item.projectName" class="item" effect="dark" placement="top-start">
-              <span>{{ item.projectName.substring(0,6) }}</span>
-          </el-tooltip></el-descriptions-item>
-          <el-descriptions-item label="计划开始时间">{{ item.planStart }}</el-descriptions-item>
-          <el-descriptions-item label="计划结束时间">{{ item.planEnd }}</el-descriptions-item>
-          <el-descriptions-item label="项目经理">{{ item.projectManagerName }}</el-descriptions-item>
-          <el-descriptions-item label="项目状态">{{ item.projectStateName }}</el-descriptions-item>
-          <el-descriptions-item label="完成度">
-            <el-progress :percentage="(item.progressRate) * 100"/>
-          </el-descriptions-item>
-        </el-descriptions>
-      </li>
-    </ul>
-    <el-pagination
-      v-show="total>0"
-      :current-page="queryParams.current"
-      :page-sizes="[8,15,20,50]"
-      :page-size="queryParams.size"
-      :total="total"
-      style="padding-left: 70%"
-      layout="total, sizes, prev, pager, next"
-      @size-change="handleSizeChange"
-      @current-change="handleCurrentChange"
-    />
+    <avue-crud
+      ref="crud"
+      v-model="form"
+      :option="option"
+      :data="projectOption"
+      :table-loading="loading"
+      :page.sync="page"
+      @search-change="searchChange"
+      @search-reset="searchReset"
+      @current-change="currentChange"
+      @size-change="sizeChange"
+      @refresh-change="refreshChange"
+      @on-load="onLoad"
+    >
+      <template slot-scope="{row}" slot="starTarget">
+        <i v-if="row.starTarget === 1" class="el-icon-star-off" @click="handleStar(row)"/>
+        <i v-else class="el-icon-star-on" @click="handleStar(row)"/>
+      </template>
+      <template slot-scope="{row}" slot="progressRate">
+        <el-progress :percentage="(Number(row.progressRate)) * 100"/>
+      </template>
+    </avue-crud>
 
   </div>
 </template>
@@ -44,30 +34,103 @@ export default {
   data() {
     return {
       msg: '所有项目',
-      total: 0,
-      queryParams: {
-        size: 8,
-        current: 1,
+      page: {
+        pageSize: 10,
+        currentPage: 1
+      },
+      query: {
         projectName: ''
       },
-      projectOption: []
+      loading: false,
+      form: {},
+      projectOption: [],
+      option: {
+        height: 'calc(60vh)',
+        tip: false,
+        border: true,
+        index: false,
+        defaultExpandAll: true,
+        searchBtnText: '查询',
+        searchBtnIcon: 'el-icon-search',
+        emptyBtnText: '重置',
+        emptyBtnIcon: 'el-icon-refresh-left',
+        searchSize: 'mini',
+        searchShow: true,
+        searchMenuSpan: 10,
+        addBtn: false,
+        delBtn: false,
+        cellBtn: false,
+        menu: false,
+        column: [
+          {
+            label: '是否星标',
+            prop: 'starTarget',
+            type: 'icon',
+          },
+          {
+            label: '项目名称',
+            prop: 'projectName',
+            search: true,
+            width: 200
+          },
+          {
+            label: '计划开始时间',
+            prop: 'planStart',
+          },
+          {
+            label: '计划结束时间',
+            prop: 'planEnd',
+          },
+          {
+            label: '项目经理',
+            prop: 'projectManagerName',
+          },
+          {
+            label: '项目状态',
+            prop: 'projectStateName',
+          },
+          {
+            label: '完成度',
+            prop: 'progressRate',
+          }
+        ]
+      }
     }
   },
   methods: {
-    load() {
-      getAllProjectList(this.queryParams).then(res => {
+    onLoad(page, params = {}) {
+      getAllProjectList(page.currentPage, page.pageSize, Object.assign(params, this.query)).then(res => {
         const data = res.data.data
         this.projectOption = data.records
-        this.total = data.total
+        this.page.total = data.total
       })
+    },
+    searchReset() {
+      this.query = {}
+      this.onLoad(this.page)
+    },
+    searchChange(params, done) {
+      this.query = params
+      this.page.currentPage = 1
+      this.onLoad(this.page, params)
+      done()
+    },
+    currentChange(currentPage) {
+      this.page.currentPage = currentPage
+    },
+    sizeChange(pageSize) {
+      this.page.pageSize = pageSize
+    },
+    refreshChange() {
+      this.onLoad(this.page, this.query)
     },
     handleSizeChange(val) {
       this.queryParams.size = val
-      this.load()
+      this.onLoad()
     },
     handleCurrentChange(val) {
       this.queryParams.current = val
-      this.load()
+      this.onLoad()
     },
     handleStar(item) {
       const text = item.starTarget === 1 ? '设置' : '取消'
