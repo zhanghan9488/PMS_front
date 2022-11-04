@@ -7,6 +7,8 @@
       :data="projectOption"
       :table-loading="loading"
       :page.sync="page"
+      :cell-style="cellStyle"
+      @cell-click="cellClick"
       @search-change="searchChange"
       @search-reset="searchReset"
       @current-change="currentChange"
@@ -65,7 +67,7 @@ export default {
           {
             label: '是否星标',
             prop: 'starTarget',
-            type: 'icon',
+            type: 'icon'
           },
           {
             label: '项目名称',
@@ -75,23 +77,23 @@ export default {
           },
           {
             label: '计划开始时间',
-            prop: 'planStart',
+            prop: 'planStart'
           },
           {
             label: '计划结束时间',
-            prop: 'planEnd',
+            prop: 'planEnd'
           },
           {
             label: '项目经理',
-            prop: 'projectManagerName',
+            prop: 'projectManagerName'
           },
           {
             label: '项目状态',
-            prop: 'projectStateName',
+            prop: 'projectStateName'
           },
           {
             label: '完成度',
-            prop: 'progressRate',
+            prop: 'progressRate'
           }
         ]
       }
@@ -154,7 +156,25 @@ export default {
       }).catch(function() {
         item.starTarget = item.starTarget === 0 ? 1 : 0
       })
-    }
+    },
+    // 单元格点击--人员详情
+    cellClick(row, column) {
+      if (column.property === 'projectName') {
+        const path = '/taskPanel/projectManager'// 项目经理面板路径
+        this.$store.dispatch('SetProjectId', row.id).then(() => {
+          this.$store.dispatch('SetProjectName', row.projectName)
+          this.$router.push({ path: path })
+        })
+      }
+    },
+    // 行样式 备注
+    cellStyle({ column, columnIndex }) {
+      if (column.property === 'projectName') {
+        return {
+          color: '#409EFF'
+        }
+      }
+    },
   }
 }
 </script>
