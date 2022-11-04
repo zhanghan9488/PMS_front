@@ -161,25 +161,9 @@ export default {
           },
           {
             label: '负责人',
-            prop: 'ownerId',
-            labelWidth: 120,
-            order: 12,
-            search: false,
-            type: 'select',
-            filterable: true,
-            dicUrl: '/api/blade-user/pageNewEntity',
-            dicFormatter: (res) => {
-              return res.data.records
-            },
-            props: {
-              label: 'realName',
-              value: 'id'
-            },
-            rules: [{
-              required: true,
-              message: '负责人不能为空',
-              trigger: 'blur'
-            }]
+            prop: 'ownerName',
+            minWidth: 100,
+            type: 'input',
           },
           {
             label: '计划工数',
