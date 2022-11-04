@@ -175,12 +175,15 @@ export default {
     },
     //导入之前的代码
     uploadBefore(file, done, loading, column) {
+      const columnFile = this.findObject(this.excelOption.column, 'excelFile')
+      columnFile.data.projectId = this.projectId // 更新导入projectId
       var newFile = new File([file], file.name, { projectId: this.projectId })
       done(newFile)
     },
     //导入之后的代码
     uploadAfter(res, done, loading, column) {
       window.console.log(column);
+      this.excelForm = {}
       this.excelBox = false;
       this.refreshChange();
       done();

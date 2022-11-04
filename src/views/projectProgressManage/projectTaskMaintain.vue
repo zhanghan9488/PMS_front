@@ -803,6 +803,8 @@ export default {
       })
     },
     uploadBefore(file, done, loading, column) {
+      const columnFile = this.findObject(this.excelOption.column, 'excelFile')
+      columnFile.data.projectId = this.projectId // 更新导入projectId
       var newFile = new File([file], file.name, { projectId: this.projectId })
       done(newFile)
     },
