@@ -57,8 +57,8 @@ export const deepClone = data => {
 /*
 * 菜单menuId获取中
 * */
+const arr = []
 export const loopMenuId = data => {
-  var arr = []
   data.forEach(e => {
     if (e.children && e.children.length > 0) {
       loopMenuId(e.children)
