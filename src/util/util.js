@@ -67,7 +67,6 @@ export const loopMenuId = data => {
       arr.push(e.id)
     }
   })
-  console.log(arr)
   return arr.join(',')
 }
 /**
