@@ -364,10 +364,18 @@ export default {
           {
             label: '顺序号',
             prop: 'sortIndex',
+            dataType: 'number',
             labelWidth: 120,
             order: 11,
             formslot: true,
-            maxlength: 3
+            maxlength: 3,
+            rules: [
+              {
+                pattern: /^\d{0,3}$/,
+                message: '顺序号只能输入3位以内数字',
+                trigger: 'blur'
+              }
+            ]
           },
           {
             label: '实际工数',

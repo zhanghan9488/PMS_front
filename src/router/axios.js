@@ -18,10 +18,6 @@ import 'nprogress/nprogress.css';
 
 //默认超时时间
 axios.defaults.timeout = 10000;
-// 导入接口单独
-axios.get('/projectTask/projectTask/importProject', {
-  timeout: 100
-});
 //返回其他状态码
 axios.defaults.validateStatus = function (status) {
   return status >= 200 && status <= 500;

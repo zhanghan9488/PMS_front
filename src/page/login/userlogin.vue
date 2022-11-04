@@ -79,7 +79,7 @@
     name: "userlogin",
     data() {
       return {
-        tenantMode: this.website.tenantMode,
+        tenantMode: this.website.tenantMode && false,
         loginForm: {
           //租户ID
           tenantId: "000000",

@@ -32,16 +32,19 @@
   border-bottom-left-radius: 5px;
   justify-content: center;
   flex-direction: column;
-  background-color: #8b9aac;
+  // background-color: #8b9aac;
+  background-image: url("/img/bg/bg-image.png");
+  height: 100%;
+  background-size: cover;
   color: #fff;
   float: left;
   width: 50%;
   position: relative;
 }
 
-.login-left .img {
-  width: 140px;
-}
+//.login-left .img {
+//  width: 140px;
+//}
 
 .login-time {
   position: absolute;
@@ -57,7 +60,7 @@
 
 .login-left .title {
   text-align: center;
-  color: #fff;
+  color: #ffffff;
   font-weight: bold;
   font-size: 30px;
   letter-spacing: 2px;

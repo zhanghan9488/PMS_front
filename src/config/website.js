@@ -2,7 +2,7 @@
  * 全局配置文件
  */
 export default {
-  title: "saber",
+  title: "智产PMS",
   logo: "S",
   key: 'saber',//配置主键,目前用于存储
   indexTitle: '智产PMS',
