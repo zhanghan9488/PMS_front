@@ -112,7 +112,7 @@
 
 <script>
 import * as echarts from 'echarts'
-import { queryProjectBasicInfo, queryCurrentDelayTaskList, queryCurrentDelayList, queryAlProjectProgress } from '@/api/taskPanel/projectManager'
+import { queryProjectBasicInfo, queryCurrentDelayTaskList, queryCurrentDelayList, queryAlProjectProgress, queryAllTaskList } from '@/api/taskPanel/projectManager'
 import { mapGetters } from 'vuex'
 import { update } from '../../api/projectProgress/myTask'
 import { getEndDate } from '../../api/projectProgress/projectTaskMaintain'
@@ -616,10 +616,10 @@ export default {
             minWidth: 100,
             order: 5,
             formatter: (val, value, label) => {
-              return value * 100
+              return Number(((value) * 100).toString().substring(0, 2))
             }
           },
-          { label: '备注', prop: 'remark', type: 'textarea', minWidth: 120, minRow: 2, span: 24 }
+          // { label: '备注', prop: 'remark', type: 'textarea', minWidth: 120, minRow: 2, span: 24 }
 
         ]
       }
@@ -879,8 +879,15 @@ export default {
     },
     /* 所有任务方法--zhanghan
     * */
-    onLoadAllTaskList() {
-
+    onLoadAllTaskList(pageDelay, params = {}) {
+      this.loadingAllTaskList = true
+      const obj = { projectId: this.projectId }
+      queryAllTaskList(pageDelay.currentPage, pageDelay.pageSize, obj).then(res => {
+        const data = res.data.data
+        this.pageAllTask.total = data.total
+        this.AllTaskList = data.records
+        this.loadingAllTaskList = false
+      })
     },
     currentChangeAllTask(currentPage) {
       this.pageAllTask.currentPage = currentPage

@@ -65,3 +65,17 @@ export const queryCurrentDelayList = (current, size, params) => {
     }
   })
 }
+/*
+* 项目经理所有任务--zhanghan
+* */
+export const queryAllTaskList = (current, size, params) => {
+  return request({
+    url: '/api/projectTask/projectTask/queryAllTaskByProjectId',
+    method: 'get',
+    params: {
+      ...params,
+      current,
+      size
+    }
+  })
+}
