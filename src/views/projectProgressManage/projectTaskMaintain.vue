@@ -367,7 +367,7 @@ export default {
             labelWidth: 120,
             order: 11,
             formslot: true,
-            maxlength: 3,
+            maxlength: 3
           },
           {
             label: '实际工数',
@@ -438,7 +438,7 @@ export default {
           },
           {
             label: '关联里程碑',
-            prop: 'milepostName',
+            prop: 'milepostId',
             labelWidth: 120,
             order: 3,
             hide: true,
@@ -613,7 +613,7 @@ export default {
     },
     // 删除
     rowDel(row) {
-      if(row.children && row.children.length > 0) {
+      if (row.children && row.children.length > 0) {
         this.$message({
           type: 'warning',
           message: '父节点不能删除!'
@@ -889,15 +889,15 @@ export default {
       data.forEach((row) => {
         if (row) {
           this.$nextTick(() => {
-              this.$refs.crud &&
+            this.$refs.crud &&
               this.$refs.crud.toggleRowSelection(row, flag)
-            })
+          })
         }
         if (row.children && row.children.length !== 0) {
           this.splite(row.children, flag)
         }
       })
-    },
+    }
   },
   beforeRouteLeave(to, form, next) {
     this.$store.dispatch('SetHide', false)

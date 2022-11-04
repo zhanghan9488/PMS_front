@@ -22,3 +22,13 @@ export const update = (data) => {
     }
   })
 }
+/* 任务操作日志*/
+export const taskOperationLog = (taskId) => {
+  return request({
+    url: '/api/projectTaskLog/projectTaskLog/list',
+    method: 'get',
+    params: {
+      taskId,
+    }
+  })
+}

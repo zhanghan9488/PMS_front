@@ -12,6 +12,7 @@
             :table-loading="loading"
             :page.sync="page"
             :permission="permissionList"
+            :before-open="beforeOpen"
             @row-update="rowUpdate"
             @row-save="rowSave"
             @search-change="searchChange"
@@ -21,7 +22,9 @@
             @refresh-change="refreshChange"
             @on-load="onLoad"
           >
-
+            <template slot-scope="{row}" slot="contentForm">
+              <span style="white-space: pre-wrap" v-html="row.content"/>
+            </template>
           </avue-crud>
         </el-col>
       </el-row>
@@ -34,6 +37,8 @@
         :data="data"
         :table-loading="loading"
         :page.sync="page"
+        :permission="permissionList"
+        :before-open="beforeOpen"
         @row-update="rowUpdate"
         @row-save="rowSave"
         @search-change="searchChange"
@@ -42,13 +47,17 @@
         @size-change="sizeChange"
         @refresh-change="refreshChange"
         @on-load="onLoad"
-      />
+      >
+        <template slot-scope="{row}" slot="contentForm">
+          <span style="white-space: pre-wrap" v-html="row.content"/>
+        </template>
+      </avue-crud>
     </span>
   </basic-container>
 </template>
 
 <script>
-import { getTreeList, update } from '@/api/projectProgress/myTask'
+import { getTreeList, update, taskOperationLog } from '@/api/projectProgress/myTask'
 import { mapGetters } from 'vuex'
 
 export default {
@@ -95,6 +104,7 @@ export default {
         delBtn: false,
         cellBtn: false,
         menuWidth: 300,
+        dialogWidth: '70%',
         column: [
           {
             label: '编号',
@@ -312,14 +322,59 @@ export default {
             prop: 'myRemark',
             type: 'textarea',
             minRows: 3,
-            maxRows:5,
+            maxRows: 5,
             maxlength: 200,
-            showWordLimit:true,
+            showWordLimit: true,
             labelWidth: 120,
             span: 24,
             order: 1,
-            hide: true,
+            hide: true
           },
+          {
+            label: '操作日志',
+            prop: 'log',
+            type: 'dynamic',
+            span: 24,
+            readonly: true,
+            children: {
+              column: [
+                {
+                  width: 800,
+                  label: '操作内容',
+                  prop: 'content',
+                  disabled: true,
+                  readonly: true,
+                  formslot: true
+                },
+                {
+                  label: '时间',
+                  prop: 'createTime',
+                  disabled: true,
+                  readonly: true
+                },
+                {
+                  label: '备注',
+                  prop: 'remark',
+                  placeholder: '',
+                  disabled: true,
+                  readonly: true
+                }
+              ]
+            }
+          }
+
+          // {
+          //   label: '操作日志',
+          //   prop: 'log',
+          //   minRows: 3,
+          //   maxRows: 5,
+          //   maxlength: 200,
+          //   formslot: true,
+          //   labelWidth: 120,
+          //   span: 24,
+          //   order: -1,
+          //   hide: true
+          // }
         ]
       },
       type: {},
@@ -376,6 +431,15 @@ export default {
     this.type = this.tabOption.column[0]
   },
   methods: {
+    beforeOpen(done, type) {
+      if (['edit'].includes(type)) {
+        taskOperationLog(this.form.id).then(res => {
+          const data = res.data.data
+          this.form.log = data.records
+        })
+      }
+      done()
+    },
     // 保存
     rowSave(row, done, loading) {
       row.projectId = this.projectId
@@ -394,7 +458,7 @@ export default {
     // 更新
     rowUpdate(row, index, done, loading) {
       row.projectId = this.projectId // 项目id
-      row.actualProgressRate = ((row.actualProgressRate) / 100).toFixed(0) // 进度率传值为小数0-1
+      row.actualProgressRate = ((row.actualProgressRate) / 100).toFixed(2) // 进度率传值为小数0-1
       update(row).then((res) => {
         this.onLoad(this.page)
         this.$message({
@@ -467,7 +531,7 @@ export default {
         // if (item.children.length > 0) {
         //   this.loopListData(item.children)
         // }
-        item.actualProgressRate = ((item.actualProgressRate) * 100).toFixed(0)
+        item.actualProgressRate = Number(((item.actualProgressRate) * 100).toString().substring(0, 2))
         if (item.preTaskId === 0) {
           item.preTaskId = ''
         }
@@ -489,5 +553,9 @@ export default {
 </script>
 
 <style scoped>
-
+  .infinite-list-item {
+    list-style-type: none;
+    padding-top: 25px;
+    padding-left: 0;
+  }
 </style>

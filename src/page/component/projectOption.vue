@@ -19,18 +19,17 @@
         <el-table-column :show-overflow-tooltip="true" width="300" property="projectName" label="项目名称"/>
         <el-table-column :show-overflow-tooltip="true" :formatter="nameFor" width="100" property="status" label="项目状态"/>
       </el-table>
-        <el-pagination
-          style="padding-left: 70px"
-          v-show="total>0"
-          @size-change="handleSizeChange"
-          @current-change="handleCurrentChange"
-          :current-page="queryParams.current"
-          :page-sizes="[8,15,20,50]"
-          :page-size="queryParams.size"
-          :total="total"
-          layout="total, sizes, prev, pager, next"
-        >
-        </el-pagination>
+      <el-pagination
+        v-show="total>0"
+        :current-page="queryParams.current"
+        :page-sizes="[8,15,20,50]"
+        :page-size="queryParams.size"
+        :total="total"
+        style="float: right"
+        layout="total, sizes, prev, pager, next"
+        @size-change="handleSizeChange"
+        @current-change="handleCurrentChange"
+      />
       <el-input slot="reference" v-model="value" size="mini" filterable placeholder="请选择项目" @focus="getProjectOption"/>
     </el-popover>
   </el-row>
@@ -38,7 +37,7 @@
 
 <script>
 import { getProjectOption } from '@/api/projectInfo/projectInfo'
-import { getDictionary } from "../../api/system/dict";
+import { getDictionary } from '../../api/system/dict'
 import { mapGetters } from 'vuex'
 export default {
   name: 'ProjectOption',
@@ -49,27 +48,27 @@ export default {
       disabled: false,
       options: [],
       value: this.$store.getters.projectName,
-      statusOptions:[],
+      statusOptions: [],
       total: 0,
       queryParams: {
         size: 8,
         current: 1,
-        projectName: '',
-      },
+        projectName: ''
+      }
 
     }
   },
   computed: {
-    ...mapGetters(['tagWel','projectName']),
-  },
-  created() {
-    this.getDictionary()
-    this.getProjectOption()
+    ...mapGetters(['tagWel', 'projectName'])
   },
   watch: {
     projectName(val) {
       this.value = val
     }
+  },
+  created() {
+    this.getDictionary()
+    this.getProjectOption()
   },
   methods: {
     // 获取项目选择项
@@ -87,12 +86,12 @@ export default {
       })
     },
     getDictionary() {
-      getDictionary({ code: 'project_task_state'}).then(response => {
+      getDictionary({ code: 'project_task_state' }).then(response => {
         this.statusOptions = response.data.data
       })
     },
     rowClick(row) {
-      if(row) {
+      if (row) {
         this.$confirm('确定要切换项目吗？?', {
           confirmButtonText: '确定',
           cancelButtonText: '取消',
@@ -115,9 +114,9 @@ export default {
         this.$store.dispatch('SetProjectName', row.projectName)
         this.value = row.projectName
       })
-      this.$store.dispatch("GetMenu", row.id).then(data => {
+      this.$store.dispatch('GetMenu', row.id).then(data => {
         if (data.length !== 0) {
-          this.$router.$avueRouter.formatRoutes(data, true);
+          this.$router.$avueRouter.formatRoutes(data, true)
         }
       })
       this.disabled = true
