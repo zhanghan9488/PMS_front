@@ -187,6 +187,11 @@
               }]
             },
             {
+              label: '负责人',
+              prop: 'ownerName',
+              minWidth: 100,
+            },
+            {
               label: '计划工数',
               prop: 'planDays',
               minWidth: 100,
@@ -327,6 +332,11 @@
                 message: '状态不能为空',
                 trigger: '[change, blur]'
               }]
+            },
+            {
+              label: '负责人',
+              prop: 'ownerName',
+              minWidth: 100,
             },
             // {label: "计划开始时间", prop: "planStartYMD", type: "input", minWidth: 120,},
             // {label: "计划完成时间", prop: "planEndYMD", type: "input", minWidth: 120,},

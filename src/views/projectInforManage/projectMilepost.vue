@@ -143,7 +143,8 @@ export default {
       if (column.property === 'milepostName') {
         let path = '/projectProgressManage/projectAssignTaskList';//指定任务列表 路径
         let rowId = row.id;
-        this.$router.push({ path: path, query: { projectTask: rowId } });
+        this.$router.push({ path: path, query: { rowId: rowId,type: 'milepostId' } });
+
       }
     },
     // 导出

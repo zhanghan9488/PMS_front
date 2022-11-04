@@ -8,34 +8,18 @@
 
         <el-button type="primary"  @click="projectTaskMaintain()" style="width:105px" :plain="true">项目计划</el-button>
       </el-row>
+      <div style="margin-top:3.3px">
 
-      <el-tag type="warning"
-        style="width:120px;text-align: center;margin-top: 5px;font-size: 14px;height: 31px;background-color: #ffffff;font-weight: 600;padding-left: 23px; margin-left: -10px;color:#2183d8">前端工程师
-      </el-tag>
-      <div style="display:flex;flex-direction:column;" class="date">
-        <div v-for="index in webPeople" style="text-align:center;height: 29px;border-bottom: 1px solid #cbcbcb; font-size: 14px; line-height: 29px; background-color: #f8f8f8;"> {{index.ownerName}}</div>
-      </div>
       
-      <el-tag type="warning"
-        style="width:120px;text-align: center;margin-top: -1px;font-size: 14px;height: 31px;background-color: #ffffff;font-weight: 600;padding-left: 23px; margin-left: -10px;color:#2183d8">Java工程师
+      <div v-for="(index,item) in webPeople" :key="index">
+        <el-tag type="warning"
+        style="width:120px;text-align: center;font-size: 14px;height: 31px;background-color: #ffffff;font-weight: 600;padding-left: 23px; margin-left: -10px;color:#2183d8">{{index.postName}}
       </el-tag>
       <div style="display:flex;flex-direction:column;" class="date">
-        <div v-for="index in javaPeope" style="text-align:center;height: 29px;border-bottom: 1px solid #cbcbcb; font-size: 14px; line-height: 29px; background-color: #f8f8f8;"> {{index.ownerName}}</div>
+        <div v-for="x in index.members " style="text-align:center;height: 29px;border-bottom: 1px solid #cbcbcb; font-size: 14px; line-height: 29px; background-color: #f8f8f8;"> {{x.ownerName}}</div>
+        </div>
       </div>
-
-      <el-tag type="warning"
-        style="width:120px;text-align: center;margin-top: -1px;font-size: 14px;height: 31px;background-color: #ffffff;font-weight: 600;padding-left: 23px; margin-left: -10px;color:#2183d8">产品经理
-      </el-tag>
-      <div style="display:flex;flex-direction:column;" class="date">
-        <div v-for="index in PM" style="text-align:center;height: 29px;border-bottom: 1px solid #cbcbcb; font-size: 14px; line-height: 29px; background-color: #f8f8f8;"> {{index.ownerName}}</div>
-      </div>
-
-      <el-tag type="warning"
-        style="width:120px;text-align: center;margin-top: -1px;font-size: 14px;height: 31px;background-color: #ffffff;font-weight: 600;padding-left: 23px; margin-left: -10px;color:#2183d8">项目经理
-      </el-tag>
-      <div style="display:flex;flex-direction:column;" class="date">
-        <div v-for="index in PMM" style="text-align:center;height: 29px;border-bottom: 1px solid #cbcbcb; font-size: 14px; line-height: 29px; background-color: #f8f8f8;"> {{index.ownerName}}</div>
-      </div>
+    </div>
     </div>
 
     <el-main style="line-height:14px;width: 1500px; background-color: white;">
@@ -307,15 +291,54 @@ export default {
     // },
     //获取人员
     getPeopleList(){
+      let tabs = []
+      let list = []
       console.log(this.ppannerE)
       getPeopleList(this.query.projectId).then(res =>{
-        this.webPeople = res.data.data.前端工程师
-        this.javaPeope = res.data.data.Java工程师
-        this.PM =  res.data.data.产品经理
-        this.PMM= res.data.data.项目经理
-        console.log(res)
-       
-      })
+        this.webPeople = res.data.data
+        // console.log(this.webPeople)
+        this.webPeople.forEach(item =>{
+          item.members.forEach(i =>{
+            this.PM.push(i)
+          })
+          this.javaPeope.push(item.postName)
+          // this.PM.push(item.members)
+          item.members.forEach(x =>{
+            this.javaPeope.push(x.ownerName)
+          })
+        })
+        // this.webPeople = Array.from(res.data.data); // ['a', 'b', 'c']         
+    //     Object.entries(res.data.data).forEach(([key, value]) => {
+    //                 tabs.push(key);
+    //                 list.push(value);
+    //     });
+
+    //     var all = []
+    // var arr1 = ['c','cc','ccc']
+    // var arr2 = ['c1','cc1','ccc1']
+    // var arr3 = {
+    //     'c':'c1',
+    // }
+    // var object =  {}
+    // for(var i=0;i<tabs.length;i++){
+    //     // object[arr1[i]] = arr2[i];
+    //     this.webPeople = Object.assign(object,{ [tabs[i]]: list[i] })
+    // }
+    // console.log(this.webPeople)
+      //   tabs.map((v, i) => {
+		  // const obj = {};
+		  // obj[v] = list[i];
+		  // this.webPeople.push(obj);
+        // console.log( tabs)
+        // console.log( list)
+      // })
+      // this.webPeople.combine(tabs,list);
+      
+	    })
+	// console.log(arr)
+      // this.webPeople.commit("updateHomeData", list);
+      
+      console.log(list)
     },
     msToDate(msec) {
       let datetime = new Date(msec);
@@ -513,27 +536,9 @@ export default {
     
     //计算y坐标
     getposy(app_data) {
-      for(let i = 0; i< this.webPeople.length; i ++ ){
-        if(app_data.ownerName == this.webPeople[i].ownerName){
-          let y= 30 + i * 30
-          return y 
-        }
-      }
       for(let i = 0; i< this.javaPeope.length; i ++ ){
-        if(app_data.ownerName == this.javaPeope[i].ownerName){
-          let y= this.webPeople.length * 30 + 60 + i * 30
-          return y 
-        }
-      }
-      for(let i = 0; i< this.PM.length; i ++ ){
-        if(app_data.ownerName == this.PM[i].ownerName){
-          let y= (this.webPeople.length + this.javaPeope.length + 3)*30
-          return y 
-        }
-      }
-      for(let i = 0; i< this.PMM.length; i ++ ){
-        if(app_data.ownerName == this.PMM[i].ownerName){
-          let y= (this.webPeople.length + this.javaPeope.length + this.PM.length + 4)*30
+        if(app_data.ownerName == this.javaPeope[i]){
+          let y= 30 + (i-1) * 30
           return y 
         }
       }
@@ -596,8 +601,14 @@ export default {
       //   wrap.style.border = '2px solid #ffa940'
       // }
       // let name = node.taskName.slice(0,4)
-      let name = node.taskName.slice(0,4)
+      let name = ''
       let w = (this.getDiffDay(node.planEndTime,node.planBeginTime) + 1) * 30
+      if(w <= 90){
+        name = node.taskName.slice(0,4)
+      }
+      if(w > 90){
+        name = node.taskName.slice(0,8)
+      }
       console.log(w)
       // let width = node.planDays * 30 
       // if(node.planDays >= 6){
@@ -614,6 +625,7 @@ export default {
         //第二种写法
         html() {
           const wrap = document.createElement('div')
+          
           wrap.style.fontSize = '12px'
           wrap.style.width = '100%'
           wrap.style.height = '80%'
@@ -628,9 +640,10 @@ export default {
           wrap.style.marginTop = '3.5px'
           // wrap.style.marginLeft='3px'
           // wrap.style.marginRight='3px'
-          wrap.style.zIndex='11'
-          wrap.innerHTML = `<div href="#" class="my-btn" data-title="${node.taskName}">${name}</div>`
+          
           wrap.innerHTML += '<div class="child2"></div>';
+
+          wrap.innerHTML += `<div href="#" class="my-btn" data-title="${node.taskName}">${name}</div>`
           if (node.taskType == 1) {
             wrap.style.background = '#a76565'
             // wrap.style.border = '1px solid #fff'
@@ -677,7 +690,7 @@ export default {
           position: absolute;
           left: -50px;
           top:-25px; 
-          background-color:#999393;
+          background-color:#c9ffe6;
           width: 150px;
           height: 20px;
           z-index:10;
@@ -707,7 +720,7 @@ export default {
           const wrap = document.createElement('div')
           wrap.style.fontSize = '12px'
           wrap.style.width = '100%'
-          wrap.style.height = '100%'
+          wrap.style.height = '80%'
           wrap.style.display = 'flex'
           wrap.style.color ='#fff'
           wrap.style.alignItems = 'center'
@@ -715,9 +728,10 @@ export default {
           wrap.style.textAlign = 'center'
           wrap.style.borderRadius = '1px'
           wrap.style.margin = '0 auto'
-          wrap.style.zIndex='11'
-          wrap.innerHTML = `<div href="#" class="my-btn" data-title="${node.taskName}">${name}</div>`
+          wrap.style.marginTop = '3.5px'
           wrap.innerHTML += '<div class="child2"></div>';
+
+          wrap.innerHTML = `<div href="#" class="my-btn" data-title="${node.taskName}">${name}</div>`
           if (node.taskType == 1) {
             wrap.style.background = '#a76565'
             // wrap.style.border = '1px solid #fff'
@@ -759,7 +773,7 @@ export default {
           position: absolute;
           left: -50px;
           top:-25px; 
-          background-color:red;
+          background-color:#c9ffe6;
           width: 150px;
           height: 20px;
           z-index:10;
@@ -791,7 +805,7 @@ export default {
           const wrap = document.createElement('div')
           wrap.style.fontSize = '12px'
           wrap.style.width = '100%'
-          wrap.style.height = '100%'
+          wrap.style.height = '80%'
           wrap.style.display = 'flex'
           wrap.style.color ='#fff'
           wrap.style.alignItems = 'center'
@@ -799,9 +813,11 @@ export default {
           wrap.style.textAlign = 'center'
           wrap.style.borderRadius = '1px'
           wrap.style.margin = '0 auto'
-          wrap.style.zIndex='11'
+          wrap.style.zIndex = '0'
+          wrap.style.marginTop = '3.5px'
+          wrap.innerHTML += '<div class="child3"></div>';
+
           wrap.innerHTML = `<div href="#" class="my-btn" data-title="${node.taskName}">${name}</div>`
-          wrap.innerHTML += '<div class="child2"></div>';
           if (node.taskType == 1) {
             wrap.style.background = '#a76565'
             // wrap.style.border = '1px solid #fff'
@@ -849,12 +865,12 @@ export default {
           position: absolute;
           left: -50px;
           top:-25px; 
-          background-color:red;
+          background-color:#623e3e;
           width: 150px;
           height: 20px;
-          z-index:10;
+          z-index:100;
         }
-        .child2{
+        .child3{
           position: absolute;
           height:23px;
           width:100%;
@@ -886,7 +902,7 @@ export default {
       
       // console.log('再之前',this.arryList)
       graph.on('node:mousedown', (e) => {  //鼠标按下
-        
+        console.log(this.javaPeope)
         this.arryList = []
         this.ceshi = []
         this.coaxial  = []
@@ -1000,22 +1016,53 @@ export default {
             if(target.position().y == 0){
               target.position(startx,starty)
             }
-            if(target.position().y == (this.webPeople.length + 1)*30){
+            if(target.position().x <0){
               target.position(startx,starty)
             }
-            if(target.position().y == (this.webPeople.length + 1 + this.javaPeope.length + 1)*30){
+            // if(target.pos)
+            // if(target.position().y == (this.webPeople.length + 1)*30){
+            //   target.position(startx,starty)
+            // }
+            // console.log(this.javaPeope[target.position().y / 30])
+            if(this.javaPeope[target.position().y / 30] == '产品经理'){
               target.position(startx,starty)
             }
-            if(target.position().y == (this.webPeople.length + 1 + this.javaPeope.length + 1 + this.PM.length+1)*30){
+            if(this.javaPeope[target.position().y / 30] == '前端工程师'){
               target.position(startx,starty)
             }
-            if(target.position().x + target.size().width > this.date.newArrN.length * 30){
+            if(this.javaPeope[target.position().y / 30] == 'Java工程师'){
               target.position(startx,starty)
             }
+            if(this.javaPeope[target.position().y / 30] == '项目经理'){
+              target.position(startx,starty)
+            }
+            if(this.javaPeope[target.position().y / 30] == 'PHP工程师'){
+              target.position(startx,starty)
+            }
+            if(this.javaPeope[target.position().y / 30] == '测试工程师'){
+              target.position(startx,starty)
+            }
+            if(this.javaPeope[target.position().y / 30] == '总经理'){
+              target.position(startx,starty)
+            }
+            if(this.javaPeope[target.position().y / 30] == undefined){
+              target.position(startx,starty)
+            }
+            // if(this.javaPeope[target.position().y / 30 -1])
+            // if(this.PM[target.position().y / 30 - 1])
+            // if(target.position().y == (this.webPeople.length + 1 + this.javaPeope.length + 1)*30){
+            //   target.position(startx,starty)
+            // }
+            // if(target.position().y == (this.webPeople.length + 1 + this.javaPeope.length + 1 + this.PM.length+1)*30){
+            //   target.position(startx,starty)
+            // }
+            // if(target.position().x + target.size().width > this.date.newArrN.length * 30){
+            //   target.position(startx,starty)
+            // }
             // if()
             // for(let i = target.position().x / 30)
-            console.log( target.size().width)
-            console.log((target.position().x + target.size().width)/30)
+            // console.log( target.size().width)
+            // console.log((target.position().x + target.size().width)/30)
             // for(let i = target.position().x / 30 ; i<(target.position().x + target.size().width) / 30; i++){
               
             //   // if(this.date.newArrN[i].isHoliday == 1){
@@ -1178,20 +1225,30 @@ export default {
           //拖到节点修改位置
           //获取任务id
           this.nodeData.id = target.id
-          if(target.position().y / 30 <= this.webPeople.length + 1){
-            // console.log('2222',this.webPeople[target.position().y / 30 - 1])
-           this.nodeData.ownerId =  this.webPeople[target.position().y / 30 -1 ].ownerId
-          }
-          if(target.position().y / 30 > this.webPeople.length + 1 && target.position().y/30 <=this.webPeople.length + this.javaPeope.length + 2){
-            this.nodeData.ownerId = this.javaPeope[target.position().y / 30 - this.webPeople.length -2].ownerId
-          }
-          if(target.position().y / 30 >= this.webPeople.length + 1 + this.javaPeope.length + 2 && target.position().y/30 < this.webPeople.length + this.javaPeope.length + 2 + this.PM.length + 2){
-            this.nodeData.ownerId = this.PM[target.position().y / 30 - (this.webPeople.length + this.javaPeope.length + 3)].ownerId
-          }
-          if(target.position().y / 30 >= this.webPeople.length + this.javaPeope.length + this.PM.length + 3 && target.position().y / 30 <= this.webPeople.length + this.javaPeope.length + this.PM.length + this.PMM.length + 3){
-            // console.log('草神')
-            this.nodeData.ownerId = this.PMM[target.position().y /30 - (this.webPeople.length + this.javaPeope.length +this.PM.length + 4)].ownerId
-          }
+          console.log(this.javaPeope[target.position().y / 30])
+          // console.log(this.PM)
+          this.PM.forEach(item =>{
+            console.log(item.ownerName)
+            if(item.ownerName == this.javaPeope[target.position().y / 30]){
+              this.nodeData.ownerId = item.ownerId
+              console.log(this.nodeData.ownerId)
+            }
+          })
+          // if(target.position().y / 30 <= this.webPeople.length + 1){
+          //   // console.log('2222',this.webPeople[target.position().y / 30 - 1])
+          //  this.nodeData.ownerId =  this.webPeople[target.position().y / 30 -1 ].ownerId
+          // }
+          // if(target.position().y / 30 > this.webPeople.length + 1 && target.position().y/30 <=this.webPeople.length + this.javaPeope.length + 2){
+          //   this.nodeData.ownerId = this.javaPeope[target.position().y / 30 - this.webPeople.length -2].ownerId
+          // }
+          console.log('ceshi',this.ceshi)
+          // if(target.position().y / 30 >= this.webPeople.length + 1 + this.javaPeope.length + 2 && target.position().y/30 < this.webPeople.length + this.javaPeope.length + 2 + this.PM.length + 2){
+          //   this.nodeData.ownerId = this.PM[target.position().y / 30 - (this.webPeople.length + this.javaPeope.length + 3)].ownerId
+          // }
+          // if(target.position().y / 30 >= this.webPeople.length + this.javaPeope.length + this.PM.length + 3 && target.position().y / 30 <= this.webPeople.length + this.javaPeope.length + this.PM.length + this.PMM.length + 3){
+          //   // console.log('草神')
+          //   this.nodeData.ownerId = this.PMM[target.position().y /30 - (this.webPeople.length + this.javaPeope.length +this.PM.length + 4)].ownerId
+          // }
           // console.log('target.id',target.position().y / 30)
           // console.log('target.id',this.webPeople.length + this.javaPeope.length +this.PM.length + 4)
           this.nodeData.planBeginTime = this.date.eveArr[target.position().x / 30] + ' ' + '00:00:00'
@@ -1207,6 +1264,7 @@ export default {
             }
           })
           this.list.push(this.nodeData)
+          console.log('da')
           this.amendNode()
         
         }
