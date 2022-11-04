@@ -123,6 +123,7 @@ export default {
           delBtn: false,
           selection: false,
           addBtn: false,
+          dialogWidth: '70%',
           labelWidth: 120,
           menuWidth: 100,
           column: [
@@ -245,7 +246,7 @@ export default {
               }]
 
             },
-            {label: "备注", prop: "explain", disabled: true,type: "textarea", minWidth: 120,},
+            {label: "备注", prop: "explain", disabled: true,type: "textarea", minWidth: 120, span: 24},
           ]
         },
         pageDelay: {
@@ -260,6 +261,7 @@ export default {
           delBtn: false,
           selection: false,
           addBtn: false,
+          dialogWidth: '70%',
           labelWidth: 120,
           menuWidth: 100,
           column: [
@@ -350,13 +352,13 @@ export default {
               width: 100,
               order: 5,
               rules: [{
-                pattern: /^100$|^(\d|[1-9]\d)(\.\d{1,2})*$/,
-                message: '实际进度率为0-100且最多2位小数',
+                pattern: /^100$|^(\d|[1-9]\d)$/,
+                message: '实际进度率为0-100整数',
                 trigger: 'blur'
               }]
 
             },
-            {label: "备注", prop: "explain", disabled: true,type: "textarea", minWidth: 120,},
+            {label: "备注", prop: "explain", disabled: true,type: "textarea", minRow: 2,  span: 24},
           ]
         },
         formDelayTask:{},
@@ -382,9 +384,11 @@ export default {
     },
     watch: {
       projectId(val) {
-        this.queryProjectBasicInfo();//获取基本信息
-        this.onLoadHomepageProjectTask(this.pageDelayTask);//获取我的任务列表
-        this.onLoadHomepageProjectTaskDefer(this.pageDelay);//获取已延迟任务列表
+        if(val) {
+          this.queryProjectBasicInfo();//获取基本信息
+          this.onLoadHomepageProjectTask(this.pageDelayTask);//获取我的任务列表
+          this.onLoadHomepageProjectTaskDefer(this.pageDelay);//获取已延迟任务列表
+        }
       },
       '$route'() {
         console.log('route')
@@ -426,7 +430,7 @@ export default {
       // 更新1
       rowUpdateTask(row, index, done, loading) {
         row.projectId = this.projectId // 项目id
-        row.actualProgressRate = ((row.actualProgressRate) / 100).toFixed(0) // 进度率传值为小数0-1
+        row.actualProgressRate = ((row.actualProgressRate) / 100).toFixed(2) // 进度率传值为小数0-1
         update(row).then((res) => {
           this.onLoadHomepageProjectTask(this.pageDelayTask);
           this.$message({
@@ -465,7 +469,7 @@ export default {
       // 更新2
       rowUpdateDelay(row, index, done, loading) {
         row.projectId = this.projectId // 项目id
-        row.actualProgressRate = ((row.actualProgressRate) / 100).toFixed(0) // 进度率传值为小数0-1
+        row.actualProgressRate = ((row.actualProgressRate) / 100).toFixed(2) // 进度率传值为小数0-1
         update(row).then((res) => {
           this.onLoadHomepageProjectTaskDefer(this.pageDelay);
           this.$message({
