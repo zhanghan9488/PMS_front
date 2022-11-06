@@ -54,8 +54,8 @@
             <template slot-scope="{row}">
               <el-switch
                 v-model="row.status"
-                :active-value="0"
-                :inactive-value="1"
+                :active-value="1"
+                :inactive-value="0"
                 @change="handleStatusChange(row)"
               ></el-switch>
             </template>
@@ -250,7 +250,7 @@ export default {
     // 任务状态修改
     handleStatusChange(row) {
       debugger
-      let text = row.status === "1" ? "启用" : "停用";
+      let text = row.status === "0" ? "启用" : "停用";
       this.$confirm('确认要"' + text + '""' + row.jobName + '"任务吗?', "警告", {
         confirmButtonText: "确定",
         cancelButtonText: "取消",
