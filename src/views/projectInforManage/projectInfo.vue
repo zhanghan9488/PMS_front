@@ -402,11 +402,12 @@ export default {
           name: 'originalName',
         },
       },
-      userId:'',//登陆用户的id值
+      userId:'',//登陆用户的id值,
+      flag: false,// 判断跳转菜单
     };
   },
   computed: {
-    ...mapGetters(["permission",'projectId','projectName','userInfo']),
+    ...mapGetters(["permission",'projectId','projectName','userInfo', 'menu']),
     permissionList() {
       return {
         addBtn: this.vaildData(this.permission.projectInfo_add, false),
@@ -917,13 +918,30 @@ export default {
         let path = '/taskPanel/projectManager';//项目经理页面 路径
         let projectId = row.id;
         let projectName = row.projectName;
-        this.$store.dispatch("SetProjectName",projectName).then(() => {
-          this.$store.dispatch('SetProjectId', projectId).then(()=>{
-            this.$router.push({path: path});
+        if(this.judgeMenu(this.menu, path) === true) {
+          this.$store.dispatch("SetProjectName",projectName).then(() => {
+            this.$store.dispatch('SetProjectId', projectId).then(()=>{
+              this.$router.push({path: path});
+            });
           });
-        });
+        } else {
+          this.$message.warning('该用户没有权限，请项目经理授权')
+        }
+
       }
     },
+    // 判断该用户有无跳转菜单
+    judgeMenu(data, menu) {
+      data.forEach(ele => {
+        if(ele.children && ele.children.length > 0) {
+          this.judgeMenu(ele.children, menu)
+        }
+        if(menu === ele.path) {
+          this.flag = true
+        }
+      })
+      return this.flag
+    }
   }
 };
 </script>
