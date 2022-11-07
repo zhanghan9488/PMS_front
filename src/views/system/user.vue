@@ -88,7 +88,7 @@
 import {
   getList,
   getDetails,
-  
+
   getUserPlatform,
   remove,
   update,
@@ -204,6 +204,9 @@ export default {
             label: "登录账号",
             prop: "account",
             search: true,
+            searchLabel: '',
+            searchLabelWidth: 5,
+            searchPlaceholder: '登录账号',
             display: false
           },
           {
@@ -217,6 +220,9 @@ export default {
             label: "用户姓名",
             prop: "realName",
             search: true,
+            searchLabel: '',
+            searchLabelWidth: 5,
+            searchPlaceholder: '用户姓名',
             display: false
           },
           {
@@ -236,6 +242,9 @@ export default {
             prop: "phone",
             search: true,
             display: false,
+            searchLabel: '',
+            searchLabelWidth: 5,
+            searchPlaceholder: '手机号码',
             overHidden: true
           },
           {
@@ -297,6 +306,9 @@ export default {
             type: "input",
             display: false,
             search: true,
+            searchLabel: '',
+            searchLabelWidth: 5,
+            searchPlaceholder: '身份证号',
             span: 12,
           },
           {
@@ -843,12 +855,12 @@ export default {
   mounted() {
     // 非租户模式默认加载管理组数据
     if (!website.tenantMode) {
-    this.initData(website.tenantId);
+      this.initData(website.tenantId);
     }
   },
   methods: {
     //  头像上传后
-    uploadAfterInitItem(res, done, ) {
+    uploadAfterInitItem(res, done,) {
       console.log('上传后res==>', res);
       this.avatar = res.link;
       done();
