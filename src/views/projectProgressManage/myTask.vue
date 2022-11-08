@@ -41,7 +41,6 @@
         :permission="permissionList"
         :before-open="beforeOpen"
         @row-update="rowUpdate"
-        @row-save="rowSave"
         @search-change="searchChange"
         @search-reset="searchReset"
         @current-change="currentChange"
@@ -263,7 +262,13 @@ export default {
             overHidden: true,
             labelWidth: 120,
             width: 150,
-            order: 5
+            order: 5,
+            pickerOptions: {
+              disabledDate(time) {
+                return time.getTime() > Date.now() // 结束时间选择今天之前
+              }
+            },
+            rules: []
           },
           {
             label: '实际进度率%',
@@ -428,25 +433,20 @@ export default {
       }
       done()
     },
-    // 保存
-    rowSave(row, done, loading) {
-      row.projectId = this.projectId
-      update(row).then(() => {
-        this.onLoad(this.page)
-        this.$message({
-          type: 'success',
-          message: '操作成功!'
-        })
-        done()
-      }, error => {
-        window.console.log(error)
-        loading()
-      })
-    },
     // 更新
     rowUpdate(row, index, done, loading) {
       row.projectId = this.projectId // 项目id
       row.actualProgressRate = ((row.actualProgressRate) / 100).toFixed(2) // 进度率传值为小数0-1
+      if (this.form.actualProgressRate === '100' && (this.form.actualEndTime === '' || this.form.actualEndTime === null)) {
+        this.$message.error('进度率为100%时，实际结束时间不能为空')
+        loading()
+        return
+      }
+      if (this.form.actualEndTime !== '' && this.form.actualEndTime !== null && this.form.actualProgressRate !== '100') {
+        this.$message.error('实际结束时间不为空时，进度率必填且是100%')
+        loading()
+        return
+      }
       update(row).then((res) => {
         this.onLoad(this.page)
         this.$message({
