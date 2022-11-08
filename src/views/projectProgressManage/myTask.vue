@@ -22,9 +22,10 @@
             @refresh-change="refreshChange"
             @on-load="onLoad"
           >
-            <template slot-scope="{row}" slot="contentForm">
-              <span style="white-space: pre-wrap" v-html="row.content"/>
+            <template slot="logForm" slot-scope="scope">
+              <avue-crud :option="dynamicOption" :data="dynamicData"/>
             </template>
+
           </avue-crud>
         </el-col>
       </el-row>
@@ -48,8 +49,8 @@
         @refresh-change="refreshChange"
         @on-load="onLoad"
       >
-        <template slot-scope="{row}" slot="contentForm">
-          <span style="white-space: pre-wrap" v-html="row.content"/>
+        <template slot="logForm" slot-scope="scope">
+          <avue-crud :option="dynamicOption" :data="dynamicData"/>
         </template>
       </avue-crud>
     </span>
@@ -67,7 +68,9 @@ export default {
       msg: '我的任务',
       loading: false,
       search: {},
-      form: {},
+      form: {
+        log: []
+      },
       formOption: {
         submitBtn: false,
         emptyBtn: false,
@@ -318,7 +321,7 @@ export default {
             span: 24
           },
           {
-            label: '备注',
+            label: '处理状况',
             prop: 'myRemark',
             type: 'textarea',
             minRows: 3,
@@ -331,50 +334,50 @@ export default {
             hide: true
           },
           {
+            labelWidth: 120,
             label: '操作日志',
             prop: 'log',
-            type: 'dynamic',
             span: 24,
-            readonly: true,
-            children: {
-              column: [
-                {
-                  width: 800,
-                  label: '操作内容',
-                  prop: 'content',
-                  disabled: true,
-                  readonly: true,
-                  formslot: true
-                },
-                {
-                  label: '时间',
-                  prop: 'createTime',
-                  disabled: true,
-                  readonly: true
-                },
-                {
-                  label: '备注',
-                  prop: 'remark',
-                  placeholder: '',
-                  disabled: true,
-                  readonly: true
-                }
-              ]
-            }
+            hide: true,
+            formslot: true
           }
-
-          // {
-          //   label: '操作日志',
-          //   prop: 'log',
-          //   minRows: 3,
-          //   maxRows: 5,
-          //   maxlength: 200,
-          //   formslot: true,
-          //   labelWidth: 120,
-          //   span: 24,
-          //   order: -1,
-          //   hide: true
-          // }
+        ]
+      },
+      dynamicData: [],
+      dynamicOption: {
+        height: 'calc(40vh)',
+        tip: false,
+        border: true,
+        index: true,
+        selection: false,
+        searchShow: false,
+        addBtn: false,
+        delBtn: false,
+        cellBtn: false,
+        menu: false,
+        column: [
+          {
+            width: 500,
+            label: '处理状况',
+            prop: 'remark'
+          },
+          {
+            width: 400,
+            label: '操作内容',
+            prop: 'content',
+            html: true,
+            formatter: (val) => {
+              return '<span style="white-space: pre-wrap">' + val.content + '</span>'
+            },
+            formslot: true
+          },
+          {
+            label: '时间',
+            prop: 'createTime',
+            type: 'date',
+            format: 'yyyy-MM-dd',
+            overHidden: true
+          }
         ]
       },
       type: {},
@@ -386,21 +389,6 @@ export default {
           label: '所有',
           prop: 'tab2'
         }]
-      },
-      optionsAvueUeditor: {
-        // 普通图片上传
-        action: process.env.VUE_APP_UPLOAD_API + '/minio/upload?bucketName=opendown',
-        customConfig: {
-          // 编辑器不自动被内容撑高
-          autoHeightEnabled: true,
-          // 初始容器高度
-          initialFrameHeight: 240,
-          elementPathEnabled: false,
-          wordCount: false,
-          enableAutoSave: false,
-          // 初始容器宽度
-          initialFrameWidth: '100%'
-        } // wangEditor编辑的配置
       }
     }
   },
@@ -435,7 +423,7 @@ export default {
       if (['edit'].includes(type)) {
         taskOperationLog(this.form.id).then(res => {
           const data = res.data.data
-          this.form.log = data.records
+          this.dynamicData = data.records
         })
       }
       done()

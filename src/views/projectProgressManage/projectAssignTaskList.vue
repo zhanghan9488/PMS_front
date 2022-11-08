@@ -102,7 +102,7 @@ export default {
           },
           {
             label: '状态',
-            prop: 'status',
+            prop: 'taskState',
             cell: true,
             type: 'select',
             addDisabled: true,
@@ -245,8 +245,11 @@ export default {
 
           },
           {
-            label: '任务进度率',
+            label: '任务进度率%',
             prop: 'actualProgressRate',
+            formatter: (val, value, label) => {
+              return Number(((value) * 100).toString().substring(0, 2))
+            },
             overHidden: true,
             hide: false,
             labelWidth: 120,
@@ -254,7 +257,7 @@ export default {
           },
           {
             label: '备注',
-            prop: 'remark',
+            prop: 'withinRemark',
             overHidden: true,
             hide: false,
             labelWidth: 120,
@@ -313,12 +316,12 @@ export default {
     getList() {
       this.loading = true;
       let obj = {};
-      if(this.type=='demandId') {//需求来的
+      if(this.type === 'demandId') {//需求来的
        obj = {
          projectId: this.projectId,
          demandId: this.rowId,
        }
-      }else if(this.type=='milepostId') { //里程碑来的
+      }else if(this.type === 'milepostId') { //里程碑来的
         obj = {
           projectId: this.projectId,
           milepostId: this.rowId,
