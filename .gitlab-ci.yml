@@ -28,7 +28,7 @@ job1:
 #定义此构建工作属于定义的build阶段
   stage: build
 #定义此构建工作使用自己的docker镜像，这会覆盖定义的全局镜像ubuntu：20.04。java的话替换成mvn的镜像即可使用mvn命令
-  image: hub.cmlinker.cn/devops/node:14.4-alpine
+  image: hub.cmlinker.cn/devops/node:14.19-alpine
   cache:
     paths:
      -  dist
