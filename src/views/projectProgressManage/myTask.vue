@@ -169,7 +169,6 @@ export default {
           {
             label: '优先级',
             prop: 'priorityLevel',
-            dataType: 'number',
             labelWidth: 120,
             width: 60,
             order: 13,
@@ -267,8 +266,7 @@ export default {
               disabledDate(time) {
                 return time.getTime() > Date.now() // 结束时间选择今天之前
               }
-            },
-            rules: []
+            }
           },
           {
             label: '实际进度率%',
@@ -437,6 +435,9 @@ export default {
     rowUpdate(row, index, done, loading) {
       row.projectId = this.projectId // 项目id
       row.actualProgressRate = ((row.actualProgressRate) / 100).toFixed(2) // 进度率传值为小数0-1
+      if (isNaN(row.actualProgressRate)) {
+        row.actualProgressRate = 0
+      }
       if (this.form.actualProgressRate == 100 && (this.form.actualEndTime === '' || this.form.actualEndTime === null)) {
         this.$message.error('进度率为100%时，实际结束时间不能为空')
         loading()
@@ -519,7 +520,7 @@ export default {
         // if (item.children.length > 0) {
         //   this.loopListData(item.children)
         // }
-        item.actualProgressRate = Number(((item.actualProgressRate) * 100).toString().substring(0, 2))
+        item.actualProgressRate = parseInt(((item.actualProgressRate) * 100))
         if (item.preTaskId === 0) {
           item.preTaskId = ''
         }

@@ -206,7 +206,6 @@ export default {
             prop: 'priorityLevel',
             type: 'input',
             // dicUrl: '/api/blade-system/dict/dictionary?code=project_task_priority',
-            dataType: 'number',
             labelWidth: 120,
             width: 60,
             order: 16,
@@ -364,7 +363,6 @@ export default {
           {
             label: '顺序号',
             prop: 'sortIndex',
-            dataType: 'number',
             labelWidth: 120,
             order: 11,
             formslot: true,
