@@ -1,7 +1,7 @@
 <template>
   <basic-container>
     <avue-crud :option="option" :cell-style="cellStyle" @cell-click="cellClick" :table-loading="loading" :data="data"
-      :page.sync="page" :permission="permissionList" :before-open="beforeOpen" v-model="form" ref="crud"
+      :page.sync="page" :search.sync="query" :permission="permissionList" :before-open="beforeOpen" v-model="form" ref="crud"
       @row-update="rowUpdate" @row-save="rowSave" @row-del="rowDel" @search-change="searchChange"
       @search-reset="searchReset" @selection-change="selectionChange" @current-change="currentChange"
       @size-change="sizeChange" @refresh-change="refreshChange" @on-load="onLoad">

@@ -9,6 +9,7 @@
       :page.sync="page"
       :permission="permissionList"
       :before-open="beforeOpen"
+      :search.sync="query"
       @search-change="searchChange"
       @search-reset="searchReset"
       @row-save="rowSave"
@@ -723,6 +724,7 @@ export default {
       this.onLoad(this.page)
     },
     searchChange(params, done) {
+      console.log(params, 'params')
       this.query = params
       this.query.projectId = this.projectId
       this.page.currentPage = 1
