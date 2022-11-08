@@ -714,7 +714,7 @@ export default {
     },
     //状态
     formatterMilepostState(row) {
-      return milepostStateOption.find(o=>row.milepostState==o.value).label;
+      return milepostStateOption.find(o=>row.milepostState===o.value).label;
     },
     //启动，附件信息，点击可下载
     downloadFile(link,originalName) {  //link是文件的下载链接
@@ -929,18 +929,6 @@ export default {
         }
 
       }
-    },
-    // 判断该用户有无跳转菜单
-    judgeMenu(data, menu) {
-      data.forEach(ele => {
-        if(ele.children && ele.children.length > 0) {
-          this.judgeMenu(ele.children, menu)
-        }
-        if(menu === ele.path) {
-          this.flag = true
-        }
-      })
-      return this.flag
     }
   }
 };

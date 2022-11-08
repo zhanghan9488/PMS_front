@@ -30,6 +30,7 @@
 
 <script>
 import { getAllProjectList, getSetStar } from '../../../../api/taskPanel/senior'
+import { mapGetters } from "vuex";
 
 export default {
   name: 'AllItems',
@@ -99,6 +100,9 @@ export default {
       }
     }
   },
+  computed: {
+    ...mapGetters([ 'menu']),
+  },
   methods: {
     onLoad(page, params = {}) {
       getAllProjectList(page.currentPage, page.pageSize, Object.assign(params, this.query)).then(res => {
@@ -157,14 +161,18 @@ export default {
         item.starTarget = item.starTarget === 0 ? 1 : 0
       })
     },
-    // 单元格点击--人员详情
+    // 单元格点击--项目经理
     cellClick(row, column) {
       if (column.property === 'projectName') {
         const path = '/taskPanel/projectManager'// 项目经理面板路径
-        this.$store.dispatch('SetProjectId', row.id).then(() => {
-          this.$store.dispatch('SetProjectName', row.projectName)
-          this.$router.push({ path: path })
-        })
+        if (this.judgeMenu(this.menu, path) === true) {
+          this.$store.dispatch('SetProjectId', row.id).then(() => {
+            this.$store.dispatch('SetProjectName', row.projectName)
+            this.$router.push({ path: path })
+          })
+        }
+      } else {
+        this.$message.warning('该用户没有权限，请项目经理授权')
       }
     },
     // 行样式 备注
@@ -174,7 +182,7 @@ export default {
           color: '#409EFF'
         }
       }
-    },
+    }
   }
 }
 </script>

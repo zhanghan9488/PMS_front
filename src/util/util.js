@@ -55,7 +55,7 @@ export const deepClone = data => {
   return obj
 }
 /*
-* 菜单menuId获取中
+* 菜单menuId获取中---zhanghan
 * */
 const arr = []
 export const loopMenuId = data => {
@@ -403,7 +403,7 @@ export const downloadXls = (fileArrayBuffer, filename) => {
   }
 }
 /**
- * 构造树型结构数据
+ * 构造树型结构数据---zhanghan
  * @param {*} data 数据源
  * @param {*} id id字段 默认 'id'
  * @param {*} parentId 父节点字段 默认 'parentId'
@@ -431,7 +431,7 @@ export function handleTree(data, id, parentId, children, rootId) {
   return (treeData.length > 0 && treeData !== '') ? treeData : data
 }
 /*
-* 回显数据字典label
+* 回显数据字典label--zhanghan
 * */
 export function selectSetDicLabel(datas, value) {
   var actions = []
@@ -442,4 +442,19 @@ export function selectSetDicLabel(datas, value) {
     }
   })
   return actions.join('')
+}
+/*
+* 判断跳转时有无菜单权限--zhanghan
+* */
+var flag = false
+export function judgeMenu(data, menu) {
+  data.forEach(ele => {
+    if (ele.children && ele.children.length > 0) {
+      this.judgeMenu(ele.children, menu)
+    }
+    if (menu === ele.path) {
+      flag = true
+    }
+  })
+  return flag
 }
