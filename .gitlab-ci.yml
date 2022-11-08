@@ -31,7 +31,7 @@ job1:
   image: hub.cmlinker.cn/devops/node:14.4-alpine
   cache:
     paths:
-     -  dist
+     -  pms
     policy: push
 #定义此构建工作运行的命令，我这里为了模拟生成jar包放在另外的构建工作中使用，在实际生产中一般用来把jar包保存做成docker镜像使用
   script:
@@ -84,7 +84,7 @@ job2:
       command: ["--insecure-registry=hub.cmlinker.cn"] 
   cache:
     paths:
-     -  dist
+     -  pms
     policy: pull
 #下面的命令就是用来构建docker镜像并上传到私有镜像仓库,其中HUB_ADMIN、HUB_PASSWORD、HUB_TEST_REPERTOR为管理员定义的全局变量，IMAGE_NAME和IMAGE_VERSION为文件开头定义的全局变量
   script:   
