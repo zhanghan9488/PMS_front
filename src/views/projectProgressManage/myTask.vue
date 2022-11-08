@@ -437,12 +437,12 @@ export default {
     rowUpdate(row, index, done, loading) {
       row.projectId = this.projectId // 项目id
       row.actualProgressRate = ((row.actualProgressRate) / 100).toFixed(2) // 进度率传值为小数0-1
-      if (this.form.actualProgressRate === '100' && (this.form.actualEndTime === '' || this.form.actualEndTime === null)) {
+      if (this.form.actualProgressRate == 100 && (this.form.actualEndTime === '' || this.form.actualEndTime === null)) {
         this.$message.error('进度率为100%时，实际结束时间不能为空')
         loading()
         return
       }
-      if (this.form.actualEndTime !== '' && this.form.actualEndTime !== null && this.form.actualProgressRate !== '100') {
+      if (this.form.actualEndTime !== '' && this.form.actualEndTime !== null && this.form.actualProgressRate != 100) {
         this.$message.error('实际结束时间不为空时，进度率必填且是100%')
         loading()
         return

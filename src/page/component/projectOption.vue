@@ -13,16 +13,17 @@
         border
         height="350px"
         highlight-current-row
+        header-cell-class-name="headerCellClassName"
         @row-click="rowClick"
       >
         <el-table-column label="序号" type="index" width="60"/>
-        <el-table-column :show-overflow-tooltip="true" width="300" property="projectName" label="项目名称"/>
+        <el-table-column :show-overflow-tooltip="true" property="projectName" label="项目名称"/>
         <el-table-column :show-overflow-tooltip="true" :formatter="nameFor" width="100" property="status" label="项目状态"/>
       </el-table>
       <el-pagination
         v-show="total>0"
         :current-page="queryParams.current"
-        :page-sizes="[8,15,20,50]"
+        :page-sizes="[10,15,20,50]"
         :page-size="queryParams.size"
         :total="total"
         style="float: right"
@@ -51,7 +52,7 @@ export default {
       statusOptions: [],
       total: 0,
       queryParams: {
-        size: 8,
+        size: 10,
         current: 1,
         projectName: ''
       }
@@ -144,5 +145,8 @@ export default {
   }
   .pagination-container.hidden {
     display: none;
+  }
+  .headerCellClassName {
+    background-color: #eeeeee!important;
   }
 </style>

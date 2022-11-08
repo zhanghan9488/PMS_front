@@ -227,6 +227,7 @@
 <script>
 import { getList, updatePlus,add, update, remove, getInitInfoSelectById, saveProjectApproval,startUp,getLaunchInfoSelectById, getMilepostList} from "@/api/projectInfo/projectInfo";
 import option from "@/const/projectInfo/projectInfo";
+import { getDictionary } from "@/api/system/dict";
 import { mapGetters } from "vuex";
 const milepostStateOption = [
   {label:"未开始",value:0},
@@ -248,7 +249,7 @@ export default {
       selectionList: [],
       option: option,
       data: [],
-      milepostStateOption: milepostStateOption,//
+      milepostStateOption: [],//
       //项目立项部分代码---start---
       dialogFormInitItem: false,//项目立项弹框
       clearableInitItem: true,
@@ -583,6 +584,7 @@ export default {
         this.$message.warning("只能选择一条数据");
         return false;
       }
+      this.getStateDictionary()
       this.formLaunchItem = {};
       this.fileFormLaunchItem.fileListInstructions = [];
       this.fileFormLaunchItem.fileListSummary = [];
@@ -712,9 +714,15 @@ export default {
     handleResetLaunchItem() {
       this.dialogFormLaunchItem = false;
     },
-    //状态
+    // 状态
     formatterMilepostState(row) {
-      return milepostStateOption.find(o=>row.milepostState===o.value).label;
+      return this.selectSetDicLabel(this.milepostStateOption, row.milepostState)
+    },
+    // 获取里程碑状态
+    getStateDictionary() {
+      getDictionary({ code: 'milepost_state' }).then(res => {
+        this.milepostStateOption = res.data.data
+      })
     },
     //启动，附件信息，点击可下载
     downloadFile(link,originalName) {  //link是文件的下载链接

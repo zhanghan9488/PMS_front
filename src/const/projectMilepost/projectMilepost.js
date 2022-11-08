@@ -50,24 +50,12 @@ export default {
       prop: "milepostState",
       type: "select",
       slot: true,
-      dicData: [
-        {
-          label: "未开始",
-          value: 0
-        }, {
-          label: "进行中",
-          value: 1
-        }, {
-          label: "进度延迟",
-          value: 2
-        }, {
-          label: "延迟完成",
-          value: 3
-        }, {
-          label: "完成",
-          value: 4
-        },
-      ]
+      dicUrl: '/api/blade-system/dict/dictionary?code=milepost_state',
+      props: {
+        label: 'dictValue',
+        value: 'dictKey'
+      },
+      dataType: 'number'
     },
 
     //   {
