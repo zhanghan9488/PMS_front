@@ -44,6 +44,9 @@ export default {
       prop: "demandName",
       type: "input",
       search: true,
+      searchLabel:'',
+      searchLabelWidth:5,
+      searchPlaceholder:'需求名称',
       order: 2
     }, {
       label: "状态",

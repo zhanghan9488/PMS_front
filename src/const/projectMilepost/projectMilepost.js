@@ -40,6 +40,9 @@ export default {
       prop: "milepostName",
       type: "input",
       search: true,
+      searchLabel:'',
+      searchLabelWidth:5,
+      searchPlaceholder:'里程碑名称',
     },
     {
       labelWidth: 120,

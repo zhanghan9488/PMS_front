@@ -533,7 +533,6 @@ export default {
         }
       }
     },
-    
     //计算y坐标
     getposy(app_data) {
       for(let i = 0; i< this.javaPeope.length; i ++ ){
@@ -601,13 +600,13 @@ export default {
       //   wrap.style.border = '2px solid #ffa940'
       // }
       // let name = node.taskName.slice(0,4)
-      let name = ''
+      // let name = ''
       let w = (this.getDiffDay(node.planEndTime,node.planBeginTime) + 1) * 30
-      if(w <= 90){
+      // if(w <= 90){
+        name = node.taskName
+      // }
+      if(w < 90){
         name = node.taskName.slice(0,4)
-      }
-      if(w > 90){
-        name = node.taskName.slice(0,8)
       }
       console.log(w)
       // let width = node.planDays * 30 
@@ -619,13 +618,12 @@ export default {
         id:node.id,
         x: x,
         y: y,
-        zIndex: 10,
+        zIndex: -1,
         width: w,       //控制按钮的长宽
         height: 30,
         //第二种写法
         html() {
-          const wrap = document.createElement('div')
-          
+          const wrap = document.createElement('div') 
           wrap.style.fontSize = '12px'
           wrap.style.width = '100%'
           wrap.style.height = '80%'
@@ -636,18 +634,12 @@ export default {
           wrap.style.textAlign = 'center'
           wrap.style.borderRadius = '1px'
           wrap.style.margin = '0 auto'
-          // wrap.style.borderLeft='2px solid red'
           wrap.style.marginTop = '3.5px'
-          // wrap.style.marginLeft='3px'
-          // wrap.style.marginRight='3px'
-          
           wrap.innerHTML += '<div class="child2"></div>';
-
           wrap.innerHTML += `<div href="#" class="my-btn" data-title="${node.taskName}">${name}</div>`
           if (node.taskType == 1) {
             wrap.style.background = '#a76565'
             // wrap.style.border = '1px solid #fff'
-
           }
           else if (node.taskType == 2) {
             wrap.style.background = ' red'
@@ -681,6 +673,7 @@ export default {
       
       insertCss(`
         .my-btn{
+          z-index:1000;
           margin-left: 4px;
           position: relative;
         }
@@ -688,12 +681,10 @@ export default {
           content: attr(data-title);
           display: block;
           position: absolute;
-          left: -50px;
-          top:-25px; 
           background-color:#c9ffe6;
           width: 150px;
           height: 20px;
-          z-index:10;
+          z-index:999;
         }
         .child2{
           position: absolute;
@@ -712,7 +703,7 @@ export default {
         id:node.id,
         x: x,
         y: y,
-        zIndex: 10,
+        zIndex: -1,
         width: width,       //控制按钮的长宽
         height: 30,
         //第二种写法
@@ -730,21 +721,17 @@ export default {
           wrap.style.margin = '0 auto'
           wrap.style.marginTop = '3.5px'
           wrap.innerHTML += '<div class="child2"></div>';
-
           wrap.innerHTML = `<div href="#" class="my-btn" data-title="${node.taskName}">${name}</div>`
           if (node.taskType == 1) {
             wrap.style.background = '#a76565'
             // wrap.style.border = '1px solid #fff'
-
           }
           else if (node.taskType == 2) {
             wrap.style.background = 'red'
             // wrap.style.border = '1px solid #fff'
-
           }
           else if (node.taskType == 3) {
             wrap.style.background = '#2183d8' 
-
           }
           else if (node.taskType == 4) {
             wrap.style.background = '#db7e52'
@@ -764,6 +751,7 @@ export default {
       
       insertCss(`
         .my-btn{
+          z-index:1000;
           margin-left: 4px;
           position: relative;
         }
@@ -771,12 +759,10 @@ export default {
           content: attr(data-title);
           display: block;
           position: absolute;
-          left: -50px;
-          top:-25px; 
           background-color:#c9ffe6;
           width: 150px;
           height: 20px;
-          z-index:10;
+          z-index:10111;
         }
         .child2{
           position: absolute;
@@ -797,7 +783,7 @@ export default {
         id:node.id,
         x: x,
         y: y,
-        zIndex: 10,
+        zIndex: -1,
         width: width,       //控制按钮的长宽
         height: 30,
         //第二种写法
@@ -821,7 +807,6 @@ export default {
           if (node.taskType == 1) {
             wrap.style.background = '#a76565'
             // wrap.style.border = '1px solid #fff'
-
           }
           else if (node.taskType == 2) {
             wrap.style.background = 'red'
@@ -856,6 +841,7 @@ export default {
       
       insertCss(`
         .my-btn{
+          z-index:1000;
           margin-left: 4px;
           position: relative;
         }
@@ -863,12 +849,12 @@ export default {
           content: attr(data-title);
           display: block;
           position: absolute;
-          left: -50px;
-          top:-25px; 
+          left: 100%;
+          top:25px; 
           background-color:#623e3e;
           width: 150px;
           height: 20px;
-          z-index:100;
+          z-index:10011;
         }
         .child3{
           position: absolute;
@@ -973,6 +959,7 @@ export default {
       
       //鼠标抬起
      graph.on('node:mouseup', async (e) => {
+      console.log('?',target)
       let targetNum = ''
               //获取同轴的集合
               this.arrDate.forEach(item => {
@@ -989,8 +976,6 @@ export default {
                     this.coaxial[j + 1] = temp;
                   }
                 }
-                console.log(target.id)
-                console.log(this.coaxial)
               }
               //获取所选节点在位置
               for (let i = 0; i < this.coaxial.length; i++) {
@@ -1045,9 +1030,9 @@ export default {
             if(this.javaPeope[target.position().y / 30] == '总经理'){
               target.position(startx,starty)
             }
-            if(this.javaPeope[target.position().y / 30] == undefined){
-              target.position(startx,starty)
-            }
+            // if(this.javaPeope[target.position().y / 30] == undefined){
+            //   target.position(startx,starty)
+            // }
             // if(this.javaPeope[target.position().y / 30 -1])
             // if(this.PM[target.position().y / 30 - 1])
             // if(target.position().y == (this.webPeople.length + 1 + this.javaPeope.length + 1)*30){
@@ -1274,6 +1259,13 @@ export default {
         this.id = target.id
         this.getProjectDetail()
         this.dialogVisible = true
+      })
+      //移入
+      graph.on('node:mouseenter', (e) => {
+        // e.cell.
+        //将节点移动到最高
+        e.cell.toFront()
+        console.log(e.cell)
       })
       // this.arryList = []
       this.nodey = []
