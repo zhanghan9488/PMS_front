@@ -1,2 +1,2 @@
 FROM hub.cmlinker.cn/devops/nginx:latest
-COPY  dist /usr/share/nginx/html
+COPY  pms /usr/share/nginx/html
