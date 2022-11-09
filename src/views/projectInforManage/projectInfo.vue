@@ -14,6 +14,7 @@
       :upload-delete="uploadDeleteProject"
       :upload-error="uploadErrorProject"
       :upload-exceed="uploadExceedProject"
+      :upload-preview="uploadPreview"
       @cell-click="cellClick"
       @row-update="rowUpdate"
       @row-save="rowSave"
@@ -74,7 +75,9 @@
                   :upload-after="uploadAfterInitItem"
                   :upload-delete="uploadDeleteInitItem"
                   :upload-error="uploadErrorInitItem"
-                  :upload-exceed="uploadExceedInitItem"/>
+                  :upload-exceed="uploadExceedInitItem"
+                  :upload-preview="uploadPreview"
+                />
               </el-col>
               <el-col :span="24">
                 <el-form-item label="项目背景" prop="background">
@@ -201,7 +204,9 @@
                   :upload-after="uploadAfterLaunchItem"
                   :upload-delete="uploadDeleteLaunchItem"
                   :upload-error="uploadErrorLaunchItem"
-                  :upload-exceed="uploadExceedLaunchItem"/>
+                  :upload-exceed="uploadExceedLaunchItem"
+                  :upload-preview="uploadPreview"
+                />
               </el-col>
               <el-col :span="24">
                 <el-form-item label="附件信息：">
@@ -247,6 +252,7 @@ import { getList, updatePlus, add, update, remove, getInitInfoSelectById, savePr
 // import option from "@/const/projectInfo/projectInfo";
 import { getDictionary } from '@/api/system/dict'
 import { mapGetters } from 'vuex'
+
 export default {
   data() {
     return {
@@ -859,9 +865,10 @@ export default {
       this.fileFormInitItem.fileList = []
       this.fileListInitItem = null
       // 根据项目id获取当前所选择的项目的立项信息
+      console.log(this.selectionList[0])
       this.initProjectId = this.selectionList[0].id
       const projectName = this.selectionList[0].projectName
-      const projectManager = this.selectionList[0].projectManager
+      const projectManager = this.selectionList[0].$projectManager // 翻译后的数据
       getInitInfoSelectById(this.initProjectId).then((res) => {
         this.dialogFormInitItem = true
         const resData = res.data.data
@@ -899,6 +906,10 @@ export default {
     // 项目立项 弹出框 报告 超出上传限制回调
     uploadExceedInitItem() {
       this.$message.error('超出上传限制文件数量')
+    },
+    // 项目立项 预览下载
+    uploadPreview(file,column,done) {
+      this.downloadFile(file.url, file.name)
     },
 
     // 立项弹出框点击确定按钮
