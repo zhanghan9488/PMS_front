@@ -102,6 +102,8 @@ export default {
       nodeEnddate:'',
       nodeEndday:'',
       days:'',
+      plprojectId:'',
+      plnnownerId:'',
       coaxial:[],
       readonly:true,
       ppannerK:'',
@@ -189,9 +191,9 @@ export default {
   projectId(val) {
     // console.log('val',val)
     if (val) {
-      this.query.projectId = val
-      this.getPlannerList()
-      this.getPeopleList()
+    this.query.projectId = val
+    this.getPlannerList()
+    this.getPeopleList()
     }
   }, 
     '$route'() {
@@ -224,9 +226,12 @@ export default {
     //     console.log('>>',dat.data)
     //     return this.nodeEnddate =  dat.data.data
     // },
-    async  getEndDate () {
-      await getEndDate(this.nodebegin,this.days).then(res =>{
-       return this.nodeEnddate = res.data.data
+    //计算结束时间
+    async getEndDate () {
+      await getEndDate(this.nodebegin,this.days,this.plnnownerId,this.plprojectId).then(res =>{
+        console.log(res.data.data.end)
+       return this.nodeEnddate = res.data.data.end
+       
       })
     },
     
@@ -253,7 +258,7 @@ export default {
     },
     //获取节点
      getPlannerList () {
-       if (!this.query.projectId) {
+      if (!this.query.projectId) {
          return
        }
      getPlannerList  (this.query.projectId).then(res => {
@@ -268,8 +273,6 @@ export default {
        console.log(this.ppannerK )
        this.date = this.getWeek(this.ppannerE, this.ppannerK,1)
        this.initmap(this.plannerData,this.noDispatchTask,this.noPlans)
-       
-       
       this.getPlannerDate()
     })
 
@@ -517,7 +520,9 @@ export default {
       )
 
       this.arrDate = []
+      
       for (let i = 0; i < app_data.length; i++) {  
+        console.log('222231qdwqdqwdqwdq',app_data[i])
         this.arrDate.push(this.addNode(graph, app_data[i], 1, this.getposx(app_data[i]), this.getposy(app_data[i])))
       }
       for (let i = 0; i < noDispatchTask.length; i++) {  
@@ -543,9 +548,12 @@ export default {
     },
     //计算y坐标
     getposy(app_data) {
+      console.log(app_data)
       for(let i = 0; i< this.javaPeope.length; i ++ ){
         if(app_data.ownerName == this.javaPeope[i]){
+          console.log(i)
           let y= 30 + (i-1) * 30
+          console.log(y)
           return y 
         }
       }
@@ -583,126 +591,127 @@ export default {
 
     addNode(graph, node, type, x, y) {
 
-      // console.log('graph',graph)
-      //第一种写法
-      // let arr = node
-      //console.log('add node' + node.name + ' x:' + x +  ' y:' + y)
-      // const wrap = document.createElement('div')
-      // wrap.style.fontSize = '14px'
-      // wrap.style.width = '100%'
-      // wrap.style.height = '100%'
-      // wrap.style.display = 'flex'
-      // wrap.style.alignItems = 'center'
-      // wrap.style.justifyContent = 'center'
-      // wrap.style.textAlign = 'center'
-      // wrap.style.borderRadius = '1px'
-      // wrap.style.margin = '0 auto'
-      // wrap.innerText = 
-      // wrap.innerHTML = node.name
-      // `<div href="#" class="my-btn" data-title="${ab}">${node.name}</div>`
-      // if (type == 1) {
-      //   wrap.style.background = 'yellow'
-      //   wrap.style.border = '2px solid #ffa940'
-      // } else {
-      //   wrap.style.background = '#f64040'
-      //   wrap.style.border = '2px solid #ffa940'
-      // }
-      // let name = node.taskName.slice(0,4)
-      // let name = ''
-      let w = (this.getDiffDay(node.planEndTime,node.planBeginTime) + 1) * 30
-      // if(w <= 90){
-        name = node.taskName
-      // }
-      if(w < 90){
-        name = node.taskName.slice(0,4)
-      }
-      console.log(w)
-      // let width = node.planDays * 30 
-      // if(node.planDays >= 6){
-      //   width = node.planDays * 30 + 60
-      // }
-      const target = graph.addNode({
-        shape: 'html',
-        id:node.id,
-        x: x,
-        y: y,
-        zIndex: -1,
-        width: w,       //控制按钮的长宽
-        height: 30,
-        //第二种写法
-        html() {
-          const wrap = document.createElement('div') 
-          wrap.style.fontSize = '12px'
-          wrap.style.width = '100%'
-          wrap.style.height = '80%'
-          wrap.style.display = 'flex'
-          wrap.style.color ='#fff'
-          wrap.style.alignItems = 'center'
-          wrap.style.justifyContent = 'center'
-          wrap.style.textAlign = 'center'
-          wrap.style.borderRadius = '1px'
-          wrap.style.margin = '0 auto'
-          wrap.style.marginTop = '3.5px'
-          wrap.innerHTML += '<div class="child2"></div>';
-          wrap.innerHTML += `<div href="#" class="my-btn" data-title="${node.taskName}">${name}</div>`
-          if (node.taskType == 1) {
-            wrap.style.background = '#a76565'
-            // wrap.style.border = '1px solid #fff'
-          }
-          else if (node.taskType == 2) {
-            wrap.style.background = ' red'
-            // wrap.style.border = '2px solid #000'
+// console.log('graph',graph)
+//第一种写法
+// let arr = node
+//console.log('add node' + node.name + ' x:' + x +  ' y:' + y)
+// const wrap = document.createElement('div')
+// wrap.style.fontSize = '14px'
+// wrap.style.width = '100%'
+// wrap.style.height = '100%'
+// wrap.style.display = 'flex'
+// wrap.style.alignItems = 'center'
+// wrap.style.justifyContent = 'center'
+// wrap.style.textAlign = 'center'
+// wrap.style.borderRadius = '1px'
+// wrap.style.margin = '0 auto'
+// wrap.innerText = 
+// wrap.innerHTML = node.name
+// `<div href="#" class="my-btn" data-title="${ab}">${node.name}</div>`
+// if (type == 1) {
+//   wrap.style.background = 'yellow'
+//   wrap.style.border = '2px solid #ffa940'
+// } else {
+//   wrap.style.background = '#f64040'
+//   wrap.style.border = '2px solid #ffa940'
+// }
+// let name = node.taskName.slice(0,4)
+// let name = ''
+let w = (this.getDiffDay(node.planEndTime,node.planBeginTime) + 1) * 30
+// if(w <= 90){
+  name = node.taskName
+// }
+if(w < 90){
+  name = node.taskName.slice(0,4)
+}
+console.log(node)
+// let width = node.planDays * 30 
+// if(node.planDays >= 6){
+//   width = node.planDays * 30 + 60
+// }
+let planBeginTime = node.planBeginTime.split(' ')[0]
+let planEndTime = node.planBeginTime.split(' ')[0]
+const target = graph.addNode({
+  shape: 'html',
+  id:node.id,
+  x: x,
+  y: y,
+  zIndex: 1,
+  width: w,       //控制按钮的长宽
+  height: 30,
+  //第二种写法
+  html() {
+    const wrap = document.createElement('div') 
+    wrap.style.fontSize = '12px'
+    wrap.style.width = '100%'
+    wrap.style.height = '80%'
+    wrap.style.display = 'flex'
+    wrap.style.color ='#fff'
+    wrap.style.alignItems = 'center'
+    wrap.style.justifyContent = 'center'
+    wrap.style.textAlign = 'center'
+    wrap.style.borderRadius = '1px'
+    wrap.style.margin = '0 auto'
+    wrap.style.marginTop = '3.5px'
+    wrap.innerHTML += '<div class="child2"></div>';
+    wrap.innerHTML += `<div href="#" class="my-btn" data-title="任务名：${node.taskName};&nbsp; 任务人：${node.ownerName}; 开始时间：${planBeginTime}; 结束时间：${planEndTime};">${name}</div>`
+    if (node.taskType == 1) {
+      wrap.style.background = '#a76565'
+      // wrap.style.border = '1px solid #fff'
+    }
+    else if (node.taskType == 2) {
+      wrap.style.background = ' red'
+      // wrap.style.border = '2px solid #000'
 
-          }
-          else if (node.taskType == 3) {
-            wrap.style.background = '#2183d8' //蓝
+    }
+    else if (node.taskType == 3) {
+      wrap.style.background = '#2183d8' //蓝
 
 
-          }
-          else if (node.taskType == 4) {
-            wrap.style.background = '#db7e52'//橙
+    }
+    else if (node.taskType == 4) {
+      wrap.style.background = '#db7e52'//橙
 
-          }
-          else if (node.taskType == 5) {
-            wrap.style.background = '#1bd55d'  //绿
+    }
+    else if (node.taskType == 5) {
+      wrap.style.background = '#1bd55d'//绿
 
-          }
-          else if (node.taskType == 6) {
-            wrap.style.background = 'pink'  //绿
+    }
+    else if (node.taskType == 6) {
+      wrap.style.background = 'pink'  //绿
 
-          }
-          else {
-            wrap.style.background = '#ff833a'
-            // wrap.style.border = '1px solid #000'
-          }
-          return wrap
-        },
-      })
-      
-      insertCss(`
-        .my-btn{
-          z-index:1000;
-          margin-left: 4px;
-          position: relative;
-        }
-        .my-btn:hover::after{
-          content: attr(data-title);
-          display: block;
-          position: absolute;
-          background-color:#c9ffe6;
-          width: 150px;
-          height: 20px;
-          z-index:999;
-        }
-        .child2{
-          position: absolute;
-          height:23px;
-          width:100%;
-          border:3px solid white;
-        }
-      `)
-      return target
-    },
+    }
+    else {
+      wrap.style.background = '#ff833a'
+      // wrap.style.border = '1px solid #000'
+    }
+    return wrap
+  },
+})
+insertCss(`
+  .my-btn{
+    z-index:1000;
+    margin-left: 4px;
+    position: relative;
+  }
+  .my-btn:hover::after{
+    content: attr(data-title);
+    display: block;
+    position: absolute;
+    background-color:#c9ffe6;
+    width: 150px;
+    height: 80px;
+    z-index:999;
+  }
+  .child2{
+    position: absolute;
+    height:23px;
+    width:100%;
+    border:3px solid white;
+  }
+`)
+return target
+},
     addNodeB(graph, node, type, x, y) {
       let name = node.taskName.slice(0,4)
       let width = node.planDays * 30 
@@ -786,6 +795,8 @@ export default {
     addNodeC(graph, node, type, x, y) {
       let name = node.taskName.slice(0,4)
       let width = node.planDays * 30 
+      let planBeginTime = node.planBeginTime.split(' ')[0]
+      let planEndTime = node.planBeginTime.split(' ')[0]
       const target = graph.addNode({
         shape: 'html',
         id:node.id,
@@ -811,7 +822,7 @@ export default {
           wrap.style.marginTop = '3.5px'
           wrap.innerHTML += '<div class="child3"></div>';
 
-          wrap.innerHTML = `<div href="#" class="my-btn" data-title="${node.taskName}">${name}</div>`
+          wrap.innerHTML += `<div href="#" class="my-btn" data-title="任务名：${node.taskName}; 任务人：${node.ownerName}; 开始时间：${planBeginTime}; 结束时间：${planEndTime};">${name}</div>`
           if (node.taskType == 1) {
             wrap.style.background = '#a76565'
             // wrap.style.border = '1px solid #fff'
@@ -827,7 +838,7 @@ export default {
 
           }
           else if (node.taskType == 4) {
-            wrap.style.background = '#db7e52'//橙
+            wrap.style.background = '#db7e52'//橙 
 
 
           }
@@ -861,7 +872,7 @@ export default {
           top:25px; 
           background-color:#623e3e;
           width: 150px;
-          height: 20px;
+          height: 80px;
           z-index:10011;
         }
         .child3{
@@ -957,12 +968,19 @@ export default {
           }
         // console.log('renwu',this.plannerData)
         this.plannerData.forEach(item =>{
+          console.log(item)
           if(target.id == item.id){
             console.log(this.plannerData)
             this.days = item.planDays
+            // if(item.ownerId == undefined){
+            //   this.ownerId = 0
+            // }
+            this.plnnownerId = item.ownerId
+            this.plprojectId = item.projectId
             console.log( this.days)
           }
         })
+        
       })
       
       //鼠标抬起
@@ -1118,7 +1136,10 @@ export default {
             }
         this.nodebegin = this.date.newArrN[target.position().x / 30].pmsDate
         // console.log('有吗',this.nodebegin)
-        // this.begin = 
+        // this.begin =
+        if(target.position().y >= 570){
+          this. plnnownerId = 0
+        } 
         // if(this.date.newArrN[(target.position().x + target.size().width)/30 -1].isHoliday == 0){
           await this.getEndDate()
         // }
@@ -1126,6 +1147,7 @@ export default {
         let arrs =''
         let nodeB = target.position().x / 30 
         for(let i = 1; i<this.date.newArrN.length; i ++){
+          console.log(this.nodeEnddate)
           if(this.nodeEnddate == this.date.newArrN[i].pmsDate){
             arrs = i
           }
@@ -1135,10 +1157,10 @@ export default {
          
       //   //排期拖回备战
         if(startx != target.position().x || starty != target.position().y ){
-          if(starty <= (((this.javaPeope.length + this.webPeople.length)+2)*30) && target.position().y > 570){
+          if(starty <= (((this.javaPeope.length + this.webPeople.length)+2)*30) && target.position().y > 540){
           this.nodeData.id = target.id
-          this.nodeData.planBeginTime = this.date.eveArr[target.position().x / 30] + ' ' + '00:00:00'
-          this.nodeData.planEndTime = this.date.eveArr[(target.position().x + target.size().width)/30 - 1 ] + ' ' + '00:00:00'
+          // this.nodeData.planBeginTime = this.date.eveArr[target.position().x / 30] + ' ' + '00:00:00'
+          // this.nodeData.planEndTime = this.date.eveArr[(target.position().x + target.size().width)/30 - 1 ] + ' ' + '00:00:00'
           this.plannerData.forEach(item =>{
             if(target.id == item.id){
               this.nodeData.planDays = item.planDays
@@ -1147,6 +1169,7 @@ export default {
             }
           })
           //拖拽回备选之后节点缩小2
+          this.list = []
           this.list.push(this.nodeData)
           if(target.size().width / 30 >=7 && target.size().width / 30 <= 12){
             target.size(target.size().width - 60, starth)
@@ -1217,6 +1240,8 @@ export default {
         
           //拖到节点修改位置
           //获取任务id
+          if(target.position().y < 570){
+          console.log('走这里')
           this.nodeData.id = target.id
           console.log(this.javaPeope[target.position().y / 30])
           // console.log(this.PM)
@@ -1259,7 +1284,7 @@ export default {
           this.list.push(this.nodeData)
           console.log('da')
           this.amendNode()
-        
+        }
         }
       })
       //鼠标双击
