@@ -616,7 +616,7 @@ export default {
             minWidth: 100,
             order: 5,
             formatter: (val, value, label) => {
-              return Number(((value) * 100).toString().substring(0, 2))
+              return parseInt(((value) * 100))
             }
           },
           // { label: '备注', prop: 'remark', type: 'textarea', minWidth: 120, minRow: 2, span: 24 }

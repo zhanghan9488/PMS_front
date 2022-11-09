@@ -434,7 +434,7 @@ export default {
             hide: true,
             type: 'select',
             filterable: true,
-            dicUrl: '/api/blade-projectDemand/projectDemand/page?projectId=' + this.$store.getters.projectId,
+            dicUrl: this.$store.getters.projectId != null ? '/api/blade-projectDemand/projectDemand/page?projectId=' + this.$store.getters.projectId : '',
             dicFormatter: (res) => {
               return res.data.records
             },
@@ -451,7 +451,7 @@ export default {
             hide: true,
             type: 'select',
             filterable: true,
-            dicUrl: '/api/blade-projectMilepost/projectMilepost/list?projectId=' + this.$store.getters.projectId,
+            dicUrl: this.$store.getters.projectId != null ? '/api/blade-projectMilepost/projectMilepost/list?projectId=' + this.$store.getters.projectId : '',
             dicFormatter: (res) => {
               return res.data.records
             },
@@ -548,9 +548,11 @@ export default {
   },
   watch: {
     projectId(val) {
-      this.query.projectId = val
-      this.initData()
-      this.onLoad(this.page, this.query)
+      if (val) {
+        this.query.projectId = val
+        this.initData()
+        this.onLoad(this.page, this.query)
+      }
     },
     '$route'() {
       console.log('route')
@@ -741,6 +743,9 @@ export default {
       this.onLoad(this.page, this.query)
     },
     async onLoad(page, params) {
+      if (!this.query.projectId) {
+        return
+      }
       await this.initData()
       await this.getList(page, params)
       await this.loopListData(this.data)
