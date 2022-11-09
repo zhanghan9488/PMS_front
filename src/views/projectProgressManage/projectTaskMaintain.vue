@@ -55,7 +55,12 @@
       title="项目数据导入"
       append-to-body
       width="555px">
-      <avue-form :option="excelOption" v-model="excelForm" :upload-before="uploadBefore" :upload-after="uploadAfter">
+      <avue-form
+        :option="excelOption"
+        v-model="excelForm"
+        :upload-before="uploadBefore"
+        :upload-after="uploadAfter"
+      >
         <template slot="excelTemplate">
           <el-button type="primary" @click="downloadTemplate">
             点击下载<em class="el-icon-download el-icon--right"/>
@@ -504,7 +509,6 @@ export default {
             prop: 'excelFile',
             type: 'upload',
             drag: true,
-            loadText: '数据上传中，请稍等',
             span: 24,
             propsHttp: {
               res: 'data'
@@ -512,6 +516,7 @@ export default {
             data: {
               projectId: this.$store.getters.projectId
             },
+            limit: 1,
             tip: '请上传 .xls,.xlsx 标准格式文件',
             action: '/api/projectTask/projectTask/importProject'
           },
@@ -726,7 +731,6 @@ export default {
       this.onLoad(this.page)
     },
     searchChange(params, done) {
-      console.log(params, 'params')
       this.query = params
       this.query.projectId = this.projectId
       this.page.currentPage = 1
@@ -784,6 +788,7 @@ export default {
     },
     // 导入
     rowImport() {
+      this.excelForm.excelFile = []
       this.excelBox = true
     },
     // 导出
@@ -817,6 +822,7 @@ export default {
       window.console.log(column)
       this.excelBox = false
       this.refreshChange()
+      loading()
       done()
     },
     // 下载模板
