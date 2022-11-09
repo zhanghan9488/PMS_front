@@ -36,8 +36,8 @@ module.exports = {
         // target: 'http://192.168.10.105:19081',
       
         // target: 'http://sv9pak.natappfree.cc',
-        // target: 'http://192.168.20.18:19081',
-        target: 'http://mulc.cn:19081',
+        target: 'http://192.168.3.113:19081',
+        // target: 'http://mulc.cn:19081',
         //测试服务器接口地址
 
 

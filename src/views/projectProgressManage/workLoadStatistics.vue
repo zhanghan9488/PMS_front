@@ -54,6 +54,7 @@ export default {
         queryEndDate: this.getMonday('e'),
         queryStartDate: this.getMonday('s'),
         queryDeptName: '',
+        queryOwnerName: '',
         queryProjectId: this.$store.getters.projectId
       },
       form: {},
@@ -72,39 +73,44 @@ export default {
         emptyBtnIcon: 'el-icon-refresh-left',
         searchSize: 'mini',
         searchShow: true,
-        searchMenuSpan: 6,
+        searchMenuSpan: 3,
         addBtn: false,
         menu: false,
         column: [
           {
-            label: '项目名称',
-            prop: 'projectName',
-            display: false
+            label: '',
+            prop: 'queryDeptName',
+            hide: true,
+            search: true,
+            searchSpan: 5,
+            searchLabel: '',
+            searchLabelWidth: 1,
+            searchPlaceholder: '请输入地市名称'
           },
           {
             label: '项目人员',
-            prop: 'project1',
+            prop: 'ownerName',
             search: true,
+            searchSpan: 5,
             searchLabel: '',
             searchLabelWidth: 1,
-            searchPlaceholder: '请输入人员名称',
-            searchValue: '默认'
+            searchPlaceholder: '请输入人员名称'
           },
           {
-            label: '计划工数',
-            prop: 'project2',
+            label: '计划工作量',
+            prop: 'planWorkload',
             display: false
 
           },
           {
-            label: '已完成计划工数',
-            prop: 'project3',
+            label: '实际工作量',
+            prop: 'actualWorkload',
             display: false
 
           },
           {
             label: '实际工数',
-            prop: 'project4',
+            prop: 'actualManDay',
             display: false
 
           },
@@ -117,6 +123,7 @@ export default {
             valueFormat: 'yyyy-MM-dd HH:mm:ss',
             hide: true,
             search: true,
+            searchSpan: 5,
             searchLabel: '',
             searchLabelWidth: 1,
             searchPlaceholder: '请选择开始日期',
@@ -132,6 +139,7 @@ export default {
             valueFormat: 'yyyy-MM-dd HH:mm:ss',
             hide: true,
             search: true,
+            searchSpan: 5,
             searchLabel: '',
             searchLabelWidth: 1,
             searchPlaceholder: '请选择结束日期',
@@ -164,13 +172,16 @@ export default {
     },
     searchReset() {
       this.query = {
-        queryProjectId: this.projectId
+        queryProjectId: this.projectId,
+        queryEndDate: this.getMonday('e'),
+        queryStartDate: this.getMonday('s')
       }
       this.onLoad(this.page)
     },
     searchChange(params, done) {
       this.query = params
       this.query.queryProjectId = this.projectId
+      this.query.queryOwnerName = this.query.ownerName
       this.page.currentPage = 1
       this.onLoad(this.page, params)
       done()
@@ -187,8 +198,6 @@ export default {
     // 获取数据
     onLoad(page, params = {}) {
       this.loading = true
-      this.loading = false
-      console.log(this.query, 'this.query')
       getWorkLoadList(page.currentPage, page.pageSize, Object.assign(params, this.query)).then(res => {
         const data = res.data.data
         this.page.total = data.total
@@ -200,6 +209,8 @@ export default {
     rowExport() {
       const queryEndDate = func.toStr(this.query.queryEndDate)
       const queryStartDate = func.toStr(this.query.queryStartDate)
+      const queryDeptName = func.toStr(this.query.queryDeptName)
+      const queryOwnerName = func.toStr(this.query.ownerName)
       const queryProjectId = func.toStr(this.projectId)
       this.$confirm('是否导出工数统计数据?', '提示', {
         confirmButtonText: '确定',
@@ -208,7 +219,7 @@ export default {
       }).then(() => {
         NProgress.start()
         this.buttonLoading.export = true
-        exportBlob(`/api/projectTask/projectTask/exportTask?${this.website.tokenHeader}=${getToken()}&queryProjectId=${queryProjectId}&queryEndDate=${queryEndDate}&queryStartDate=${queryStartDate}`).then(res => {
+        exportBlob(`/api/blade-taskWorkload/taskWorkload/exportUserWorkload?${this.website.tokenHeader}=${getToken()}&queryDeptName=${queryDeptName}&queryOwnerName=${queryOwnerName}&queryProjectId=${queryProjectId}&queryEndDate=${queryEndDate}&queryStartDate=${queryStartDate}`).then(res => {
           downloadXls(res.data, this.projectName + `工数统计数据表${dateNow()}.xlsx`)
           NProgress.done()
           this.buttonLoading.export = false
