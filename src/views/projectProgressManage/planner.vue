@@ -1136,7 +1136,10 @@ return target
             }
         this.nodebegin = this.date.newArrN[target.position().x / 30].pmsDate
         // console.log('有吗',this.nodebegin)
-        // this.begin = 
+        // this.begin =
+        if(target.position().y >= 570){
+          this. plnnownerId = 0
+        } 
         // if(this.date.newArrN[(target.position().x + target.size().width)/30 -1].isHoliday == 0){
           await this.getEndDate()
         // }
