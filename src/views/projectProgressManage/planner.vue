@@ -102,6 +102,8 @@ export default {
       nodeEnddate:'',
       nodeEndday:'',
       days:'',
+      plprojectId:'',
+      plnnownerId:'',
       coaxial:[],
       readonly:true,
       ppannerK:'',
@@ -224,9 +226,12 @@ export default {
     //     console.log('>>',dat.data)
     //     return this.nodeEnddate =  dat.data.data
     // },
-    async  getEndDate () {
-      await getEndDate(this.nodebegin,this.days).then(res =>{
-       return this.nodeEnddate = res.data.data
+    //计算结束时间
+    async getEndDate () {
+      await getEndDate(this.nodebegin,this.days,this.plnnownerId,this.plprojectId).then(res =>{
+        console.log(res.data.data.end)
+       return this.nodeEnddate = res.data.data.end
+       
       })
     },
     
@@ -268,8 +273,6 @@ export default {
        console.log(this.ppannerK )
        this.date = this.getWeek(this.ppannerE, this.ppannerK,1)
        this.initmap(this.plannerData,this.noDispatchTask,this.noPlans)
-       
-       
       this.getPlannerDate()
     })
 
@@ -965,12 +968,19 @@ return target
           }
         // console.log('renwu',this.plannerData)
         this.plannerData.forEach(item =>{
+          console.log(item)
           if(target.id == item.id){
             console.log(this.plannerData)
             this.days = item.planDays
+            // if(item.ownerId == undefined){
+            //   this.ownerId = 0
+            // }
+            this.plnnownerId = item.ownerId
+            this.plprojectId = item.projectId
             console.log( this.days)
           }
         })
+        
       })
       
       //鼠标抬起
@@ -1134,6 +1144,7 @@ return target
         let arrs =''
         let nodeB = target.position().x / 30 
         for(let i = 1; i<this.date.newArrN.length; i ++){
+          console.log(this.nodeEnddate)
           if(this.nodeEnddate == this.date.newArrN[i].pmsDate){
             arrs = i
           }
@@ -1143,7 +1154,7 @@ return target
          
       //   //排期拖回备战
         if(startx != target.position().x || starty != target.position().y ){
-          if(starty <= (((this.javaPeope.length + this.webPeople.length)+2)*30) && target.position().y > 570){
+          if(starty <= (((this.javaPeope.length + this.webPeople.length)+2)*30) && target.position().y > 540){
           this.nodeData.id = target.id
           // this.nodeData.planBeginTime = this.date.eveArr[target.position().x / 30] + ' ' + '00:00:00'
           // this.nodeData.planEndTime = this.date.eveArr[(target.position().x + target.size().width)/30 - 1 ] + ' ' + '00:00:00'
