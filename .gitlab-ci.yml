@@ -96,3 +96,4 @@ job2:
     - docker  images
     - docker push $HUB_TEST_REPERTORY/$IMAGE_NAME:${version}
     - docker push $HUB_TEST_REPERTORY/$IMAGE_NAME
+

@@ -362,6 +362,10 @@ export default {
       this.onLoad(this.page, this.query)
     },
     onLoad(page, params = {}) {
+      if(!this.query.projectId) {
+        this.loading = false
+        return
+      }
       this.loading = true
       getList(page.currentPage, page.pageSize, Object.assign(params, this.query)).then(res => {
         const data = res.data.data

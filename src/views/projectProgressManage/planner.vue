@@ -188,9 +188,11 @@ export default {
   watch: {
   projectId(val) {
     // console.log('val',val)
-    this.query.projectId = val
-    this.getPlannerList()
-    this.getPeopleList()
+    if (val) {
+      this.query.projectId = val
+      this.getPlannerList()
+      this.getPeopleList()
+    }
   }, 
     '$route'() {
       console.log('route')
@@ -251,6 +253,9 @@ export default {
     },
     //获取节点
      getPlannerList () {
+       if (!this.query.projectId) {
+         return
+       }
      getPlannerList  (this.query.projectId).then(res => {
        this.plannerData = res.data.data.dispatchTasks
        this.noDispatchTask = res.data.data.noDispatchTask
@@ -291,6 +296,9 @@ export default {
     // },
     //获取人员
     getPeopleList(){
+      if (!this.query.projectId) {
+        return
+      }
       let tabs = []
       let list = []
       console.log(this.ppannerE)

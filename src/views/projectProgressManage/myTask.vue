@@ -14,7 +14,6 @@
             :permission="permissionList"
             :before-open="beforeOpen"
             @row-update="rowUpdate"
-            @row-save="rowSave"
             @search-change="searchChange"
             @search-reset="searchReset"
             @current-change="currentChange"
@@ -250,7 +249,10 @@ export default {
             overHidden: true,
             labelWidth: 120,
             width: 150,
-            order: 6
+            order: 6,
+            pickerOptions: {
+              disabledDate: this.disabledDate
+            }
           },
           {
             label: '实际结束时间',
@@ -265,6 +267,11 @@ export default {
             pickerOptions: {
               disabledDate(time) {
                 return time.getTime() > Date.now() // 结束时间选择今天之前
+              }
+            },
+            change: ({column,value}) =>{
+              if (Date.parse(this.form.actualBeginTime) < Date.parse(this.form.actualEndTime)) {
+                this.form.actualBeginTime = ''
               }
             }
           },
@@ -490,6 +497,9 @@ export default {
       this.onLoad(this.page, this.query)
     },
     async onLoad(page, params = {}) {
+      if (!this.query.projectId) {
+        return
+      }
       if (this.type.prop === 'tab1') {
         this.query.taskState = 0 // 未完成
       } else {
@@ -532,6 +542,12 @@ export default {
     // tab切换时触发
     handleTabChange(column) {
       this.type = column
+    },
+    // 开始时间限制
+    disabledDate(time) {
+      if (this.form.actualEndTime) {
+        return time.getTime() > Date.parse(this.form.actualEndTime)
+      }
     }
   },
   beforeRouteLeave(to, form, next) {
