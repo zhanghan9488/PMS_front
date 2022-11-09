@@ -229,12 +229,6 @@ import { getList, updatePlus,add, update, remove, getInitInfoSelectById, savePro
 import option from "@/const/projectInfo/projectInfo";
 import { getDictionary } from "@/api/system/dict";
 import { mapGetters } from "vuex";
-const milepostStateOption = [
-  {label:"未开始",value:0},
-  {label:"进行中",value:1},
-  {label:"进度延迟",value:2},
-  {label:"延迟完成",value:3},
-  {label:"完成",value:4}];
 export default {
   data() {
     return {

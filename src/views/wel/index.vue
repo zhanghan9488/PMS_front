@@ -49,6 +49,10 @@ export default {
     handleChange(val) {
       window.console.log(val)
     }
+  },
+  beforeRouteLeave(to, form, next) {
+    this.$store.dispatch('SetHide', false)
+    next()
   }
 }
 </script>
