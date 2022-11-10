@@ -869,8 +869,9 @@ export default {
     uploadDeleteInitItem() {
       // console.log(file,column);
       //清空上传
-      this.avatar = null;
+      this.avatar = '';
       this.form.imgUrl = [];
+      return this.$confirm('是否确定移除该头像？');
     },
 
     nodeClick(data) {
