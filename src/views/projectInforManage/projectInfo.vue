@@ -409,7 +409,7 @@ export default {
               trigger: 'change'
             }],
             change: ({ column, value }) => {
-              if (Date.parse(this.form.planStart) < Date.parse(this.form.planEnd)) {
+              if (Date.parse(value) > Date.parse(this.form.planEnd)) {
                 this.form.planEnd = ''
               }
             }
