@@ -166,6 +166,9 @@ const user = {
           commit('SET_TAG_LIST', []);
           commit('DEL_ALL_TAG');
           commit('CLEAR_LOCK');
+          commit('DEL_PROJECT_ID', null);
+          commit('DEL_PROJECT_NAME', null);
+          commit('SET_HIDE', false);
           removeToken();
           removeRefreshToken();
           resolve();
@@ -184,6 +187,9 @@ const user = {
         commit('SET_TAG_LIST', []);
         commit('DEL_ALL_TAG');
         commit('CLEAR_LOCK');
+        commit('DEL_PROJECT_ID', null);
+        commit('DEL_PROJECT_NAME', null);
+        commit('SET_HIDE', false);
         removeToken();
         removeRefreshToken();
         resolve();

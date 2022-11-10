@@ -82,6 +82,7 @@ export default {
         if (this.value === null && this.options.length > 0) {
           this.$store.dispatch('SetProjectId', this.options[0].id).then(() => {
             this.value = this.options[0].projectName
+            this.$store.dispatch('SetProjectName', this.value)
           })
         }
       })
