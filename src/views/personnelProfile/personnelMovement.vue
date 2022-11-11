@@ -45,6 +45,7 @@
         :span-method="objectSpanMethods"
         :size="sizeForm"
         style="width: 100%;"
+        height="calc(70vh)"
         v-loading="listLoading"
         border>
         <!--  静态基本信息-->
@@ -71,7 +72,7 @@
           layout="total, sizes,prev, pager, next,jumper"
           :current-page.sync="listQuery.current"
           :page-size="listQuery.size"
-          :page-sizes="[10,15,20]"
+          :page-sizes="[15,50,100,500]"
           :total="total">
         </el-pagination>
       </div>
@@ -84,7 +85,7 @@
   import {getList,getItemList} from "@/api/personnelProfile/personnelMovement";
   const defaultListQuery = {
     current: 1,
-    size: 10,
+    size: 500,
     realName: '',
     affiliatingArea: '',
     // dateRange: [],

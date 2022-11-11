@@ -18,7 +18,7 @@
           @on-load="onLoad"
         >
           <template slot-scope="{row}" slot="menuLeft">
-            <el-button :loading="buttonLoading.export" type="primary" size="mini" icon="el-icon-plus" @click="rowExport(row)">导出</el-button>
+            <el-button :loading="buttonLoading.export" type="primary" size="mini" icon="el-icon-download" @click="rowExport(row)">导出</el-button>
           </template>
         </avue-crud>
       </el-col>
