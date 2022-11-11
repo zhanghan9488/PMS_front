@@ -50,8 +50,10 @@
 
       <div style="display:flex;position:relative; top: 0; float: left;">
         <div v-for="(n,index) in date.newArrN" :key="index">
-          <div  v-if="n.isHoliday == 1"  style="background:#d1cece;width: 30px; height: 650px; float: left;opacity:0.3;"></div>
-          <div  v-if="n.isHoliday == 0"  style="width: 30px; height: 650px; float: left;opacity:0.3;"></div>
+          <div  v-if="n.pmsDate == currentDate"  style="background-color: red; width: 30px; height: 650px; float: left;opacity:0.3;"></div>
+          <div  v-else-if="n.isHoliday == 1"  style="background:#d1cece;width: 30px; height: 650px; float: left;opacity:0.3;"></div>
+          <div  v-else-if="n.isHoliday == 0"  style="width: 30px; height: 650px; float: left;opacity:0.3;"></div>
+          
         </div>
       </div>
 
@@ -111,6 +113,7 @@ export default {
       dialogVisible: false,
       ownerId:'',//负责人id
       id:'',
+      currentDate:'',
       planBeginTime:'',//开始
       planEndTime:'',//结束
       taskNo:'',//上级id
@@ -173,10 +176,11 @@ export default {
     this.getPlannerList()
     this.date = this.getWeek('2022-09-03', '2022-11-11', 1)
     this.getDate()
-    console.log('x',this.plannerStart)
+    // console.log('x',new Date())
+    this.getCurrent()
+    console.log('系统当前日期',this.currentDate)
     // document.getElementById('orderFullScreen').addEventListener('scroll', this.handleScroll)
     // this.getPlannerDate()
-     
   },
   computed: {
     ...mapGetters(['projectId']),
@@ -202,7 +206,20 @@ export default {
   },
   methods: {
     
-
+    getCurrent(){
+      let date = new Date();
+			
+			let year = date.getFullYear();        //年 ,从 Date 对象以四位数字返回年份
+			let month = date.getMonth() + 1;      //月 ,从 Date 对象返回月份 (0 ~ 11) ,date.getMonth()比实际月份少 1 个月
+			let day = date.getDate();             //日 ,从 Date 对象返回一个月中的某一天 (1 ~ 31)
+			
+			// let hours = date.getHours();          //小时 ,返回 Date 对象的小时 (0 ~ 23)
+			// let minutes = date.getMinutes();      //分钟 ,返回 Date 对象的分钟 (0 ~ 59)
+			// let seconds = date.getSeconds();      //秒 ,返回 Date 对象的秒数 (0 ~ 59)   
+			
+			//获取当前系统时间  
+			this.currentDate = year + "-" + month + "-" + day + " " + '00:00:00'
+    },
     // async init() {
     //       await this.getPlannerList()his.getPlannerList()
     //       await this.$nextTick(()=>{
@@ -230,8 +247,8 @@ export default {
     async getEndDate () {
       await getEndDate(this.nodebegin,this.days,this.plnnownerId,this.plprojectId).then(res =>{
         console.log(res.data.data.end)
-       return this.nodeEnddate = res.data.data.end
-       
+       return this.nodeEnddate = res.data.data
+      //  return this.ch
       })
     },
     
@@ -630,7 +647,7 @@ console.log(node)
 //   width = node.planDays * 30 + 60
 // }
 let planBeginTime = node.planBeginTime.split(' ')[0]
-let planEndTime = node.planBeginTime.split(' ')[0]
+let planEndTime = node.planEndTime.split(' ')[0]
 const target = graph.addNode({
   shape: 'html',
   id:node.id,
@@ -654,7 +671,7 @@ const target = graph.addNode({
     wrap.style.margin = '0 auto'
     wrap.style.marginTop = '3.5px'
     wrap.innerHTML += '<div class="child2"></div>';
-    wrap.innerHTML += `<div href="#" class="my-btn" data-title="任务名：${node.taskName};&nbsp; 任务人：${node.ownerName}; 开始时间：${planBeginTime}; 结束时间：${planEndTime};">${name}</div>`
+    wrap.innerHTML += `<div href="#" class="my-btn" data-title="任务名：${node.taskName}; 任务人：${node.ownerName}; 开始时间：${planBeginTime}; 结束时间：${planEndTime};">${name}</div>`
     if (node.taskType == 1) {
       wrap.style.background = '#a76565'
       // wrap.style.border = '1px solid #fff'
@@ -796,7 +813,7 @@ return target
       let name = node.taskName.slice(0,4)
       let width = node.planDays * 30 
       let planBeginTime = node.planBeginTime.split(' ')[0]
-      let planEndTime = node.planBeginTime.split(' ')[0]
+      let planEndTime = node.planEndTime.split(' ')[0]
       const target = graph.addNode({
         shape: 'html',
         id:node.id,
@@ -1143,17 +1160,23 @@ return target
         // if(this.date.newArrN[(target.position().x + target.size().width)/30 -1].isHoliday == 0){
           await this.getEndDate()
         // }
+        if(this.nodeEnddate.change == true){
+          target.position(startx,starty)
+          this.$message(this.nodeEnddate.message);
+        }
+        if(this.nodeEnddate.change == false){
+
         
         let arrs =''
         let nodeB = target.position().x / 30 
         for(let i = 1; i<this.date.newArrN.length; i ++){
           console.log(this.nodeEnddate)
-          if(this.nodeEnddate == this.date.newArrN[i].pmsDate){
+          if(this.nodeEnddate.end == this.date.newArrN[i].pmsDate){
             arrs = i
           }
         }
           target.size((arrs - nodeB)*30 + 30, 30)
-
+        }
          
       //   //排期拖回备战
         if(startx != target.position().x || starty != target.position().y ){
