@@ -50,9 +50,9 @@
 
       <div style="display:flex;position:relative; top: 0; float: left;">
         <div v-for="(n,index) in date.newArrN" :key="index">
-          <div  v-if="n.pmsDate == currentDate"  style="background-color: red; width: 30px; height: 650px; float: left;opacity:0.3;"></div>
-          <div  v-else-if="n.isHoliday == 1"  style="background:#d1cece;width: 30px; height: 650px; float: left;opacity:0.3;"></div>
-          <div  v-else-if="n.isHoliday == 0"  style="width: 30px; height: 650px; float: left;opacity:0.3;"></div>
+          <!-- <div  v-if="n.pmsDate == currentDate"  style="background-color: red; width: 30px; height: 650px; float: left;opacity:0.3;"></div> -->
+          <div  v-if="n.isHoliday == 1"  style="background:#d1cece;width: 30px; height: 650px; float: left;opacity:0.3;"></div>
+          <div  v-if="n.isHoliday == 0"  style="width: 30px; height: 650px; float: left;opacity:0.3;"></div>
           
         </div>
       </div>
