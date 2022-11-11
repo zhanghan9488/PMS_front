@@ -843,7 +843,10 @@ return target
           wrap.style.marginTop = '3.5px'
           wrap.innerHTML += '<div class="child3"></div>';
 
-          wrap.innerHTML += `<div href="#" class="my-btn" data-title="任务名：${node.taskName}; 任务人：${node.ownerName}; 开始时间：${planBeginTime}; 结束时间：${planEndTime};">${name}</div>`
+          wrap.innerHTML += `<div href="#" class="my-btn" data-title="任务名：${node.taskName}
+           任务人：${node.ownerName}
+           开始时间：${planBeginTime}
+           结束时间：${planEndTime}">${name}</div>`
           if (node.taskType == 1) {
             wrap.style.background = '#a76565'
             // wrap.style.border = '1px solid #fff'
@@ -884,6 +887,7 @@ return target
           z-index:1000;
           margin-left: 4px;
           position: relative;
+          white-space: pre-wrap
         }
         .my-btn:hover::after{
           content: attr(data-title);
@@ -1162,9 +1166,9 @@ return target
           this. plnnownerId = 0
         } 
         // if(this.date.newArrN[(target.position().x + target.size().width)/30 -1].isHoliday == 0){
-        // if(startx != target.position().x || starty != target.position().y){
+        if(startx != target.position().x){
           await this.getEndDate()
-        // }
+        }
         if(this.nodeEnddate.change == true){
           target.position(startx,starty)
           this.$message(this.nodeEnddate.message);
