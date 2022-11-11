@@ -269,6 +269,7 @@ export default {
           {
             label: '前置任务',
             prop: 'preTaskId',
+            dataType: 'number',
             type: 'tree',
             props: {
               label: 'taskName',
@@ -302,6 +303,7 @@ export default {
             append: '天',
             width: 150,
             blur: ({ value, column }) => {
+              console.log(value, 'value')
               this.computingTime()
             },
             maxlength: 50,
@@ -753,6 +755,14 @@ export default {
       await this.initData()
       await this.getList(page, params)
       await this.loopListData(this.data)
+      if (!this.query.taskName && !this.query.ownerId && !this.query.taskState) {
+        await this.openInitData()
+        // 父节点和前置任务数据
+        const column = this.findObject(this.option.column, 'parentId')
+        const precolumn = this.findObject(this.option.column, 'preTaskId')
+        column.dicData = JSON.parse(JSON.stringify(this.data)) // 序列化
+        precolumn.dicData = JSON.parse(JSON.stringify(this.data))
+      }
     },
     getList(page, params = {}) {
       this.loading = true
@@ -760,11 +770,6 @@ export default {
         getTreeList(page.currentPage, page.pageSize, Object.assign(params, this.query)).then(res => {
           const data = res.data.data
           // this.page.total = data.total
-          // 父节点和前置任务数据
-          const column = this.findObject(this.option.column, 'parentId')
-          const precolumn = this.findObject(this.option.column, 'preTaskId')
-          column.dicData = JSON.parse(JSON.stringify(res.data.data)) // 序列化
-          precolumn.dicData = JSON.parse(JSON.stringify(res.data.data))
           this.data = data
           this.loading = false
           resolve()
