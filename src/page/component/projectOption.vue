@@ -18,7 +18,7 @@
       >
         <el-table-column label="序号" type="index" width="60"/>
         <el-table-column :show-overflow-tooltip="true" property="projectName" label="项目名称"/>
-        <el-table-column :show-overflow-tooltip="true" :formatter="nameFor" width="100" property="status" label="项目状态"/>
+        <el-table-column :show-overflow-tooltip="true" :formatter="nameFor" width="100" property="projectState" label="项目状态"/>
       </el-table>
       <el-pagination
         v-show="total>0"
@@ -125,7 +125,7 @@ export default {
     },
     // 项目
     nameFor(row) {
-      return this.selectSetDicLabel(this.statusOptions, row.status)
+      return this.selectSetDicLabel(this.statusOptions, row.projectState)
     },
     handleSizeChange(val) {
       this.queryParams.size = val

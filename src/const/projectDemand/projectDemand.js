@@ -109,6 +109,8 @@ export default {
       type: "textarea",
       minRows: 5,
       maxlength: 500,
+      showWordLimit: true,
+      overHidden: true,
       span: 24,
     },
     {

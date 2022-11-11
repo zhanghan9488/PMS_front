@@ -270,7 +270,7 @@ export default {
               }
             },
             change: ({column,value}) =>{
-              if (Date.parse(this.form.actualBeginTime) < Date.parse(this.form.actualEndTime)) {
+              if (Date.parse(this.form.actualBeginTime) > Date.parse(value)) {
                 this.form.actualBeginTime = ''
               }
             }

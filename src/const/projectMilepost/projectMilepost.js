@@ -39,6 +39,7 @@ export default {
       label: "里程碑名称",
       prop: "milepostName",
       type: "input",
+      maxlength: 50,
       search: true,
       searchLabel:'',
       searchLabelWidth:5,
@@ -103,6 +104,9 @@ export default {
       prop: "milepostDesc",
       type: "textarea",
       span: 24,
+      maxlength: 200,
+      showWordLimit: true,
+      overHidden: true,
 
     },
     {
