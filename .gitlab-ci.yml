@@ -42,8 +42,8 @@ job1:
      - rm -rf /node_modules
     # - yarn 
     # - yarn build 
-      - npm i
-      - npm run build
+     - npm i
+     - npm run build
   #  - ls 
   #   - apt update
   #   - apt install -y unzip
