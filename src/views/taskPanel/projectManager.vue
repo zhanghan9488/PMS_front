@@ -332,7 +332,7 @@ export default {
             minWidth: 100,
             order: 5,
             formatter: (val, value, label) => {
-              return value * 100
+              return parseInt(value * 100)
             }
           },
           { label: '备注', prop: 'remark', type: 'textarea', minWidth: 120, span: 24 }
