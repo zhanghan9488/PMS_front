@@ -580,6 +580,9 @@ export default {
       if (['edit'].includes(type)) {
         getProjectDetail(this.form.id).then(res => {
           this.form = res.data.data
+          if (this.form.ownerId === 0) {
+            this.form.ownerId = ''
+          }
         })
       }
       done()
@@ -592,16 +595,15 @@ export default {
     // 新增子任务
     handleAdd(row, index) {
       this.$refs.crud.rowAdd()
-      const column = this.findObject(this.option.column, 'parentId')
-      column.value = row.id
       this.form.taskState = 0
       this.form.parentTaskName = row.taskName
       this.form.parentId = row.id
     },
     // 保存
     rowSave(row, done, loading) {
-      row.projectId = this.projectId // 项目id
-      add(row).then(() => {
+      this.form.projectId = this.projectId // 项目id
+      this.form.id = undefined // id置空
+      add(this.form).then(() => {
         this.onLoad(this.page)
         this.$message({
           type: 'success',
@@ -615,7 +617,7 @@ export default {
     },
     // 更新
     rowUpdate(row, index, done, loading) {
-      update(row).then(() => {
+      update(this.form).then(() => {
         this.onLoad(this.page)
         this.$message({
           type: 'success',
