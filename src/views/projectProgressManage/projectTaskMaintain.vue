@@ -15,6 +15,7 @@
       @row-save="rowSave"
       @row-update="rowUpdate"
       @row-del="rowDel"
+      @row-edit="rowEdit"
       @current-change="currentChange"
       @selection-change="selectionChange"
       @size-change="sizeChange"
@@ -32,6 +33,7 @@
         <el-button type="primary" size="mini" icon="el-icon-sort" @click="handlePlann()">任务规划器</el-button>
       </template>
       <template slot="menu" slot-scope="{row,size,type,index}">
+        <el-button :size="size" type="text" icon="el-icon-plus" @click="handleEdit(row,row.index)">编辑</el-button>
         <el-button :size="size" type="text" icon="el-icon-plus" @click="handleAdd(row,row.index)">添加</el-button>
         <el-button
           v-if="row.children.length === 0 && permission.projectTask_edit"
@@ -131,6 +133,7 @@ export default {
         searchShow: true,
         searchMenuSpan: 6,
         addBtn: false,
+        editBtn: false,
         dialogWidth: '70%',
         addTitle: '新增任务',
         editTitle: '编辑任务',
@@ -587,6 +590,20 @@ export default {
         })
       }
       done()
+    },
+    handleEdit(row, index) {
+      if (row.children && row.children.length > 0) {
+        this.$message.warning('父节点不可编辑')
+        return
+      }
+      this.$refs.crud.rowEdit(row, index)
+      getProjectDetail(this.form.id).then(res => {
+        this.form = res.data.data
+        if (this.form.ownerId === 0) {
+          this.form.ownerId = ''
+        }
+      })
+
     },
     // 新增
     rowAdd() {
