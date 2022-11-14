@@ -361,7 +361,7 @@ export default {
             label: '状态',
             prop: 'milepostState',
             type: 'select',
-            dicUrl: '/api/blade-system/dict/dictionary?code=project_task_state',
+            dicUrl: '/api/blade-system/dict/dictionary?code=milepost_state',
             props: {
               label: 'dictValue',
               value: 'dictKey'
