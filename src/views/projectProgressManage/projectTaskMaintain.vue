@@ -135,13 +135,13 @@ export default {
         addTitle: '新增任务',
         editTitle: '编辑任务',
         cellBtn: false,
-        menuWidth: 300,
+        menuWidth: 270,
         column: [
           {
             label: '任务名称',
             prop: 'taskName',
             labelWidth: 120,
-            width: 150,
+            width: 250,
             searchPlaceholder: '请输入任务名称',
             search: true,
             order: 17,
@@ -178,7 +178,7 @@ export default {
             },
             dataType: 'number',
             labelWidth: 120,
-            width: 70,
+            width: 80,
             order: 15,
             rules: [{
               required: true,
@@ -190,7 +190,7 @@ export default {
             label: '状态',
             prop: 'taskState',
             type: 'select',
-            addDisabled: true,
+            disabled: true,
             dicUrl: '/api/blade-system/dict/dictionary?code=project_task_state',
             props: {
               label: 'dictValue',
@@ -290,7 +290,7 @@ export default {
             },
             cell: true,
             labelWidth: 120,
-            width: 130,
+            width: 200,
             order: 13
           },
           {
@@ -372,6 +372,7 @@ export default {
             label: '顺序号',
             prop: 'sortIndex',
             labelWidth: 120,
+            width: 80,
             order: 11,
             formslot: true,
             maxlength: 3,
