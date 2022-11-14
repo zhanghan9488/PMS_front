@@ -42,7 +42,7 @@
       </div>
       <div class="page-down">
         <el-card>
-          <el-tabs v-model="activeName" style="margin-top:-23px">
+          <el-tabs v-model="activeName" style="margin-top:-23px" @tab-click="handleTabsClick">
             <el-tab-pane label="我的任务" name="first">
               <span slot="label">
                 <span class="span-box">
@@ -549,6 +549,16 @@ export default {
     filterHandler(value, row, column) {
       const property = column['property']
       return row[property] === value
+    },
+    // 点击tabs出发
+    handleTabsClick(tab, event) {
+      console.log(tab)
+      if(tab.name == 'first') {
+        this.onLoadHomepageProjectTask(this.pageDelayTask)
+      } else {
+        this.onLoadHomepageProjectTaskDefer(this.pageDelay)
+      }
+
     }
   },
   beforeRouteLeave(to, form, next) {

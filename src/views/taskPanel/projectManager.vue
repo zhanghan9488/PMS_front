@@ -43,7 +43,7 @@
       </div>
       <div class="page-down">
         <el-card>
-          <el-tabs v-model="activeName" style="margin-top:-23px">
+          <el-tabs v-model="activeName" style="margin-top:-23px" @tab-click="handleTabsClick">
             <el-tab-pane label="已延迟任务" name="first">
               <span slot="label">
                 <span class="span-box">
@@ -898,6 +898,18 @@ export default {
     },
     refreshChangeAllTask() {
       this.onLoadAllTaskList(this.pageAllTask)
+    },
+    // 点击tabs出发
+    handleTabsClick(tab, event) {
+      console.log(tab)
+      if(tab.name == 'first') {
+        this.onLoadDelayTaskList(this.pageDelayTask)
+      } else if (tab.name == 'second') {
+        this.onLoadDelayList(this.pageDelay)
+      } else {
+        this.onLoadAllTaskList(this.pageAllTask)
+      }
+
     }
   },
   beforeRouteLeave(to, form, next) {
