@@ -197,6 +197,7 @@ export default {
         index: true,
         selection: true,
         viewBtn: true,
+        dialogWidth: "80%",
         dialogType: 'dialog',
         dialogClickModal: false,
         column: [
