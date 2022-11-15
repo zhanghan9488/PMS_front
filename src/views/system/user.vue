@@ -521,7 +521,12 @@ export default {
                     value: 3
                   }
                 ],
-                hide: true
+                hide: true,
+                rules: [{
+                  required: true,
+                  message: '性别不能为空',
+                  trigger: 'blur'
+                }],
               },
               {
                 label: "用户生日",
