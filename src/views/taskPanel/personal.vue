@@ -59,6 +59,7 @@
                   ref="crudDelayList"
                   :page.sync="pageDelayTask"
                   :cell-style="cellStyle"
+                  @cell-click="cellClick"
                   @row-update="rowUpdateTask"
                   @current-change="currentChangeDelayTask"
                   @size-change="sizeChangeDelayTask"
@@ -76,6 +77,7 @@
                   ref="crudDelayList"
                   :page.sync="pageDelay"
                   :cell-style="cellStyle"
+                  @cell-click="cellDelayClick"
                   @row-update="rowUpdateDelay"
                   @current-change="currentChangeDelay"
                   @size-change="sizeChangeDelay"
@@ -421,6 +423,18 @@ export default {
           color: '#409EFF'
           // cursor: 'pointer'
         }
+      }
+    },
+    // 任务查看
+    cellClick(row, column) {
+      if (column.property === 'taskName') {
+        console.log('ddddd')
+        this.$refs.crudDelayList.rowView(row)
+      }
+    },
+    cellDelayClick(row, column) {
+      if (column.property === 'taskName') {
+        this.$refs.crudDelayList.rowView(row)
       }
     },
     // 获取左上基本信息
