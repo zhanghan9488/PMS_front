@@ -867,11 +867,23 @@ export default {
     },
     //   头像删除后
     uploadDeleteInitItem() {
-      // console.log(file,column);
-      //清空上传
-      this.avatar = '';
-      this.form.imgUrl = [];
-      return this.$confirm('是否确定移除该头像？');
+      return new Promise((resolve, reject) => {
+        this.$confirm("此操作将删除该头像, 是否继续?", "提示", {
+          confirmButtonText: "确定",
+          cancelButtonText: "取消",
+          type: "warning"
+        })
+          .then(() => {
+            // console.log(file,column);
+            //清空上传
+            this.avatar = '';
+            this.form.imgUrl = [];
+            resolve();	//resolve 使用resolve才会执行删除操作
+          })
+          .catch(() => {
+            reject();
+          });
+      });
     },
 
     nodeClick(data) {

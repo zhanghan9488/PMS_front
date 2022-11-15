@@ -842,8 +842,21 @@ export default {
     },
     // 上传附件 删除后
     uploadDeleteProject(file, column) {
-      this.fileListProject = null
-      this.form.fileList = []
+      return new Promise((resolve, reject) => {
+        this.$confirm("此操作将删除该文件, 是否继续?", "提示", {
+          confirmButtonText: "确定",
+          cancelButtonText: "取消",
+          type: "warning"
+        })
+          .then(() => {
+            this.fileListProject = null
+            this.form.fileList = []
+            resolve();	//resolve 使用resolve才会执行删除操作
+          })
+          .catch(() => {
+            reject();
+          });
+      });
     },
     // 上传附件 超出上传限制回调
     uploadExceedProject(limit, files, fileList, column) {
@@ -902,6 +915,7 @@ export default {
       // 清空上传
       this.fileListInitItem = null
       this.fileFormInitItem.fileList = []
+      return this.$confirm('是否确定移除该附件？');
     },
     // 项目立项 弹出框 报告 超出上传限制回调
     uploadExceedInitItem() {
