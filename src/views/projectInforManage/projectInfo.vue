@@ -446,7 +446,12 @@ export default {
               value: 'dictKey'
             },
             dataType: 'number',
-            order: 6
+            order: 6,
+            rules: [{
+              required: true,
+              message: '项目状态不能为空',
+              trigger: 'blur'
+            }],
           },
           {
 
