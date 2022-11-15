@@ -243,6 +243,7 @@ export default {
     },
     // 菜单权限保存
     submitMenu() {
+      this.saveArr = []
       this.loopMenu(this.menuSelectData)
       menuSave(this.projectId, this.selectionList[0].userId, this.saveArr.join(',')).then(res => {
         if (res.data.success === true) {
