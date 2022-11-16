@@ -115,6 +115,7 @@ export default {
       dialogVisible: false,
       ownerId:'',//负责人id
       id:'',
+      ooo:[],
       currentDate:'',
       planBeginTime:'',//开始
       planEndTime:'',//结束
@@ -287,12 +288,14 @@ export default {
        this.otherTask = res.data.data.otherTask
        this.plannerData = res.data.data.dispatchTasks
        this.noDispatchTask = res.data.data.noDispatchTask
+       this.ooo.push(...this.plannerData)
+       this.ooo.push(...this.noDispatchTask)
        this.noPlans = res.data.data.noPlans
        this.plannerStart = res.data.data.start
        this.plannerEnd = res.data.data.end
        this.ppannerE = res.data.data.start.split(' ')[0]
        this.ppannerK = res.data.data.end.split(' ')[0]
-       console.log(this.ppannerE)
+       console.log(this.ooo)
        console.log(this.otherTask)
        this.date = this.getWeek(this.ppannerE, this.ppannerK,1)
        this.initmap(this.plannerData,this.noDispatchTask,this.noPlans,this.otherTask)
@@ -523,10 +526,15 @@ export default {
         this.arrDate.push(this.addNode(graph, app_data[i], 1, this.getposx(app_data[i]), this.getposy(app_data[i])))
       }
       //其他任务
+      // console.log(otherTask)
+      if(otherTask.length > 0){
+
+      
       for (let i = 0; i < otherTask.length; i++){
         // console.log(this.getrenming(otherTask[i]))  
         this.arrDate.push(this.addNodeB(graph, otherTask[i], 1, this.getposx(otherTask[i]), this.getposxB(this.getrenming(otherTask[i]))))
       }
+    }
       //待分配
       console.log(this.otherPeo)
       for (let i = 0; i < noDispatchTask.length; i++) {  
@@ -762,7 +770,7 @@ insertCss(`
 return target
     },
     addNodeB(graph, node, type, x, y) {
-      //       // console.log(x)
+            console.log(node)
       console.log(y)
 
       let w = (this.getDiffDay(node.planEndTime, node.planBeginTime) + 1) * 30
@@ -804,7 +812,7 @@ return target
           wrap.style.background = '#666'
           wrap.innerHTML += '<div class="child2"></div>';
           wrap.innerHTML += `<div href="#" class="my-btn" data-title="任务名：${node.taskName}
-          任务人：${node.ownerName}  
+          所属项目：${node.projectName}  
           开始时间：${planBeginTime} 
           结束时间：${planEndTime}">${name}</div>`
           // if (node.taskType == 1) {
@@ -852,8 +860,8 @@ return target
     display: block;
     position: absolute;
     background-color:#623e3e;
-    width: 180px;
-    height: 60px;
+    width: 20px;
+    height: 80px;
     z-index:999;
   }
   .child2{
@@ -983,6 +991,8 @@ return target
       // console.log('再之前',this.arryList)
       graph.on('node:mousedown', (e) => {  //鼠标按下
         console.log(this.javaPeope)
+        this.days = ''
+        this.nodeData.planDays='',
         this.arryList = []
         this.ceshi = []
         this.coaxial  = []
@@ -1066,11 +1076,14 @@ return target
         if(target.id == item.id){
           target.position(startx,starty)
           this.$message('当前任务为其他项目的任务');
+        }else {
+          
         }
       })
       // console.log(starty)
       // if(startx != target.position().x || starty != tagrte.position().y){
-      console.log('?',target)
+      // console.log('?',target
+      
       let targetNum = ''
               //获取同轴的集合
               this.arrDate.forEach(item => {
@@ -1226,12 +1239,16 @@ return target
           this. plnnownerId = 0
         } 
         // if(this.date.newArrN[(target.position().x + target.size().width)/30 -1].isHoliday == 0){
-        // console.log(startx)
+        console.log(this.days)
         // console.log(target.position().x)
+        // if(this.days != undefined){
+
+        if(this.days != ''){
+          await this.getEndDate()
+        }
         
-        await this.getEndDate()
         // this.initmap(this.plannerData,this.noDispatchTask,this.noPlans)
-        
+      // }
         if(this.nodeEnddate.change == true){
           target.position(startx,starty)
           this.$message(this.nodeEnddate.message);
@@ -1379,7 +1396,10 @@ return target
           })
           this.list.push(this.nodeData)
           // console.log('da')
-          this.amendNode()
+          if(this.nodeData.planDays != ''){
+            this.amendNode()
+          }
+          
         }
         // }
       // }
