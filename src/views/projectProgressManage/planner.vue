@@ -24,31 +24,22 @@
 
     <el-main style="line-height:14px;width: 1500px; background-color: white;">
       <div style="height: 55px; background-color:white;">
-
-      <!-- 年月日 -->
-      <!-- <div style="display:flex; width: 3000px;"> -->
-        <!-- <div v-for="(item,index) in date.dateArr" style="width:209.3px; text-align: center; margin-bottom: -8px;border-right: 1px solid #cbcbcb;line-height: 32px;"> -->
-          <!-- <div v-for="(item,index) in date.dateArr"> -->
-          <!-- <span>{{item}}</span> -->
-        <!-- </div> -->
-      <!-- </div> -->
-      <!-- 星期 -->
       <div style="display:flex; width: 3000px; margin-bottom: 5px;" class="week">
-        <div v-for="(item,index) in date.newArrN" style="width:30px; height: 22px; text-align: center;line-height: 22px; box-sizing : border-box;  border-top: 0.5px solid #cbcbcb;border-left: 0.6px solid #cbcbcb;border-bottom: 0.5px solid #cbcbcb; margin-top: 33px;">
+        <div v-for="(item,index) in date.newArrN" style="width:30px; position: relative; height: 22px; text-align: center;line-height: 22px; box-sizing : border-box;  border-top: 0.5px solid #cbcbcb;border-left: 0.6px solid #cbcbcb;border-bottom: 0.5px solid #cbcbcb; margin-top: 33px;">
           <span v-if="item.dayOfWeek == 1" style="position:relative"><span class="dateTitle">{{date.eveArr[index]}}</span><i class="headTitle"/>一</span>
           <span v-if="item.dayOfWeek == 6">
           六</span>
           <span v-if="item.dayOfWeek == 2">
-            <span v-if="index == 0" style="position:absolute;top:60px;left: 169px;">{{date.eveArr[0]}}</span>  
+            <span v-if="index == 0" style="position:absolute;top:-24px;left: 49px;width: 83px;">{{date.eveArr[0]}}</span>  
           二</span>
           <span v-if="item.dayOfWeek == 3"> 
-            <span v-if="index == 0" style="position:absolute;top:60px">{{date.eveArr[0]}}</span>  
+            <span v-if="index == 0" style="position:absolute;top:-23px;left:34px;width: 83px;">{{date.eveArr[0]}}</span>  
           三</span>
           <span v-if="item.dayOfWeek == 4"> 
-            <span v-if="index == 0" style="position:absolute;top:60px;left:137px">{{date.eveArr[0]}}</span>  
+            <span v-if="index == 0" style="position:absolute;top:-24px;left:19px;width: 83px;">{{date.eveArr[0]}}</span>  
           四</span>
           <span v-if="item.dayOfWeek == 5"> 
-            <span v-if="index == 0" style="position:absolute;top:60px;left: 123px;">{{date.eveArr[0]}}</span>  
+            <span v-if="index == 0" style="position:absolute;top:-24px;left: 2px; width: 83px;">{{date.eveArr[0]}}</span>  
           五</span>
           <span v-if="item.dayOfWeek == 7"> 日</span>
         </div>
@@ -346,7 +337,6 @@ export default {
             this.javaPeope.push(x.ownerName)
           })
         })
-        // this.bacy = 570
         if(this.javaPeope.length > 19){
         this.bacy = 570 + (this.javaPeope.length - 19)*30
         this.initmap(this.plannerData,this.noDispatchTask,this.noPlans) 
@@ -504,15 +494,6 @@ export default {
           },
         },
       })
-      // graph.drawBackground({
-      //     color: '#ffffff',
-      //   })
-      // 定义背景，但是只有一张
-      // let bacy = 0
-      // if(javaPeope.length > 19) {
-      //   bacy == 570 + (javaPeope.length - 19)*30
-      //   console.log('bacy',bacy)
-      // }
       console.log(this.bacy)
       graph.drawBackground({
         
