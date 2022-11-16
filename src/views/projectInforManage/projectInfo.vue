@@ -1191,7 +1191,6 @@ export default {
         })
         .then(() => {
           if(row.id == this.projectId) {
-            console.log('dddfff')
             getProjectOption({size: 10, current: 1,}).then(res => {
               const data = res.data.data
               if (data.records.length > 0){
