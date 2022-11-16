@@ -251,6 +251,7 @@
 import { getList, updatePlus, add, update, remove, getInitInfoSelectById, saveProjectApproval, startUp, getLaunchInfoSelectById, getMilepostList } from '@/api/projectInfo/projectInfo'
 // import option from "@/const/projectInfo/projectInfo";
 import { getDictionary } from '@/api/system/dict'
+import { getProjectOption } from "@/api/projectInfo/projectInfo"
 import { mapGetters } from 'vuex'
 
 export default {
@@ -1189,6 +1190,17 @@ export default {
           return remove(row.id)
         })
         .then(() => {
+          if(row.id == this.projectId) {
+            console.log('dddfff')
+            getProjectOption({size: 10, current: 1,}).then(res => {
+              const data = res.data.data
+              if (data.records.length > 0){
+                this.$store.dispatch('SetProjectId', data.records[0].id).then(() => {
+                  this.$store.dispatch('SetProjectName', data.records[0].projectName)
+                })
+              }
+            })
+          }
           this.onLoad(this.page)
           this.$message({
             type: 'success',
