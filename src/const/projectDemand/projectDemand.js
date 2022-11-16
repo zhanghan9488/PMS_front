@@ -47,7 +47,12 @@ export default {
       searchLabel:'',
       searchLabelWidth:5,
       searchPlaceholder:'需求名称',
-      order: 2
+      order: 2,
+      rules: [{
+        required: true,
+        message: '需求名称不能为空',
+        trigger: 'change'
+      }],
     }, {
       label: "状态",
       prop: "status",

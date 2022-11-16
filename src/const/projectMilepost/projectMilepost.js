@@ -44,6 +44,11 @@ export default {
       searchLabel:'',
       searchLabelWidth:5,
       searchPlaceholder:'里程碑名称',
+      rules: [{
+        required: true,
+        message: '里程碑名称不能为空',
+        trigger: 'blur'
+      }],
     },
     {
       labelWidth: 120,
@@ -56,7 +61,12 @@ export default {
         label: 'dictValue',
         value: 'dictKey'
       },
-      dataType: 'number'
+      dataType: 'number',
+      rules: [{
+        required: true,
+        message: '里程碑状态不能为空',
+        trigger: 'blur'
+      }],
     },
 
     //   {
