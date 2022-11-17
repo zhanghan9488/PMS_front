@@ -550,11 +550,6 @@ export default {
                 type: "input",
                 search: false,
                 span: 12,
-                rules: [{
-                  required: true,
-                  message: "人员所属地不能为空",
-                  trigger: "blur"
-                }],
               },
               {
                 label: "身份证号",
