@@ -22,7 +22,7 @@
     </div>
     </div>
 
-    <el-main style="line-height:14px;width: 1500px; background-color: white; height: 950px;">
+    <el-main style="line-height:14px;width: 1500px; background-color: white; height: 876px;">
       <div style="height: 55px; background-color:white;">
       <div style="display:flex; width: 3000px; margin-bottom: 5px;" class="week">
         <div v-for="(item,index) in date.newArrN" style="width:30px; position: relative; height: 22px; text-align: center;line-height: 22px; box-sizing : border-box;  border-top: 0.5px solid #cbcbcb;border-left: 0.6px solid #cbcbcb;border-bottom: 0.5px solid #cbcbcb; margin-top: 33px;">
@@ -203,6 +203,8 @@ export default {
     this.javaPeope = []
     this.getPeopleList()
     this.getPlannerList()
+    //强制刷新暂时解决一个很奇怪的bug
+    this.$router.go(0);
     }
   }, 
     '$route'() {
@@ -217,11 +219,6 @@ export default {
 			let year = date.getFullYear();        //年 ,从 Date 对象以四位数字返回年份
 			let month = date.getMonth() + 1;      //月 ,从 Date 对象返回月份 (0 ~ 11) ,date.getMonth()比实际月份少 1 个月
 			let day = date.getDate();             //日 ,从 Date 对象返回一个月中的某一天 (1 ~ 31)
-			
-			// let hours = date.getHours();          //小时 ,返回 Date 对象的小时 (0 ~ 23)
-			// let minutes = date.getMinutes();      //分钟 ,返回 Date 对象的分钟 (0 ~ 59)
-			// let seconds = date.getSeconds();      //秒 ,返回 Date 对象的秒数 (0 ~ 59)   
-			
 			//获取当前系统时间  
 			this.currentDate = year + "-" + month + "-" + day + " " + '00:00:00'
     },
@@ -305,25 +302,6 @@ export default {
         
        
     },
-    // getPlannerList(){
-    //   return new Promise((resolve,reject) =>{
-    //     getPlannerList(this.query.projectId).then(res =>{
-    //       this.plannerData = res.data.data.dispatchTasks
-    //       this.noDispatchTask = res.data.data.noDispatchTask
-    //       this.noPlans = res.data.data.noPlans
-    //       this.plannerStart = res.data.data.start
-    //       this.plannerEnd = res.data.data.end
-    //       this.ppannerK = res.data.data.start.split(' ')[0]
-    //       this.ppannerE = res.data.data.end.split(' ')[0]
-    //       this.initmap(this.plannerData,this.noDispatchTask,this.noPlans)
-    //       this.getPlannerDate()
-    //       // this.getWeek(this.ppannerK)
-    //       console.log(this.ppannerE)
-          
-    //     })
-    //   })
-    // },
-    //获取人员
     getPeopleList(){
       if (!this.query.projectId) {
         return
@@ -751,12 +729,14 @@ insertCss(`
     position: relative;
     white-space: pre-wrap
   }
-  .my-btn:hover::after{
+  .my-btn:hover:after{
     content: attr(data-title);
     display: block;
     position: absolute;
+    top:100%;
+    left:100%;
     background-color:#623e3e;
-    width: 180px;
+    width: 200px;
     height: 60px;
     z-index:999;
   }
@@ -770,7 +750,7 @@ insertCss(`
 return target
     },
     addNodeB(graph, node, type, x, y) {
-            console.log(node)
+      console.log(node)
       console.log(y)
 
       let w = (this.getDiffDay(node.planEndTime, node.planBeginTime) + 1) * 30
@@ -848,29 +828,6 @@ return target
           return wrap
         },
       })
-      insertCss(`
-  .my-btn{
-    z-index:1000;
-    margin-left: 4px;
-    position: relative;
-    white-space: pre-wrap
-  }
-  .my-btn:hover::after{
-    content: attr(data-title);
-    display: block;
-    position: absolute;
-    background-color:#623e3e;
-    width: 20px;
-    height: 80px;
-    z-index:999;
-  }
-  .child2{
-    position: absolute;
-    height:23px;
-    width:100%;
-    border:3px solid white;
-  }
-`)
       return target
     },
     addNodeC(graph, node, type, x, y) {
@@ -941,32 +898,6 @@ return target
           return wrap
         },
       })
-      
-      insertCss(`
-        .my-btn{
-          z-index:1000;
-          margin-left: 4px;
-          position: relative;
-          white-space: pre-wrap
-        }
-        .my-btn:hover::after{
-          content: attr(data-title);
-          display: block;
-          position: absolute;
-          left: 100%;
-          top:25px; 
-          background-color:#623e3e;
-          width: 180px;
-          height: 60px;
-          z-index:10011;
-        }
-        .child3{
-          position: absolute;
-          height:23px;
-          width:100%;
-          border:3px solid white;
-        }
-      `)
       return target
     },
     //点击了
