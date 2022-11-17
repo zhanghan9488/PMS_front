@@ -59,11 +59,17 @@
                   ref="crudDelayList"
                   :page.sync="pageDelayTask"
                   :cell-style="cellStyle"
+                  @cell-click="cellClick"
+                  :before-open="delayTaskBeforeOpen"
                   @row-update="rowUpdateTask"
                   @current-change="currentChangeDelayTask"
                   @size-change="sizeChangeDelayTask"
                   @refresh-change="refreshChangeDelayTask"
-                  @on-load="onLoadHomepageProjectTask"/>
+                  @on-load="onLoadHomepageProjectTask">
+                  <template slot="logForm" slot-scope="scope">
+                    <avue-crud :option="dynamicOption" :data="dynamicData"/>
+                  </template>
+                </avue-crud>
               </template>
             </el-tab-pane>
             <el-tab-pane label="已延迟任务" name="second">
@@ -76,11 +82,17 @@
                   ref="crudDelayList"
                   :page.sync="pageDelay"
                   :cell-style="cellStyle"
+                  @cell-click="cellDelayClick"
+                  :before-open="beforeOpen"
                   @row-update="rowUpdateDelay"
                   @current-change="currentChangeDelay"
                   @size-change="sizeChangeDelay"
                   @refresh-change="refreshChangeDelay"
-                  @on-load="onLoadHomepageProjectTaskDefer"/>
+                  @on-load="onLoadHomepageProjectTaskDefer">
+                  <template slot="logForm" slot-scope="scope">
+                    <avue-crud :option="dynamicOption" :data="dynamicData"/>
+                  </template>
+                </avue-crud>
               </template>
             </el-tab-pane>
           </el-tabs>
@@ -92,7 +104,7 @@
 
 <script>
 import { queryProjectBasicInfo, homepageProjectTask, homepageProjectTaskDefer } from '@/api/taskPanel/personal'
-import { update } from '../../api/projectProgress/myTask'
+import { update, taskOperationLog } from '../../api/projectProgress/myTask'
 import { mapGetters } from 'vuex'
 export default {
   data() { // 个人主页面板
@@ -249,7 +261,27 @@ export default {
             }]
 
           },
-          { label: '备注', prop: 'explain', disabled: true, type: 'textarea', minWidth: 120, span: 24 }
+          { label: '备注', prop: 'explain', disabled: true, type: 'textarea', minWidth: 120, span: 24 },
+          {
+            label: '处理状况',
+            prop: 'myRemark',
+            type: 'textarea',
+            minRows: 3,
+            maxRows: 5,
+            maxlength: 200,
+            showWordLimit: true,
+            labelWidth: 120,
+            span: 24,
+            hide: true
+          },
+          {
+            labelWidth: 120,
+            label: '操作日志',
+            prop: 'log',
+            span: 24,
+            hide: true,
+            formslot: true
+          }
         ]
       },
       pageDelay: {
@@ -367,11 +399,69 @@ export default {
             }]
 
           },
-          { label: '备注', prop: 'explain', disabled: true, type: 'textarea', minRow: 2, span: 24 }
+          { label: '备注', prop: 'explain', disabled: true, type: 'textarea', minRow: 2, span: 24 },
+          {
+            label: '处理状况',
+            prop: 'myRemark',
+            type: 'textarea',
+            minRows: 3,
+            maxRows: 5,
+            maxlength: 200,
+            showWordLimit: true,
+            labelWidth: 120,
+            span: 24,
+            hide: true
+          },
+          {
+            labelWidth: 120,
+            label: '操作日志',
+            prop: 'log',
+            span: 24,
+            hide: true,
+            formslot: true
+          }
         ]
       },
       formDelayTask: {},
-      formDelay: {}
+      formDelay: {},
+      // 操作日志
+      dynamicData: [],
+      dynamicOption: {
+        height: 'calc(40vh)',
+        tip: false,
+        border: true,
+        index: true,
+        selection: false,
+        searchShow: false,
+        addBtn: false,
+        delBtn: false,
+        cellBtn: false,
+        menu: false,
+        column: [
+          {
+            width: 500,
+            label: '处理状况',
+            prop: 'remark'
+          },
+          {
+            width: 400,
+            label: '操作内容',
+            prop: 'content',
+            html: true,
+            formatter: (val) => {
+              return '<span style="white-space: pre-wrap">' + val.content + '</span>'
+            },
+            formslot: true
+          },
+          {
+            label: '时间',
+            prop: 'createTime',
+            type: 'date',
+            format: 'yyyy-MM-dd',
+            overHidden: true
+          }
+        ]
+      },
     }
   },
   computed: {
@@ -421,6 +511,18 @@ export default {
           color: '#409EFF'
           // cursor: 'pointer'
         }
+      }
+    },
+    // 任务查看
+    cellClick(row, column) {
+      if (column.property === 'taskName') {
+        console.log('ddddd')
+        this.$refs.crudDelayList.rowView(row)
+      }
+    },
+    cellDelayClick(row, column) {
+      if (column.property === 'taskName') {
+        this.$refs.crudDelayList.rowView(row)
       }
     },
     // 获取左上基本信息
@@ -559,7 +661,27 @@ export default {
         this.onLoadHomepageProjectTaskDefer(this.pageDelay)
       }
 
-    }
+    },
+    // 编辑框打开
+    delayTaskBeforeOpen(done, type) {
+      if (['edit', 'view'].includes(type)) {
+        taskOperationLog(this.formDelayTask.id).then(res => {
+          const data = res.data.data
+          this.dynamicData = data.records
+        })
+      }
+      done()
+    },
+    // 编辑框打开
+    beforeOpen(done, type) {
+      if (['edit', 'view'].includes(type)) {
+        taskOperationLog(this.formDelay.id).then(res => {
+          const data = res.data.data
+          this.dynamicData = data.records
+        })
+      }
+      done()
+    },
   },
   beforeRouteLeave(to, form, next) {
     this.$store.dispatch('SetHide', false)

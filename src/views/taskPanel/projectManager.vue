@@ -267,8 +267,8 @@ export default {
                   this.formDelayTask.planDays !== null) {
                 getEndDate(this.formDelayTask.planBeginTime, this.formDelayTask.planDays).then(res => {
                   this.formDelayTask.planEndTime = res.data.data
-                  const column = this.findObject(this.option.column, 'planEndTime')
-                  column.value = res.data.data
+                  const planEndTimecolumn = this.findObject(this.option.column, 'planEndTime')
+                  planEndTimecolumn.value = res.data.data
                 })
               }
             }
@@ -551,8 +551,8 @@ export default {
                   this.formDelayTask.planDays !== null) {
                 getEndDate(this.formDelayTask.planBeginTime, this.formDelayTask.planDays).then(res => {
                   this.formDelayTask.planEndTime = res.data.data
-                  const column = this.findObject(this.option.column, 'planEndTime')
-                  column.value = res.data.data
+                  const planEndTimeColumn = this.findObject(this.option.column, 'planEndTime')
+                  planEndTimeColumn.value = res.data.data
                 })
               }
             }

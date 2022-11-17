@@ -144,7 +144,7 @@ export default {
             label: '任务名称',
             prop: 'taskName',
             labelWidth: 120,
-            width: 250,
+            minWidth: 180,
             searchPlaceholder: '请输入任务名称',
             search: true,
             order: 17,
@@ -293,7 +293,7 @@ export default {
             },
             cell: true,
             labelWidth: 120,
-            width: 200,
+            minWidth: 160,
             order: 13
           },
           {
@@ -375,7 +375,7 @@ export default {
             label: '顺序号',
             prop: 'sortIndex',
             labelWidth: 120,
-            width: 80,
+            minWidth: 75,
             order: 11,
             formslot: true,
             maxlength: 3,
