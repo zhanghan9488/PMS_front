@@ -444,15 +444,17 @@ export default {
 },
 
     initmap(app_data,noDispatchTask,noPlans,otherTask) {
-      console.log(otherTask)
+      // console.log(otherTask)
       this.initposition(app_data.length)
       let graph = new Graph({
         container: document.getElementById('my_map'),
         width: this.scrollerWidth,
         height: 800,
         grid: this.grid,
-        interacting: function (cellView){
-            if(cellView.cell.zIndex == 0){
+        interacting: function(cellView){
+            console.log('cellView:', cellView.cell.id.slice(-1))
+            if(cellView.cell.id.slice(-1) == 'x'){
+              // console.log('xxx')
               return {nodeMovable: false}
             }
             return true
@@ -524,7 +526,7 @@ export default {
       }
     }
       //待分配
-      console.log(this.otherPeo)
+      // console.log(this.otherPeo)
       for (let i = 0; i < noDispatchTask.length; i++) {  
         // this.arrDate.push(this.addNode(graph, app_data[i], 1, this.getposx(app_data[i]), this.getposy(app_data[i]))) //存储所有的target
         this.arrDate.push(this.addNodeC(graph,noDispatchTask[i], 1, this.getposxC(i,noDispatchTask[i].planDays),this.getposyC(i,noDispatchTask[i].planDays)))
@@ -546,7 +548,7 @@ export default {
       // })
     },
     ceshi(){
-      console.log('测试')
+      // console.log('测试')
     },
     //计算x坐标
     getposx(app_data) {
@@ -661,6 +663,7 @@ export default {
 // }
 // let name = node.taskName.slice(0,4)
 let name = ''
+let bb = ''
 let w = (this.getDiffDay(node.planEndTime,node.planBeginTime) + 1) * 30
 // if(w <= 90){
   name = node.taskName
@@ -668,11 +671,12 @@ let w = (this.getDiffDay(node.planEndTime,node.planBeginTime) + 1) * 30
 if(w < 90){
   name = node.taskName.slice(0,4)
 }
-let bb = (node.taskName.length +3)* 30
-      if(node.taskName.length >= 10){
-       return bb = 500
-      }
-// let bb = node.taskName.length * 30
+// console.log(node)
+// let width = node.planDays * 30 
+// if(node.planDays >= 6){
+//   width = node.planDays * 30 + 60
+// }
+// if(node.taskName.l)
 let planBeginTime = node.planBeginTime.split(' ')[0]
 let planEndTime = node.planEndTime.split(' ')[0]
 const target = graph.addNode({
@@ -752,7 +756,7 @@ insertCss(`
     text-align:left;
     left:100%;
     background-color:#623e3e;
-    width: ${bb}px;
+    width: 200px;
     height: 83px;
     z-index:999;
   }
@@ -766,8 +770,8 @@ insertCss(`
 return target
     },
     addNodeB(graph, node, type, x, y) {
-      console.log(node)
-      console.log(y)
+      // console.log(node)
+      // console.log(y)
 
       let w = (this.getDiffDay(node.planEndTime, node.planBeginTime) + 1) * 30
       // if(w <= 90){
@@ -781,18 +785,15 @@ return target
       if (node.planDays >= 6) {
         width = node.planDays * 30 + 60
       }
-      let bb = (node.taskName.length +3)* 30
-      if(node.taskName.length >= 10){
-       return bb = 500
-      }
       let planBeginTime = node.planBeginTime.split(' ')[0]
       let planEndTime = node.planEndTime.split(' ')[0]
       const target = graph.addNode({
         shape: 'html',
-        id: node.id,
+        id: node.id + 'x',
         x: x,
         y: y,
-        zIndex: 0,
+        disableMove : false,
+        zIndex: 5,
         width: w,       //控制按钮的长宽
         height: 30,
         //第二种写法
@@ -834,7 +835,7 @@ return target
     text-align:left;
     left:100%;
     background-color:#623e3e;
-    width: ${bb}px;
+    width: 200px;
     height: 83px;
     z-index:999;
   }
@@ -933,7 +934,7 @@ return target
       
       // console.log('再之前',this.arryList)
       graph.on('node:mousedown', (e) => {  //鼠标按下
-        console.log(this.javaPeope)
+        // console.log(this.javaPeope)
         this.days = ''
         this.nodeData.planDays='',
         this.arryList = []
@@ -996,38 +997,43 @@ return target
           }
         // console.log('renwu',this.plannerData)
         this.plannerData.forEach(item =>{
-          console.log(item)
+          // console.log(item)
           if(target.id == item.id){
-            console.log(this.plannerData)
+            // console.log(this.plannerData)
             this.days = item.planDays
             // if(item.ownerId == undefined){
             //   this.ownerId = 0
             // }
             this.plnnownerId = item.ownerId
             this.plprojectId = item.projectId
-            console.log( this.days)
+            // console.log( this.days)
           }
         })
-        console.log(e.restrict)
+        // console.log(e.restrict)
       })
       
       //鼠标抬起
      graph.on('node:mouseup', async (e) => {
-      // console.log('graph',this.otherTask)
+      // console.log('graph',this.ooo)
       // if(target.id == this.)
-      this.otherTask.forEach(item =>{
-        if(target.id == item.id){
-          target.position(startx,starty)
-          this.$message('当前任务为其他项目的任务');
-        }else {
+      // this.otherTask.forEach(item =>{
+        // if(target.id == item.id){
+          // target.position(startx,starty)
+          if(target.id.slice(-1) == 'x'){
+            this.$message('当前任务为其他项目的任务');
+          }
           
-        }
-      })
+        // }
+      // })
       // console.log(starty)
       // if(startx != target.position().x || starty != tagrte.position().y){
       // console.log('?',target
-      
-      let targetNum = ''
+      this.ooo.forEach(async item =>{
+        // console.log(target)
+        // console.log(this.ooo[i])
+        if(target.id == item.id){
+          // console.log('成了吗')
+          let targetNum = ''
               //获取同轴的集合
               this.arrDate.forEach(item => {
                 if (target.position().y == item.position().y) {
@@ -1035,7 +1041,7 @@ return target
                 }
               })
               //同轴节点排序
-              for (var i = 0; i < this.coaxial.length - 1; i++) {
+              for (let i = 0; i < this.coaxial.length - 1; i++) {
                 for (var j = 0; j < this.coaxial.length - 1 - i; j++) {
                   if (this.coaxial[j].position().x > this.coaxial[j + 1].position().x) {
                     var temp = this.coaxial[j];
@@ -1346,6 +1352,8 @@ return target
         }
         // }
       // }
+        }
+      })
       })
       //鼠标双击
       graph.on('node:dblclick', (e) => {
@@ -1356,6 +1364,12 @@ return target
       //移入
       graph.on('node:mouseenter', (e) => {
         e.cell.toFront()
+        // console.log(e)
+        // this.ooo.forEach(item =>{
+        //   if(e.node.id == item.id){
+        //     e.cell.toFront()
+        //   }
+        // })
       })
       // this.arryList = []
       this.nodey = []
