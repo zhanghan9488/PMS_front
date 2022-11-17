@@ -21,7 +21,7 @@
         <icon v-else class="el-icon-star-on" @click="handleStar(row)"/>
       </template>
       <template slot-scope="{row}" slot="progressRate">
-        <el-progress :percentage="(Number(row.progressRate)) * 100"/>
+        <el-progress :percentage="(parseInt(row.progressRate) * 100)"/>
       </template>
     </avue-crud>
 
