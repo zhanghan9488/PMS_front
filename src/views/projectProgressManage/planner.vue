@@ -668,12 +668,11 @@ let w = (this.getDiffDay(node.planEndTime,node.planBeginTime) + 1) * 30
 if(w < 90){
   name = node.taskName.slice(0,4)
 }
-// console.log(node)
-// let width = node.planDays * 30 
-// if(node.planDays >= 6){
-//   width = node.planDays * 30 + 60
-// }
-let bb = node.taskName.length * 30
+let bb = (node.taskName.length +3)* 30
+      if(node.taskName.length >= 10){
+       return bb = 500
+      }
+// let bb = node.taskName.length * 30
 let planBeginTime = node.planBeginTime.split(' ')[0]
 let planEndTime = node.planEndTime.split(' ')[0]
 const target = graph.addNode({
