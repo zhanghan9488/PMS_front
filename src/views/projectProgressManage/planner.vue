@@ -673,6 +673,7 @@ if(w < 90){
 // if(node.planDays >= 6){
 //   width = node.planDays * 30 + 60
 // }
+let bb = node.taskName.length * 30
 let planBeginTime = node.planBeginTime.split(' ')[0]
 let planEndTime = node.planEndTime.split(' ')[0]
 const target = graph.addNode({
@@ -752,7 +753,7 @@ insertCss(`
     text-align:left;
     left:100%;
     background-color:#623e3e;
-    width: ${this.bb}px;
+    width: ${bb}px;
     height: 83px;
     z-index:999;
   }
@@ -780,6 +781,10 @@ return target
       let width = node.planDays * 30
       if (node.planDays >= 6) {
         width = node.planDays * 30 + 60
+      }
+      let bb = (node.taskName.length +3)* 30
+      if(node.taskName.length >= 10){
+       return bb = 500
       }
       let planBeginTime = node.planBeginTime.split(' ')[0]
       let planEndTime = node.planEndTime.split(' ')[0]
@@ -830,7 +835,7 @@ return target
     text-align:left;
     left:100%;
     background-color:#623e3e;
-    width: ${this.bb}px;
+    width: ${bb}px;
     height: 83px;
     z-index:999;
   }
