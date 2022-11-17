@@ -24,7 +24,7 @@
 
     <el-main style="line-height:14px;width: 1500px; background-color: white; height: 876px;">
       <div style="height: 55px; background-color:white;">
-      <div style="display:flex; width: 3000px; margin-bottom: 5px;" class="week">
+      <div class="week" :style="{width: scrollerWidth + 'px'}">
         <div v-for="(item,index) in date.newArrN" style="width:30px; position: relative; height: 22px; text-align: center;line-height: 22px; box-sizing : border-box;  border-top: 0.5px solid #cbcbcb;border-left: 0.6px solid #cbcbcb;border-bottom: 0.5px solid #cbcbcb; margin-top: 33px;">
           <span v-if="item.dayOfWeek == 1" style="position:relative"><span class="dateTitle">{{date.eveArr[index]}}</span><i class="headTitle"/>一</span>
           <span v-if="item.dayOfWeek == 6">
@@ -48,7 +48,7 @@
     </div>
       <div style="display:flex;position:relative; top: 0; float: left;">
         <div v-for="(n,index) in date.newArrN" :key="index">
-          <div  v-if="n.pmsDate == currentDate"  style="background-color: #000; width: 6px; height: 650px; float: left;opacity:0.3;"></div>
+          <div  v-if="n.pmsDate == currentDate"  style="background-color: #000; width: 6px;position: absolute; height: 650px; float: left;opacity:0.3;"></div>
           <div  v-if="n.isHoliday == 1"  style="background:#d1cece;width: 30px; height: 650px; float: left;opacity:0.3;"></div>
           <div  v-if="n.isHoliday == 0"  style="width: 30px; height: 650px; float: left;opacity:0.3;"></div>
           
@@ -98,6 +98,9 @@ insertCss(`
 export default {
   data() {
     return {
+      bb:300,
+      isShow:true,
+      scrollerWidth:'',
       bacy:570,
       otherTask:[],
       num:1,
@@ -295,6 +298,7 @@ export default {
        console.log(this.ooo)
        console.log(this.otherTask)
        this.date = this.getWeek(this.ppannerE, this.ppannerK,1)
+       this.scrollerWidth = this.date.eveArr.length * 30
        this.initmap(this.plannerData,this.noDispatchTask,this.noPlans,this.otherTask)
        this.getPlannerDate()
     })
@@ -444,10 +448,16 @@ export default {
       this.initposition(app_data.length)
       let graph = new Graph({
         container: document.getElementById('my_map'),
-        width: 6000,
-        height: 1400,
+        width: this.scrollerWidth,
+        height: 800,
         grid: this.grid,
-        zIndex:-11,
+        interacting: function (cellView){
+            if(cellView.cell.zIndex == 0){
+              return {nodeMovable: false}
+            }
+            return true
+        },
+        zIndex:1,
         background: {
           color: 'transparent', // 设置画布背景颜色
         },
@@ -534,6 +544,9 @@ export default {
           // return 1
         // }
       // })
+    },
+    ceshi(){
+      console.log('测试')
     },
     //计算x坐标
     getposx(app_data) {
@@ -685,9 +698,11 @@ const target = graph.addNode({
     wrap.style.margin = '0 auto'
     wrap.style.marginTop = '3.5px'
     wrap.innerHTML += '<div class="child2"></div>';
-    wrap.innerHTML += `<div href="#" class="my-btn" data-title="任务名：${node.taskName}
+    wrap.innerHTML += `<div href="#" class="my-btn" 
+    data-title="
+    任务名：${node.taskName}
     任务人：${node.ownerName}  
-    开始时间：${planBeginTime} 
+    开始时间：${planBeginTime}  
     结束时间：${planEndTime}">${name}</div>`
     if (node.taskType == 1) {
       wrap.style.background = '#a76565'
@@ -729,15 +744,16 @@ insertCss(`
     position: relative;
     white-space: pre-wrap
   }
-  .my-btn:hover:after{
+  .my-btn:hover::after{
     content: attr(data-title);
     display: block;
     position: absolute;
     top:100%;
+    text-align:left;
     left:100%;
     background-color:#623e3e;
-    width: 200px;
-    height: 60px;
+    width: ${this.bb}px;
+    height: 83px;
     z-index:999;
   }
   .child2{
@@ -780,7 +796,7 @@ return target
           const wrap = document.createElement('div')
           wrap.style.fontSize = '12px'
           wrap.style.width = '100%'
-          wrap.style.height = '80%'
+          wrap.style.height = '90%'
           wrap.style.display = 'flex'
           wrap.style.color = '#fff'
           wrap.style.alignItems = 'center'
@@ -788,46 +804,37 @@ return target
           wrap.style.textAlign = 'center'
           wrap.style.borderRadius = '1px'
           wrap.style.margin = '0 auto'
-          wrap.style.marginTop = '3.5px'
+          wrap.style.marginTop = '2px'
           wrap.style.background = '#666'
-          wrap.innerHTML += '<div class="child2"></div>';
-          wrap.innerHTML += `<div href="#" class="my-btn" data-title="任务名：${node.taskName}
+          wrap.innerHTML += `<div href="#" class="my-btnB" data-title="
+          任务名：${node.taskName}
           所属项目：${node.projectName}  
           开始时间：${planBeginTime} 
           结束时间：${planEndTime}">${name}</div>`
-          // if (node.taskType == 1) {
-          //   wrap.style.background = '#a76565'
-          //   // wrap.style.border = '1px solid #fff'
-          // }
-          // else if (node.taskType == 2) {
-          //   wrap.style.background = ' red'
-          //   // wrap.style.border = '2px solid #000'
-
-          // }
-          // else if (node.taskType == 3) {
-          //   wrap.style.background = '#2183d8' //蓝
-
-
-          // }
-          // else if (node.taskType == 4) {
-          //   wrap.style.background = '#db7e52'//橙
-
-          // }
-          // else if (node.taskType == 5) {
-          //   wrap.style.background = '#1bd55d'//绿
-
-          // }
-          // else if (node.taskType == 6) {
-          //   wrap.style.background = 'pink'  //绿
-
-          // }
-          // else {
-          //   wrap.style.background = '#ff833a'
-          //   // wrap.style.border = '1px solid #000'
-          // }
           return wrap
         },
+        
       })
+      insertCss(`
+  .my-btnB{
+    z-index:1000;
+    margin-left: 4px;
+    position: relative;
+    white-space: pre-wrap
+  }
+  .my-btnB:hover::after{
+    content: attr(data-title);
+    display: block;
+    position: absolute;
+    top:100%;
+    text-align:left;
+    left:100%;
+    background-color:#623e3e;
+    width: ${this.bb}px;
+    height: 83px;
+    z-index:999;
+  }
+`)
       return target
     },
     addNodeC(graph, node, type, x, y) {
@@ -860,7 +867,8 @@ return target
           wrap.style.marginTop = '3.5px'
           wrap.innerHTML += '<div class="child3"></div>';
 
-          wrap.innerHTML += `<div href="#" class="my-btn" data-title="任务名：${node.taskName}
+          wrap.innerHTML += `<div href="#" class="my-btn" data-title="
+           任务名：${node.taskName}
            任务人：${node.ownerName}
            开始时间：${planBeginTime}
            结束时间：${planEndTime}">${name}</div>`
@@ -996,7 +1004,7 @@ return target
             console.log( this.days)
           }
         })
-        
+        console.log(e.restrict)
       })
       
       //鼠标抬起
@@ -1343,8 +1351,6 @@ return target
       })
       //移入
       graph.on('node:mouseenter', (e) => {
-        // e.cell.
-        //将节点移动到最高
         e.cell.toFront()
       })
       // this.arryList = []
@@ -1563,7 +1569,11 @@ return target
     text-align: center;
     line-height: 200px;
   }
-  
+  .week{
+    /* class="topDate" style="display:flex; width:`{{bb}}px`; margin-bottom: 5px;"  */
+    display: flex;
+    margin-bottom: 5px;
+  }
   .el-main {
     background-color: #E9EEF3;
     color: #333;
