@@ -97,6 +97,12 @@ export default {
             searchPlaceholder: '请输入人员名称'
           },
           {
+            label: '所属地市',
+            prop: 'affiliatingArea',
+            display: false
+
+          },
+          {
             label: '计划工作量',
             prop: 'planWorkload',
             display: false
@@ -111,7 +117,8 @@ export default {
           {
             label: '实际工数',
             prop: 'actualManDay',
-            display: false
+            display: false,
+            hide: true
 
           },
           {
