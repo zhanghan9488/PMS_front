@@ -117,6 +117,7 @@ export default {
       bb:300,
       isShow:true,
       scrollerWidth:'',
+      bgHeight:'',
       bacy:570,
       startx : '',
       starty : '',
@@ -310,6 +311,12 @@ export default {
        this.otherTask = res.data.data.otherTask
        this.plannerData = res.data.data.dispatchTasks
        this.noDispatchTask = res.data.data.noDispatchTask
+       if(this.noDispatchTask.length < 40){
+        this.bgHeight = 240
+       }
+       if(this.noDispatchTask.length >= 50){
+        parseInt(this.noDispatchTask.length) * 60
+       }
        this.ooo.push(...this.plannerData)
        this.ooo.push(...this.noDispatchTask)
        this.noPlans = res.data.data.noPlans
@@ -471,7 +478,7 @@ export default {
       let graph = new Graph({
         container: document.getElementById('my_map'),
         width: this.scrollerWidth,
-        height: this.javaPeope.length * 30 + 300,
+        height: this.javaPeope.length * 30 + this.bgHeight + 62,
         grid: this.grid,
         interacting: function(cellView){
             console.log('cellView:', cellView.cell.id.slice(-1))
@@ -525,7 +532,7 @@ export default {
           y: this.bacy,
         },
         size: {
-          height: 430,
+          height:this.bgHeight,
           width: 1800,
         }
       },
@@ -657,6 +664,15 @@ export default {
           }
           if(i <= 60){
             return this.bacy + 300
+          }
+          if(i <= 70){
+            return this.bacy + 360
+          }
+          if(i <= 80){
+            return this.bacy + 420
+          }
+          if(i <= 90){
+            return this.bacy + 480
           }
         }
       // }
