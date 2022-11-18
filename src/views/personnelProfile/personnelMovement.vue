@@ -47,9 +47,11 @@
         style="width: 100%;"
         height="calc(70vh)"
         v-loading="listLoading"
-        border>
+        border
+        :default-sort = "{prop: 'date', order: 'descending'}"
+      >
         <!--  静态基本信息-->
-        <el-table-column fixed :label="item.label" v-for="item in staticCol" :key="item.label" :prop="item.prop" :width="item.width">
+        <el-table-column fixed :label="item.label" v-for="item in staticCol" :key="item.label" :prop="item.prop" :width="item.width" :sortable="item.sortable">
           <template slot-scope="scope">{{ scope.row[item.prop] }}</template>
         </el-table-column>
         <!--  渲染日期-->
@@ -135,12 +137,12 @@
         dateNum: 0,
         //表格中静态基本信息参数部分
         staticCol: [
-          {id:1,label:'地区',prop:'affiliatingArea',width: 80},
-          {id:2,label:'类型',prop:'affiliating',width: 60},
+          {id:1,label:'地区',prop:'affiliatingArea',width: 80, sortable: true},
+          {id:2,label:'类型',prop:'affiliating',width: 70, sortable: true},
           // {id:3,label:'经验',prop:'experience',width: 80},
           // {id:4,label:'ID',prop:'ID',width: 80},
-          {id:5,label:'岗位',prop:'roleName',width: 100},
-          {id:6,label:'姓名',prop:'realName',width: 80},
+          {id:5,label:'岗位',prop:'postName',width: 100, sortable: true},
+          {id:6,label:'姓名',prop:'realName',width: 80, sortable: true},
         ],
       }
     },
@@ -179,9 +181,24 @@
         let that = this;
         let date = new Date();
         let year = date.getFullYear();//当前系统年份
-        let month = date.getMonth() < 10 ? '0'+date.getMonth() : date.getMonth();//当前系统月份
+        let month = date.getMonth() + 1 < 10 ? '0'+date.getMonth() + 1 : date.getMonth() + 1;//当前系统月份+1
         let day_1 = '01';
-        let startDate = `${year}-${month}-${day_1}`;
+       //  let startDate = `${year}-${month}-${day_1}`; // 当月第一天
+        let n = 15;
+        let day = date.getDate();
+        if(day <= n) {
+          if(month > 1) {
+            month = month - 1;
+          } else {
+            year = year - 1;
+            month = 12;
+          }
+        }
+        date.setDate(date.getDate() - n);
+        year = date.getFullYear();
+        month = date.getMonth() + 1;
+        day = date.getDate();
+        let startDate = year + "-" + (month < 10 ? ('0' + month) : month) + "-" + (day < 10 ? ('0' + day) : day); // 当月前n天
 
         let curDate = new Date();
         let y = curDate.getFullYear();
@@ -201,6 +218,33 @@
         if(this.daySection) {
           this.pushDateDataFunction();
         }
+      },
+      // 默认当前日期前15天
+      getBeforeDate(num, time) {
+        let n = num;
+        let d = '';
+        if(time) {
+          d = new Date(time);
+        } else {
+          d = new Date();
+        }
+        let year = d.getFullYear();
+        let mon = d.getMonth() + 1;
+        let day = d.getDate();
+        if(day <= n) {
+          if(mon > 1) {
+            mon = mon - 1;
+          } else {
+            year = year - 1;
+            mon = 12;
+          }
+        }
+        d.setDate(d.getDate() - n);
+        year = d.getFullYear();
+        mon = d.getMonth() + 1;
+        day = d.getDate();
+        let s = year + "-" + (mon < 10 ? ('0' + mon) : mon) + "-" + (day < 10 ? ('0' + day) : day);
+        return s;
       },
 
       // 点击查询按钮
@@ -540,6 +584,23 @@
     float: right;
     margin-top: 20px;
     margin-bottom: 20px;
+  }
+  /deep/ .el-table {
+    .version-table th {
+      background-color:#797979;
+      .cell {
+        color:#fff;
+      }
+    }
+    .even-row {
+      background-color: #fff;
+    }
+    .odd-row {
+      background-color: rgba(76, 75, 75, 0.04);
+    }
+    .red {
+      color:#ed5327;
+    }
   }
 
 </style>
