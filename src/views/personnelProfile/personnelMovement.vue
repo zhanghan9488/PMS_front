@@ -138,7 +138,7 @@
         //表格中静态基本信息参数部分
         staticCol: [
           {id:1,label:'地区',prop:'affiliatingArea',width: 80, sortable: true},
-          {id:2,label:'类型',prop:'affiliating',width: 70, sortable: true},
+          // {id:2,label:'类型',prop:'affiliating',width: 70, sortable: true},
           // {id:3,label:'经验',prop:'experience',width: 80},
           // {id:4,label:'ID',prop:'ID',width: 80},
           {id:5,label:'岗位',prop:'postName',width: 100, sortable: true},
