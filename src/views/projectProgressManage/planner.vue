@@ -63,8 +63,8 @@
         <div style="display:flex;position:relative; top: 0; float: left;">
           <div v-for="(n,index) in date.newArrN" :key="index">
             <div v-if="n.pmsDate == currentDate"
-              style="background-color: #000; width: 6px;position: absolute; height: 1250px; float: left;opacity:0.3;"></div>
-            <div v-if="n.isHoliday == 1" style="background:#d1cece;width: 30px; height: 1250px; float: left;opacity:0.3;">
+              class="today" :style="{height: javaPeope.length * 30 + 200 + 'px'}"></div>
+            <div v-if="n.isHoliday == 1" class="isHoliday" :style="{height: javaPeope.length * 30 + 200 + 'px'}">
             </div>
             <div v-if="n.isHoliday == 0" style="width: 30px; height: 650px; float: left;opacity:0.3;"></div>
     
@@ -471,7 +471,7 @@ export default {
       let graph = new Graph({
         container: document.getElementById('my_map'),
         width: this.scrollerWidth,
-        height: 1200,
+        height: this.javaPeope.length * 30 + 300,
         grid: this.grid,
         interacting: function(cellView){
             console.log('cellView:', cellView.cell.id.slice(-1))
@@ -525,7 +525,7 @@ export default {
           y: this.bacy,
         },
         size: {
-          height: 230,
+          height: 430,
           width: 1800,
         }
       },
@@ -649,8 +649,14 @@ export default {
           if(i <= 30){
             return this.bacy + 120
           }
-          if(i <= 45){
-            return this.bacy + 160
+          if(i <= 40){
+            return this.bacy + 180
+          }
+          if(i <= 50){
+            return this.bacy + 240
+          }
+          if(i <= 60){
+            return this.bacy + 300
           }
         }
       // }
@@ -1646,7 +1652,13 @@ return target
   body>.el-container {
     margin-bottom: 40px;
   }
-  
+  .isHoliday{
+    /* style="background:#d1cece;width: 30px; height: 1200px; float: left;opacity:0.3; */
+    background-color: #d1cece;
+    width: 30px;
+    float: left;
+    opacity: 0.3;
+  }
   .el-container:nth-child(5) .el-aside,
   .el-container:nth-child(6) .el-aside {
     line-height: 260px;
@@ -1676,6 +1688,14 @@ return target
     bottom: 0;
     left: 0;
     overflow: auto;
+  }
+  .today{
+    /* style="background-color: #000; width: 6px;position: absolute; height: 1200px; float: left;opacity:0.3;" */
+    background-color: #000;
+    width: 6px;
+    position: absolute;
+    float: left;
+    opacity: 0.3;
   }
   .week .headTitle:before{
     content: '';
