@@ -51,14 +51,16 @@
           <top-theme></top-theme>
         </div>
       </el-tooltip>
-      <el-tooltip effect="dark"
+      <el-tooltip v-if="false"
+                   effect="dark"
                   :content="$t('navbar.notice')"
                   placement="bottom">
         <div class="top-bar__item top-bar__item--show">
           <top-notice></top-notice>
         </div>
       </el-tooltip>
-      <el-tooltip effect="dark"
+      <el-tooltip v-if="false"
+                   effect="dark"
                   :content="$t('navbar.language')"
                   placement="bottom">
         <div class="top-bar__item top-bar__item--show">

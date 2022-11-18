@@ -19,7 +19,7 @@ const common = {
     showDebug: true,
     showCollapse: true,
     showSearch: true,
-    showLock: true,
+    showLock: false,
     showFullScren: true,
     showTheme: true,
     showMenu: true,
