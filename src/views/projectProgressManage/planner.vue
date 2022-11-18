@@ -4,58 +4,74 @@
     <div>
 
 
-      <el-row style="margin-top:10px;background-color: white;box-sizing : border-box;"> 
-
-        <el-button type="primary"  @click="projectTaskMaintain()" style="width:105px;" :plain="true">项目计划</el-button>
-      </el-row>
+      
       <div style="margin-top:6.3px">
 
       
-      <div v-for="(index,item) in webPeople" :key="index" >
-        <el-tag type="warning"
-        style="width:120px;text-align: center;font-size: 14px;height: 30px;background-color: #ffffff;font-weight: 600;padding-left: 23px; margin-left: -10px;color:#2183d8">{{index.postName}}
-      </el-tag>
-      <div style="display:flex;flex-direction:column;" class="date">
-        <div v-for="x in index.members " style="text-align:center;box-sizing : border-box; height: 30px;border-bottom: 1px solid #cbcbcb; font-size: 14px; line-height: 29px; background-color: #f8f8f8;"> {{x.ownerName}}</div>
-        </div>
-      </div>
+      
     </div>
     </div>
 
-    <el-main style="line-height:14px;width: 1500px; background-color: white; height: 876px;">
-      <div style="height: 55px; background-color:white;">
-      <div class="week" :style="{width: scrollerWidth + 'px'}">
-        <div v-for="(item,index) in date.newArrN" style="width:30px; position: relative; height: 22px; text-align: center;line-height: 22px; box-sizing : border-box;  border-top: 0.5px solid #cbcbcb;border-left: 0.6px solid #cbcbcb;border-bottom: 0.5px solid #cbcbcb; margin-top: 33px;">
-          <span v-if="item.dayOfWeek == 1" style="position:relative"><span class="dateTitle">{{date.eveArr[index]}}</span><i class="headTitle"/>一</span>
-          <span v-if="item.dayOfWeek == 6">
-          六</span>
-          <span v-if="item.dayOfWeek == 2">
-            <span v-if="index == 0" style="position:absolute;top:-24px;left: 49px;width: 83px;">{{date.eveArr[0]}}</span>  
-          二</span>
-          <span v-if="item.dayOfWeek == 3"> 
-            <span v-if="index == 0" style="position:absolute;top:-23px;left:34px;width: 83px;">{{date.eveArr[0]}}</span>  
-          三</span>
-          <span v-if="item.dayOfWeek == 4"> 
-            <span v-if="index == 0" style="position:absolute;top:-24px;left:19px;width: 83px;">{{date.eveArr[0]}}</span>  
-          四</span>
-          <span v-if="item.dayOfWeek == 5"> 
-            <span v-if="index == 0" style="position:absolute;top:-24px;left: 2px; width: 83px;">{{date.eveArr[0]}}</span>  
-          五</span>
-          <span v-if="item.dayOfWeek == 7"> 日</span>
+    <el-main style="line-height:14px;width: 1500px; background-color: white; height: 876px;display: flex;">
+      <div style="margin-top: 6px;">
+         <!-- 切换 -->
+        <el-row style="margin-top:10px;background-color: white;box-sizing : border-box;">
+          <el-button type="primary" @click="projectTaskMaintain()" style="width:95px;" :plain="true">项目计划</el-button>
+        </el-row>
+        <!-- 人员 -->
+        <div v-for="(index,item) in webPeople" :key="index" style="width:100px;">
+          <el-tag type="warning"
+            style="width:120px;text-align: center;font-size: 14px;height: 30px;background-color: #ffffff;font-weight: 600;padding-left: 23px; margin-left: -10px;color:#2183d8">
+            {{index.postName}}
+          </el-tag>
+          <div style="display:flex;flex-direction:column;" class="date">
+            <div v-for="x in index.members "
+              style="text-align:center;box-sizing : border-box; height: 30px;border-bottom: 1px solid #cbcbcb; font-size: 14px; line-height: 29px; background-color: #f8f8f8;">
+              {{x.ownerName}}</div>
+          </div>
         </div>
       </div>
-
-    </div>
-      <div style="display:flex;position:relative; top: 0; float: left;">
-        <div v-for="(n,index) in date.newArrN" :key="index">
-          <div  v-if="n.pmsDate == currentDate"  style="background-color: #000; width: 6px;position: absolute; height: 650px; float: left;opacity:0.3;"></div>
-          <div  v-if="n.isHoliday == 1"  style="background:#d1cece;width: 30px; height: 650px; float: left;opacity:0.3;"></div>
-          <div  v-if="n.isHoliday == 0"  style="width: 30px; height: 650px; float: left;opacity:0.3;"></div>
-          
+      <div>
+        <!-- 日期 -->
+        <div style="height: 55px; background-color:white; position: sticky; top: 0; z-index: 999;">
+          <div class="week" :style="{width: scrollerWidth + 'px'}">
+            <div v-for="(item,index) in date.newArrN"
+              style="width:30px; position: relative; height: 22px; text-align: center;line-height: 22px; box-sizing : border-box;  border-top: 0.5px solid #cbcbcb;border-left: 0.6px solid #cbcbcb;border-bottom: 0.5px solid #cbcbcb; margin-top: 33px;">
+              <span v-if="item.dayOfWeek == 1" style="position:relative"><span
+                  class="dateTitle">{{date.eveArr[index]}}</span><i class="headTitle" />一</span>
+              <span v-if="item.dayOfWeek == 6">
+                六</span>
+              <span v-if="item.dayOfWeek == 2">
+                <span v-if="index == 0"
+                  style="position:absolute;top:-24px;left: 49px;width: 83px;">{{date.eveArr[0]}}</span>
+                二</span>
+              <span v-if="item.dayOfWeek == 3">
+                <span v-if="index == 0" style="position:absolute;top:-23px;left:34px;width: 83px;">{{date.eveArr[0]}}</span>
+                三</span>
+              <span v-if="item.dayOfWeek == 4">
+                <span v-if="index == 0" style="position:absolute;top:-24px;left:19px;width: 83px;">{{date.eveArr[0]}}</span>
+                四</span>
+              <span v-if="item.dayOfWeek == 5">
+                <span v-if="index == 0"
+                  style="position:absolute;top:-24px;left: 2px; width: 83px;">{{date.eveArr[0]}}</span>
+                五</span>
+              <span v-if="item.dayOfWeek == 7"> 日</span>
+            </div>
+          </div>
+    
         </div>
-      </div>
-
-      <div id="my_map">
+        <div style="display:flex;position:relative; top: 0; float: left;">
+          <div v-for="(n,index) in date.newArrN" :key="index">
+            <div v-if="n.pmsDate == currentDate"
+              style="background-color: #000; width: 6px;position: absolute; height: 1250px; float: left;opacity:0.3;"></div>
+            <div v-if="n.isHoliday == 1" style="background:#d1cece;width: 30px; height: 1250px; float: left;opacity:0.3;">
+            </div>
+            <div v-if="n.isHoliday == 0" style="width: 30px; height: 650px; float: left;opacity:0.3;"></div>
+    
+          </div>
+        </div>
+        <div id="my_map">
+        </div>
       </div>
     </el-main>
     
@@ -69,7 +85,7 @@
           <el-input readonly v-model="form.region"></el-input>
         </el-form-item>
         <el-form-item label="开始时间">
-          <el-input readonly v-model="form.date1"></el-input>
+          <el-input readonly v-model="form.date1"></el-input>x``
         </el-form-item>
         <el-form-item label="结束时间">
           <el-input readonly v-model="form.date2"></el-input>
@@ -102,6 +118,8 @@ export default {
       isShow:true,
       scrollerWidth:'',
       bacy:570,
+      startx : '',
+      starty : '',
       otherTask:[],
       num:1,
       otherPeo:[],
@@ -265,7 +283,11 @@ export default {
     amendNode(){
       let list = this.list
       amendNode({list}).then(res =>{
-        console.log('保存',res)
+        console.log(this.list)
+        if(res.data.code == 200){
+          this.id = this.list[0].id
+          this.getProjectDetail()
+        }
       })
     },
     //详情
@@ -449,7 +471,7 @@ export default {
       let graph = new Graph({
         container: document.getElementById('my_map'),
         width: this.scrollerWidth,
-        height: 800,
+        height: 1200,
         grid: this.grid,
         interacting: function(cellView){
             console.log('cellView:', cellView.cell.id.slice(-1))
@@ -702,12 +724,13 @@ const target = graph.addNode({
     wrap.style.margin = '0 auto'
     wrap.style.marginTop = '3.5px'
     wrap.innerHTML += '<div class="child2"></div>';
-    wrap.innerHTML += `<div href="#" class="my-btn" 
-    data-title="
+    wrap.innerHTML += `<div href="#" class="my-btn" id="${node.id}"
+    title=" 
     任务名：${node.taskName}
-    任务人：${node.ownerName}  
-    开始时间：${planBeginTime}  
-    结束时间：${planEndTime}">${name}</div>`
+负责人：${node.ownerName}  
+开始时间：${planBeginTime} 
+结束时间：${planEndTime}
+    ">${name}</div>`
     if (node.taskType == 1) {
       wrap.style.background = '#a76565'
       // wrap.style.border = '1px solid #fff'
@@ -747,18 +770,6 @@ insertCss(`
     margin-left: 4px;
     position: relative;
     white-space: pre-wrap
-  }
-  .my-btn:hover::after{
-    content: attr(data-title);
-    display: block;
-    position: absolute;
-    top:100%;
-    text-align:left;
-    left:100%;
-    background-color:#623e3e;
-    width: 200px;
-    height: 83px;
-    z-index:999;
   }
   .child2{
     position: absolute;
@@ -811,11 +822,11 @@ return target
           wrap.style.margin = '0 auto'
           wrap.style.marginTop = '2px'
           wrap.style.background = '#666'
-          wrap.innerHTML += `<div href="#" class="my-btnB" data-title="
+          wrap.innerHTML += `<div href="#" class="my-btnB" title="
           任务名：${node.taskName}
-          所属项目：${node.projectName}  
-          开始时间：${planBeginTime} 
-          结束时间：${planEndTime}">${name}</div>`
+所属项目：${node.projectName}  
+开始时间：${planBeginTime} 
+结束时间：${planEndTime}">${name}</div>`
           return wrap
         },
         
@@ -827,18 +838,7 @@ return target
     position: relative;
     white-space: pre-wrap
   }
-  .my-btnB:hover::after{
-    content: attr(data-title);
-    display: block;
-    position: absolute;
-    top:100%;
-    text-align:left;
-    left:100%;
-    background-color:#623e3e;
-    width: 200px;
-    height: 83px;
-    z-index:999;
-  }
+  
 `)
       return target
     },
@@ -938,6 +938,8 @@ return target
         this.days = ''
         this.nodeData.planDays='',
         this.arryList = []
+        this.startx = ''
+        this.starty = ''
         this.ceshi = []
         this.coaxial  = []
         this.arrx = []
@@ -953,6 +955,8 @@ return target
         
         starty = target.position().y //获取点击之前的y坐标
         startx = target.position().x //获取点击之前的x坐标
+        this.starty = target.position().y //获取点击之前的y坐标
+        this.startx = target.position().x //获取点击之前的x坐标
         this.arrDate.forEach(item => {
           if (item.position().y == starty) {
             this.arryList.push(item)
@@ -1014,6 +1018,7 @@ return target
       
       //鼠标抬起
      graph.on('node:mouseup', async (e) => {
+      
       // console.log('graph',this.ooo)
       // if(target.id == this.)
       // this.otherTask.forEach(item =>{
@@ -1217,8 +1222,10 @@ return target
         }
          
       //   //排期拖回备战
+        console.log(this.javaPeope)
+        console.log(this.webPeople)
         if(startx != target.position().x || starty != target.position().y ){
-          if(starty <= (((this.javaPeope.length + this.webPeople.length)+2)*30) && target.position().y > 540){
+          if(starty <= this.javaPeope.length*30){
           this.nodeData.id = target.id
           // this.nodeData.planBeginTime = this.date.eveArr[target.position().x / 30] + ' ' + '00:00:00'
           // this.nodeData.planEndTime = this.date.eveArr[(target.position().x + target.size().width)/30 - 1 ] + ' ' + '00:00:00'
@@ -1302,7 +1309,7 @@ return target
         
           //拖到节点修改位置
           //获取任务id
-          if(target.position().y < 570){
+          if(target.position().y <= this.javaPeope.length * 30){
           // console.log('走这里')
           this.nodeData.id = target.id
           // console.log(this.javaPeope[target.position().y / 30])
@@ -1351,6 +1358,9 @@ return target
           
         }
         // }
+        // this.id = e.node.id
+        // this.getProjectDetail()
+        // this.getProjectDetail()
       // }
         }
       })
@@ -1362,9 +1372,28 @@ return target
         this.dialogVisible = true
       })
       //移入
-      graph.on('node:mouseenter', (e) => {
+      graph.on('node:mouseenter',async (e) => {
         e.cell.toFront()
-        // console.log(e)
+        console.log(e.node.position())
+        console.log(this.startx == '')
+        console.log(this.starty)
+        if(this.startx != ''){
+          if(this.startx != e.node.position().x || this.starty != e.node.position().y){
+             let timer = document.getElementById(`${e.node.id}`);
+            console.log('走了')
+            timer.title=`
+            任务人：${this.form.name}
+负责人：${this.form.resource}
+开始时间：${this.form.date1.split(' ')[0]}
+结束时间：${this.form.date2.split(' ')[0]}
+            `
+          }
+        }
+        
+        // timer.date-title=`
+        // 任务人：${this.form.name}
+        // 负责人:${this.form.resource}
+        // `  
         // this.ooo.forEach(item =>{
         //   if(e.node.id == item.id){
         //     e.cell.toFront()
@@ -1501,6 +1530,19 @@ return target
     //去重
     deweight(arr){
           return this.ceshi =  Array.from(new Set(arr));
+    },
+     //开始日期和结束日期算天数
+     DateDiff(date1, date2){     
+    var  startDate = Date.parse(date1);
+    var  endDate = Date.parse(date2);
+    if (startDate>endDate){
+        return 0;
+    }
+    if (startDate==endDate){
+        return 1;
+    }
+    var days=(endDate - startDate)/(1*24*60*60*1000);
+    return  days;
     },
     //封装获取索引方法
     search(arr, dst) {
