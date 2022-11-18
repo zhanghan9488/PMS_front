@@ -118,6 +118,7 @@ export default {
       isShow:true,
       scrollerWidth:'',
       bgHeight:'',
+      canvasHeight:'',
       bacy:570,
       startx : '',
       starty : '',
@@ -214,6 +215,9 @@ export default {
       this.$store.dispatch('SetHide', true)
     }
   },
+  beforeDestroy () {
+      window.removeEventListener('scroll', this.handleScroll)
+  },
   // created(){
   //   this.init()
   // },
@@ -234,7 +238,28 @@ export default {
     }
   },
   methods: {
-    
+    getScroll(event) {
+      // this.nodeAwait.forEach(item =>{
+      //   item.position(item.position().x + event.target.scrollLeft,item.position().y)
+      // })
+      let y = 1 
+      for(let i = 0; i < this.nodeAwait.length; i++){
+        y = y + 1
+        if(y == 10){
+          y = 1
+        }
+        this.nodeAwait[i].position(y * 150 + event.target.scrollLeft,this.nodeAwait[i].position().y)
+      }
+      // this.nodeAwait[0].position(this.nodeAwait[0].position().x + event.target.scrollLeft,this.nodeAwait[0].position().y)
+      // this.nodeAwait[0].position(30 + event.target.scrollLeft,this.nodeAwait[0].position().y)
+      // this.nodeAwait[1].position(150 + event.target.scrollLeft,this.nodeAwait[1].position().y)
+      this.nodeParent.position(event.target.scrollLeft,570)
+      
+    },
+    handleScroll () {
+	        let scrollTop = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop
+	        console.log(scrollTop, '滚动距离')
+	    },
     getCurrent(){
       let date = new Date();
 			
@@ -478,7 +503,7 @@ export default {
       let graph = new Graph({
         container: document.getElementById('my_map'),
         width: this.scrollerWidth,
-        height: this.javaPeope.length * 30 + this.bgHeight + 62,
+        height:this.bacy + this.bgHeight,
         grid: this.grid,
         interacting: function(cellView){
             console.log('cellView:', cellView.cell.id.slice(-1))
