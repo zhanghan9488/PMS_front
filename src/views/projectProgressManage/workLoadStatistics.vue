@@ -97,6 +97,12 @@ export default {
             searchPlaceholder: '请输入人员名称'
           },
           {
+            label: '所属地市',
+            prop: 'affiliatingArea',
+            display: false
+
+          },
+          {
             label: '计划工作量',
             prop: 'planWorkload',
             display: false
@@ -111,7 +117,8 @@ export default {
           {
             label: '实际工数',
             prop: 'actualManDay',
-            display: false
+            display: false,
+            hide: true
 
           },
           {
@@ -231,15 +238,16 @@ export default {
     getMonday(type, dates) {
       var now = new Date()
       var nowTime = now.getTime()
+      var dd
       var day = now.getDay()
       var longTime = 24 * 60 * 60 * 1000
       var n = longTime * 7 * (dates || 0)
       if (type == 's') {
-        var dd = nowTime - (day - 1) * longTime + n
+        dd = nowTime - (day - 1) * longTime + n
       }
 
       if (type == 'e') {
-        var dd = nowTime + (7 - day) * longTime + n
+        dd = nowTime + (7 - day) * longTime + n
       }
 
       dd = new Date(dd)
@@ -248,7 +256,7 @@ export default {
       var d = dd.getDate()
       m = m < 10 ? '0' + m : m
       d = d < 10 ? '0' + d : d
-      var day = y + '-' + m + '-' + d + ' 00:00:00'
+      day = y + '-' + m + '-' + d + ' 00:00:00'
       return day
     }
   },

@@ -200,6 +200,7 @@ export default {
         dialogWidth: "80%",
         dialogType: 'dialog',
         dialogClickModal: false,
+        labelWidth: 120,
         column: [
           {
             label: "登录账号",
@@ -300,6 +301,11 @@ export default {
             display: false,
             search: false,
             span: 12,
+            rules: [{
+              required: true,
+              message: "人员所属地不能为空",
+              trigger: "blur"
+            }]
           },
           {
             label: "身份证号",
@@ -549,6 +555,11 @@ export default {
                 type: "input",
                 search: false,
                 span: 12,
+                rules: [{
+              required: true,
+              message: "人员所属地不能为空",
+              trigger:"blur"
+            }]
               },
               {
                 label: "身份证号",
