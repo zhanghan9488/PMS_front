@@ -12,7 +12,7 @@
     </div>
     </div>
 
-    <el-main style="line-height:14px;width: 1500px; background-color: white; height: 876px;display: flex;">
+    <el-main  style="line-height:14px;width: 1500px; background-color: white; height: 876px;display: flex;" @scroll.passive="getScroll($event)">
       <div style="margin-top: 6px;">
          <!-- 切换 -->
         <el-row style="margin-top:10px;background-color: white;box-sizing : border-box;">
@@ -339,9 +339,11 @@ export default {
        if(this.noDispatchTask.length < 40){
         this.bgHeight = 240
        }
+       
        if(this.noDispatchTask.length >= 50){
-        parseInt(this.noDispatchTask.length) * 60
-       }
+       this.bgHeight =  parseInt(this.noDispatchTask.length / 10) * 60 + 60
+        console.log(parseInt(this.noDispatchTask.length / 10))
+       }  
        this.ooo.push(...this.plannerData)
        this.ooo.push(...this.noDispatchTask)
        this.noPlans = res.data.data.noPlans
@@ -506,7 +508,7 @@ export default {
         height:this.bacy + this.bgHeight,
         grid: this.grid,
         interacting: function(cellView){
-            console.log('cellView:', cellView.cell.id.slice(-1))
+            // console.log('cellView:', cellView.cell.id.slice(-1))
             if(cellView.cell.id.slice(-1) == 'x'){
               // console.log('xxx')
               return {nodeMovable: false}
@@ -557,7 +559,7 @@ export default {
           y: this.bacy,
         },
         size: {
-          height:this.bgHeight,
+          height:this.bgHeight ,
           width: 1800,
         }
       },
@@ -651,8 +653,23 @@ export default {
         if(i <= 30){
           return 30 + (i-21) * 150
         }
-        if(i <= 45){
+        if(i <= 40){
           return 30 + (i-31) * 150
+        }
+        if(i <= 50){
+          return 30 + (i-41) * 150
+        }
+        if(i <= 60){
+          return 30 + (i-51) * 150
+        }
+        if(i <= 70){
+          return 30 + (i-61) * 150
+        }
+        if(i <= 80){
+          return 30 + (i-71) * 150
+        }
+        if(i <= 90){
+          return 30 + (i-81) * 150
         }
     },
     getposyC(i) {
