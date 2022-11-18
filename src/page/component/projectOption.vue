@@ -94,20 +94,21 @@ export default {
     },
     rowClick(row) {
       if (row) {
-        this.$confirm('确定要切换项目吗？?', {
-          confirmButtonText: '确定',
-          cancelButtonText: '取消',
-          type: 'warning'
-        })
-          .then(() => {
-            this.switchProject(row)
-          })
-          .then(() => {
-            this.$message({
-              type: 'success',
-              message: '项目切换成功!'
-            })
-          })
+        this.switchProject(row)
+        // this.$confirm('确定要切换项目吗？?', {
+        //   confirmButtonText: '确定',
+        //   cancelButtonText: '取消',
+        //   type: 'warning'
+        // })
+        //   .then(() => {
+        //     this.switchProject(row)
+        //   })
+        //   .then(() => {
+        //     this.$message({
+        //       type: 'success',
+        //       message: '项目切换成功!'
+        //     })
+        //   })
       }
     },
     // 项目切换
@@ -115,6 +116,10 @@ export default {
       this.$store.dispatch('SetProjectId', row.id).then(() => {
         this.$store.dispatch('SetProjectName', row.projectName)
         this.value = row.projectName
+        this.$message({
+          type: 'success',
+          message: '项目切换成功!'
+        })
       })
       this.$store.dispatch('GetMenu', row.id).then(data => {
         if (data.length !== 0) {
