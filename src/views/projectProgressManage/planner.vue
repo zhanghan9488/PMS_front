@@ -12,16 +12,16 @@
     </div>
     </div>
 
-    <el-main  style="line-height:14px;width: 1500px; background-color: white; height: 876px;display: flex;" @scroll.passive="getScroll($event)">
-      <div style="margin-top: 6px;">
+    <el-main  style="line-height:14px;width: 1500px; background-color: white; height: 830px;display: flex;" @scroll.passive="getScroll($event)">
+      <div style="margin-top: 6px; position: sticky; left: 0px; z-index: 999; background-color: #f8f8f8; height: 800px;">
          <!-- 切换 -->
         <el-row style="margin-top:10px;background-color: white;box-sizing : border-box;">
-          <el-button type="primary" @click="projectTaskMaintain()" style="width:95px;" :plain="true">项目计划</el-button>
+          <el-button type="primary" @click="projectTaskMaintain()" style="width:95px; position: sticky; left: 0; z-index: 888;" :plain="true">项目计划</el-button>
         </el-row>
         <!-- 人员 -->
         <div v-for="(index,item) in webPeople" :key="index" style="width:100px;">
           <el-tag type="warning"
-            style="width:120px;text-align: center;font-size: 14px;height: 30px;background-color: #ffffff;font-weight: 600;padding-left: 23px; margin-left: -10px;color:#2183d8">
+            style="width:110px;  text-align: center;font-size: 14px;height: 30px;background-color: #ffffff;font-weight: 600;padding-left: 23px; margin-left: -10px;color:#2183d8">
             {{index.postName}}
           </el-tag>
           <div style="display:flex;flex-direction:column;" class="date">
@@ -33,7 +33,7 @@
       </div>
       <div>
         <!-- 日期 -->
-        <div style="height: 55px; background-color:white; position: sticky; top: 0; z-index: 999;">
+        <div style="height: 55px; background-color:white; position: sticky; top: 0; z-index: 99;">
           <div class="week" :style="{width: scrollerWidth + 'px'}">
             <div v-for="(item,index) in date.newArrN"
               style="width:30px; position: relative; height: 22px; text-align: center;line-height: 22px; box-sizing : border-box;  border-top: 0.5px solid #cbcbcb;border-left: 0.6px solid #cbcbcb;border-bottom: 0.5px solid #cbcbcb; margin-top: 33px;">
@@ -505,7 +505,7 @@ export default {
       let graph = new Graph({
         container: document.getElementById('my_map'),
         width: this.scrollerWidth,
-        height:this.bacy + this.bgHeight,
+        height:this.bacy + this.bgHeight + 30,
         grid: this.grid,
         interacting: function(cellView){
             // console.log('cellView:', cellView.cell.id.slice(-1))
@@ -1064,19 +1064,7 @@ return target
           // this.plannerData.push(target)
           }
         // console.log('renwu',this.plannerData)
-        this.plannerData.forEach(item =>{
-          // console.log(item)
-          if(target.id == item.id){
-            // console.log(this.plannerData)
-            this.days = item.planDays
-            // if(item.ownerId == undefined){
-            //   this.ownerId = 0
-            // }
-            this.plnnownerId = item.ownerId
-            this.plprojectId = item.projectId
-            // console.log( this.days)
-          }
-        })
+        
         // console.log(e.restrict)
       })
       
@@ -1259,6 +1247,19 @@ return target
         this.nodebegin = this.date.newArrN[target.position().x / 30].pmsDate
         // console.log('有吗',this.nodebegin)
         // this.begin =
+        this.plannerData.forEach(item =>{
+          // console.log(item)
+          if(target.id == item.id){
+            // console.log(this.plannerData)
+            this.days = item.planDays
+            // if(item.ownerId == undefined){
+            //   this.ownerId = 0
+            // }
+            this.plnnownerId = item.ownerId
+            this.plprojectId = item.projectId
+            // console.log( this.days)
+          }
+        })
         if(target.position().y >= 570){
           this. plnnownerId = 0
         } 
@@ -1293,7 +1294,7 @@ return target
           for (let i = targetNum + 1; i < this.coaxial.length; i++) {
                 if(target.position().x + target.size().width > this.coaxial[i].position().x){
                   target.position(startx,starty)
-                  await this.getEndDate()
+                  // await this.getEndDate()
                   if(this.nodeEnddate.change == false){
 
         
@@ -1314,8 +1315,13 @@ for(let i = 1; i<this.date.newArrN.length; i ++){
       //   //排期拖回备战
         console.log(this.javaPeope)
         console.log(this.webPeople)
-        if(startx != target.position().x || starty != target.position().y ){
-          if(starty <= this.javaPeope.length*30){
+        // if(startx != target.position().x || starty != target.position().y ){
+          // if(starty <= this.javaPeope.length*30){
+          //拖回待分配第一种情况人员数小于19 此时待分配区域的y是固定的
+          if(this.javaPeope.length<=19){
+          if(starty < 570 && target.position().y >= 570){
+            console.log('走这里')
+          
           this.nodeData.id = target.id
           // this.nodeData.planBeginTime = this.date.eveArr[target.position().x / 30] + ' ' + '00:00:00'
           // this.nodeData.planEndTime = this.date.eveArr[(target.position().x + target.size().width)/30 - 1 ] + ' ' + '00:00:00'
@@ -1333,9 +1339,31 @@ for(let i = 1; i<this.date.newArrN.length; i ++){
           if(target.size().width / 30 >=7 && target.size().width / 30 <= 12){
             target.size(target.size().width - 60, starth)
           }
-          
         }
-        }
+          }
+          //第二种情况人员数大于19
+          if(this.javaPeope.length > 19){
+            if(starty < this.javaPeope.length * 30 && target.position().y > this.javaPeope.length * 30){
+              this.nodeData.id = target.id
+          // this.nodeData.planBeginTime = this.date.eveArr[target.position().x / 30] + ' ' + '00:00:00'
+          // this.nodeData.planEndTime = this.date.eveArr[(target.position().x + target.size().width)/30 - 1 ] + ' ' + '00:00:00'
+          this.plannerData.forEach(item =>{
+            if(target.id == item.id){
+              this.nodeData.planDays = item.planDays
+              this.nodeData.taskNo = item.preTaskId
+              // console.log( this.ownerId )
+            }
+          })
+          //拖拽回备选之后节点缩小2
+          this.list = []
+          this.list.push(this.nodeData)
+          this.amendNode()
+          if(target.size().width / 30 >=7 && target.size().width / 30 <= 12){
+            target.size(target.size().width - 60, starth)
+          }
+            }
+          }
+        // }
       //   //
         // if (startx != target.position().x || starty != target.position().y) {
           
