@@ -85,7 +85,7 @@
           <el-input readonly v-model="form.region"></el-input>
         </el-form-item>
         <el-form-item label="开始时间">
-          <el-input readonly v-model="form.date1"></el-input>x``
+          <el-input readonly v-model="form.date1"></el-input>
         </el-form-item>
         <el-form-item label="结束时间">
           <el-input readonly v-model="form.date2"></el-input>
@@ -921,26 +921,26 @@ return target
         height: 30,
         //第二种写法
         html() {
-          const wrap = document.createElement('div')
-          wrap.style.fontSize = '12px'
-          wrap.style.width = '100%'
-          wrap.style.height = '80%'
-          wrap.style.display = 'flex'
-          wrap.style.color ='#fff'
-          wrap.style.alignItems = 'center'
-          wrap.style.justifyContent = 'center'
-          wrap.style.textAlign = 'center'
-          wrap.style.borderRadius = '1px'
-          wrap.style.margin = '0 auto'
-          wrap.style.zIndex = '0'
-          wrap.style.marginTop = '3.5px'
-          wrap.innerHTML += '<div class="child3"></div>';
-
-          wrap.innerHTML += `<div href="#" class="my-btn" data-title="
-           任务名：${node.taskName}
-           任务人：${node.ownerName}
-           开始时间：${planBeginTime}
-           结束时间：${planEndTime}">${name}</div>`
+          const wrap = document.createElement('div') 
+    wrap.style.fontSize = '12px'
+    wrap.style.width = '100%'
+    wrap.style.height = '80%'
+    wrap.style.display = 'flex'
+    wrap.style.color ='#fff'
+    wrap.style.alignItems = 'center'
+    wrap.style.justifyContent = 'center'
+    wrap.style.textAlign = 'center'
+    wrap.style.borderRadius = '1px'
+    wrap.style.margin = '0 auto'
+    wrap.style.marginTop = '3.5px'
+    wrap.innerHTML += '<div class="child2"></div>';
+    wrap.innerHTML += `<div href="#" class="my-btn" id="${node.id}"
+    title=" 
+    任务名：${node.taskName}
+负责人：${node.ownerName}  
+开始时间：${planBeginTime} 
+结束时间：${planEndTime}
+    ">${name}</div>`
           if (node.taskType == 1) {
             wrap.style.background = '#a76565'
             // wrap.style.border = '1px solid #fff'
@@ -1127,11 +1127,11 @@ return target
               }
               //当前所点节点后续任务的情况
               console.log(targetNum)
-              for (let i = targetNum + 1; i < this.coaxial.length; i++) {
-                if(target.position().x + target.size().width > this.coaxial[i].position().x){
-                  target.position(startx,starty)
-                }
-              }
+              // for (let i = targetNum + 1; i < this.coaxial.length; i++) {
+              //   if(target.position().x + target.size().width > this.coaxial[i].position().x){
+              //     target.position(startx,starty)
+              //   }
+              // }
               for(let i = targetNum - 1; i >= 0; i --){
                 if(target.position().x < this.coaxial[i].position().x + this.coaxial[i].size().width){
                   target.position(startx,starty)
@@ -1145,6 +1145,12 @@ return target
             }
             if(target.position().x <0){
               target.position(startx,starty)
+            }
+            //当节点拖拽到左侧人数的length小于19
+            if(this.javaPeope.length < 19 ){
+              if(target.position().y >= this.javaPeope.length * 30 && target.position().y < 570){
+                target.position(startx,starty)
+              } 
             }
             // if(target.pos)
             // if(target.position().y == (this.webPeople.length + 1)*30){
@@ -1260,7 +1266,7 @@ return target
         console.log(this.days)
         // console.log(target.position().x)
         // if(this.days != undefined){
-
+        //计算结束时间的坐标
         if(this.days != ''){
           await this.getEndDate()
         }
@@ -1271,6 +1277,7 @@ return target
           target.position(startx,starty)
           this.$message(this.nodeEnddate.message);
         }
+        //计算结束时间
         if(this.nodeEnddate.change == false){
 
         
@@ -1283,6 +1290,25 @@ return target
           }
         }
           target.size((arrs - nodeB)*30 + 30, 30)
+          for (let i = targetNum + 1; i < this.coaxial.length; i++) {
+                if(target.position().x + target.size().width > this.coaxial[i].position().x){
+                  target.position(startx,starty)
+                  await this.getEndDate()
+                  if(this.nodeEnddate.change == false){
+
+        
+let arrs =''
+let nodeB = target.position().x / 30 
+for(let i = 1; i<this.date.newArrN.length; i ++){
+  // console.log(this.nodeEnddate)
+  if(this.nodeEnddate.end == this.date.newArrN[i].pmsDate){
+    arrs = i
+  }
+}
+  target.size((arrs - nodeB)*30 + 30, 30)
+}
+                }
+              }
         }
          
       //   //排期拖回备战
@@ -1385,23 +1411,6 @@ return target
               // console.log(this.nodeData.ownerId)
             }
           })
-          // if(target.position().y / 30 <= this.webPeople.length + 1){
-          //   // console.log('2222',this.webPeople[target.position().y / 30 - 1])
-          //  this.nodeData.ownerId =  this.webPeople[target.position().y / 30 -1 ].ownerId
-          // }
-          // if(target.position().y / 30 > this.webPeople.length + 1 && target.position().y/30 <=this.webPeople.length + this.javaPeope.length + 2){
-          //   this.nodeData.ownerId = this.javaPeope[target.position().y / 30 - this.webPeople.length -2].ownerId
-          // }
-          // console.log('ceshi',this.ceshi)
-          // if(target.position().y / 30 >= this.webPeople.length + 1 + this.javaPeope.length + 2 && target.position().y/30 < this.webPeople.length + this.javaPeope.length + 2 + this.PM.length + 2){
-          //   this.nodeData.ownerId = this.PM[target.position().y / 30 - (this.webPeople.length + this.javaPeope.length + 3)].ownerId
-          // }
-          // if(target.position().y / 30 >= this.webPeople.length + this.javaPeope.length + this.PM.length + 3 && target.position().y / 30 <= this.webPeople.length + this.javaPeope.length + this.PM.length + this.PMM.length + 3){
-          //   // console.log('草神')
-          //   this.nodeData.ownerId = this.PMM[target.position().y /30 - (this.webPeople.length + this.javaPeope.length +this.PM.length + 4)].ownerId
-          // }
-          // console.log('target.id',target.position().y / 30)
-          // console.log('target.id',this.webPeople.length + this.javaPeope.length +this.PM.length + 4)
           this.nodeData.planBeginTime = this.date.eveArr[target.position().x / 30] + ' ' + '00:00:00'
           this.nodeData.planEndTime = this.date.eveArr[(target.position().x + target.size().width)/30 - 1 ] + ' ' + '00:00:00'
           if(this.nodeData.planBeginTime == this.nodeData.planEndTime){
@@ -1432,8 +1441,12 @@ return target
       //鼠标双击
       graph.on('node:dblclick', (e) => {
         this.id = target.id
+        if(this.id.slice(-1) != 'x'){
+        console.log('?')
         this.getProjectDetail()
         this.dialogVisible = true
+        }
+        
       })
       //移入
       graph.on('node:mouseenter',async (e) => {
