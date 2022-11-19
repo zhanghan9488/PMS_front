@@ -12,7 +12,7 @@
     </div>
     </div>
 
-    <el-main  style="line-height:14px;width: 1500px; background-color: white; height: 830px;display: flex;" @scroll.passive="getScroll($event)">
+    <el-main  style="line-height:14px;width: 1500px; background-color: white; height: 800px;display: flex; overflow:auto;"  @scroll.passive="getScroll($event)">
       <div style="margin-top: 6px; position: sticky; left: 0px; z-index: 999; background-color: #f8f8f8; height: 800px;">
          <!-- 切换 -->
         <el-row style="margin-top:10px;background-color: white;box-sizing : border-box;">
@@ -999,6 +999,7 @@ return target
       // console.log('再之前',this.arryList)
       graph.on('node:mousedown', (e) => {  //鼠标按下
         // console.log(this.javaPeope)
+        this.plnnownerId= ''
         this.days = ''
         this.nodeData.planDays='',
         this.arryList = []
@@ -1070,7 +1071,29 @@ return target
       
       //鼠标抬起
      graph.on('node:mouseup', async (e) => {
-      
+      console.log(this.javaPeope[target.position().y / 30])
+      console.log(this.otherPeo)
+      this.otherPeo.forEach ( item =>{
+          // console.log(item.id)
+          if(this.javaPeope[target.position().y / 30] == item.ownerName){
+            console.log('dengyu')
+            
+            // if(item.ownerId == undefined){
+            //   this.ownerId = 0
+            // }
+            console.log(item)
+            this.plnnownerId =  item.ownerId
+            console.log('走',this.plnnownerId)
+            this.plprojectId =  item.projectId
+            // console.log( this.days)
+          }
+        })
+      for(let i = 0; i< this.plannerData.length; i++){
+        console.log(target.id)
+        if(target.id == this.plannerData[i].id){
+          this.days = this.plannerData[i].planDays
+        }
+      }
       // console.log('graph',this.ooo)
       // if(target.id == this.)
       // this.otherTask.forEach(item =>{
@@ -1140,9 +1163,9 @@ return target
                 target.position(startx,starty)
               } 
             }
-            if(target.position().y == (this.webPeople.length + 1)*30){
-              target.position(startx,starty)
-            }
+            // if(target.position().y == (this.webPeople.length + 1)*30){
+            //   target.position(startx,starty)
+            // }
             // console.log(this.javaPeope[target.position().y / 30])
             if(this.javaPeope[target.position().y / 30] == '产品经理'){
               target.position(startx,starty)
@@ -1246,19 +1269,7 @@ return target
         this.nodebegin = this.date.newArrN[target.position().x / 30].pmsDate
         // console.log('有吗',this.nodebegin)
         // this.begin =
-        this.plannerData.forEach(item =>{
-          // console.log(item)
-          if(target.id == item.id){
-            // console.log(this.plannerData)
-            this.days = item.planDays
-            // if(item.ownerId == undefined){
-            //   this.ownerId = 0
-            // }
-            this.plnnownerId = item.ownerId
-            this.plprojectId = item.projectId
-            // console.log( this.days)
-          }
-        })
+        
         if(target.position().y >= 570){
           this. plnnownerId = 0
         } 
@@ -1268,6 +1279,7 @@ return target
         // if(this.days != undefined){
         //计算结束时间的坐标
         if(this.days != ''){
+          console.log('人员id',this.plnnownerId)
           await this.getEndDate()
         }
         
@@ -1710,8 +1722,13 @@ return target
   }
 };
 </script>
-  
-<style>
+
+<style >
+  .avue-main .avue-view{
+    height: 90%;
+  }
+</style>
+<style lang="scss" scoped>
   .el-header,
   .el-footer {
     background-color: #B3C0D1;
@@ -1780,6 +1797,9 @@ return target
     left: 0;
     overflow: auto;
   }
+  // .avue-main >>> .hheight{
+  //   height: 90% !important;
+  // }
   .today{
     /* style="background-color: #000; width: 6px;position: absolute; height: 1200px; float: left;opacity:0.3;" */
     background-color: #000;

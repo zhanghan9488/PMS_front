@@ -16,7 +16,8 @@
           <search class="avue-view" v-show="isSearch"></search>
         </transition>
         <!-- 主体视图层 -->
-        <div style="height:100%;overflow-y:auto;overflow-x:hidden;" id="avue-view" v-show="!isSearch">
+        <!-- 19号晚修改成了90% 用来解决滚动条不显示的问题 暂未找到更优解只能暂时先这样 -->
+        <div style="height:90%;overflow-y:auto;overflow-x:hidden;"  id="avue-view" v-show="!isSearch">
           <keep-alive>
             <router-view class="avue-view" v-if="$route.meta.keepAlive"/>
           </keep-alive>
