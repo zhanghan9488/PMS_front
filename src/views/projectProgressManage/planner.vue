@@ -1120,11 +1120,11 @@ return target
               //     target.position(startx,starty)
               //   }
               // }
-              for(let i = targetNum - 1; i >= 0; i --){
-                if(target.position().x < this.coaxial[i].position().x + this.coaxial[i].size().width){
-                  target.position(startx,starty)
-                }
-              }
+              // for(let i = targetNum - 1; i >= 0; i --){
+              //   if(target.position().x < this.coaxial[i].position().x + this.coaxial[i].size().width){
+              //     target.position(startx,starty)
+              //   }
+              // }
             let y = 1;
             let n = 0
             let a = -1
@@ -1140,10 +1140,9 @@ return target
                 target.position(startx,starty)
               } 
             }
-            // if(target.pos)
-            // if(target.position().y == (this.webPeople.length + 1)*30){
-            //   target.position(startx,starty)
-            // }
+            if(target.position().y == (this.webPeople.length + 1)*30){
+              target.position(startx,starty)
+            }
             // console.log(this.javaPeope[target.position().y / 30])
             if(this.javaPeope[target.position().y / 30] == '产品经理'){
               target.position(startx,starty)
@@ -1216,34 +1215,34 @@ return target
             //   }
             // }
             // }
-            if(this.date.newArrN[target.position().x/30].isHoliday==1 && this.date.newArrN[(target.position().x + target.size().width)/30 -1].isHoliday == 1){
-              for(let i = target.position().x / 30; i < (target.position().x + target.size().width)/30; i++){
-              // console.log('i',i)
-              let a =  i -1
-              // console.log(this.date.newArrN[i])
-              if(this.date.newArrN[i].isHoliday == 1){
-                a ++
-              }
-              if(a == i){
-                target.position(startx,starty)
-              }
-            }
-            }
+            // if(this.date.newArrN[target.position().x/30].isHoliday==1 && this.date.newArrN[(target.position().x + target.size().width)/30 -1].isHoliday == 1){
+            //   for(let i = target.position().x / 30; i < (target.position().x + target.size().width)/30; i++){
+            //   // console.log('i',i)
+            //   let a =  i -1
+            //   // console.log(this.date.newArrN[i])
+            //   if(this.date.newArrN[i].isHoliday == 1){
+            //     a ++
+            //   }
+            //   if(a == i){
+            //     target.position(startx,starty)
+            //   }
+            // }
+            // }
 
            
-            if(this.date.newArrN[target.position().x/30].isHoliday == 1){
+            // if(this.date.newArrN[target.position().x/30].isHoliday == 1){
 
            
-            for(let i = target.position().x / 30 + 1; i< (target.position().x + target.size().width)/30; i++){
-                if(this.date.newArrN[i].isHoliday == 1){
-                  y ++
-                }
-                if(this.date.newArrN[i].isHoliday == 0){
-                target.position(target.position().x + y * 30 , target.position().y)
-                break
-              }
-            }
-            }
+            // for(let i = target.position().x / 30 + 1; i< (target.position().x + target.size().width)/30; i++){
+            //     if(this.date.newArrN[i].isHoliday == 1){
+            //       y ++
+            //     }
+            //     if(this.date.newArrN[i].isHoliday == 0){
+            //     target.position(target.position().x + y * 30 , target.position().y)
+            //     break
+            //   }
+            // }
+            // }
         this.nodebegin = this.date.newArrN[target.position().x / 30].pmsDate
         // console.log('有吗',this.nodebegin)
         // this.begin =
@@ -1294,20 +1293,13 @@ return target
           for (let i = targetNum + 1; i < this.coaxial.length; i++) {
                 if(target.position().x + target.size().width > this.coaxial[i].position().x){
                   target.position(startx,starty)
-                  // await this.getEndDate()
-                  if(this.nodeEnddate.change == false){
-
-        
-let arrs =''
-let nodeB = target.position().x / 30 
-for(let i = 1; i<this.date.newArrN.length; i ++){
-  // console.log(this.nodeEnddate)
-  if(this.nodeEnddate.end == this.date.newArrN[i].pmsDate){
-    arrs = i
-  }
-}
-  target.size((arrs - nodeB)*30 + 30, 30)
-}
+                  target.size(startw,starth)
+                }
+              }
+              for(let i = targetNum - 1; i >= 0; i --){
+                if(target.position().x < this.coaxial[i].position().x + this.coaxial[i].size().width){
+                  target.position(startx,starty)
+                  target.size(startw,starth)
                 }
               }
         }
