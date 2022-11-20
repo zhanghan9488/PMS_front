@@ -53,13 +53,14 @@
               </span>
               <template>
                 <avue-crud
-                  ref="crudDelayList"
+                  ref="crudDelayTaskList"
                   v-model="formDelayTask"
                   :option="optionDelayTaskList"
                   :table-loading="loadingDelayTaskList"
                   :data="DelayTaskList"
                   :page.sync="pageDelayTask"
                   :cell-style="cellStyle"
+                  @cell-click="cellClick"
                   @current-change="currentChangeDelayTask"
                   @size-change="sizeChangeDelayTask"
                   @refresh-change="refreshChangeDelayTask"
@@ -76,6 +77,7 @@
                   :data="DelayList"
                   :page.sync="pageDelay"
                   :cell-style="cellStyle"
+                  @cell-click="cellClick"
                   @current-change="currentChangeDelay"
                   @size-change="sizeChangeDelay"
                   @refresh-change="refreshChangeDelay"
@@ -97,6 +99,7 @@
                   :data="AllTaskList"
                   :page.sync="pageAllTask"
                   :cell-style="cellStyle"
+                  @cell-click="cellAllClick"
                   @current-change="currentChangeAllTask"
                   @size-change="sizeChangeAllTask"
                   @refresh-change="refreshChangeAllTask"
@@ -674,6 +677,24 @@ export default {
           color: '#409EFF'
           // cursor: 'pointer'
         }
+      }
+    },
+    // 已延迟任务
+    cellClick(row, column) {
+      if (column.property === 'taskName') {
+        this.$refs.crudDelayTaskList.rowView(row)
+      }
+    },
+    // 已延迟里程碑
+    cellDelayClick(row, column) {
+      if (column.property === 'taskName') {
+        this.$refs.crudDelayList.rowView(row)
+      }
+    },
+    // 所有任务
+    cellAllClick(row, column) {
+      if (column.property === 'taskName') {
+        this.$refs.crudAllList.rowView(row)
       }
     },
     // 获取左上基本信息
