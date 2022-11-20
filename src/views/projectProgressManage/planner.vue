@@ -127,6 +127,7 @@ export default {
       otherPeo:[],
       nodebegin:'',
       nodeEnddate:'',
+      targetId:'',
       nodeEndday:'',
       days:'',
       plprojectId:'',
@@ -998,13 +999,14 @@ return target
       
       // console.log('再之前',this.arryList)
       graph.on('node:mousedown', (e) => {  //鼠标按下
-        // console.log(this.javaPeope)
+        
         this.plnnownerId= ''
         this.days = ''
         this.nodeData.planDays='',
         this.arryList = []
         this.startx = ''
         this.starty = ''
+        this.targetId=''
         this.ceshi = []
         this.coaxial  = []
         this.arrx = []
@@ -1017,10 +1019,12 @@ return target
             starth = target.size().height //获取点击之前的高度
           }
         })
-        
+        console.log(target)
         starty = target.position().y //获取点击之前的y坐标
         startx = target.position().x //获取点击之前的x坐标
         this.starty = target.position().y //获取点击之前的y坐标
+        this.targetId = target.id
+        // console.lo(this.starty)
         this.startx = target.position().x //获取点击之前的x坐标
         this.arrDate.forEach(item => {
           if (item.position().y == starty) {
@@ -1483,15 +1487,16 @@ return target
       //移入
       graph.on('node:mouseenter',async (e) => {
         e.cell.toFront()
-        console.log(e.node.position())
-        console.log(this.startx == '')
-        console.log(this.starty)
-        if(this.startx != ''){
+//         // this.starty = e.node.position().y
+//         // this.startx = e.node.position().x
+//         console.log(this.startx == '')
+//         console.log(this.starty)
+        if(this.startx != '' && this.targetId == e.node.id){
           if(this.startx != e.node.position().x || this.starty != e.node.position().y){
              let timer = document.getElementById(`${e.node.id}`);
-            console.log('走了')
+            console.log('走了',timer)
             timer.title=`
-            任务人：${this.form.name}
+            任务名：${this.form.name}
 负责人：${this.form.resource}
 开始时间：${this.form.date1.split(' ')[0]}
 结束时间：${this.form.date2.split(' ')[0]}
@@ -1499,15 +1504,15 @@ return target
           }
         }
         
-        // timer.date-title=`
-        // 任务人：${this.form.name}
-        // 负责人:${this.form.resource}
-        // `  
-        // this.ooo.forEach(item =>{
-        //   if(e.node.id == item.id){
-        //     e.cell.toFront()
-        //   }
-        // })
+//         // timer.date-title=`
+//         // 任务人：${this.form.name}
+//         // 负责人:${this.form.resource}
+//         // `  
+//         // this.ooo.forEach(item =>{
+//         //   if(e.node.id == item.id){
+//         //     e.cell.toFront()
+//         //   }
+//         // })
       })
       // this.arryList = []
       this.nodey = []
