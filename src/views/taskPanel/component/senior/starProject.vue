@@ -13,7 +13,7 @@
             </el-tooltip>
           </el-col>
           <el-col :span="15">
-            <el-progress :percentage="(item.progressRate) * 100"/>
+            <el-progress :percentage="parseInt((item.progressRate) * 100)"/>
           </el-col>
           <el-col :span="2">
             <strong v-if="item.starTarget === 1" class="el-icon-star-off" @click="handleStar(item)"/>
