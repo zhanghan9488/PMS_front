@@ -24,7 +24,8 @@
 </template>
 
 <script>
-import { getListData } from '../../api/projectProgress/workdaily'
+import { getListData } from '../../api/projectProgress/workdailyall'
+import { mapGetters } from 'vuex'
 
 export default {
   name: 'WorkDaily',
@@ -77,6 +78,12 @@ export default {
 
           },
           {
+            label: '岗位',
+            prop: 'affiliatingArea',
+            display: false
+
+          },
+          {
             label: '日期',
             prop: 'planWorkload',
             display: false
@@ -91,6 +98,23 @@ export default {
         ]
       }
 
+    }
+  },
+  computed: {
+    ...mapGetters(['projectId']),
+    $route: function() {
+      this.$store.dispatch('SetHide', true)
+    }
+  },
+  watch: {
+    projectId(val) {
+      if (val) {
+        this.query.projectId = val
+        this.onLoad(this.page, this.query)
+      }
+    },
+    '$route'() {
+      console.log('route')
     }
   },
   methods: {
@@ -132,6 +156,10 @@ export default {
         this.loading = false
       })
     }
+  },
+  beforeRouteLeave(to, form, next) {
+    this.$store.dispatch('SetHide', false)
+    next()
   }
 }
 </script>
