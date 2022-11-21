@@ -516,7 +516,6 @@ export default {
     // 任务查看
     cellClick(row, column) {
       if (column.property === 'taskName') {
-        console.log('ddddd')
         this.$refs.crudDelayList.rowView(row)
       }
     },
