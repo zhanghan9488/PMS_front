@@ -88,7 +88,7 @@ export default {
       })
     },
     getDictionary() {
-      getDictionary({ code: 'project_task_state' }).then(response => {
+      getDictionary({ code: 'project_state' }).then(response => {
         this.statusOptions = response.data.data
       })
     },
