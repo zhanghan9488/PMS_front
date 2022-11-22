@@ -138,7 +138,7 @@
         //表格中静态基本信息参数部分
         staticCol: [
           {id:1,label:'地区',prop:'affiliatingArea',width: 80, sortable: true},
-          {id:2,label:'类型',prop:'affiliating',width: 70, sortable: true},
+          // {id:2,label:'类型',prop:'affiliating',width: 70, sortable: true},
           // {id:3,label:'经验',prop:'experience',width: 80},
           // {id:4,label:'ID',prop:'ID',width: 80},
           {id:5,label:'岗位',prop:'postName',width: 100, sortable: true},
@@ -173,6 +173,14 @@
     mounted() {
       this.getList();
       this.getItemList();
+      this.$nextTick(()=>{
+        //先获取到 该表格的宽度
+        var widthKK =this.$refs.couponTable.bodyWidth
+        //解决 scrollLeft  值赋不上值的问题
+        setTimeout(()=>{
+          this.$refs.couponTable.bodyWrapper.scrollLeft = 600 // 初始化滚动条定位到当天
+        },1000)//必须是1000以上 才能生效
+      })
 
     },
     methods:{
@@ -219,34 +227,6 @@
           this.pushDateDataFunction();
         }
       },
-      // 默认当前日期前15天
-      getBeforeDate(num, time) {
-        let n = num;
-        let d = '';
-        if(time) {
-          d = new Date(time);
-        } else {
-          d = new Date();
-        }
-        let year = d.getFullYear();
-        let mon = d.getMonth() + 1;
-        let day = d.getDate();
-        if(day <= n) {
-          if(mon > 1) {
-            mon = mon - 1;
-          } else {
-            year = year - 1;
-            mon = 12;
-          }
-        }
-        d.setDate(d.getDate() - n);
-        year = d.getFullYear();
-        mon = d.getMonth() + 1;
-        day = d.getDate();
-        let s = year + "-" + (mon < 10 ? ('0' + mon) : mon) + "-" + (day < 10 ? ('0' + day) : day);
-        return s;
-      },
-
       // 点击查询按钮
       handleSearchList() {
         this.listQuery.current = 1;

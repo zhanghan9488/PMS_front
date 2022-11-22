@@ -33,10 +33,6 @@ module.exports = {
         // target: 'http://localhost:19081',
         // target: 'http://192.168.10.118:19081',
         // target: 'http://192.168.10.105:19081',
-      
-        // target:'http://mulc.cn:19081',
-
-
         // target: 'http://sv9pak.natappfree.cc',
         // target: 'http://192.168.3.113:19081',
        // target: 'http://192.168.3.128:19081',
