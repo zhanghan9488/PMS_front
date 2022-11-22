@@ -24,7 +24,7 @@
 </template>
 
 <script>
-  import { getListData } from '../../api/projectProgress/workdaily'
+  import { getListData } from '../../api/projectProgress/workdailyall'
   import { mapGetters } from 'vuex'
 
   export default {
@@ -124,8 +124,8 @@
       searchReset() {
         this.query = {
           queryProjectId: this.projectId,
-          queryEndDate: this.getMonday('e'),
-          queryStartDate: this.getMonday('s')
+          logDateEnd: this.getMonday('e'),
+          logDateStart: this.getMonday('s')
         }
         this.onLoad(this.page)
       },

@@ -235,6 +235,11 @@ export default {
         })
       })
     },
+    /*
+    * 获取本周日期
+    * type为字符串类型 "s"代表开始,"e"代表结束，
+    * dates为数字类型，不传或0代表本周，-1代表上周，1代表下周
+    * */
     getMonday(type, dates) {
       var now = new Date()
       var nowTime = now.getTime()
