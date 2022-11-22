@@ -5,11 +5,13 @@
     </div>
     </div>
     <div  style="line-height:14px;width: 100%; background-color: white; height: 800px;display: flex; overflow:auto;"  @scroll.passive="getScroll($event)">
-      <div style="margin-top: 6px; position: sticky; left: 0px; z-index: 999; background-color: #f8f8f8; height: 800px;">
-         <!-- 切换 -->
-        <el-row style="margin-top:10px;background-color: white;box-sizing : border-box;">
-          <el-button type="primary" @click="projectTaskMaintain()" style="width:95px; position: sticky; left: 0; z-index: 888;" :plain="true">项目计划</el-button>
-        </el-row>
+      <div style="position:absolute">
+          <el-row style="margin-top:10px;background-color: white;box-sizing : border-box;">
+            <el-button type="primary" @click="projectTaskMaintain()"
+              style="width:95px; position: sticky; left: 0; z-index: 60;" :plain="true">项目计划</el-button>
+          </el-row>
+        </div>
+      <div style="margin-top: 6px; position: sticky; left: 0px; z-index: 40; background-color: #f8f8f8; height: 800px; margin-top: 56px;">
         <!-- 人员 -->
         <div v-for="(index,item) in webPeople" :key="index" style="width:100px;">
           <el-tag type="warning"
@@ -26,7 +28,7 @@
       </div>
       <div>
         <!-- 日期 -->
-        <div style="height: 55px; background-color:white; position: sticky; top: 0; z-index: 99;">
+        <div style="height: 55px; background-color:white; position: sticky; top: 0; z-index: 50;">
           <div class="week" :style="{width: scrollerWidth + 'px'}">
             <div v-for="(item,index) in date.newArrN"
               style="width:30px; position: relative; height: 22px; text-align: center;line-height: 22px; box-sizing : border-box;  border-top: 0.5px solid #cbcbcb;border-left: 0.6px solid #cbcbcb;border-bottom: 0.5px solid #cbcbcb; margin-top: 33px;">
@@ -1253,8 +1255,8 @@ export default {
         // if(this.date.newArrN[(target.position().x + target.size().width)/30 -1].isHoliday == 0){
         // console.log(target.position().x)
         // if(this.days != undefined){
-        //计算结束时间的坐标
-        if(this.days != ''){
+        //计算结束时间的坐标 拖回待分配不需要调用
+        if(this.days != '' && target.position().y <= this.javaPeope.length * 30){
           await this.getEndDate()
         }
         if(this.nodeEnddate.change == true){
