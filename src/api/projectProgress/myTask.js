@@ -17,9 +17,7 @@ export const update = (data) => {
   return request({
     url: '/api/projectTask/projectTask/updateMyTask',
     method: 'post',
-    params: {
-      ...data,
-    }
+    data: data
   })
 }
 /* 任务操作日志*/
