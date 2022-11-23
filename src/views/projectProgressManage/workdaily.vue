@@ -102,7 +102,11 @@ export default {
             },
             {
               label: '任务处理状况',
-              prop: 'remark'
+              prop: 'remark',
+              html: true,
+              formatter: (val) => {
+                return '<span style="white-space: pre-wrap">' + val.remark + '</span>'
+              },
             }
             ]
           },
@@ -218,7 +222,7 @@ export default {
     spanMethod({ row, column, rowIndex, columnIndex }) {
       const _row = this.spanArr[rowIndex]
       const _col = _row > 0 ? 1 : 0
-      if (columnIndex === 1 || columnIndex === 2) {
+      if (columnIndex === 1 || columnIndex === 2 || columnIndex === 3 || columnIndex === 4) {
         return {
           rowspan: _row,
           colspan: _col

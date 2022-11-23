@@ -17,7 +17,28 @@
           @size-change="sizeChange"
           @refresh-change="refreshChange"
           @on-load="onLoad"
-        />
+        >
+          <template slot-scope="{disabled,size}" slot="projectNameSearch">
+            <el-popover
+              visible-arrow="false"
+              :disabled="!visible"
+              placement="bottom"
+              trigger="click"
+            >
+              <el-table
+                :data="projectOption"
+                border
+                min-height="350px"
+                highlight-current-row
+                header-cell-class-name="headerCellClassName"
+                @row-click="rowClick"
+              >
+                <el-table-column :show-overflow-tooltip="true" property="projectName" label="项目名称" min-width="350px"/>
+              </el-table>
+              <el-input slot="reference" v-model="query.projectName" size="mini" filterable placeholder="项目名称" clearable @focus="visible = true"/>
+            </el-popover>
+          </template>
+        </avue-crud>
       </el-col>
     </el-row>
 
@@ -26,7 +47,6 @@
 
 <script>
   import { getListData } from '../../api/projectProgress/workdailyall'
-  import { mapGetters } from 'vuex'
 
   export default {
     name: 'WorkDailyAll',
@@ -67,13 +87,12 @@
             {
               label: '日期',
               prop: 'logDate',
-              display: false
             },
             {
               label: '项目人员',
               prop: 'ownerName',
-              display: false,
               search: true,
+              searchSpan: 4,
               searchLabel: '',
               searchLabelWidth: '1px',
               searchPlaceholder: '人员名称'
@@ -82,18 +101,26 @@
             {
               label: '所属地市',
               prop: 'city',
-              display: false
+              search: true,
+              searchSpan: 4,
+              searchLabel: '',
+              searchLabelWidth: 1,
+              searchPlaceholder: '所属地市'
 
             },
             {
               label: '岗位',
               prop: 'postName',
-              display: false
 
             },
             {
               label: '项目名称',
               prop: 'projectName',
+              search: true,
+              searchSpan: 4,
+              searchLabel: '',
+              searchLabelWidth: 1,
+              searchPlaceholder: '项目名称'
 
             },
             {
@@ -112,7 +139,12 @@
                 },
                 {
                   label: '任务处理状况',
-                  prop: 'remark'
+                  prop: 'remark',
+                  html: true,
+                  formatter: (val) => {
+                    return '<span style="white-space: pre-wrap">' + val.remark + '</span>'
+                  },
+
                 }
               ]
             },
@@ -125,7 +157,7 @@
               valueFormat: 'yyyy-MM-dd',
               hide: true,
               search: true,
-              searchSpan: 5,
+              searchSpan: 4,
               searchLabel: '',
               searchLabelWidth: 1,
               searchPlaceholder: '请选择开始日期',
@@ -141,7 +173,7 @@
               valueFormat: 'yyyy-MM-dd',
               hide: true,
               search: true,
-              searchSpan: 5,
+              searchSpan: 4,
               searchLabel: '',
               searchLabelWidth: 1,
               searchPlaceholder: '请选择结束日期',
@@ -150,7 +182,13 @@
           ]
         },
         // 合并列的下标数组
-        spanArr: []
+        spanArr: [],
+        // 项目查询是否可见
+        visible: false,
+        projectOption: [{
+          id: 1,
+          projectName: '测试'
+        }]
 
       }
     },
@@ -210,7 +248,7 @@
       spanMethod({ row, column, rowIndex, columnIndex }) {
         const _row = this.spanArr[rowIndex]
         const _col = _row > 0 ? 1 : 0
-        if (columnIndex === 1 || columnIndex === 2) {
+        if (columnIndex === 1 || columnIndex === 2 || columnIndex === 3 || columnIndex === 4 || columnIndex === 5) {
           return {
             rowspan: _row,
             colspan: _col
@@ -237,6 +275,12 @@
               pos = i
             }
           }
+        }
+      },
+      rowClick(row) {
+        if(row) {
+          this.query.projectName = row.projectName
+          this.visible = false
         }
       }
     },
