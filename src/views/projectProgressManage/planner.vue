@@ -4,7 +4,7 @@
       <div style="margin-top:6.3px">
     </div>
     </div>
-    <div  style="line-height:14px;width: 100%; background-color: white; height: 800px;display: flex; overflow:auto;"  @scroll.passive="getScroll($event)">
+    <div  style="line-height:14px;width: 100%;  background-color: white; height: 800px;display: flex; overflow:auto;" id="scrollElement"  @scroll.passive="getScroll($event)">
       <div style="position:absolute">
           <el-row style="margin-top:10px;background-color: white;box-sizing : border-box;">
             <el-button type="primary" @click="projectTaskMaintain()"
@@ -20,7 +20,7 @@
             <span class="people-Title" :style="{width: scrollerWidth + 'px'}"></span>
           </el-tag>
           <div style="display:flex;flex-direction:column;" class="date">
-            <div v-for="x in index.members "
+            <div v-for="x in index.members"
               style="text-align:center;box-sizing : border-box; height: 30px;border-bottom: 1px solid #cbcbcb; font-size: 14px; line-height: 29px; background-color: #f8f8f8;">
               {{x.ownerName}}</div>
           </div>
@@ -53,13 +53,12 @@
               <span v-if="item.dayOfWeek == 7"> 日</span>
             </div>
           </div>
-    
         </div>
         <div style="display:flex;position:relative; top: 0; float: left;">
           <div v-for="(n,index) in date.newArrN" :key="index">
             <div v-if="n.pmsDate == currentDate"
-              class="today" :style="{height: javaPeope.length * 30 + 200 + 'px'}"></div>
-            <div v-if="n.isHoliday == 1" class="isHoliday" :style="{height: javaPeope.length * 30 + 200 + 'px'}">
+              class="today" :style="{height: bacy + 'px'}"></div>
+              <div v-if="n.isHoliday == 1" class="isHoliday" :style="{height: bacy + 'px'}">
             </div>
             <div v-if="n.isHoliday == 0" style="width: 30px; height: 650px; float: left;opacity:0.3;"></div>
           </div>
@@ -69,7 +68,7 @@
         </div>
       </div>
     </div>
-    
+    <!-- 弹窗 -->
     <el-dialog title="任务详情" :modal-append-to-body="false" :visible.sync="dialogVisible" width="30%"
       :before-close="handleClose">
       <el-form ref="form" :model="form" label-width="80px">
@@ -174,8 +173,7 @@ export default {
         desc: ''
       },
       list:[], //数据
-      nodeData:{
-        
+      nodeData:{ 
       },
       formLabelWidth: '120px',
       webPeople: [],
@@ -212,6 +210,34 @@ export default {
     //   debugger
     // document.body.scrollTop(1000,1000)
     // });
+    // this.$nextTick(()=>{
+      // setTimeout(()=>{ this.$refs.ulScroll1.scrolltop=10},100) //距离左  横滚动条 不生效
+  // })
+
+    // var div = document.getElementById('data-list-content') //生效但是仅限竖向
+    // div.scrollWidth = 200
+    // this.getScroll()
+    // this.$nextTick(()=>{
+    //   this.getScroll()
+    // })
+    // setTimeout(()=>{ this.getScroll },1000) //生效 但是有bug
+    // var div = document.getElementById('data-list-content') //生效但是仅限竖向
+    // setTimeout(()=>{ div.scrollLeft = 200},100)  //生效但是有bug
+    // setTimeout(()=>{console.log(this.nodeParent)},100) 
+    // setTimeout(()=>{ console.log(this.nodeParent.position(300,100))},100)
+    // this.$nextTick(()=>{
+    //   console.log(his.nodeParent.position())
+    // })
+
+    // this.$refs.scroll_div.scrollLeft = this.$refs.scroll_div.scrollWidth 不生效
+    // console.log(this.$refs)
+    
+    //document.getElementById('data-list-content').scrollWidth =  100; // 还是不生效
+    // console.log(document.getElementById('data-list-content').scrollLeft)
+    // setTimeout(() =>{
+    //   const dom = document.getElementById('scrollElement');  //生效 但是位置不好控制
+    //   dom.scrollLeft = 240
+    // },500)
   },
   computed: {
     ...mapGetters(['projectId']),
@@ -240,7 +266,9 @@ export default {
   },
   methods: {
     getScroll(event) {
-      console.log(this.nodeAwait)
+      // event.target.scrollerWidth = 100
+      console.log(event)
+      // console.log(this.nodeAwait)
       let y = 1; 
       // debugger
       for(let i = 0; i < this.nodeAwait.length; i++){
@@ -390,7 +418,6 @@ export default {
       }
       this.nodeParent.position(event.target.scrollLeft,this.bacy)
       // getposxC(i,planDays) {
-      
     // }
     },
     handleScroll () {
@@ -409,7 +436,6 @@ export default {
     //日期
     getPlannerDate(){
       getPlannerDate(this.plannerStart,this.plannerEnd).then(res=>{
-       
         this.date.newArrN = res.data.data
       })
     },
@@ -417,7 +443,6 @@ export default {
     async getEndDate () {
       await getEndDate(this.nodebegin,this.days,this.plnnownerId,this.plprojectId).then(res =>{
        return this.nodeEnddate = res.data.data
-      //  return this.ch
       })
     },
     //跳转
