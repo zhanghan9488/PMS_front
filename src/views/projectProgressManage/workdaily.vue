@@ -67,12 +67,10 @@ export default {
           {
             label: '日期',
             prop: 'logDate',
-            display: false
           },
           {
             label: '项目人员',
             prop: 'ownerName',
-            display: false,
             search: true,
             searchLabel: '',
             searchLabelWidth: '1px',
@@ -82,13 +80,10 @@ export default {
           {
             label: '所属地市',
             prop: 'city',
-            display: false
-
           },
           {
             label: '岗位',
             prop: 'postName',
-            display: false
 
           },
           {
