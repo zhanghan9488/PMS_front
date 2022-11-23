@@ -114,6 +114,7 @@ export default {
       isShow:true,
       scrollerWidth:'',
       bgHeight:'',
+      dateIndex:'',//获取当前日期所在索引
       canvasHeight:'',
       nodeLength:0, //统计待分配节点长度集合
       bacy:570,
@@ -234,10 +235,12 @@ export default {
     
     //document.getElementById('data-list-content').scrollWidth =  100; // 还是不生效
     // console.log(document.getElementById('data-list-content').scrollLeft)
-    // setTimeout(() =>{
-    //   const dom = document.getElementById('scrollElement');  //生效 但是位置不好控制
-    //   dom.scrollLeft = 240
-    // },500)
+    setTimeout(() =>{
+      const dom = document.getElementById('scrollElement');  //生效 但是位置不好控制
+      console.log(this.dateIndex)
+      dom.scrollLeft = this.dateIndex * 30 - 600
+      console.log(dom)
+    },1000)
   },
   computed: {
     ...mapGetters(['projectId']),
@@ -266,6 +269,10 @@ export default {
   },
   methods: {
     getScroll(event) {
+
+      const dom = document.getElementById('scrollElement');  //生效 但是位置不好控制
+      // dom.scrollLeft = 240
+      console.log(dom.scrollLeft)
       // event.target.scrollerWidth = 100
       console.log(event)
       // console.log(this.nodeAwait)
@@ -276,7 +283,7 @@ export default {
         if(y == 10){
           y = 1;
         }
-        //稍显臃肿 待优化
+        //稍显臃肿 待优化 用来处理待分配和任务节点随滚动条一起移动
         if(this.bacy == 570){
         if(i <= 8){
         // return 30 + i * 150
@@ -416,6 +423,7 @@ export default {
         //   }
         // }
       }
+      //画布随滚动条一起移动
       this.nodeParent.position(event.target.scrollLeft,this.bacy)
       // getposxC(i,planDays) {
     // }
@@ -432,11 +440,23 @@ export default {
 			let day = date.getDate();             //日 ,从 Date 对象返回一个月中的某一天 (1 ~ 31)
 			//获取当前系统时间  
 			this.currentDate = year + "-" + month + "-" + day + " " + '00:00:00'
+      
     },
     //日期
     getPlannerDate(){
       getPlannerDate(this.plannerStart,this.plannerEnd).then(res=>{
         this.date.newArrN = res.data.data
+        // let arr= []
+        // arr.push(...this.date.newArrN.pmsDate)
+        // console.log(this.date.newArrN)
+        // console.log(this.date.newArrN)
+      for( let i = 0; i < this.date.newArrN.length; i++){
+        // console.log(this.date.newArrN)
+        if(this.currentDate == this.date.newArrN[i].pmsDate){
+          // console.log(i)
+          return this.dateIndex = i
+        }
+      }
       })
     },
     //计算结束时间
@@ -445,6 +465,12 @@ export default {
        return this.nodeEnddate = res.data.data
       })
     },
+    //计算当前日期索引
+    // getDateIndex(){
+    //   for( let i = 0; i < this.date.newArrN; i++){
+    //     if()
+    //   }
+    // },
     //跳转
     projectTaskMaintain(){
       this.$router.push({path: '/projectProgressManage/projectTaskMaintain'});
@@ -497,6 +523,7 @@ export default {
        this.getPlannerDate()
     })   
     },
+    //获取人员
     getPeopleList(){
       if (!this.query.projectId) {
         return
@@ -515,6 +542,7 @@ export default {
             this.javaPeope.push(x.ownerName)
           })
         })
+        //bacy计算画布所在y坐标
         if(this.javaPeope.length > 19){
         this.bacy = 570 + (this.javaPeope.length - 19)*30
         this.initmap(this.plannerData,this.noDispatchTask,this.noPlans,this.otherTask) 
@@ -700,13 +728,6 @@ export default {
         this.nodeAwait.push(this.addNodeC(graph,noDispatchTask[i], 1, this.getposxC(i,noDispatchTask[i].planDays),this.getposyC(i,noDispatchTask[i].planDays)))
         // this.arrDate.push(this.addNode(graph, noDispatchTask[i], 1, this.getposC(app_data[i]), this.getposC(app_data[i])))
       }
-      // for (let i = 0; i < noDispatchTask.length; i++) {  
-      //   // this.arrDate.push(this.addNode(graph, app_data[i], 1, this.getposx(app_data[i]), this.getposy(app_data[i]))) //存储所有的target
-      //   // this.nodeAwait.push(this.addNodeC(graph,noDispatchTask[i], 1, this.getposxC(i,noDispatchTask[i].planDays),this.getposyC(i,noDispatchTask[i].planDays)))
-      //   // this.arrDate.push(this.addNodeC(graph,noDispatchTask[i], 1, this.getposxC(i,noDispatchTask[i].planDays),this.getposyC(i,noDispatchTask[i].planDays)))
-      //   this.nodeAwait.push(this.addNodeC(graph,noDispatchTask[i], 1, this.getposxC(i,noDispatchTask[i].planDays),this.getposyC(i,noDispatchTask[i].planDays)))
-      //   // this.arrDate.push(this.addNode(graph, noDispatchTask[i], 1, this.getposC(app_data[i]), this.getposC(app_data[i])))
-      // }
       this.arrDate.push(...this.nodeAwait)
       this.addddd(graph)
     },
@@ -860,11 +881,11 @@ export default {
       const parent = graph.addNode({
         x: 0,
         y: this.bacy,
-        id:'123',
+        id:'123',  //群组id 用来区分层级
         width: 1500,
-        height: this.bgHeight ,
+        height: this.bgHeight,
         zIndex: 0,
-        label: ' ',
+        label: ' ', //群组居中的标题不需要
         attrs: {
           body: {
             fill: '#fffbe6',
@@ -912,6 +933,7 @@ export default {
       // if(w <= 90){
       name = node.taskName
       // }
+      //根据节点长度显示对应内容长度
       if (w < 90) {
         name = node.taskName.slice(0, 4)
       }
@@ -1389,6 +1411,7 @@ export default {
             // }
             // }
         this.nodebegin = this.date.newArrN[target.position().x / 30].pmsDate
+        //任务节点的y坐标处在
         if(target.position().y >= 570){
           this. plnnownerId = 0
         } 
@@ -1609,7 +1632,6 @@ export default {
             `
           }
         }
-        
 //         // timer.date-title=`
 //         // 任务人：${this.form.name}
 //         // 负责人:${this.form.resource}
@@ -1622,7 +1644,6 @@ export default {
       })
       // this.arryList = []
       this.nodey = []
-      
     },
     //计算所有周末的坐标
     watermark(img, options) {
@@ -1661,6 +1682,7 @@ export default {
     //             return target.size(target.size().width + 60, starth)
     //             console.log('比爱')
     //       }
+    //94年的射手
     //   this.datecoo.forEach(item => {
     //       //如果该节点比较长
     getDate() {
@@ -1689,16 +1711,6 @@ export default {
       for(let i = 0; i < this.javaPeope.length; i++){
         if(id == this.javaPeope[i].ownerId){
           return this.javaPeope[i].ownerName
-        }
-      }
-      for(let i = 0; i < this.PM.length; i++){
-        if(id == this.PM[i].ownerId){
-          return this.PM[i].ownerName
-        }
-      }
-      for(let i = 0; i < this.PMM.length; i++){
-        if(id == this.PMM[i].ownerId){
-          return this.PMM[i].ownerName
         }
       }
     },
