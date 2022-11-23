@@ -926,6 +926,9 @@ export default {
         const data = res.data.data
         this.pageDelayTask.total = data.total
         this.DelayTaskList = data.records
+        this.DelayTaskList.forEach(item => {
+          item.actualProgressRate = parseInt(((item.actualProgressRate) * 100))
+        })
         this.loadingDelayTaskList = false
       })
     },
@@ -984,6 +987,9 @@ export default {
         const data = res.data.data
         this.pageAllTask.total = data.total
         this.AllTaskList = data.records
+        this.AllTaskList.forEach(item => {
+          item.actualProgressRate = parseInt(((item.actualProgressRate) * 100))
+        })
         this.loadingAllTaskList = false
       })
     },
