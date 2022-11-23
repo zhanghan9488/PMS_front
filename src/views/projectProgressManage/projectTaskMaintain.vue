@@ -930,6 +930,8 @@ export default {
     },
     /**
      * 处理全选数据
+     * data 列表数据
+     * flag 是否选中
      */
     splite(data, flag) {
       data.forEach((row) => {

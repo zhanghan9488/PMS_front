@@ -74,8 +74,6 @@ export default {
         trigger: "blur"
       }],
     },
-
-
     {
       label: "是否星标",
       prop: "starTarget",

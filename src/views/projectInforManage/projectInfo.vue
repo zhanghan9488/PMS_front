@@ -316,7 +316,7 @@ export default {
             minWidth: 150,
             maxlength: 50,
             overHidden: true,
-            order: 12,
+            order: 15,
             span: 12,
             searchLabel: '',
             searchLabelWidth: 5,
@@ -334,7 +334,7 @@ export default {
             type: 'input',
             minWidth: 120,
             maxlength: 50,
-            order: 11,
+            order: 14,
             span: 12,
             rules: [{
               required: true,
@@ -342,44 +342,31 @@ export default {
               trigger: 'blur'
             }]
           },
-
           {
-            label: '是否星标',
-            prop: 'starTarget',
-            // type: "select",
-            type: 'radio',
-            solt: true,
-            minWidth: 70,
-            span: 12,
-            value: 1,
-            dicData: [{
-              label: '是',
-              value: 0
-            }, {
-              label: '否',
-              value: 1
-            }],
+            label:'所属地市',
+            prop:'cityKey',
+            type:'select',
+            order:8,
+            // minWidth: 100,
+            span:12,
+            dicUrl: '/api/blade-system/dict/dictionary?code=cities',
+            props:{
+              label:'dictValue',
+              value:'dictKey'
+            },
             dataType: 'number',
-            order: 6,
-            formatter: (val, value, label) => {
-              return value == 0 ? '是' : '否'
-            }
-          },
-          {
-            label: '客户名称',
-            prop: 'customer',
-            type: 'input',
-            minWidth: 180,
-            maxlength: 50,
-            order: 9,
-            span: 12
+            rules:[{
+              required:true,
+              message:'所属地市不能为空',
+              trigger:'blur',
+            }],
           },
           {
             label: '项目经理',
             prop: 'projectManager',
             type: 'select',
             minWidth: 100,
-            order: 10,
+            order: 13,
             span: 12,
             dicUrl: '/api/blade-projectInfo/projectInfo/roleUserId',
             dicMethod: 'get',
@@ -394,7 +381,15 @@ export default {
               trigger: 'change'
             }]
           },
-
+          {
+            label: '客户名称',
+            prop: 'customer',
+            type: 'input',
+            minWidth: 180,
+            maxlength: 50,
+            order: 12,
+            span: 12
+          },
           {
             label: '计划开始日期',
             prop: 'planStart',
@@ -402,7 +397,7 @@ export default {
             format: 'yyyy-MM-dd',
             valueFormat: 'yyyy-MM-dd',
             minWidth: 100,
-            order: 8,
+            order: 11,
             span: 12,
             rules: [{
               required: true,
@@ -423,7 +418,7 @@ export default {
             format: 'yyyy-MM-dd',
             valueFormat: 'yyyy-MM-dd',
             minWidth: 100,
-            order: 7,
+            order: 10,
             span: 12,
             rules: [{
               required: true,
@@ -447,12 +442,56 @@ export default {
               value: 'dictKey'
             },
             dataType: 'number',
-            order: 6,
+            order: 9,
             rules: [{
               required: true,
               message: '项目状态不能为空',
               trigger: 'blur'
             }],
+          },
+         
+          {
+            label: '是否星标',
+            prop: 'starTarget',
+            // type: "select",
+            type: 'radio',
+            solt: true,
+            minWidth: 70,
+            span: 12,
+            value: 1,
+            dicData: [{
+              label: '是',
+              value: 0
+            }, {
+              label: '否',
+              value: 1
+            }],
+            dataType: 'number',
+            order: 7,
+            formatter: (val, value, label) => {
+              return value == 0 ? '是' : '否'
+            }
+          },
+          {
+            label:'是否自动排序',
+            prop:'autoPlan',
+            type:'radio',
+            order: 6,
+            hide:true,
+            solt: true,
+            minWidth: 70,
+            value:0,
+            dicData: [{
+              label: '是',
+              value: 1
+            }, {
+              label: '否',
+              value: 0
+            }],
+            dataType: 'number',
+            formatter: (val, value, label) => {
+              return value == 1 ? '是' : '否'
+            }
           },
           {
 
