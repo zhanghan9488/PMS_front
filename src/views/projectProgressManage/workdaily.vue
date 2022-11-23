@@ -17,7 +17,11 @@
           @size-change="sizeChange"
           @refresh-change="refreshChange"
           @on-load="onLoad"
-        />
+        >
+          <template slot-scope="{type,size,row}" slot="menu">
+            <el-button icon="el-icon-check" :size="size" v-if="!scope.row.editing">自定义菜单按钮</el-button>
+          </template>
+        </avue-crud>
       </el-col>
     </el-row>
 
