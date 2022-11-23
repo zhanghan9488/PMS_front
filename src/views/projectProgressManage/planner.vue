@@ -5,11 +5,13 @@
     </div>
     </div>
     <div  style="line-height:14px;width: 100%; background-color: white; height: 800px;display: flex; overflow:auto;"  @scroll.passive="getScroll($event)">
-      <div style="margin-top: 6px; position: sticky; left: 0px; z-index: 999; background-color: #f8f8f8; height: 800px;">
-         <!-- 切换 -->
-        <el-row style="margin-top:10px;background-color: white;box-sizing : border-box;">
-          <el-button type="primary" @click="projectTaskMaintain()" style="width:95px; position: sticky; left: 0; z-index: 888;" :plain="true">项目计划</el-button>
-        </el-row>
+      <div style="position:absolute">
+          <el-row style="margin-top:10px;background-color: white;box-sizing : border-box;">
+            <el-button type="primary" @click="projectTaskMaintain()"
+              style="width:95px; position: sticky; left: 0; z-index: 60;" :plain="true">项目计划</el-button>
+          </el-row>
+        </div>
+      <div style="margin-top: 6px; position: sticky; left: 0px; z-index: 40; background-color: #f8f8f8; height: 800px; margin-top: 56px;">
         <!-- 人员 -->
         <div v-for="(index,item) in webPeople" :key="index" style="width:100px;">
           <el-tag type="warning"
@@ -26,7 +28,7 @@
       </div>
       <div>
         <!-- 日期 -->
-        <div style="height: 55px; background-color:white; position: sticky; top: 0; z-index: 99;">
+        <div style="height: 55px; background-color:white; position: sticky; top: 0; z-index: 50;">
           <div class="week" :style="{width: scrollerWidth + 'px'}">
             <div v-for="(item,index) in date.newArrN"
               style="width:30px; position: relative; height: 22px; text-align: center;line-height: 22px; box-sizing : border-box;  border-top: 0.5px solid #cbcbcb;border-left: 0.6px solid #cbcbcb;border-bottom: 0.5px solid #cbcbcb; margin-top: 33px;">
@@ -202,6 +204,14 @@ export default {
     this.getCurrent()
     //滚动条
     window.addEventListener('scroll', this.handleScroll)
+    // window.scrollTop(10000,10000)  不生效
+    // this.$nextTick(() => {
+    //     window.scrollTop(1000,1000) 不生效
+    // });
+    // this.$nextTick(() => {
+    //   debugger
+    // document.body.scrollTop(1000,1000)
+    // });
   },
   computed: {
     ...mapGetters(['projectId']),
@@ -230,6 +240,7 @@ export default {
   },
   methods: {
     getScroll(event) {
+      console.log(this.nodeAwait)
       let y = 1; 
       // debugger
       for(let i = 0; i < this.nodeAwait.length; i++){
@@ -237,55 +248,145 @@ export default {
         if(y == 10){
           y = 1;
         }
-        // this.nodeAwait[i].position(y * 150 + event.target.scrollLeft,this.nodeAwait[i].position().y)
+        //稍显臃肿 待优化
+        if(this.bacy == 570){
         if(i <= 8){
         // return 30 + i * 150
-         this.nodeAwait[i].position( 30 + i * 150 + event.target.scrollLeft,this.nodeAwait[i].position().y)
+         this.nodeAwait[i].position( 30 + i * 150 + event.target.scrollLeft,570)
         }
         else if(i <= 16){
           // return 30 + (i-11) * 150
-          this.nodeAwait[i].position( 30 + (i-9) * 150 + event.target.scrollLeft,this.nodeAwait[i].position().y)
+          this.nodeAwait[i].position( 30 + (i-9) * 150 + event.target.scrollLeft,630)
         }
         else if(i <= 24){
           // return 30 + (i-21) * 150
-         this.nodeAwait[i].position( 30 + (i-17) * 150 + event.target.scrollLeft,this.nodeAwait[i].position().y)
+         this.nodeAwait[i].position( 30 + (i-17) * 150 + event.target.scrollLeft,690)
         }
         else if(i <= 32){
           // return 30 + (i-31) * 150
-         this.nodeAwait[i].position(30 + (i-25) * 150 + event.target.scrollLeft,this.nodeAwait[i].position().y)
+         this.nodeAwait[i].position(30 + (i-25) * 150 + event.target.scrollLeft,750)
         }
         else if(i <= 40){
           // return 30 + (i-41) * 150
-        this.nodeAwait[i].position( 30 + (i-33) * 150 + event.target.scrollLeft,this.nodeAwait[i].position().y)
+        this.nodeAwait[i].position( 30 + (i-33) * 150 + event.target.scrollLeft,810)
         }
         else if(i <= 48){
           // return 30 + (i-51) * 150
-        this.nodeAwait[i].position( 30 + (i-41) * 150 + event.target.scrollLeft,this.nodeAwait[i].position().y)
+        this.nodeAwait[i].position( 30 + (i-41) * 150 + event.target.scrollLeft,870)
         }
         else if(i <= 56){
           // return 30 + (i-61) * 150
-        this.nodeAwait[i].position( 30 + (i-49) * 150 + event.target.scrollLeft,this.nodeAwait[i].position().y)
+        this.nodeAwait[i].position( 30 + (i-49) * 150 + event.target.scrollLeft,930)
         }
         else if(i <= 64){
           // return 30 + (i-71) * 150
-        this.nodeAwait[i].position( 30 + (i-57) * 150 + event.target.scrollLeft,this.nodeAwait[i].position().y)
+        this.nodeAwait[i].position( 30 + (i-57) * 150 + event.target.scrollLeft,990)
         }
         else if(i <= 72){
           // return 30 + (i-81) * 150
-        this.nodeAwait[i].position( 30 + (i-65) * 150 + event.target.scrollLeft,this.nodeAwait[i].position().y)
+        this.nodeAwait[i].position( 30 + (i-65) * 150 + event.target.scrollLeft,1050)
         }
         else if(i <= 80){
           // return 30 + (i-81) * 150
-        this.nodeAwait[i].position( 30 + (i-73) * 150 + event.target.scrollLeft,this.nodeAwait[i].position().y)
+        this.nodeAwait[i].position( 30 + (i-73) * 150 + event.target.scrollLeft,1110)
         }
         else if(i <= 88){
           // return 30 + (i-81) * 150
-        this.nodeAwait[i].position( 30 + (i-81) * 150 + event.target.scrollLeft,this.nodeAwait[i].position().y)
+        this.nodeAwait[i].position( 30 + (i-81) * 150 + event.target.scrollLeft,1170)
         }
         else if(i <= 96){
           // return 30 + (i-81) * 150
-        this.nodeAwait[i].position( 30 + (i-89) * 150 + event.target.scrollLeft,this.nodeAwait[i].position().y)
+        this.nodeAwait[i].position( 30 + (i-89) * 150 + event.target.scrollLeft,1240)
         }
+        }
+        if(this.bacy > 570){
+          if(i <= 8){
+        // return 30 + i * 150
+         this.nodeAwait[i].position( 30 + i * 150 + event.target.scrollLeft,this.bacy)
+        }
+        else if(i <= 16){
+          // return 30 + (i-11) * 150
+          this.nodeAwait[i].position( 30 + (i-9) * 150 + event.target.scrollLeft,this.bacy+60)
+        }
+        else if(i <= 24){
+          // return 30 + (i-21) * 150
+         this.nodeAwait[i].position( 30 + (i-17) * 150 + event.target.scrollLeft,this.bacy+120)
+        }
+        else if(i <= 32){
+          // return 30 + (i-31) * 150
+         this.nodeAwait[i].position(30 + (i-25) * 150 + event.target.scrollLeft,this.bacy+180)
+        }
+        else if(i <= 40){
+          // return 30 + (i-41) * 150
+        this.nodeAwait[i].position( 30 + (i-33) * 150 + event.target.scrollLeft,this.bacy+240)
+        }
+        else if(i <= 48){
+          // return 30 + (i-51) * 150
+        this.nodeAwait[i].position( 30 + (i-41) * 150 + event.target.scrollLeft,this.bacy+300)
+        }
+        else if(i <= 56){
+          // return 30 + (i-61) * 150
+        this.nodeAwait[i].position( 30 + (i-49) * 150 + event.target.scrollLeft,this.bacy+360)
+        }
+        else if(i <= 64){
+          // return 30 + (i-71) * 150
+        this.nodeAwait[i].position( 30 + (i-57) * 150 + event.target.scrollLeft,this.bacy+420)
+        }
+        else if(i <= 72){
+          // return 30 + (i-81) * 150
+        this.nodeAwait[i].position( 30 + (i-65) * 150 + event.target.scrollLeft,this.bacy+480)
+        }
+        else if(i <= 80){
+          // return 30 + (i-81) * 150
+        this.nodeAwait[i].position( 30 + (i-73) * 150 + event.target.scrollLeft,this.bacy+540)
+        }
+        else if(i <= 88){
+          // return 30 + (i-81) * 150
+        this.nodeAwait[i].position( 30 + (i-81) * 150 + event.target.scrollLeft,this.bacy+600)
+        }
+        else if(i <= 96){
+          // return 30 + (i-81) * 150
+        this.nodeAwait[i].position( 30 + (i-89) * 150 + event.target.scrollLeft,this.bacy+660)
+        }
+        }
+        // if(this.bacy > 570){
+        //   if(i <= 8){
+        //   return   this.bacy
+        //   }
+        //   if(i <= 16){
+        //     return this.bacy + 60
+        //   }
+        //   if(i <= 24){
+        //     return this.bacy + 120
+        //   }
+        //   if(i <= 32){
+        //     return this.bacy + 180
+        //   }
+        //   if(i <= 40){
+        //     return this.bacy + 240
+        //   }
+        //   if(i <= 48){
+        //     return this.bacy + 300
+        //   }
+        //   if(i <= 56){
+        //     return this.bacy + 360
+        //   }
+        //   if(i <= 64){
+        //     return this.bacy + 420
+        //   }
+        //   if(i <= 72){
+        //     return this.bacy + 480
+        //   }
+        //   if(i <= 80){
+        //     return this.bacy + 540
+        //   }
+        //   if(i <= 88){
+        //     return this.bacy + 600
+        //   }
+        //   if(i <= 96){
+        //     return this.bacy + 660
+        //   }
+        // }
       }
       this.nodeParent.position(event.target.scrollLeft,this.bacy)
       // getposxC(i,planDays) {
@@ -569,8 +670,19 @@ export default {
       //待分配
       for (let i = 0; i < noDispatchTask.length; i++) {  
         // this.arrDate.push(this.addNode(graph, app_data[i], 1, this.getposx(app_data[i]), this.getposy(app_data[i]))) //存储所有的target
+        // this.nodeAwait.push(this.addNodeC(graph,noDispatchTask[i], 1, this.getposxC(i,noDispatchTask[i].planDays),this.getposyC(i,noDispatchTask[i].planDays)))
+        // this.arrDate.push(this.addNodeC(graph,noDispatchTask[i], 1, this.getposxC(i,noDispatchTask[i].planDays),this.getposyC(i,noDispatchTask[i].planDays)))
         this.nodeAwait.push(this.addNodeC(graph,noDispatchTask[i], 1, this.getposxC(i,noDispatchTask[i].planDays),this.getposyC(i,noDispatchTask[i].planDays)))
+        // this.arrDate.push(this.addNode(graph, noDispatchTask[i], 1, this.getposC(app_data[i]), this.getposC(app_data[i])))
       }
+      // for (let i = 0; i < noDispatchTask.length; i++) {  
+      //   // this.arrDate.push(this.addNode(graph, app_data[i], 1, this.getposx(app_data[i]), this.getposy(app_data[i]))) //存储所有的target
+      //   // this.nodeAwait.push(this.addNodeC(graph,noDispatchTask[i], 1, this.getposxC(i,noDispatchTask[i].planDays),this.getposyC(i,noDispatchTask[i].planDays)))
+      //   // this.arrDate.push(this.addNodeC(graph,noDispatchTask[i], 1, this.getposxC(i,noDispatchTask[i].planDays),this.getposyC(i,noDispatchTask[i].planDays)))
+      //   this.nodeAwait.push(this.addNodeC(graph,noDispatchTask[i], 1, this.getposxC(i,noDispatchTask[i].planDays),this.getposyC(i,noDispatchTask[i].planDays)))
+      //   // this.arrDate.push(this.addNode(graph, noDispatchTask[i], 1, this.getposC(app_data[i]), this.getposC(app_data[i])))
+      // }
+      this.arrDate.push(...this.nodeAwait)
       this.addddd(graph)
     },
     //根据id获取人名
@@ -727,7 +839,7 @@ export default {
         width: 1500,
         height: this.bgHeight ,
         zIndex: 0,
-        label: '待分配',
+        label: ' ',
         attrs: {
           body: {
             fill: '#fffbe6',
@@ -906,6 +1018,7 @@ export default {
           wrap.style.background = '#666'
           wrap.innerHTML += `<div href="#" class="my-btnB" title="
           任务名：${node.taskName}
+项目经理：${node.managerName}
 所属项目：${node.projectName}  
 开始时间：${planBeginTime} 
 结束时间：${planEndTime}">${name}</div>`
@@ -994,6 +1107,7 @@ export default {
       graph.on('cell:click', (e) => { })
     },
     addddd(graph) {
+      console.log('111')
       // this.arryList = []
       let target = ''    //事件对象
       let starty = ''   //点击之前的y坐标
@@ -1006,6 +1120,8 @@ export default {
       let nodexid = {
       }
       graph.on('node:mousedown', (e) => {  //鼠标按下
+        // this.arrDate.push(...this.nodeAwait)
+        // console.log(this.arrDate)
         this.plnnownerId= ''
         this.days = ''
         this.nodeData.planDays='',
@@ -1075,6 +1191,7 @@ export default {
       })
       //鼠标抬起
      graph.on('node:mouseup', async (e) => {
+      console.log(this.nodeAwait)
       this.otherPeo.forEach ( item =>{
           if(this.javaPeope[target.position().y / 30] == item.ownerName){
             // if(item.ownerId == undefined){
@@ -1253,8 +1370,8 @@ export default {
         // if(this.date.newArrN[(target.position().x + target.size().width)/30 -1].isHoliday == 0){
         // console.log(target.position().x)
         // if(this.days != undefined){
-        //计算结束时间的坐标
-        if(this.days != ''){
+        //计算结束时间的坐标 拖回待分配不需要调用
+        if(this.days != '' && target.position().y <= this.javaPeope.length * 30){
           await this.getEndDate()
         }
         if(this.nodeEnddate.change == true){
@@ -1307,6 +1424,7 @@ export default {
           if(target.size().width / 30 >=7 && target.size().width / 30 <= 12){
             target.size(target.size().width - 60, starth)
           }
+          this.nodeAwait.push(target)
         }
           }
           //第二种情况人员数大于19
@@ -1330,6 +1448,7 @@ export default {
             target.size(target.size().width - 60, starth)
           }
             }
+            this.nodeAwait.push(target)
           }
           this.arrDate.forEach(item => {
             if (item.position().y == starty) {
@@ -1419,8 +1538,24 @@ export default {
         // this.id = e.node.id
         // this.getProjectDetail()
         // this.getProjectDetail()
+        //将已分配的任务从待分配中删除
+// arr = arr.filter(item => item != element)
+        // console.log('删除前',this.nodeAwait)
+        
+
+
+
+        //将待分配的节点拖拽到已分配的区域后删除待分配数组中对应的元素
+        if(target.position().y <= this.javaPeope.length * 30){
+        for (var i = 0; i < this.nodeAwait.length; i++) {
+            if (this.nodeAwait[i].id == target.id) {
+              this.nodeAwait.splice(i, 1);
+            }
+        }
+        // console.log('删除后',this.nodeAwait)
       // }
         }
+      }
       })
       })
       //鼠标双击
