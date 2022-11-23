@@ -22,7 +22,13 @@
             @on-load="onLoad"
           >
             <template slot="logForm" slot-scope="scope">
-              <avue-crud :option="dynamicOption" :data="dynamicData"/>
+              <avue-crud
+                :option="dynamicOption"
+                :data="dynamicData"
+                :page.sync="dynamicPage"
+                @current-change="unFinishCurrentChange"
+                @size-change="unFinishSizeChange"
+              />
             </template>
 
           </avue-crud>
@@ -48,7 +54,13 @@
         @on-load="onLoad"
       >
         <template slot="logForm" slot-scope="scope">
-          <avue-crud :option="dynamicOption" :data="dynamicData"/>
+          <avue-crud
+            :option="dynamicOption"
+            :data="dynamicData"
+            :page.sync="dynamicPage"
+            @current-change="allCurrentChange"
+            @size-change="allSizeChange"
+          />
         </template>
       </avue-crud>
     </span>
@@ -353,6 +365,11 @@ export default {
           }
         ]
       },
+      dynamicPage: {
+        pageSize: 10,
+        currentPage: 1,
+        descs: 'id'
+      },
       dynamicData: [],
       dynamicOption: {
         height: 'calc(40vh)',
@@ -431,12 +448,19 @@ export default {
   methods: {
     beforeOpen(done, type) {
       if (['edit'].includes(type)) {
-        taskOperationLog(this.form.id).then(res => {
-          const data = res.data.data
-          this.dynamicData = data.records
-        })
+        this.dynamicPage = { pageSize: 10, currentPage: 1, descs: 'id' } // 切换tab时，重置分页
+        this.getLogList(this.dynamicPage)
+
       }
       done()
+    },
+    // 操作日志分页
+    getLogList(dynamicPage) {
+      taskOperationLog(dynamicPage.currentPage, dynamicPage.pageSize, dynamicPage.descs, this.form.id).then(res => {
+        const data = res.data.data
+        this.dynamicData = data.records
+        this.dynamicPage.total = data.total
+      })
     },
     // 更新
     rowUpdate(row, index, done, loading) {
@@ -548,6 +572,28 @@ export default {
       if (this.form.actualEndTime) {
         return time.getTime() > Date.parse(this.form.actualEndTime)
       }
+    },
+    /*
+    * 未完成-操作日志分页
+    * */
+    unFinishCurrentChange(currentPage) {
+      this.dynamicPage.currentPage = currentPage
+      this.getLogList(this.dynamicPage)
+    },
+    unFinishSizeChange(pageSize) {
+      this.dynamicPage.pageSize = pageSize
+      this.getLogList(this.dynamicPage)
+    },
+    /*
+    * 所有-操作日志分页
+    * */
+    allCurrentChange(currentPage) {
+      this.dynamicPage.currentPage = currentPage
+      this.getLogList(this.dynamicPage)
+    },
+    allSizeChange(pageSize) {
+      this.dynamicPage.pageSize = pageSize
+      this.getLogList(this.dynamicPage)
     }
   },
   beforeRouteLeave(to, form, next) {
