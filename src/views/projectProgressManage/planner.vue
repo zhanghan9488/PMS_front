@@ -464,7 +464,7 @@ export default {
        this.plannerData = res.data.data.dispatchTasks
        this.noDispatchTask = res.data.data.noDispatchTask
        if(this.noDispatchTask.length < 40){
-        this.bgHeight = 240
+        this.bgHeight = parseInt(this.noDispatchTask.length / 8) * 60 + 60
        }
        if(this.noDispatchTask.length >= 50){
        this.bgHeight =  parseInt(this.noDispatchTask.length / 8) * 60 + 60
@@ -842,7 +842,7 @@ export default {
         y: this.bacy,
         id:'123',  //群组id 用来区分层级
         width: 1500,
-        height: this.bgHeight,
+        height: this.bgHeight + 1000,
         zIndex: 0,
         label: ' ', //群组居中的标题不需要
         attrs: {
