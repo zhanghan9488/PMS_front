@@ -236,6 +236,7 @@ export default {
     //document.getElementById('data-list-content').scrollWidth =  100; // 还是不生效
     // console.log(document.getElementById('data-list-content').scrollLeft)
     // this.demo()
+    
   },
   computed: {
     ...mapGetters(['projectId']),
@@ -1196,6 +1197,8 @@ export default {
       })
       //鼠标抬起
      graph.on('node:mouseup', async (e) => {
+      console.log('节点的y坐标',target.position().y)
+          console.log('左侧人员',this.javaPeope)
       // let domm = document.getElementById('scrollElement');
       // domm.scrollLeft++
       // this.dateIndex  = this.dateIndex + 1
@@ -1309,7 +1312,9 @@ export default {
         // console.log(target.position().x)
         // if(this.days != undefined){
         //计算结束时间的坐标 拖回待分配不需要调用
-        if(this.days != '' && target.position().y <= this.javaPeope.length * 30){
+        if(this.days != '' && target.position().y < this.javaPeope.length * 30){
+          console.log('111')
+          
           await this.getEndDate()
         }
         if(this.nodeEnddate.change == true){
@@ -1317,7 +1322,9 @@ export default {
           this.$message(this.nodeEnddate.message);
         }
         //计算结束时间
-        if(this.nodeEnddate.change == false && target.position().y <= this.javaPeope.length * 30){
+        if(this.nodeEnddate.change == false && target.position().y < this.javaPeope.length * 30){
+          console.log(this.javaPeope.length)
+          console.log(target.position())
         let arrs =''
         let nodeB = target.position().x / 30 
         for(let i = 1; i<this.date.newArrN.length; i ++){
