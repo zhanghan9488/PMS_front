@@ -473,7 +473,7 @@ export default {
             }
           },
           {
-            label:'是否自动排序',
+            label:'是否自动安排',
             prop:'autoPlan',
             type:'radio',
             order: 6,
