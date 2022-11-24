@@ -236,7 +236,13 @@ export default {
     //document.getElementById('data-list-content').scrollWidth =  100; // 还是不生效
     // console.log(document.getElementById('data-list-content').scrollLeft)
     // this.demo()
-    
+    setTimeout(() =>{
+      const dom = document.getElementById('scrollElement');  //生效 但是位置不好控制
+      console.log(this.dateIndex)
+      dom.scrollLeft = this.dateIndex * 30 - 600
+      console.log(dom)
+    },1000)
+
   },
   computed: {
     ...mapGetters(['projectId']),
