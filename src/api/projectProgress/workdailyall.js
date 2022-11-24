@@ -11,3 +11,13 @@ export const getListData = (current, size, params) => {
     }
   })
 }
+/*
+* 日报--全员（所属地市查询条件）
+*
+* */
+export const getCityByManagerOption = () => {
+  return request({
+    url: '/api/blade-projectCityManager/projectCityManager/queryCityByManager',
+    method: 'get'
+  })
+}

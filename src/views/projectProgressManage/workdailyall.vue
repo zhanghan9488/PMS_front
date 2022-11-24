@@ -46,7 +46,7 @@
 </template>
 
 <script>
-  import { getListData } from '../../api/projectProgress/workdailyall'
+  import { getListData, getCityByManagerOption } from '../../api/projectProgress/workdailyall'
 
   export default {
     name: 'WorkDailyAll',
@@ -101,6 +101,14 @@
             {
               label: '所属地市',
               prop: 'city',
+              type: 'select',
+              dataType: 'number',
+              multiple:true,
+              props: {
+                label: 'dictValue',
+                value: 'dictKey'
+              },
+              dicUrl: '/api/blade-projectCityManager/projectCityManager/queryCityByManager',
               search: true,
               searchSpan: 4,
               searchLabel: '',
