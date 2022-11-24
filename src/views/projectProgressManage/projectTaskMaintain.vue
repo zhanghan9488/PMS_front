@@ -587,6 +587,12 @@ export default {
           if (this.form.ownerId === 0) {
             this.form.ownerId = ''
           }
+          if (this.form.demandId == 0) {
+            this.form.demandId = ''
+          }
+          if (this.form.milepostId == 0) {
+            this.form.milepostId = ''
+          }
         })
       }
       done()
@@ -599,12 +605,6 @@ export default {
         this.nodeColumn(arr, false)
       }
       this.$refs.crud.rowEdit(row, index)
-      getProjectDetail(this.form.id).then(res => {
-        this.form = res.data.data
-        if (this.form.ownerId === 0) {
-          this.form.ownerId = ''
-        }
-      })
 
     },
     /*
