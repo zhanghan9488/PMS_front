@@ -29,7 +29,6 @@
 
 <script>
   import { getWorkLoadList} from "../../api/statisticalanalysis/workloadall"
-  import { mapGetters } from 'vuex'
   import { getToken } from '@/util/auth'
   import { downloadXls } from '@/util/util'
   import { dateNow } from '@/util/date'
@@ -53,7 +52,7 @@
         query: {
           queryEndDate: this.getMonday('e'),
           queryStartDate: this.getMonday('s'),
-          queryDeptName: '',
+          queryAffiliatingArea: '',
           queryOwnerName: '',
         },
         form: {},
@@ -77,8 +76,8 @@
           menu: false,
           column: [
             {
-              label: '所属地市',
-              prop: 'queryDeptName',
+              label: '',
+              prop: 'queryAffiliatingArea',
               hide: true,
               search: true,
               searchSpan: 5,
@@ -196,17 +195,17 @@
       rowExport() {
         const queryEndDate = func.toStr(this.query.queryEndDate)
         const queryStartDate = func.toStr(this.query.queryStartDate)
-        const queryDeptName = func.toStr(this.query.queryDeptName)
+        const queryAffiliatingArea = func.toStr(this.query.queryAffiliatingArea)
         const queryOwnerName = func.toStr(this.query.ownerName)
-        this.$confirm('是否导出工数统计数据?', '提示', {
+        this.$confirm('是否导出全员进度绩效数据?', '提示', {
           confirmButtonText: '确定',
           cancelButtonText: '取消',
           type: 'warning'
         }).then(() => {
           NProgress.start()
           this.buttonLoading.export = true
-          exportBlob(`/api/blade-taskWorkload/taskWorkload/exportUserWorkload?${this.website.tokenHeader}=${getToken()}&queryDeptName=${queryDeptName}&queryOwnerName=${queryOwnerName}&queryEndDate=${queryEndDate}&queryStartDate=${queryStartDate}`).then(res => {
-            downloadXls(res.data, this.projectName + `工数统计数据表${dateNow()}.xlsx`)
+          exportBlob(`/api/blade-taskWorkload/taskWorkload/exportUserWorkloadAllMan?${this.website.tokenHeader}=${getToken()}&queryAffiliatingArea=${queryAffiliatingArea}&queryOwnerName=${queryOwnerName}&queryEndDate=${queryEndDate}&queryStartDate=${queryStartDate}`).then(res => {
+            downloadXls(res.data, this.projectName + `全员进度绩效数据表${dateNow()}.xlsx`)
             NProgress.done()
             this.buttonLoading.export = false
           }).catch(() => {
