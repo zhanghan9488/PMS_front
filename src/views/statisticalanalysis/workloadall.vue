@@ -1,10 +1,10 @@
 <template>
-    $END$
+    <basic-container></basic-container>
 </template>
 
 <script>
     export default {
-        name: "workloadall"
+        name: "WorkLoadAll"
     }
 </script>
 

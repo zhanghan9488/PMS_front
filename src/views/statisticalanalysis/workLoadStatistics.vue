@@ -28,7 +28,7 @@
 </template>
 
 <script>
-import { getWorkLoadList } from '../../api/projectProgress/worlLoadStatistics'
+import { getWorkLoadList} from "../../api/statisticalanalysis/worlLoadStatistics";
 import { mapGetters } from 'vuex'
 import { getToken } from '@/util/auth'
 import { downloadXls } from '@/util/util'
