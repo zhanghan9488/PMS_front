@@ -80,6 +80,19 @@
         </template>
       </avue-form>
     </el-dialog> -->
+
+    <!--任务查看详情-->
+    <el-dialog
+      v-dialogDrag
+      :visible.sync="viewVisible"
+      title="任务详情"
+      append-to-body
+      destroy-on-close
+      :close-on-click-modal="false"
+      class="avue-dialog"
+    >
+      <task-view />
+    </el-dialog>
   </basic-container>
 </template>
 
@@ -102,9 +115,11 @@ import { mapGetters } from "vuex";
 import NProgress from "nprogress";
 import "nprogress/nprogress.css";
 import func from "@/util/func";
+import TaskView from "./componets/taskview";
 
 export default {
   name: "ProjectTaskMaintain",
+  components: {TaskView},
   data() {
     return {
       msg: "项目进度计划",
@@ -572,6 +587,8 @@ export default {
           },
         ],
       },
+      // 任务详情
+      viewVisible: false
     };
   },
   computed: {
@@ -611,9 +628,10 @@ export default {
     //行样式
     cellClick(row, column) {
       if (column.property === 'taskName') {
-        
-        this.$refs.crud.rowView(row)
-        console.log(this.$refs.crud)
+        // this.$refs.crud.rowView(row)
+        // console.log(this.$refs.crud)
+        this.viewVisible = true
+
       }
     },
     // openInitData弹窗获取父节点
