@@ -592,9 +592,11 @@ export default {
       done()
     },
     handleEdit(row, index) {
+      let arr = ['taskState','priorityLevel', 'ownerId', 'preTaskId', 'planDays', 'planBeginTime', 'planEndTime', 'demandId', 'milepostId']
       if (row.children && row.children.length > 0) {
-        this.$message.warning('父节点不可编辑')
-        return
+        this.nodeColumn(arr, true)
+      } else {
+        this.nodeColumn(arr, false)
       }
       this.$refs.crud.rowEdit(row, index)
       getProjectDetail(this.form.id).then(res => {
@@ -604,6 +606,17 @@ export default {
         }
       })
 
+    },
+    /*
+    * 父节点某些字段不可编辑
+    * arr 字段prop数组
+    * flag true/false
+    * */
+    nodeColumn(arr, flag) {
+      for (const i in arr) {
+        const column = this.findObject(this.option.column, arr[i])
+        column.disabled = flag
+      }
     },
     // 新增
     rowAdd() {
