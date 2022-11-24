@@ -41,7 +41,7 @@ export default {
   name: 'WorkLoadStatistics',
   data() {
     return {
-      msg: '工数统计',
+      msg: '项目进度绩效',
       loading: false,
       buttonLoading: {
         export: false
