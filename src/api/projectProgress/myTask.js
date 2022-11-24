@@ -24,12 +24,12 @@ export const update = (data) => {
 * params id
 * descs 排序字段
 * */
-export const taskOperationLog = (current, size, descs, params) => {
+export const taskOperationLog = (current, size, descs, taskId) => {
   return request({
     url: '/api/projectTaskLog/projectTaskLog/list',
     method: 'get',
     params: {
-      params,
+      taskId,
       current,
       size,
       descs

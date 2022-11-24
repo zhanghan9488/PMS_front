@@ -67,7 +67,13 @@
                   @refresh-change="refreshChangeDelayTask"
                   @on-load="onLoadHomepageProjectTask">
                   <template slot="logForm" slot-scope="scope">
-                    <avue-crud :option="dynamicOption" :data="dynamicData"/>
+                    <avue-crud
+                      :option="dynamicOption"
+                      :data="dynamicData"
+                      :page.sync="dynamicPage"
+                      @current-change="myCurrentChange"
+                      @size-change="mySizeChange"
+                    />
                   </template>
                 </avue-crud>
               </template>
@@ -90,7 +96,13 @@
                   @refresh-change="refreshChangeDelay"
                   @on-load="onLoadHomepageProjectTaskDefer">
                   <template slot="logForm" slot-scope="scope">
-                    <avue-crud :option="dynamicOption" :data="dynamicData"/>
+                    <avue-crud
+                      :option="dynamicOption"
+                      :data="dynamicData"
+                      :page.sync="dynamicPage"
+                      @current-change="delayCurrentChange"
+                      @size-change="delaySizeChange"
+                    />
                   </template>
                 </avue-crud>
               </template>
@@ -126,6 +138,7 @@ export default {
         currentPage: 1,
         total: 0
       },
+      formDelayTask: {}, // 我的任务
       loadingDelayTaskList: false,
       optionDelayTaskList: {
         // menu: false,
@@ -422,9 +435,13 @@ export default {
           }
         ]
       },
-      formDelayTask: {},
-      formDelay: {},
+      formDelay: {}, // 已延迟任务
       // 操作日志
+      dynamicPage: {
+        pageSize: 10,
+        currentPage: 1,
+        descs: 'id'
+      },
       dynamicData: [],
       dynamicOption: {
         height: 'calc(40vh)',
@@ -661,25 +678,53 @@ export default {
       }
 
     },
-    // 编辑框打开
+    // 我的任务编辑框打开
     delayTaskBeforeOpen(done, type) {
       if (['edit', 'view'].includes(type)) {
-        taskOperationLog(this.formDelayTask.id).then(res => {
-          const data = res.data.data
-          this.dynamicData = data.records
-        })
+        this.dynamicPage = { pageSize: 10, currentPage: 1, descs: 'id' } // 切换tab时，重置分页
+        this.getLogList(this.dynamicPage, this.formDelayTask.id)
       }
       done()
     },
-    // 编辑框打开
+    // 已延迟任务编辑框打开
     beforeOpen(done, type) {
       if (['edit', 'view'].includes(type)) {
-        taskOperationLog(this.formDelay.id).then(res => {
-          const data = res.data.data
-          this.dynamicData = data.records
-        })
+        this.dynamicPage = { pageSize: 10, currentPage: 1, descs: 'id' } // 切换tab时，重置分页
+        this.getLogList(this.dynamicPage, this.formDelay.id)
       }
       done()
+    },
+    /*操作日志分页
+    * id 弹窗id
+    * */
+    getLogList(dynamicPage, id) {
+      taskOperationLog(dynamicPage.currentPage, dynamicPage.pageSize, dynamicPage.descs, id).then(res => {
+        const data = res.data.data
+        this.dynamicData = data.records
+        this.dynamicPage.total = data.total
+      })
+    },
+    /*
+    * 我的任务-操作日志分页
+    * */
+    myCurrentChange(currentPage) {
+      this.dynamicPage.currentPage = currentPage
+      this.getLogList(this.dynamicPage, this.formDelayTask.id)
+    },
+    mySizeChange(pageSize) {
+      this.dynamicPage.pageSize = pageSize
+      this.getLogList(this.dynamicPage, this.formDelayTask.id)
+    },
+    /*
+    * 已延迟-操作日志分页
+    * */
+    delayCurrentChange(currentPage) {
+      this.dynamicPage.currentPage = currentPage
+      this.getLogList(this.dynamicPage, this.formDelay.id)
+    },
+    delaySizeChange(pageSize) {
+      this.dynamicPage.pageSize = pageSize
+      this.getLogList(this.dynamicPage, this.formDelay.id)
     },
   },
   beforeRouteLeave(to, form, next) {
