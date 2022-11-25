@@ -38,6 +38,9 @@
               <el-input slot="reference" v-model="query.projectName" size="mini" filterable placeholder="项目名称" clearable @focus="visible = true"/>
             </el-popover>
           </template>
+          <template slot-scope="{row}" slot="menuLeft">
+            <el-button :loading="buttonLoading.export" type="primary" size="mini" icon="el-icon-download" @click="rowExport(row)">导出</el-button>
+          </template>
         </avue-crud>
       </el-col>
     </el-row>
@@ -46,7 +49,14 @@
 </template>
 
 <script>
-  import { getListData, getCityByManagerOption } from '../../api/projectProgress/workdailyall'
+  import { getListData } from '../../api/projectProgress/workdailyall'
+  import { getToken } from '@/util/auth'
+  import { downloadXls } from '@/util/util'
+  import { dateNow } from '@/util/date'
+  import { exportBlob } from '@/api/common'
+  import NProgress from 'nprogress'
+  import 'nprogress/nprogress.css'
+  import func from '@/util/func'
 
   export default {
     name: 'WorkDailyAll',
@@ -54,12 +64,15 @@
       return {
         msg: '工作日报-全员',
         loading: false,
+        buttonLoading: {
+          export: false
+        },
         page: {
           currentPage: 1,
           pageSize: 10
         },
         query: {
-          queryProjectId: this.projectId,
+          projectId: this.projectId,
           logDateEnd: this.getDay(),
           logDateStart: this.getDay()
         },
@@ -235,6 +248,29 @@
           this.data = data.records
           this.loading = false
           this.getSpanArray(this.data)
+        })
+      },
+      // 导出
+      rowExport() {
+        const logDateEnd = func.toStr(this.query.logDateEnd)
+        const logDateStart = func.toStr(this.query.logDateStart)
+        const ownerName = func.toStr(this.query.ownerName)
+        const city = func.toStr(this.query.city)
+        const projectId = func.toStr(this.query.projectId)
+        this.$confirm('是否导出全员工作日报绩效数据?', '提示', {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'warning'
+        }).then(() => {
+          NProgress.start()
+          this.buttonLoading.export = true
+          exportBlob(`/api/projectTaskDailyLog/projectTaskDailyLog/exportUserLog?${this.website.tokenHeader}=${getToken()}&city=${city}&ownerName=${ownerName}&logDateEnd=${logDateEnd}&logDateStart=${logDateStart}&projectId=${projectId}`).then(res => {
+            downloadXls(res.data, this.projectName + `全员工作日报数据表${dateNow()}.xlsx`)
+            NProgress.done()
+            this.buttonLoading.export = false
+          }).catch(() => {
+            this.buttonLoading.export = false
+          })
         })
       },
       /* 当前日期

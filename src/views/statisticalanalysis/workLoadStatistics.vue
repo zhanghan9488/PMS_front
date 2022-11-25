@@ -28,7 +28,7 @@
 </template>
 
 <script>
-import { getWorkLoadList} from "../../api/statisticalanalysis/worlLoadStatistics";
+import { getWorkLoadList } from '../../api/statisticalanalysis/worlLoadStatistics'
 import { mapGetters } from 'vuex'
 import { getToken } from '@/util/auth'
 import { downloadXls } from '@/util/util'
@@ -51,9 +51,9 @@ export default {
         currentPage: 1
       },
       query: {
-        queryEndDate: this.getMonday('e'),
-        queryStartDate: this.getMonday('s'),
-        queryDeptName: '',
+        queryEndDate: this.getMonth(0),
+        queryStartDate: this.getMonth(0),
+        queryAffiliatingArea: '',
         queryOwnerName: '',
         queryProjectId: this.$store.getters.projectId
       },
@@ -79,7 +79,7 @@ export default {
         column: [
           {
             label: '',
-            prop: 'queryDeptName',
+            prop: 'queryAffiliatingArea',
             hide: true,
             search: true,
             searchSpan: 5,
@@ -124,33 +124,31 @@ export default {
           {
             label: '',
             prop: 'queryStartDate',
-            type: 'date',
+            type: 'month',
             dataType: 'string',
-            format: 'yyyy-MM-dd',
-            valueFormat: 'yyyy-MM-dd HH:mm:ss',
+            format: 'yyyy-MM',
+            valueFormat: 'yyyy-MM',
             hide: true,
             search: true,
             searchSpan: 5,
             searchLabel: '',
             searchLabelWidth: 1,
             searchPlaceholder: '请选择开始日期',
-            searchValue: this.getMonday('s')
 
           },
           {
             label: '',
             prop: 'queryEndDate',
-            type: 'date',
+            type: 'month',
             dataType: 'string',
-            format: 'yyyy-MM-dd',
-            valueFormat: 'yyyy-MM-dd HH:mm:ss',
+            format: 'yyyy-MM',
+            valueFormat: 'yyyy-MM',
             hide: true,
             search: true,
             searchSpan: 5,
             searchLabel: '',
             searchLabelWidth: 1,
-            searchPlaceholder: '请选择结束日期',
-            searchValue: this.getMonday('e')
+            searchPlaceholder: '请选择结束日期'
           }
         ]
       }
@@ -180,8 +178,8 @@ export default {
     searchReset() {
       this.query = {
         queryProjectId: this.projectId,
-        queryEndDate: this.getMonday('e'),
-        queryStartDate: this.getMonday('s')
+        queryEndDate: '',
+        queryStartDate: ''
       }
       this.onLoad(this.page)
     },
@@ -216,18 +214,18 @@ export default {
     rowExport() {
       const queryEndDate = func.toStr(this.query.queryEndDate)
       const queryStartDate = func.toStr(this.query.queryStartDate)
-      const queryDeptName = func.toStr(this.query.queryDeptName)
+      const queryAffiliatingArea = func.toStr(this.query.queryAffiliatingArea)
       const queryOwnerName = func.toStr(this.query.ownerName)
       const queryProjectId = func.toStr(this.projectId)
-      this.$confirm('是否导出工数统计数据?', '提示', {
+      this.$confirm('是否导出项目进度绩效数据?', '提示', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
         type: 'warning'
       }).then(() => {
         NProgress.start()
         this.buttonLoading.export = true
-        exportBlob(`/api/blade-taskWorkload/taskWorkload/exportUserWorkload?${this.website.tokenHeader}=${getToken()}&queryDeptName=${queryDeptName}&queryOwnerName=${queryOwnerName}&queryProjectId=${queryProjectId}&queryEndDate=${queryEndDate}&queryStartDate=${queryStartDate}`).then(res => {
-          downloadXls(res.data, this.projectName + `工数统计数据表${dateNow()}.xlsx`)
+        exportBlob(`/api/blade-taskWorkload/taskWorkload/exportUserWorkload?${this.website.tokenHeader}=${getToken()}&queryAffiliatingArea=${queryAffiliatingArea}&queryOwnerName=${queryOwnerName}&queryProjectId=${queryProjectId}&queryEndDate=${queryEndDate}&queryStartDate=${queryStartDate}`).then(res => {
+          downloadXls(res.data, this.projectName + `项目进度绩效数据表${dateNow()}.xlsx`)
           NProgress.done()
           this.buttonLoading.export = false
         }).catch(() => {
@@ -236,33 +234,31 @@ export default {
       })
     },
     /*
-    * 获取本周日期
-    * type为字符串类型 "s"代表开始,"e"代表结束，
-    * dates为数字类型，不传或0代表本周，-1代表上周，1代表下周
+    * 查询考核月，以15日为节点（参数设置），当前日期小于15，查询上上个月-上月，大于15日，查询上月-当月
+    * months 0当月 -1上月 -2上上月
     * */
-    getMonday(type, dates) {
-      var now = new Date()
-      var nowTime = now.getTime()
-      var dd
-      var day = now.getDay()
-      var longTime = 24 * 60 * 60 * 1000
-      var n = longTime * 7 * (dates || 0)
-      if (type == 's') {
-        dd = nowTime - (day - 1) * longTime + n
+    getMonth(months) {
+      const d = new Date()
+      let year = d.getFullYear()
+      let month = d.getMonth() + 1
+      if (Math.abs(months) > 12) {
+        months = months % 12
       }
-
-      if (type == 'e') {
-        dd = nowTime + (7 - day) * longTime + n
+      if (months != 0) {
+        if (month + months > 12) {
+          year++
+          month = (month + months) % 12
+        } else if (month + months < 1) {
+          year--
+          month = 12 + month + months
+        } else {
+          month = month + months
+        }
       }
-
-      dd = new Date(dd)
-      var y = dd.getFullYear()
-      var m = dd.getMonth() + 1
-      var d = dd.getDate()
-      m = m < 10 ? '0' + m : m
-      d = d < 10 ? '0' + d : d
-      day = y + '-' + m + '-' + d + ' 00:00:00'
-      return day
+      month = month < 10 ? '0' + month : month
+      const checkMonth = year + '-' + month
+      console.log(d.getMonth() + 1, 'month')
+      return checkMonth
     }
   },
   beforeRouteLeave(to, form, next) {

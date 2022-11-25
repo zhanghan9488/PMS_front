@@ -80,6 +80,19 @@
         </template>
       </avue-form>
     </el-dialog> -->
+
+    <!--任务查看详情-->
+    <el-dialog
+      v-dialogDrag
+      :visible.sync="viewVisible"
+      title="任务详情"
+      append-to-body
+      destroy-on-close
+      :close-on-click-modal="false"
+      class="avue-dialog"
+    >
+      <task-view />
+    </el-dialog>
   </basic-container>
 </template>
 
@@ -102,9 +115,11 @@ import { mapGetters } from "vuex";
 import NProgress from "nprogress";
 import "nprogress/nprogress.css";
 import func from "@/util/func";
+import TaskView from "./componets/taskview";
 
 export default {
   name: "ProjectTaskMaintain",
+  components: {TaskView},
   data() {
     return {
       msg: "项目进度计划",
@@ -295,59 +310,61 @@ export default {
               value: "userId",
             },
           },
-          // {
-          //   label: '前置任务',
-          //   prop: 'preTaskId',
-          //   dataType: 'number',
-          //   type: 'tree',
-          //   props: {
-          //     label: 'taskName',
-          //     value: 'taskNo',
-          //     desc: 'taskNo'
-          //   },
-          //   dicData: [],
-          //   // dicUrl: '/api/projectTask/projectTask/getTask?projectId=' + this.$store.getters.projectId,
-          //   nodeClick: (data, node, nodeComp) => {
-          //     if (this.form.taskNo === node.data.taskNo) {
-          //       this.$message({
-          //         type: 'warning',
-          //         message: '不能选择自己作为前置任务!'
-          //       })
-          //       data.preTaskId = undefined
-          //       this.form.preTaskId = undefined
-          //     }
-          //   },
-          //   cell: true,
-          //   labelWidth: 120,
-          //   minWidth: 160,
-          //   order: 13
-          // },
-          // {
-          //   label: '计划工数',
-          //   prop: 'planDays',
-          //   type: 'input',
-          //   labelWidth: 120,
-          //   order: 10,
-          //   cell: true,
-          //   append: '天',
-          //   width: 150,
-          //   blur: ({ value, column }) => {
-          //     console.log(value, 'value')
-          //     this.computingTime()
-          //   },
-          //   maxlength: 50,
-          //   rules: [{
-          //     required: true,
-          //     message: '计划工数不能为空',
-          //     trigger: 'blur'
-          //   },
-          //   {
-          //     pattern: /^\d+$/,
-          //     message: '计划工数为非负整数',
-          //     trigger: 'blur'
-          //   }
-          //   ]
-          // },
+          {
+            label: '前置任务',
+            prop: 'preTaskId',
+            dataType: 'number',
+            type: 'tree',
+            hide:true,
+            props: {
+              label: 'taskName',
+              value: 'taskNo',
+              desc: 'taskNo'
+            },
+            dicData: [],
+            // dicUrl: '/api/projectTask/projectTask/getTask?projectId=' + this.$store.getters.projectId,
+            nodeClick: (data, node, nodeComp) => {
+              if (this.form.taskNo === node.data.taskNo) {
+                this.$message({
+                  type: 'warning',
+                  message: '不能选择自己作为前置任务!'
+                })
+                data.preTaskId = undefined
+                this.form.preTaskId = undefined
+              }
+            },
+            cell: true,
+            labelWidth: 120,
+            minWidth: 160,
+            order: 13
+          },
+          {
+            label: '计划工数',
+            prop: 'planDays',
+            type: 'input',
+            labelWidth: 120,
+            hide:true,
+            order: 10,
+            cell: true,
+            append: '天',
+            width: 150,
+            blur: ({ value, column }) => {
+              console.log(value, 'value')
+              this.computingTime()
+            },
+            maxlength: 50,
+            rules: [{
+              required: true,
+              message: '计划工数不能为空',
+              trigger: 'blur'
+            },
+            {
+              pattern: /^\d+$/,
+              message: '计划工数为非负整数',
+              trigger: 'blur'
+            }
+            ]
+          },
           {
             label: "计划开始时间",
             prop: "planBeginTime",
@@ -572,6 +589,8 @@ export default {
           },
         ],
       },
+      // 任务详情
+      viewVisible: false
     };
   },
   computed: {
@@ -611,9 +630,10 @@ export default {
     //行样式
     cellClick(row, column) {
       if (column.property === 'taskName') {
-        
-        this.$refs.crud.rowView(row)
-        console.log(this.$refs.crud)
+        // this.$refs.crud.rowView(row)
+        // console.log(this.$refs.crud)
+        this.viewVisible = true
+
       }
     },
     // openInitData弹窗获取父节点
