@@ -343,6 +343,25 @@ export default {
             }]
           },
           {
+            label:'所属地市',
+            prop:'cityKey',
+            type:'select',
+            order:8,
+            // minWidth: 100,
+            span:12,
+            dicUrl: '/api/blade-system/dict/dictionary?code=cities',
+            props:{
+              label:'dictValue',
+              value:'dictKey'
+            },
+            dataType: 'number',
+            rules:[{
+              required:true,
+              message:'所属地市不能为空',
+              trigger:'blur',
+            }],
+          },
+          {
             label: '项目经理',
             prop: 'projectManager',
             type: 'select',
@@ -430,7 +449,7 @@ export default {
               trigger: 'blur'
             }],
           },
-         
+
           {
             label: '是否星标',
             prop: 'starTarget',
@@ -451,6 +470,27 @@ export default {
             order: 7,
             formatter: (val, value, label) => {
               return value == 0 ? '是' : '否'
+            }
+          },
+          {
+            label:'是否自动安排',
+            prop:'autoPlan',
+            type:'radio',
+            order: 6,
+            hide:true,
+            solt: true,
+            minWidth: 70,
+            value:0,
+            dicData: [{
+              label: '是',
+              value: 1
+            }, {
+              label: '否',
+              value: 0
+            }],
+            dataType: 'number',
+            formatter: (val, value, label) => {
+              return value == 1 ? '是' : '否'
             }
           },
           {
