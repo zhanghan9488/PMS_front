@@ -41,12 +41,12 @@
             </el-popover>
           </template>
           <template slot-scope="{disabled,size}" slot="citySearch">
-            <el-select v-model="query.city" placeholder="请选择所属地市">
+            <el-select v-model="query.city" placeholder="请选择所属地市" clearable>
               <el-option
                 v-for="item in dictData"
-                :key="item.dictKey"
+                :key="item.dictValue"
                 :label="item.dictValue"
-                :value="item.dictKey">
+                :value="item.dictValue">
               </el-option>
             </el-select>
           </template>
@@ -227,7 +227,7 @@
     methods: {
       getCityOption() {
         getCityByManagerOption().then(res => {
-          this.dictData = res.data
+          this.dictData = res.data.data
         })
       },
       getProjectOption() {
