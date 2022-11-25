@@ -621,10 +621,14 @@ export default {
     // 新增
     rowAdd() {
       this.$refs.crud.rowAdd()
+      let arr = ['taskState','priorityLevel', 'ownerId', 'preTaskId', 'planDays', 'planBeginTime', 'planEndTime', 'demandId', 'milepostId']
+      this.nodeColumn(arr, false)
       this.form.taskState = 0
     },
     // 新增子任务
     handleAdd(row, index) {
+      let arr = ['taskState','priorityLevel', 'ownerId', 'preTaskId', 'planDays', 'planBeginTime', 'planEndTime', 'demandId', 'milepostId']
+      this.nodeColumn(arr, false)
       this.$refs.crud.rowAdd()
       this.form.taskState = 0
       this.form.parentTaskName = row.taskName
