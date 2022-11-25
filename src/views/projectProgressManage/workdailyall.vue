@@ -288,7 +288,7 @@
           NProgress.start()
           this.buttonLoading.export = true
           exportBlob(`/api/projectTaskDailyLog/projectTaskDailyLog/exportUserLog?${this.website.tokenHeader}=${getToken()}&city=${city}&ownerName=${ownerName}&logDateEnd=${logDateEnd}&logDateStart=${logDateStart}&projectId=${projectId}`).then(res => {
-            downloadXls(res.data, this.projectName + `全员工作日报数据表${dateNow()}.xlsx`)
+            downloadXls(res.data,`全员工作日报数据表${dateNow()}.xlsx`)
             NProgress.done()
             this.buttonLoading.export = false
           }).catch(() => {

@@ -148,7 +148,10 @@
               searchLabel: '',
               searchLabelWidth: 1,
               searchPlaceholder: '请选择结束日期',
-              searchValue: this.getMonday('e')
+              searchValue: this.getMonday('e'),
+              pickerOptions: {
+                disabledDate: this.disabledDate
+              }
             }
           ]
         }
@@ -205,7 +208,7 @@
           NProgress.start()
           this.buttonLoading.export = true
           exportBlob(`/api/blade-taskWorkload/taskWorkload/exportUserWorkloadAllMan?${this.website.tokenHeader}=${getToken()}&queryAffiliatingArea=${queryAffiliatingArea}&queryOwnerName=${queryOwnerName}&queryEndDate=${queryEndDate}&queryStartDate=${queryStartDate}`).then(res => {
-            downloadXls(res.data, this.projectName + `全员进度绩效数据表${dateNow()}.xlsx`)
+            downloadXls(res.data, `全员进度绩效数据表${dateNow()}.xlsx`)
             NProgress.done()
             this.buttonLoading.export = false
           }).catch(() => {
@@ -241,7 +244,13 @@
         d = d < 10 ? '0' + d : d
         day = y + '-' + m + '-' + d + ' 00:00:00'
         return day
-      }
+      },
+      // 结束时间限制
+      disabledDate(time) {
+        if (this.query.queryStartDate) {
+          return time.getTime() < Date.parse(this.query.queryStartDate)
+        }
+      },
     },
     beforeRouteLeave(to, form, next) {
       this.$store.dispatch('SetHide', false)

@@ -29,6 +29,7 @@
 
 <script>
 import { getWorkLoadList } from '../../api/statisticalanalysis/worlLoadStatistics'
+import { tenantValue } from "../../api/system/tenant"
 import { mapGetters } from 'vuex'
 import { getToken } from '@/util/auth'
 import { downloadXls } from '@/util/util'
@@ -51,6 +52,8 @@ export default {
         currentPage: 1
       },
       query: {
+        // queryEndDate:  new Date().getDay() > this.assessmentDate? this.getMonth(0, this.assessmentDate, 'e') : this.getMonth(-1, this.assessmentDate, 'e'),
+        // queryStartDate: new Date().getDay() > this.assessmentDate? this.getMonth(-1, this.assessmentDate, 'e') : this.getMonth(-2, this.assessmentDate, 'e'),
         queryEndDate: '',
         queryStartDate: '',
         queryAffiliatingArea: '',
@@ -124,10 +127,10 @@ export default {
           {
             label: '',
             prop: 'queryStartDate',
-            type: 'month',
+            type: 'date',
             dataType: 'string',
-            format: 'yyyy-MM',
-            valueFormat: 'yyyy-MM',
+            format: 'yyyy-MM-dd',
+            valueFormat: 'yyyy-MM-dd',
             hide: true,
             search: true,
             searchSpan: 5,
@@ -139,19 +142,25 @@ export default {
           {
             label: '',
             prop: 'queryEndDate',
-            type: 'month',
+            type: 'date',
             dataType: 'string',
-            format: 'yyyy-MM',
-            valueFormat: 'yyyy-MM',
+            format: 'yyyy-MM-dd',
+            valueFormat: 'yyyy-MM-dd',
             hide: true,
             search: true,
             searchSpan: 5,
             searchLabel: '',
             searchLabelWidth: 1,
-            searchPlaceholder: '请选择结束日期'
+            searchPlaceholder: '请选择结束日期',
+            pickerOptions: {
+              disabledDate: this.disabledDate
+            }
+
           }
         ]
-      }
+      },
+      // 考核日期
+      assessmentDate: 15,
     }
   },
   computed: {
@@ -233,14 +242,22 @@ export default {
         })
       })
     },
+    getAssessmentDate() {
+      tenantValue({ assessment: 'date' }).then(res =>{
+        this.assessmentDate = res.data.paramValue
+      })
+    },
     /*
     * 查询考核月，以15日为节点（参数设置），当前日期小于15，查询上上个月-上月，大于15日，查询上月-当月
     * months 0当月 -1上月 -2上上月
+    * date 考核节点
+    * type s为开始日期  e为结束日期
     * */
-    getMonth(months) {
+    getMonth(months, date, type) {
       const d = new Date()
       let year = d.getFullYear()
       let month = d.getMonth() + 1
+      let day = ''
       if (Math.abs(months) > 12) {
         months = months % 12
       }
@@ -255,10 +272,24 @@ export default {
           month = month + months
         }
       }
+      if (type == 's') {
+        day = date
+      }
+
+      if (type == 'e') {
+        day = date - 1
+      }
       month = month < 10 ? '0' + month : month
-      const checkMonth = year + '-' + month
+      let checkMonth = year + '-' + month + '-' + day
+      console.log(checkMonth, 'checkMonth')
       return checkMonth
-    }
+    },
+    // 结束时间限制
+    disabledDate(time) {
+      if (this.query.queryStartDate) {
+        return time.getTime() < Date.parse(this.query.queryStartDate)
+      }
+    },
   },
   beforeRouteLeave(to, form, next) {
     this.$store.dispatch('SetHide', false)

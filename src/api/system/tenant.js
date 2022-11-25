@@ -100,3 +100,15 @@ export const packageSetting = (tenantId, packageId) => {
     }
   })
 }
+/*获取参数键值
+*paramKey 参数键名
+ *  */
+export const tenantValue = (paramKey) => {
+  return request({
+    url: '/api/blade-system/param/detail',
+    method: 'post',
+    params: {
+      paramKey
+    }
+  })
+}
