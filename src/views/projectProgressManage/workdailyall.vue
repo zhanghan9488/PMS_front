@@ -38,6 +38,16 @@
               <el-input slot="reference" v-model="query.projectName" size="mini" filterable placeholder="项目名称" clearable @focus="visible = true"/>
             </el-popover>
           </template>
+          <template slot-scope="{disabled,size}" slot="citySearch">
+            <el-select v-model="query.city" placeholder="请选择所属地市">
+              <el-option
+                v-for="item in dictData"
+                :key="item.dictKey"
+                :label="item.dictValue"
+                :value="item.dictKey">
+              </el-option>
+            </el-select>
+          </template>
           <template slot-scope="{row}" slot="menuLeft">
             <el-button :loading="buttonLoading.export" type="primary" size="mini" icon="el-icon-download" @click="rowExport(row)">导出</el-button>
           </template>
@@ -49,7 +59,7 @@
 </template>
 
 <script>
-  import { getListData } from '../../api/projectProgress/workdailyall'
+  import { getListData, getCityByManagerOption } from '../../api/projectProgress/workdailyall'
   import { getToken } from '@/util/auth'
   import { downloadXls } from '@/util/util'
   import { dateNow } from '@/util/date'
@@ -114,20 +124,11 @@
             {
               label: '所属地市',
               prop: 'city',
-              type: 'select',
-              dataType: 'number',
-              multiple:true,
-              props: {
-                label: 'dictValue',
-                value: 'dictKey'
-              },
-              dicUrl: '/api/blade-projectCityManager/projectCityManager/queryCityByManager',
               search: true,
               searchSpan: 4,
               searchLabel: '',
               searchLabelWidth: 1,
               searchPlaceholder: '所属地市'
-
             },
             {
               label: '岗位',
@@ -202,6 +203,7 @@
             }
           ]
         },
+        dictData: [], // 地市
         // 合并列的下标数组
         spanArr: [],
         // 项目查询是否可见
@@ -213,7 +215,15 @@
 
       }
     },
+    mounted() {
+      this.getCityOption()
+    },
     methods: {
+      getCityOption() {
+        getCityByManagerOption().then(res => {
+          this.dictData = res.data
+        })
+      },
       selectionChange(list) {
         this.selectionList = list
       },
