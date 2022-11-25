@@ -25,6 +25,7 @@
               placement="bottom"
               trigger="click"
             >
+              <el-input v-model="queryParams.projectName" placeholder="请输入项目名称" style="padding-bottom: 5px" @input="getProjectOption()"/>
               <el-table
                 :data="projectOption"
                 border
@@ -35,7 +36,8 @@
               >
                 <el-table-column :show-overflow-tooltip="true" property="projectName" label="项目名称" min-width="350px"/>
               </el-table>
-              <el-input slot="reference" v-model="query.projectName" size="mini" filterable placeholder="项目名称" clearable @focus="visible = true"/>
+
+              <el-input slot="reference" v-model="query.projectName" size="mini" filterable placeholder="项目名称" clearable @focus="getProjectOption"/>
             </el-popover>
           </template>
           <template slot-scope="{disabled,size}" slot="citySearch">
@@ -60,6 +62,7 @@
 
 <script>
   import { getListData, getCityByManagerOption } from '../../api/projectProgress/workdailyall'
+  import { getProjectOption } from "../../api/projectInfo/projectInfo"
   import { getToken } from '@/util/auth'
   import { downloadXls } from '@/util/util'
   import { dateNow } from '@/util/date'
@@ -204,24 +207,34 @@
           ]
         },
         dictData: [], // 地市
+        queryParams: {
+          size: 10,
+          current: 1,
+          projectName: ''
+        },
         // 合并列的下标数组
         spanArr: [],
         // 项目查询是否可见
         visible: false,
-        projectOption: [{
-          id: 1,
-          projectName: '测试'
-        }]
+        projectOption: []
 
       }
     },
     mounted() {
       this.getCityOption()
+      this.getProjectOption()
     },
     methods: {
       getCityOption() {
         getCityByManagerOption().then(res => {
           this.dictData = res.data
+        })
+      },
+      getProjectOption() {
+        this.visible = true
+        getProjectOption(this.queryParams).then(res => { // 和右上角切换项目使用同一个接口
+          const data = res.data.data
+          this.projectOption = data.records
         })
       },
       selectionChange(list) {

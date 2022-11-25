@@ -51,8 +51,8 @@ export default {
         currentPage: 1
       },
       query: {
-        queryEndDate: this.getMonth(0),
-        queryStartDate: this.getMonth(0),
+        queryEndDate: '',
+        queryStartDate: '',
         queryAffiliatingArea: '',
         queryOwnerName: '',
         queryProjectId: this.$store.getters.projectId
@@ -257,7 +257,6 @@ export default {
       }
       month = month < 10 ? '0' + month : month
       const checkMonth = year + '-' + month
-      console.log(d.getMonth() + 1, 'month')
       return checkMonth
     }
   },
