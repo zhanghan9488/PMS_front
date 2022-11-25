@@ -34,64 +34,21 @@
           >审核</el-button
         >
       </template>
-      <!-- <template slot-scope="{row}" slot="menuLeft">
-        <el-button v-if="permission.projectTask_add" type="primary" size="mini" icon="el-icon-plus" @click="rowAdd()">新增</el-button>
-        <el-button v-if="permission.projectTask_delete" type="primary" size="mini" icon="el-icon-delete" @click="handleDelete()">批量删除</el-button>
-        <el-button type="primary" size="mini" icon="el-icon-download" @click="rowImport(row)">导入</el-button>
-        <el-button :loading="buttonLoading.export" type="primary" size="mini" icon="el-icon-upload2" @click="rowExport(row)">导出</el-button>
-        <el-button type="primary" size="mini" icon="el-icon-download" @click="downloadTemplate(row)">下载模板</el-button>
-        <el-button type="primary" size="mini" icon="el-icon-sort" @click="handlePlann()">任务规划器</el-button>
-      </template>
-      <template slot="menu" slot-scope="{row,size,type,index}">
-        <el-button :size="size" type="text" icon="el-icon-plus" @click="handleEdit(row,row.index)">编辑</el-button>
-        <el-button :size="size" type="text" icon="el-icon-plus" @click="handleAdd(row,row.index)">添加</el-button>
-        <el-button
-          v-if="row.children.length === 0 && permission.projectTask_edit"
-          :icon="row.$cellEdit?'el-icon-plus':'el-icon-edit'"
-          type="text"
-          size="mini"
-          @click="rowCell(row, row.taskNo)"
-        >{{ row.$cellEdit?'行保存':'行修改' }}</el-button>
-        <el-button
-          v-if="row.$cellEdit"
-          type="text"
-          icon="el-icon-cancel"
-          size="mini"
-          @click="rowCancel(row, row.taskNo)"
-        >取消</el-button>
-      </template>-->
     </avue-crud>
-    <!-- 导入 -->
-    <!-- <el-dialog
-      :visible.sync="excelBox"
-      title="项目数据导入"
-      append-to-body
-      width="555px">
-      <avue-form
-        :option="excelOption"
-        v-model="excelForm"
-        :upload-before="uploadBefore"
-        :upload-after="uploadAfter"
-      >
-        <template slot="excelTemplate">
-          <el-button type="primary" @click="downloadTemplate">
-            点击下载<em class="el-icon-download el-icon--right"/>
-          </el-button>
-        </template>
-      </avue-form>
-    </el-dialog> -->
 
     <!--任务查看详情-->
     <el-dialog
       v-dialogDrag
       :visible.sync="viewVisible"
       title="任务详情"
+      width="70%"
       append-to-body
       destroy-on-close
       :close-on-click-modal="false"
       class="avue-dialog"
+      @opened="taskViewOpened"
     >
-      <task-view />
+      <task-view ref="taskView" :task-id="taskId" />
     </el-dialog>
   </basic-container>
 </template>
@@ -590,7 +547,8 @@ export default {
         ],
       },
       // 任务详情
-      viewVisible: false
+      viewVisible: false,
+      taskId: '',
     };
   },
   computed: {
@@ -628,13 +586,24 @@ export default {
   },
   methods: {
     //行样式
+    cellStyle({ column, columnIndex }) {
+      if (column.property === 'taskName') {
+        return {
+          color: '#409EFF'
+        }
+      }
+    },
     cellClick(row, column) {
       if (column.property === 'taskName') {
         // this.$refs.crud.rowView(row)
         // console.log(this.$refs.crud)
         this.viewVisible = true
-
+        this.taskId = row.id
       }
+    },
+    taskViewOpened() {
+      this.$refs.taskView.getTaskView()
+      this.$refs.taskView.getLogData()
     },
     // openInitData弹窗获取父节点
     openInitData() {

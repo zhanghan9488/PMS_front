@@ -1,8 +1,8 @@
 <template>
     <el-row>
       <el-col>
-        <group-tag label="基本信息" style="padding-bottom: 10px"/>
-        <el-descriptions class="margin-top" :column="3" :size="size">
+        <group-tag label="基本信息"/>
+        <el-descriptions class="margin-top" :labelStyle="labelStyle" :column="3">
           <el-descriptions-item label="任务名称">{{ form.taskName }}</el-descriptions-item>
           <el-descriptions-item label="编号">{{ form.taskNo }}</el-descriptions-item>
           <el-descriptions-item label="任务类型">{{ form.taskType }}</el-descriptions-item>
@@ -15,15 +15,17 @@
           <el-descriptions-item label="关联需求">{{ form.demandId }}</el-descriptions-item>
           <el-descriptions-item label="关联里程碑">{{ form.milepostId }}</el-descriptions-item>
         </el-descriptions>
-        <el-descriptions class="margin-top" :column="1" :size="size" label-position="top">
-
-          <el-descriptions-item label="内容描述">{{ form.taskName }}</el-descriptions-item>
-         
+        <el-descriptions class="margin-top" :labelStyle="{'font-weight': 'bold','padding-left': '40px' }" :column="1" direction="vertical">
+          <el-descriptions-item label="内容描述">
+            <el-col>
+              <AvueUeditor v-model="form.remark" :disabled="true"/>
+            </el-col>
+          </el-descriptions-item>
         </el-descriptions>
       </el-col>
 
       <el-col>
-        <group-tag label="进度信息" style="padding-bottom: 10px"/>
+        <group-tag label="进度信息"/>
         <el-descriptions class="margin-top" :column="3" :size="size">
           <el-descriptions-item label="计划开始时间">{{ form.planBeginTime }}</el-descriptions-item>
           <el-descriptions-item label="计划结束时间">{{ form.planEndTime }}</el-descriptions-item>
@@ -35,23 +37,30 @@
 
         </el-descriptions>
       </el-col>
-
       <el-col>
         <group-tag label="操作记录" style="padding-bottom: 10px"/>
-        <avue-crud :data="data1" :option="option1" ></avue-crud>
+        <avue-crud
+          :data="logData"
+          :option="logOption"
+          :page.sync="dynamicPage"
+          @current-change="allCurrentChange"
+          @size-change="allSizeChange" ></avue-crud>
       </el-col>
     </el-row>
 </template>
 
 <script>
     import GroupTag from "./group-tag";
-    import { getProjectDetail } from "../../../api/projectProgress/ProjectTaskView";
+    import { getProjectDetail } from "../../../api/projectProgress/ProjectTaskView"
+    import { taskOperationLog } from "../../../api/projectProgress/myTask";
+
     export default {
         name: "TaskView",
       components: {GroupTag},
       props: {
         taskId: {
           type: [String, Number],
+          require: true,
           default: () => ''
         }
       },
@@ -59,13 +68,55 @@
           return {
             msg: '任务查看详情',
             form: {},
-            option:{
-              addBtn:false,
-              menu:false,
-              column:[
+            labelStyle: {
+             'font-weight': 'bold',
+             'min-width': '100px',
+             'text-align': 'right'
+
+        },
+            logPage: {
+              pageSize: 10,
+              currentPage: 1,
+              descs: 'id'
+            },
+            logData: [],
+            logOption: {
+              height: 'calc(40vh)',
+              tip: false,
+              border: true,
+              index: true,
+              selection: false,
+              searchShow: false,
+              addBtn: false,
+              delBtn: false,
+              cellBtn: false,
+              menu: false,
+              column: [
                 {
-                  label:"操作类型",
-                  prop:""
+                  label: '操作类型',
+                  prop: 'type'
+                },
+                {
+                  minWidth: 400,
+                  label: '处理状况/审核意见',
+                  prop: 'remark'
+                },
+                {
+                  width: 400,
+                  label: '操作内容',
+                  prop: 'content',
+                  html: true,
+                  formatter: (val) => {
+                    return '<span style="white-space: pre-wrap">' + val.content + '</span>'
+                  },
+                  formslot: true
+                },
+                {
+                  label: '时间',
+                  prop: 'createTime',
+                  type: 'date',
+                  format: 'yyyy-MM-dd',
+                  overHidden: true
                 }
               ]
             }
@@ -74,13 +125,33 @@
       methods: {
           getTaskView() {
             getProjectDetail(this.taskId).then(res => {
-              this.form = res.data
+              this.form = res.data.data
             })
-          }
+          },
+        getLogData() {
+          taskOperationLog(this.logPage.currentPage, this.logPage.pageSize, this.logPage.descs, this.taskId).then(res => {
+            const data = res.data.data
+            this.logData = data.records
+            this.logPage.total = data.total
+          })
+        },
+        currentChange(currentPage) {
+          this.logPage.currentPage = currentPage
+          this.getLogList(this.logPage)
+        },
+        sizeChange(pageSize) {
+          this.logPage.pageSize = pageSize
+          this.getLogList(this.logPage)
+        }
       }
     }
 </script>
 
-<style scoped>
-
+<style lang="scss">
+.margin-top {
+  padding-top: 10px;
+}
+  .margin-remark {
+    padding-left: 10px;
+  }
 </style>
