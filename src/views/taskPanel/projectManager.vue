@@ -61,6 +61,7 @@
                   :page.sync="pageDelayTask"
                   :cell-style="cellStyle"
                   @cell-click="cellClick"
+                  :before-open="delayTaskBeforeOpen"
                   @current-change="currentChangeDelayTask"
                   @size-change="sizeChangeDelayTask"
                   @refresh-change="refreshChangeDelayTask"
@@ -104,6 +105,7 @@
                   :page.sync="pageAllTask"
                   :cell-style="cellStyle"
                   @cell-click="cellAllClick"
+                  :before-open="allBeforeOpen"
                   @current-change="currentChangeAllTask"
                   @size-change="sizeChangeAllTask"
                   @refresh-change="refreshChangeAllTask"
@@ -657,6 +659,11 @@ export default {
         ]
       },
       // 操作日志
+      dynamicPage: {
+        pageSize: 10,
+        currentPage: 1,
+        descs: 'id'
+      },
       dynamicData: [],
       dynamicOption: {
         height: 'calc(40vh)',
@@ -751,10 +758,6 @@ export default {
     cellClick(row, column) {
       if (column.property === 'taskName') {
         this.$refs.crudDelayTaskList.rowView(row)
-        taskOperationLog(this.formDelayTask.id).then(res => {
-          const data = res.data.data
-          this.dynamicData = data.records
-        })
       }
     },
     // 已延迟里程碑
@@ -767,10 +770,6 @@ export default {
     cellAllClick(row, column) {
       if (column.property === 'taskName') {
         this.$refs.crudAllList.rowView(row)
-        taskOperationLog(this.formAllTask.id).then(res => {
-          const data = res.data.data
-          this.dynamicData = data.records
-        })
       }
     },
     // 获取左上基本信息
@@ -1013,7 +1012,55 @@ export default {
         this.onLoadAllTaskList(this.pageAllTask)
       }
 
-    }
+    },
+    // 已延迟任务编辑框打开
+    delayTaskBeforeOpen(done, type) {
+      if (['edit', 'view'].includes(type)) {
+        this.dynamicPage = { pageSize: 10, currentPage: 1, descs: 'id' } // 切换tab时，重置分页
+        this.getLogList(this.dynamicPage, this.formDelayTask.id)
+      }
+      done()
+    },
+    // 所有任务编辑框打开
+    allBeforeOpen(done, type) {
+      if (['edit', 'view'].includes(type)) {
+        this.dynamicPage = { pageSize: 10, currentPage: 1, descs: 'id' } // 切换tab时，重置分页
+        this.getLogList(this.dynamicPage, this.formAllTask.id)
+      }
+      done()
+    },
+    /*操作日志分页
+    * id 弹窗id
+    * */
+    getLogList(dynamicPage, id) {
+      taskOperationLog(dynamicPage.currentPage, dynamicPage.pageSize, dynamicPage.descs, id).then(res => {
+        const data = res.data.data
+        this.dynamicData = data.records
+        this.dynamicPage.total = data.total
+      })
+    },
+    /*
+    * 所有任务-操作日志分页
+    * */
+    myCurrentChange(currentPage) {
+      this.dynamicPage.currentPage = currentPage
+      this.getLogList(this.dynamicPage, this.formAllTask.id)
+    },
+    mySizeChange(pageSize) {
+      this.dynamicPage.pageSize = pageSize
+      this.getLogList(this.dynamicPage, this.formAllTask.id)
+    },
+    /*
+    * 已延迟-操作日志分页
+    * */
+    delayCurrentChange(currentPage) {
+      this.dynamicPage.currentPage = currentPage
+      this.getLogList(this.dynamicPage, this.formDelayTask.id)
+    },
+    delaySizeChange(pageSize) {
+      this.dynamicPage.pageSize = pageSize
+      this.getLogList(this.dynamicPage, this.formDelayTask.id)
+    },
   },
   beforeRouteLeave(to, form, next) {
     this.$store.dispatch('SetHide', false)
