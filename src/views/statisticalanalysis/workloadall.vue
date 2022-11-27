@@ -50,8 +50,8 @@
           currentPage: 1
         },
         query: {
-          queryEndDate: this.getMonday('e'),
-          queryStartDate: this.getMonday('s'),
+          queryEndDate: '',
+          queryStartDate: '',
           queryAffiliatingArea: '',
           queryOwnerName: '',
         },
@@ -163,8 +163,8 @@
       },
       searchReset() {
         this.query = {
-          queryEndDate: this.getMonday('e'),
-          queryStartDate: this.getMonday('s')
+          queryEndDate: '',
+          queryStartDate: ''
         }
         this.onLoad(this.page)
       },
@@ -191,6 +191,8 @@
           const data = res.data.data
           this.page.total = data.total
           this.data = data.records
+          this.loading = false
+        }).catch(() =>{
           this.loading = false
         })
       },

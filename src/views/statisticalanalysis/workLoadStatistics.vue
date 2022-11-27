@@ -128,9 +128,8 @@ export default {
             label: '',
             prop: 'queryStartDate',
             type: 'date',
-            dataType: 'string',
             format: 'yyyy-MM-dd',
-            valueFormat: 'yyyy-MM-dd',
+            valueFormat: 'yyyy-MM-dd HH:mm:ss',
             hide: true,
             search: true,
             searchSpan: 5,
@@ -143,9 +142,8 @@ export default {
             label: '',
             prop: 'queryEndDate',
             type: 'date',
-            dataType: 'string',
             format: 'yyyy-MM-dd',
-            valueFormat: 'yyyy-MM-dd',
+            valueFormat: 'yyyy-MM-dd HH:mm:ss',
             hide: true,
             search: true,
             searchSpan: 5,
@@ -216,6 +214,8 @@ export default {
         const data = res.data.data
         this.page.total = data.total
         this.data = data.records
+        this.loading = false
+      }).catch(() =>{
         this.loading = false
       })
     },
