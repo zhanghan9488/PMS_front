@@ -346,10 +346,7 @@ export default {
             // hide: true,
             labelWidth: 120,
             minWidth: 100,
-            order: 5,
-            formatter: (val, value, label) => {
-              return parseInt(value * 100)
-            }
+            order: 5
           },
           { label: '备注', prop: 'remark', type: 'textarea', minWidth: 120, span: 24 },
           {
@@ -641,10 +638,7 @@ export default {
             // hide: true,
             labelWidth: 120,
             minWidth: 100,
-            order: 5,
-            formatter: (val, value, label) => {
-              return parseInt(((value) * 100))
-            }
+            order: 5
           },
           // { label: '备注', prop: 'remark', type: 'textarea', minWidth: 120, minRow: 2, span: 24 }
           {
