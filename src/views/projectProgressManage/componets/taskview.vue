@@ -33,7 +33,6 @@
           <el-descriptions-item label="实际结束时间">{{ form.actualEndTime }}</el-descriptions-item>
           <el-descriptions-item label="实际工数">{{ form.actualDays }}</el-descriptions-item>
           <el-descriptions-item label="实际进度率">{{ form.actualProgressRate }}</el-descriptions-item>
-
         </el-descriptions>
       </el-col>
       <el-col>

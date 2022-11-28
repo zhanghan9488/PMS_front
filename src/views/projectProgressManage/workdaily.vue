@@ -84,10 +84,12 @@ export default {
           {
             label: '日期',
             prop: 'logDate',
+            minWidth: 50,
           },
           {
             label: '项目人员',
             prop: 'ownerName',
+            minWidth: 80,
             search: true,
             searchLabel: '',
             searchLabelWidth: '1px',
@@ -97,10 +99,12 @@ export default {
           {
             label: '所属地市',
             prop: 'city',
+            minWidth: 50,
           },
           {
             label: '岗位',
             prop: 'postName',
+            minWidth: 70,
 
           },
           {
@@ -108,11 +112,13 @@ export default {
 
             children: [{
               label: '任务名称',
-              prop: 'taskName'
+              prop: 'taskName',
+              minWidth: 150,
             },
             {
               label: '进度率%',
               prop: 'progressRate',
+              minWidth: 50,
               formatter: (val, value, label) => {
                 return parseInt(value * 100)
               }
@@ -121,6 +127,7 @@ export default {
               label: '任务处理状况',
               prop: 'remark',
               html: true,
+              minWidth: 150,
               formatter: (val) => {
                 return '<span style="white-space: pre-wrap">' + val.remark + '</span>'
               },
@@ -212,6 +219,7 @@ export default {
     },
     onLoad(page, params = {}) {
       this.loading = true
+      this.loading = false
       getListData(page.currentPage, page.pageSize, Object.assign(params, this.query)).then(res => {
         const data = res.data.data
         this.page.total = data.total
