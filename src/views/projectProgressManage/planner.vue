@@ -239,8 +239,7 @@ export default {
     setTimeout(() =>{
       const dom = document.getElementById('scrollElement');  //生效 但是位置不好控制
       console.log(this.dateIndex)
-      dom.scrollLeft = this.dateIndex * 30 - 600
-      console.log(dom)
+      dom.scrollLeft = this.dateIndex
     },1000)
 
   },
