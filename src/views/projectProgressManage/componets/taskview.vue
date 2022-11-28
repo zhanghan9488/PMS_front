@@ -5,12 +5,12 @@
         <el-descriptions class="margin-top" :labelStyle="labelStyle" :column="3">
           <el-descriptions-item label="任务名称">{{ form.taskName }}</el-descriptions-item>
           <el-descriptions-item label="编号">{{ form.taskNo }}</el-descriptions-item>
-          <el-descriptions-item label="任务类型">{{ form.taskType }}</el-descriptions-item>
-          <el-descriptions-item label="状态">{{ form.taskState }}</el-descriptions-item>
-          <el-descriptions-item label="优先级">{{ form.priorityLevel }}</el-descriptions-item>
-          <el-descriptions-item label="负责人">{{ form.ownerId }}</el-descriptions-item>
-          <el-descriptions-item label="所属地">{{ form.taskName }}</el-descriptions-item>
-          <el-descriptions-item label="父节点任务名称">{{ form.parentId }}</el-descriptions-item>
+          <el-descriptions-item label="任务类型">{{ form.taskTypeName}}</el-descriptions-item>
+          <el-descriptions-item label="状态">{{ form.taskStateName}}</el-descriptions-item>
+          <el-descriptions-item label="优先级">{{ form.priorityLevel}}</el-descriptions-item>
+          <el-descriptions-item label="负责人">{{ form.ownerName }}</el-descriptions-item>
+          <el-descriptions-item label="所属地">{{ form.cityValue }}</el-descriptions-item>
+          <el-descriptions-item label="父节点任务名称">{{ form.parentTaskName  }}</el-descriptions-item>
           <el-descriptions-item label="前置任务">{{ form.preTaskId }}</el-descriptions-item>
           <el-descriptions-item label="关联需求">{{ form.demandId }}</el-descriptions-item>
           <el-descriptions-item label="关联里程碑">{{ form.milepostId }}</el-descriptions-item>
@@ -23,7 +23,6 @@
           </el-descriptions-item>
         </el-descriptions>
       </el-col>
-
       <el-col>
         <group-tag label="进度信息"/>
         <el-descriptions class="margin-top" :column="3" :size="size">
@@ -135,11 +134,11 @@
             this.logPage.total = data.total
           })
         },
-        currentChange(currentPage) {
+        allcurrentChange(currentPage) {
           this.logPage.currentPage = currentPage
           this.getLogList(this.logPage)
         },
-        sizeChange(pageSize) {
+        allsizeChange(pageSize) {
           this.logPage.pageSize = pageSize
           this.getLogList(this.logPage)
         }

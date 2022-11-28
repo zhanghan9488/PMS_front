@@ -37,11 +37,19 @@ export default {
       label: "项目经理",
       prop: "managerName",
       type: "input",
+      search: true,
+      searchLabel:'',
+      searchLabelWidth:5,
+      searchPlaceholder:'请输入姓名',
     },
     {
       label:"联系方式",
       prop:"phone",
-      type:"input"
+      type:"input",
+     search: true,
+      searchLabel:'',
+      searchLabelWidth:5,
+      searchPlaceholder:'请输入手机号',
     },
     {
       label: "项目经理ID",

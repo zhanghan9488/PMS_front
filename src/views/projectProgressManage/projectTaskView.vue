@@ -29,8 +29,7 @@
         <el-button
           :size="size"
           type="text"
-          icon="el-icon-plus"
-          @click="handleEdit(row, row.index)"
+          @click="handleExamine(row, row.index)"
           >审核</el-button
         >
       </template>
@@ -76,7 +75,7 @@ import TaskView from "./componets/taskview";
 
 export default {
   name: "ProjectTaskMaintain",
-  components: {TaskView},
+  components: { TaskView },
   data() {
     return {
       msg: "项目进度计划",
@@ -135,10 +134,12 @@ export default {
           {
             label: "任务名称",
             prop: "taskName",
-            labelWidth: 120,
+            labelWidth: "120",
             minWidth: 180,
-            searchPlaceholder: "请输入任务名称",
+            searchPlaceholder: "任务名称",
             search: true,
+            searchLabel: "",
+            searchLabelWidth: 5,
             order: 17,
             fixed: true,
             overHidden: true,
@@ -200,6 +201,9 @@ export default {
             width: 100,
             order: 4,
             search: true,
+            searchLabel: "",
+            searchLabelWidth: 5,
+            searchPlaceholder: "状态",
             rules: [
               {
                 required: true,
@@ -248,12 +252,20 @@ export default {
             overHidden: true,
           },
           {
+            label: "所属地",
+            prop: "cityKey",
+            hide: true,
+          },
+          {
             label: "负责人",
             prop: "ownerId",
             labelWidth: 120,
             width: 110,
             order: 15,
             search: true,
+            searchLabel:'',
+      searchLabelWidth:5,
+      searchPlaceholder:'负责人',
             type: "select",
             cell: true,
             filterable: true,
@@ -268,59 +280,60 @@ export default {
             },
           },
           {
-            label: '前置任务',
-            prop: 'preTaskId',
-            dataType: 'number',
-            type: 'tree',
-            hide:true,
+            label: "前置任务",
+            prop: "preTaskId",
+            dataType: "number",
+            type: "tree",
+            hide: true,
             props: {
-              label: 'taskName',
-              value: 'taskNo',
-              desc: 'taskNo'
+              label: "taskName",
+              value: "taskNo",
+              desc: "taskNo",
             },
             dicData: [],
             // dicUrl: '/api/projectTask/projectTask/getTask?projectId=' + this.$store.getters.projectId,
             nodeClick: (data, node, nodeComp) => {
               if (this.form.taskNo === node.data.taskNo) {
                 this.$message({
-                  type: 'warning',
-                  message: '不能选择自己作为前置任务!'
-                })
-                data.preTaskId = undefined
-                this.form.preTaskId = undefined
+                  type: "warning",
+                  message: "不能选择自己作为前置任务!",
+                });
+                data.preTaskId = undefined;
+                this.form.preTaskId = undefined;
               }
             },
             cell: true,
             labelWidth: 120,
             minWidth: 160,
-            order: 13
+            order: 13,
           },
           {
-            label: '计划工数',
-            prop: 'planDays',
-            type: 'input',
+            label: "计划工数",
+            prop: "planDays",
+            type: "input",
             labelWidth: 120,
-            hide:true,
+            hide: true,
             order: 10,
             cell: true,
-            append: '天',
+            append: "天",
             width: 150,
             blur: ({ value, column }) => {
-              console.log(value, 'value')
-              this.computingTime()
+              console.log(value, "value");
+              this.computingTime();
             },
             maxlength: 50,
-            rules: [{
-              required: true,
-              message: '计划工数不能为空',
-              trigger: 'blur'
-            },
-            {
-              pattern: /^\d+$/,
-              message: '计划工数为非负整数',
-              trigger: 'blur'
-            }
-            ]
+            rules: [
+              {
+                required: true,
+                message: "计划工数不能为空",
+                trigger: "blur",
+              },
+              {
+                pattern: /^\d+$/,
+                message: "计划工数为非负整数",
+                trigger: "blur",
+              },
+            ],
           },
           {
             label: "计划开始时间",
@@ -548,7 +561,7 @@ export default {
       },
       // 任务详情
       viewVisible: false,
-      taskId: '',
+      taskId: "",
     };
   },
   computed: {
@@ -587,23 +600,23 @@ export default {
   methods: {
     //行样式
     cellStyle({ column, columnIndex }) {
-      if (column.property === 'taskName') {
+      if (column.property === "taskName") {
         return {
-          color: '#409EFF'
-        }
+          color: "#409EFF",
+        };
       }
     },
     cellClick(row, column) {
-      if (column.property === 'taskName') {
+      if (column.property === "taskName") {
         // this.$refs.crud.rowView(row)
         // console.log(this.$refs.crud)
-        this.viewVisible = true
-        this.taskId = row.id
+        this.viewVisible = true;
+        this.taskId = row.id;
       }
     },
     taskViewOpened() {
-      this.$refs.taskView.getTaskView()
-      this.$refs.taskView.getLogData()
+      this.$refs.taskView.getTaskView();
+      this.$refs.taskView.getLogData();
     },
     // openInitData弹窗获取父节点
     openInitData() {
