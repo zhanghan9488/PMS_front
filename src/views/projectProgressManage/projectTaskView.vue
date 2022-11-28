@@ -8,19 +8,13 @@
       :table-loading="loading"
       :page.sync="page"
       :permission="permissionList"
-      :before-open="beforeOpen"
       :search.sync="query"
       @search-change="searchChange"
       @search-reset="searchReset"
-      @row-save="rowSave"
-      @row-update="rowUpdate"
-      @row-edit="rowEdit"
       @current-change="currentChange"
       @selection-change="selectionChange"
       @size-change="sizeChange"
       @refresh-change="refreshChange"
-      @select-all="selectAll"
-      @select="select"
       @on-load="onLoad"
       :cell-style="cellStyle"
       @cell-click="cellClick"
@@ -53,24 +47,10 @@
 </template>
 
 <script>
-import {
-  getTreeList,
-  getProjectDetail,
-  add,
-  update,
-  remove,
-  getEndDate,
-} from "@/api/projectProgress/projectTaskMaintain";
+import { getTreeList } from "../../api/projectProgress/ProjectTaskView"
 // import option from '@/const/projectTaskMaintain/projectTaskMaintain'
 import { getSelectedPersonnel } from "@/api/projectInforManage/projectPersonnelManage";
-import { getToken } from "@/util/auth";
-import { downloadXls } from "@/util/util";
-import { dateNow } from "@/util/date";
-import { exportBlob } from "@/api/common";
 import { mapGetters } from "vuex";
-import NProgress from "nprogress";
-import "nprogress/nprogress.css";
-import func from "@/util/func";
 import TaskView from "./componets/taskview";
 
 export default {
@@ -264,8 +244,8 @@ export default {
             order: 15,
             search: true,
             searchLabel:'',
-      searchLabelWidth:5,
-      searchPlaceholder:'负责人',
+            searchLabelWidth:5,
+            searchPlaceholder:'负责人',
             type: "select",
             cell: true,
             filterable: true,
@@ -629,180 +609,6 @@ export default {
         }
       );
     },
-    async beforeOpen(done, type) {
-      await this.openInitData();
-      if (["edit"].includes(type)) {
-        getProjectDetail(this.form.id).then((res) => {
-          this.form = res.data.data;
-          if (this.form.ownerId === 0) {
-            this.form.ownerId = "";
-          }
-        });
-      }
-      done();
-    },
-    handleEdit(row, index) {
-      if (row.children && row.children.length > 0) {
-        this.$message.warning("父节点不可编辑");
-        return;
-      }
-      this.$refs.crud.rowEdit(row, index);
-      getProjectDetail(this.form.id).then((res) => {
-        this.form = res.data.data;
-        if (this.form.ownerId === 0) {
-          this.form.ownerId = "";
-        }
-      });
-    },
-    // 新增
-    rowAdd() {
-      this.$refs.crud.rowAdd();
-      this.form.taskState = 0;
-    },
-    // 新增子任务
-    handleAdd(row, index) {
-      this.$refs.crud.rowAdd();
-      this.form.taskState = 0;
-      this.form.parentTaskName = row.taskName;
-      this.form.parentId = row.id;
-    },
-    // 保存
-    rowSave(row, done, loading) {
-      this.form.projectId = this.projectId; // 项目id
-      this.form.id = undefined; // id置空
-      add(this.form).then(
-        () => {
-          this.onLoad(this.page);
-          this.$message({
-            type: "success",
-            message: "操作成功!",
-          });
-          done();
-        },
-        (error) => {
-          window.console.log(error);
-          loading();
-        }
-      );
-    },
-    // 更新
-    rowUpdate(row, index, done, loading) {
-      update(this.form).then(
-        () => {
-          this.onLoad(this.page);
-          this.$message({
-            type: "success",
-            message: "操作成功!",
-          });
-          done();
-        },
-        (error) => {
-          window.console.log(error);
-          loading();
-        }
-      );
-    },
-    // 删除
-    // rowDel(row) {
-    //   if (row.children && row.children.length > 0) {
-    //     this.$message({
-    //       type: 'warning',
-    //       message: '父节点不能删除!'
-    //     })
-    //     return
-    //   }
-    //   this.$confirm('确定将选择数据删除?', {
-    //     confirmButtonText: '确定',
-    //     cancelButtonText: '取消',
-    //     type: 'warning'
-    //   })
-    //     .then(() => {
-    //       return remove(row.id)
-    //     })
-    //     .then(() => {
-    //       this.onLoad(this.page)
-    //       this.$message({
-    //         type: 'success',
-    //         message: '操作成功!'
-    //       })
-    //     })
-    // },
-    // 根据计划工数和计划开始计算计划完成
-    computingTime() {
-      const rules = /^\d+$/;
-      if (
-        this.form.planBeginTime !== "" &&
-        this.form.planBeginTime !== null &&
-        this.form.planDays !== "" &&
-        this.form.planDays !== null &&
-        rules.test(this.form.planDays) === true
-      ) {
-        getEndDate(this.form.planBeginTime, this.form.planDays).then((res) => {
-          this.form.planEndTime = res.data.data;
-        });
-      }
-    },
-    // 行修改
-    rowCell(row, taskNo) {
-      this.form = row;
-      if (row.$cellEdit) {
-        update(row).then(
-          () => {
-            this.onLoad(this.page);
-            row.$cellEdit = false;
-            this.$message({
-              type: "success",
-              message: "操作成功!",
-            });
-          },
-          (error) => {
-            window.console.log(error);
-          }
-        );
-      } else {
-        this.loopData(this.data, taskNo, true);
-      }
-    },
-    rowCancel(row, taskNo) {
-      this.onLoad(this.page);
-      this.loopData(this.data, taskNo, false);
-    },
-    // 数据插入
-    loopData(data, taskNo, FT) {
-      data.forEach((item) => {
-        if (item.taskNo === taskNo) {
-          this.$set(item, "$cellEdit", FT);
-          // item.$cellEdit = FT
-          return;
-        }
-        if (item.children) {
-          this.loopData(item.children, taskNo, FT);
-        }
-      });
-    },
-    // 批量删除
-    // handleDelete() {
-    //   if (this.selectionList.length === 0) {
-    //     this.$message.warning('请选择至少一条数据')
-    //     return
-    //   }
-    //   this.$confirm('确定将选择数据删除?', {
-    //     confirmButtonText: '确定',
-    //     cancelButtonText: '取消',
-    //     type: 'warning'
-    //   })
-    //     .then(() => {
-    //       return remove(this.ids)
-    //     })
-    //     .then(() => {
-    //       this.onLoad(this.page)
-    //       this.$message({
-    //         type: 'success',
-    //         message: '操作成功!'
-    //       })
-    //       this.$refs.crud.toggleSelection()
-    //     })
-    // },
     selectionChange(list) {
       this.selectionList = list;
     },
@@ -879,152 +685,11 @@ export default {
         }
       });
     },
-    // 导入
-    rowImport() {
-      this.excelForm.excelFile = [];
-      this.excelBox = true;
-    },
-    // 导出
-    rowExport() {
-      const taskName = func.toStr(this.query.taskName);
-      const ownerId = func.toStr(this.query.ownerId);
-      const projectId = func.toStr(this.projectId);
-      this.$confirm("是否导出项目任务数据?", "提示", {
-        confirmButtonText: "确定",
-        cancelButtonText: "取消",
-        type: "warning",
-      }).then(() => {
-        NProgress.start();
-        this.buttonLoading.export = true;
-        exportBlob(
-          `/api/projectTask/projectTask/exportTask?${
-            this.website.tokenHeader
-          }=${getToken()}&projectId=${projectId}&taskName=${taskName}&ownerId=${ownerId}`
-        )
-          .then((res) => {
-            downloadXls(res.data, `项目任务数据表${dateNow()}.xlsx`);
-            NProgress.done();
-            this.buttonLoading.export = false;
-          })
-          .catch(() => {
-            this.buttonLoading.export = false;
-          });
-      });
-    },
-    uploadBefore(file, done, loading, column) {
-      const columnFile = this.findObject(this.excelOption.column, "excelFile");
-      columnFile.data.projectId = this.projectId; // 更新导入projectId
-      var newFile = new File([file], file.name, { projectId: this.projectId });
-      done(newFile);
-    },
-    uploadAfter(res, done, loading, column) {
-      window.console.log(column);
-      this.excelBox = false;
-      this.refreshChange();
-      loading();
-      done();
-    },
-    // 下载模板
-    downloadTemplate() {
-      exportBlob(
-        `/api/projectTask/projectTask/exportTaskTemplate?${
-          this.website.tokenHeader
-        }=${getToken()}`
-      ).then((res) => {
-        downloadXls(res.data, "项目任务数据模板.xlsx");
-      });
-    },
-    // 跳转至任务规划器
-    handlePlann() {
-      this.$router.push({ path: "/projectProgressManage/planner" });
-    },
     // 切换项目时，获取负责人数据
     initData() {
       getSelectedPersonnel(this.projectId).then((res) => {
         const column = this.findObject(this.option.column, "ownerId");
         column.dicData = res.data.data;
-      });
-    },
-    // 全选
-    selectAll(selection) {
-      console.log(selection);
-      // tabledata第一层只要有在selection里面就是全选
-      const isSelect = selection.some((el) => {
-        const tableDataIds = this.data.map((j) => j.id);
-        return tableDataIds.includes(el.id);
-      });
-      // tableDate第一层只要有不在selection里面就是全不选
-      const isCancel = !this.data.every((el) => {
-        const selectIds = selection.map((j) => j.id);
-        return selectIds.includes(el.id);
-      });
-      if (isSelect) {
-        selection.map((el) => {
-          if (el.children.length !== 0) {
-            // el.childList.map(j => {
-            //     this.toggleSelection(j, true)
-            // })
-            // 解决子组件没有被勾选到
-            this.splite(el.children, true);
-          }
-        });
-      }
-      if (isCancel) {
-        this.data.map((el) => {
-          if (el.children.length !== 0) {
-            // el.childList.map(j => {
-            //     this.toggleSelection(j, false)
-            // })
-            // 解决子组件没有被勾选到
-            this.splite(el.children, false);
-          }
-        });
-      }
-    },
-    // 上下级联动
-    select(selection, row) {
-      if (
-        selection.some((el) => {
-          return row.id === el.id;
-        })
-      ) {
-        if (row.children) {
-          // row.children.map(j => {
-          //     this.toggleSelection(j, true)
-          // })
-          // 解决子组件没有被勾选到
-          this.splite(row.children, true);
-        }
-      } else {
-        // // 子级中有一个不勾选，父级就不勾选
-        // selection.some(el => {
-        //   if (el.key === row.parentKey) {
-        //     this.$refs.crud.toggleRowSelection(el, false)
-        //   }
-        // })
-        if (row.children) {
-          // row.children.map(j => {
-          //     this.toggleSelection(j, false)
-          // })
-          this.splite(row.children, false);
-        }
-      }
-    },
-    /**
-     * 处理全选数据
-     * data 列表数据
-     * flag 是否选中
-     */
-    splite(data, flag) {
-      data.forEach((row) => {
-        if (row) {
-          this.$nextTick(() => {
-            this.$refs.crud && this.$refs.crud.toggleRowSelection(row, flag);
-          });
-        }
-        if (row.children && row.children.length !== 0) {
-          this.splite(row.children, flag);
-        }
       });
     },
   },

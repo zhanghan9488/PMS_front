@@ -25,7 +25,7 @@
       </el-col>
       <el-col>
         <group-tag label="进度信息"/>
-        <el-descriptions class="margin-top" :column="3" :size="size">
+        <el-descriptions class="margin-top" :labelStyle="labelStyle" :column="3">
           <el-descriptions-item label="计划开始时间">{{ form.planBeginTime }}</el-descriptions-item>
           <el-descriptions-item label="计划结束时间">{{ form.planEndTime }}</el-descriptions-item>
           <el-descriptions-item label="计划工数">{{ form.planDays }}</el-descriptions-item>
@@ -50,7 +50,7 @@
 
 <script>
     import GroupTag from "./group-tag";
-    import { getProjectDetail } from "../../../api/projectProgress/ProjectTaskView"
+    import { getTaskDetail } from "../../../api/projectProgress/ProjectTaskView"
     import { taskOperationLog } from "../../../api/projectProgress/myTask";
 
     export default {
@@ -123,7 +123,7 @@
       },
       methods: {
           getTaskView() {
-            getProjectDetail(this.taskId).then(res => {
+            getTaskDetail(this.taskId).then(res => {
               this.form = res.data.data
             })
           },
