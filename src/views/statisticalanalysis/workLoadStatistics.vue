@@ -52,10 +52,8 @@ export default {
         currentPage: 1
       },
       query: {
-        // queryEndDate:  new Date().getDay() > this.assessmentDate? this.getMonth(0, this.assessmentDate, 'e') : this.getMonth(-1, this.assessmentDate, 'e'),
-        // queryStartDate: new Date().getDay() > this.assessmentDate? this.getMonth(-1, this.assessmentDate, 'e') : this.getMonth(-2, this.assessmentDate, 'e'),
-        queryEndDate: '',
-        queryStartDate: '',
+        queryEndDate: this.getMonth('e', 0),
+        queryStartDate: this.getMonth('s', 0),
         queryAffiliatingArea: '',
         queryOwnerName: '',
         queryProjectId: this.$store.getters.projectId
@@ -248,41 +246,50 @@ export default {
       })
     },
     /*
-    * 查询考核月，以15日为节点（参数设置），当前日期小于15，查询上上个月-上月，大于15日，查询上月-当月
-    * months 0当月 -1上月 -2上上月
-    * date 考核节点
-    * type s为开始日期  e为结束日期
+    * 查询考核月
+    * type为字符串类型，有两种选择，"s"代表开始,"e"代表结束
+    * months为数字类型，不传或0代表本月，-1代表上月，1代表下月
     * */
-    getMonth(months, date, type) {
-      const d = new Date()
-      let year = d.getFullYear()
-      let month = d.getMonth() + 1
-      let day = ''
+    getMonth(type, months) {
+      var d = new Date();
+      var year = d.getFullYear();
+      var month = d.getMonth() + 1;
       if (Math.abs(months) > 12) {
-        months = months % 12
-      }
+        months = months % 12;
+      };
       if (months != 0) {
         if (month + months > 12) {
-          year++
-          month = (month + months) % 12
+          year++;
+          month = (month + months) % 12;
         } else if (month + months < 1) {
-          year--
-          month = 12 + month + months
+          year--;
+          month = 12 + month + months;
         } else {
-          month = month + months
-        }
-      }
-      if (type == 's') {
-        day = date
-      }
-
-      if (type == 'e') {
-        day = date - 1
-      }
-      month = month < 10 ? '0' + month : month
-      let checkMonth = year + '-' + month + '-' + day
-      console.log(checkMonth, 'checkMonth')
-      return checkMonth
+          month = month + months;
+        };
+      };
+      month = month < 10 ? "0" + month: month;
+      var date = d.getDate();
+      var firstday = year + "-" + month + "-" + "01";
+      var lastday = "";
+      if (month == "01" || month == "03" || month == "05" || month == "07" || month == "08" || month == "10" || month == "12") {
+        lastday = year + "-" + month + "-" + 31;
+      } else if (month == "02") {
+        if ((year % 4 == 0 && year % 100 != 0) || (year % 100 == 0 && year % 400 == 0)) {
+          lastday = year + "-" + month + "-" + 29;
+        } else {
+          lastday = year + "-" + month + "-" + 28;
+        };
+      } else {
+        lastday = year + "-" + month + "-" + 30;
+      };
+      var day = "";
+      if (type == "s") {
+        day = firstday;
+      } else {
+        day = lastday;
+      };
+      return day + ' 00:00:00';
     },
     // 结束时间限制
     disabledDate(time) {
