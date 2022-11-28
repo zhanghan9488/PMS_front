@@ -14,7 +14,9 @@ export const getTreeList = (current, size, params) => {
     }
   })
 }
-/* 任务详情查看*/
+/* 任务详情查看
+* 项目和全员一样
+* */
 export const getTaskDetail = (id) => {
   return request({
     url: '/api/projectTask/projectTask/queryTask',
