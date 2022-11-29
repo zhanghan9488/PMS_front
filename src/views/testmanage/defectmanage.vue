@@ -1,413 +1,498 @@
 <template>
-    <basic-container>
-      <el-row>
-        <el-col>
-          <avue-crud
-            ref="crud"
-            v-model="form"
-            :option="option"
-            :data="data"
-            :table-loading="loading"
-            :page.sync="page"
-            :before-open="beforeOpen"
-            @row-save="rowSave"
-            @row-update="rowUpdate"
-            @search-change="searchChange"
-            @search-reset="searchReset"
-            @current-change="currentChange"
-            @size-change="sizeChange"
-            @refresh-change="refreshChange"
-            @on-load="onLoad"
-          >
-            <template slot="menu" slot-scope="{row,size,type,index}">
-              <el-button :size="size" type="text" icon="el-icon-plus" @click="handleVoid(row,row.index)">作废</el-button>
-            </template>
-            <template slot="logForm" slot-scope="scope">
-              <avue-crud
-                :option="dynamicOption"
-                :data="dynamicData"
-                :page.sync="dynamicPage"
-                @current-change="logCurrentChange"
-                @size-change="logSizeChange"
-              />
-            </template>
-          </avue-crud>
-        </el-col>
-      </el-row>
-    </basic-container>
+  <basic-container>
+    <el-row>
+      <el-col>
+        <avue-crud
+          ref="crud"
+          v-model="form"
+          :option="option"
+          :data="data"
+          :table-loading="loading"
+          :page.sync="page"
+          :before-open="beforeOpen"
+          @row-save="rowSave"
+          @row-update="rowUpdate"
+          @search-change="searchChange"
+          @search-reset="searchReset"
+          @current-change="currentChange"
+          @size-change="sizeChange"
+          @refresh-change="refreshChange"
+          @on-load="onLoad"
+        >
+          <template slot="menu" slot-scope="{row,size,type,index}">
+            <el-button v-if="row.defectState != 5" size="mini" type="text" icon="el-icon-edit" @click="$refs.crud.rowEdit(row,row.index)">编辑</el-button>
+            <el-button size="mini" type="text" icon="el-icon-lock" @click="handleVoid(row,row.index)">作废</el-button>
+          </template>
+          <template slot="logForm" slot-scope="scope">
+            <avue-crud
+              :option="dynamicOption"
+              :data="dynamicData"
+              :page.sync="dynamicPage"
+              @current-change="logCurrentChange"
+              @size-change="logSizeChange"
+            />
+          </template>
+        </avue-crud>
+      </el-col>
+    </el-row>
+  </basic-container>
 </template>
 
 <script>
-  import { getList, add, update, toVoid, getDetail} from "../../api/testmanage/defectmanage";
-  import { mapGetters } from 'vuex'
+import { getList, add, update, toVoid, getDetail } from '../../api/testmanage/defectmanage'
+import { getSelectedPersonnel } from '../../api/projectInforManage/projectPersonnelManage'
+import { getTreeList } from '../../api/projectProgress/projectTaskMaintain'
+import { validatenull } from '@/util/validate'
+import { mapGetters } from 'vuex'
 
-  export default {
-        name: "DefectManage",
-      data() {
-          return {
-            msg: '缺陷管理',
-            loading: false,
-            page: {
-              pageSize: 10,
-              currentPage: 1,
+export default {
+  name: 'DefectManage',
+  data() {
+    return {
+      msg: '缺陷管理',
+      loading: false,
+      page: {
+        pageSize: 10,
+        currentPage: 1
+      },
+      selectionList: [],
+      query: {
+        projectId: this.$store.getters.projectId
+      },
+      form: {},
+      data: [],
+      option: {
+        height: 'calc(70vh)',
+        tip: false,
+        border: true,
+        index: false,
+        indexLabel: '序号',
+        selection: true,
+        defaultExpandAll: true,
+        searchBtnText: '查询',
+        searchBtnIcon: 'el-icon-search',
+        emptyBtnText: '重置',
+        emptyBtnIcon: 'el-icon-refresh-left',
+        searchSize: 'mini',
+        searchShow: true,
+        searchMenuSpan: 3,
+        searchSpan: 4,
+        addBtn: true,
+        editBtn: false,
+        delBtn: false,
+        cellBtn: false,
+        menuWidth: 300,
+        dialogWidth: '70%',
+        column: [
+          {
+            label: '缺陷概要',
+            prop: 'defectSummary',
+            labelWidth: 120,
+            minWidth: 180,
+            overHidden: true,
+            maxlength: 50,
+            searchPlaceholder: '请输入缺陷概要',
+            search: true,
+            searchLabel: '',
+            searchLabelWidth: '1px',
+            rules: [{
+              required: true,
+              message: '缺陷概要不能为空',
+              trigger: '[change, blur]'
+            }]
+          },
+          {
+            label: '缺陷状态',
+            prop: 'defectState',
+            type: 'select',
+            dicUrl: '/api/blade-system/dict/dictionary?code=defect_state',
+            props: {
+              label: 'dictValue',
+              value: 'dictKey'
             },
-            selectionList: [],
-            query: {
-              projectId: this.$store.getters.projectId
+            dataType: 'number',
+            labelWidth: 120,
+            minWidth: 70,
+            searchPlaceholder: '请选择缺陷状态',
+            search: true,
+            searchLabel: '',
+            searchLabelWidth: '1px'
+          },
+          {
+            label: '关联任务名称',
+            prop: 'taskId',
+            labelWidth: 120,
+            minWidth: 120,
+            overHidden: true,
+            type: 'tree',
+            props: {
+              label: 'taskName',
+              value: 'id'
             },
-            form: {},
-            data: [],
-            option: {
-                height: 'calc(70vh)',
-                tip: false,
-                border: true,
-                index: false,
-                indexLabel: '序号',
-                selection: true,
-                defaultExpandAll: true,
-                searchBtnText: '查询',
-                searchBtnIcon: 'el-icon-search',
-                emptyBtnText: '重置',
-                emptyBtnIcon: 'el-icon-refresh-left',
-                searchSize: 'mini',
-                searchShow: true,
-                searchMenuSpan: 3,
-                searchSpan: 4,
-                addBtn: true,
-                delBtn: false,
-                cellBtn: false,
-                menuWidth: 300,
-                dialogWidth: '70%',
-                column: [
-                  {
-                    label: '缺陷概要',
-                    prop: 'taskNo',
-                    labelWidth: 120,
-                    minWidth: 100,
-                    overHidden: true,
-                    maxlength: 50,
-                    searchPlaceholder: '请输入缺陷概要',
-                    search: true,
-                    searchLabel: '',
-                    searchLabelWidth: '1px',
-                  },
-                  {
-                    label: '缺陷状态',
-                    prop: 'defectState',
-                    type: 'select',
-                    dicUrl: '/api/blade-system/dict/dictionary?code=defect_state',
-                    props: {
-                      label: 'dictValue',
-                      value: 'dictKey'
-                    },
-                    dataType: 'number',
-                    labelWidth: 120,
-                    minWidth: 70,
-                    searchPlaceholder: '请选择缺陷状态',
-                    search: true,
-                    searchLabel: '',
-                    searchLabelWidth: '1px',
-                  },
-                  {
-                    label: '关联任务名称',
-                    prop: 'taskId',
-                    labelWidth: 120,
-                    minWidth: 100,
-                    overHidden: true,
-                    searchPlaceholder: '请输入任务名称',
-                    search: true,
-                    searchLabel: '',
-                    searchLabelWidth: '1px',
-                  },
-                  {
-                    label: '负责人',
-                    prop: 'ownerId',
-                    labelWidth: 120,
-                    type: 'select',
-                    dataType: 'number',
-                    minWidth: 70,
-                    searchPlaceholder: '请选择负责人',
-                    search: true,
-                    searchLabel: '',
-                    searchLabelWidth: '1px',
-                    overHidden: true,
-                    dicData: [],
-                    props: {
-                      label: 'realName',
-                      value: 'userId'
-                    }
-                  },
-                  {
-                    label: '测试阶段',
-                    prop: 'testPhase',
-                    type: 'select',
-                    dicUrl: '/api/blade-system/dict/dictionary?code=test_phase',
-                    props: {
-                      label: 'dictValue',
-                      value: 'dictKey'
-                    },
-                    dataType: 'number',
-                    labelWidth: 120,
-                    minWidth: 60,
-                  },
-                  {
-                    label: '缺陷分类',
-                    prop: 'defectClassification',
-                    type: 'select',
-                    dicUrl: '/api/blade-system/dict/dictionary?code=defect_classification',
-                    props: {
-                      label: 'dictValue',
-                      value: 'dictKey'
-                    },
-                    dataType: 'number',
-                    labelWidth: 120,
-                    minWidth: 60,
-                    searchPlaceholder: '请选择缺陷分类',
-                    search: true,
-                    searchLabel: '',
-                    searchLabelWidth: '1px',
-                  },
-                  {
-                    label: '缺陷级别',
-                    prop: 'defectLevel',
-                    type: 'select',
-                    dicUrl: '/api/blade-system/dict/dictionary?code=defect_level',
-                    props: {
-                      label: 'dictValue',
-                      value: 'dictKey'
-                    },
-                    dataType: 'number',
-                    disabled: true,
-                    labelWidth: 120,
-                    minWidth: 100,
-                  },
-                  {
-                    label: '检出人',
-                    prop: 'checkId',
-                    labelWidth: 120,
-                    minWidth: 150,
-                  },
-                  {
-                    label: '检出日期',
-                    prop: 'checkTime',
-                    type: 'date',
-                    format: 'yyyy-MM-dd',
-                    valueFormat: 'yyyy-MM-dd HH:mm:ss',
-                    overHidden: true,
-                    labelWidth: 120,
-                    minWidth: 150,
-                  },
-                  {
-                    label: '缺陷详细描述',
-                    prop: 'defectDesc',
-                    labelWidth: 120,
-                    order: 0,
-                    component: 'AvueUeditor',
-                    params: {
-                      options: {
-                        action: '/api/blade-resource/oss/endpoint/put-file-attach',
-                        customConfig: {
-                          // 编辑器不自动被内容撑高
-                          autoHeightEnabled: true,
-                          // 初始容器高度
-                          initialFrameHeight: 240,
-                          elementPathEnabled: false,
-                          wordCount: false,
-                          enableAutoSave: false,
-                          // 初始容器宽度
-                          initialFrameWidth: '100%'
-                        }, // wangEditor编辑的配置
-                        props: {
-                          res: 'data',
-                          url: 'link',
-                          name: 'originalName'
-                        }
-                      }
-                    },
-                    hide: true,
-                    span: 24
-                  },
-                  {
-                    labelWidth: 120,
-                    label: '操作日志',
-                    prop: 'log',
-                    span: 24,
-                    hide: true,
-                    addDisplay: false,
-                    formslot: true
-                  }
-                ]
-              }
-            ,
-            dynamicPage: {
-              pageSize: 10,
-              currentPage: 1,
+            dataType: 'number',
+            dicData: [],
+            searchPlaceholder: '请输入任务名称',
+            search: true,
+            searchLabel: '',
+            searchLabelWidth: '1px',
+            parent: false,
+            change: ({ value, column }) => {
+              const ownerId = this.getDicSelectText('taskId', value)
+              this.form.ownerId = ownerId
+            }
+          },
+          {
+            label: '负责人',
+            prop: 'ownerId',
+            labelWidth: 120,
+            type: 'select',
+            dataType: 'number',
+            minWidth: 70,
+            searchPlaceholder: '请选择负责人',
+            search: true,
+            searchLabel: '',
+            searchLabelWidth: '1px',
+            overHidden: true,
+            dicData: [],
+            props: {
+              label: 'realName',
+              value: 'userId'
+            }
+          },
+          {
+            label: '测试阶段',
+            prop: 'testPhase',
+            type: 'select',
+            dicUrl: '/api/blade-system/dict/dictionary?code=test_phase',
+            props: {
+              label: 'dictValue',
+              value: 'dictKey'
             },
-            dynamicData: [],
-            dynamicOption: {
-              height: 'calc(40vh)',
-              tip: false,
-              border: true,
-              index: true,
-              selection: false,
-              searchShow: false,
-              addBtn: false,
-              delBtn: false,
-              cellBtn: false,
-              menu: false,
-              column: [
-                {
-                  width: 500,
-                  label: '处理状况',
-                  prop: 'remark'
-                },
-                {
-                  width: 400,
-                  label: '操作内容',
-                  prop: 'content',
-                  html: true,
-                  formatter: (val) => {
-                    return '<span style="white-space: pre-wrap">' + val.content + '</span>'
-                  },
-                  formslot: true
-                },
-                {
-                  label: '时间',
-                  prop: 'createTime',
-                  type: 'date',
-                  format: 'yyyy-MM-dd',
-                  overHidden: true
+            dataType: 'number',
+            labelWidth: 120,
+            minWidth: 60
+          },
+          {
+            label: '缺陷分类',
+            prop: 'defectClassification',
+            type: 'select',
+            dicUrl: '/api/blade-system/dict/dictionary?code=defect_classification',
+            props: {
+              label: 'dictValue',
+              value: 'dictKey'
+            },
+            dataType: 'number',
+            labelWidth: 120,
+            minWidth: 70,
+            searchPlaceholder: '请选择缺陷分类',
+            search: true,
+            searchLabel: '',
+            searchLabelWidth: '1px'
+          },
+          {
+            label: '缺陷级别',
+            prop: 'defectLevel',
+            type: 'select',
+            dicUrl: '/api/blade-system/dict/dictionary?code=defect_level',
+            props: {
+              label: 'dictValue',
+              value: 'dictKey'
+            },
+            dataType: 'number',
+            labelWidth: 120,
+            minWidth: 100
+          },
+          {
+            label: '检出人',
+            prop: 'checkId',
+            labelWidth: 120,
+            minWidth: 150,
+            type: 'select',
+            dataType: 'number',
+            dicData: [],
+            props: {
+              label: 'realName',
+              value: 'userId'
+            },
+            clearable: false
+
+          },
+          {
+            label: '检出日期',
+            prop: 'checkTime',
+            type: 'date',
+            format: 'yyyy-MM-dd',
+            valueFormat: 'yyyy-MM-dd HH:mm:ss',
+            overHidden: true,
+            labelWidth: 120,
+            minWidth: 100,
+            clearable: false
+          },
+          {
+            label: '缺陷详细描述',
+            prop: 'defectDesc',
+            labelWidth: 120,
+            order: 0,
+            component: 'AvueUeditor',
+            params: {
+              options: {
+                action: '/api/blade-resource/oss/endpoint/put-file-attach',
+                customConfig: {
+                  // 编辑器不自动被内容撑高
+                  autoHeightEnabled: true,
+                  // 初始容器高度
+                  initialFrameHeight: 240,
+                  elementPathEnabled: false,
+                  wordCount: false,
+                  enableAutoSave: false,
+                  // 初始容器宽度
+                  initialFrameWidth: '100%'
+                }, // wangEditor编辑的配置
+                props: {
+                  res: 'data',
+                  url: 'link',
+                  name: 'originalName'
                 }
-              ]
+              }
             },
+            hide: true,
+            span: 24
+          },
+          {
+            labelWidth: 120,
+            label: '操作日志',
+            prop: 'log',
+            span: 24,
+            hide: true,
+            addDisplay: false,
+            formslot: true
           }
+        ]
       },
-    computed: {
-      ...mapGetters(['userInfo','projectId']),
-      $route: function() {
-        this.$store.dispatch('SetHide', true)
-      }
-    },
-    watch: {
-      projectId(val) {
-        this.query.projectId = val
-        this.onLoad(this.page, this.query)
+      dynamicPage: {
+        pageSize: 10,
+        currentPage: 1
       },
-      '$route'() {
-        console.log('route')
+      dynamicData: [],
+      dynamicOption: {
+        height: 'calc(40vh)',
+        tip: false,
+        border: true,
+        index: true,
+        selection: false,
+        searchShow: false,
+        addBtn: false,
+        delBtn: false,
+        cellBtn: false,
+        menu: false,
+        column: [
+          {
+            width: 500,
+            label: '处理状况',
+            prop: 'remark'
+          },
+          {
+            width: 400,
+            label: '操作内容',
+            prop: 'content',
+            html: true,
+            formatter: (val) => {
+              return '<span style="white-space: pre-wrap">' + val.content + '</span>'
+            },
+            formslot: true
+          },
+          {
+            label: '时间',
+            prop: 'createTime',
+            type: 'date',
+            format: 'yyyy-MM-dd',
+            overHidden: true
+          }
+        ]
       }
+    }
+  },
+  computed: {
+    ...mapGetters(['userInfo', 'projectId']),
+    $route: function() {
+      this.$store.dispatch('SetHide', true)
+    }
+  },
+  watch: {
+    projectId(val) {
+      this.query.projectId = val
+      this.initData()
+      this.onLoad(this.page, this.query)
     },
-      methods: {
-        beforeOpen(done, type) {
-          if (['add'].includes(type)) {
-            this.form.checkTime = new Date()
-            this.form.defectState = 1
-            this.form.checkId = this.userInfo.user_id // 默认当期用户
-            console.log(this.userInfo,'this.userInfo')
-          }
-          if (['edit'].includes(type)) {
-            getDetail(this.form.id).then(res => {
-              this.form = res.data.data
-            })
-          }
-          done()
-        },
-        // 保存
-        rowSave(row, done, loading) {
-          this.form.projectId = this.projectId // 项目id
-          this.form.id = undefined // id置空
-          add(this.form).then(() => {
-            this.onLoad(this.page)
-            this.$message({
-              type: 'success',
-              message: '操作成功!'
-            })
-            done()
-          }, error => {
-            window.console.log(error)
-            loading()
-          })
-        },
-        // 更新
-        rowUpdate(row, index, done, loading) {
-          update(this.form).then(() => {
-            this.onLoad(this.page)
-            this.$message({
-              type: 'success',
-              message: '操作成功!'
-            })
-            done()
-          }, error => {
-            window.console.log(error)
-            loading()
-          })
-        },
-        // 作废
-        handleVoid(row) {
-          this.$confirm('确定将选择数据作废?', {
-            confirmButtonText: '确定',
-            cancelButtonText: '取消',
-            type: 'warning'
-          })
-            .then(() => {
-              return toVoid(row.id)
-            })
-            .then(() => {
-              this.onLoad(this.page)
-              this.$message({
-                type: 'success',
-                message: '操作成功!'
-              })
-            })
-        },
-        selectionChange(list) {
-          this.selectionList = list
-        },
-        searchReset() {
-          this.query = {
-            projectId: this.projectId
-          }
+    '$route'() {
+      console.log('route')
+    }
+  },
+  created() {
+    this.initData()
+    this.openInitData()
+  },
+  methods: {
+    // 切换项目时，获取负责人数据
+    initData() {
+      getSelectedPersonnel(this.projectId).then(res => {
+        const column = this.findObject(this.option.column, 'ownerId')
+        const checkcolumn = this.findObject(this.option.column, 'checkId')
+        column.dicData = res.data.data
+        checkcolumn.dicData = res.data.data
+      })
+    },
+    // openInit
+    openInitData() {
+      getTreeList(undefined, undefined, { projectId: this.projectId }).then(res => {
+        const column = this.findObject(this.option.column, 'taskId')
+        column.dicData = res.data.data
+      })
+    },
+    beforeOpen(done, type) {
+      if (['add'].includes(type)) {
+        this.form.checkTime = this.getDay(0)
+        this.form.defectState = 1
+        this.form.checkId = this.userInfo.user_id // 默认当前用户
+      }
+      if (['edit'].includes(type)) {
+        getDetail(this.form.id).then(res => {
+          this.form = res.data.data
+        })
+      }
+      done()
+    },
+    // 保存
+    rowSave(row, done, loading) {
+      this.form.projectId = this.projectId // 项目id
+      this.form.id = undefined // id置空
+      this.form.defectType = 0
+      this.form.checkName = this.form.$checkId
+      this.form.ownerName = this.form.$ownerId
+      add(this.form).then(() => {
+        this.onLoad(this.page)
+        this.$message({
+          type: 'success',
+          message: '操作成功!'
+        })
+        done()
+      }, error => {
+        window.console.log(error)
+        loading()
+      })
+    },
+    // 更新
+    rowUpdate(row, index, done, loading) {
+      this.form.defectType = 1
+      this.form.checkName = this.form.$checkId
+      this.form.ownerName = this.form.$ownerId
+      update(this.form).then(() => {
+        this.onLoad(this.page)
+        this.$message({
+          type: 'success',
+          message: '操作成功!'
+        })
+        done()
+      }, error => {
+        window.console.log(error)
+        loading()
+      })
+    },
+    // 作废
+    handleVoid(row) {
+      this.$confirm('确定将选择数据作废?', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      })
+        .then(() => {
+          return toVoid(row.id)
+        })
+        .then(() => {
           this.onLoad(this.page)
-        },
-        searchChange(params, done) {
-          this.query = params
-          this.query.projectId = this.projectId
-          this.page.currentPage = 1
-          this.onLoad(this.page, params)
-          done()
-        },
-        currentChange(currentPage) {
-          this.page.currentPage = currentPage
-        },
-        sizeChange(pageSize) {
-          this.page.pageSize = pageSize
-        },
-        refreshChange() {
-          this.onLoad(this.page, this.query)
-        },
-        onLoad(page, params = {}) {
-          this.loading = true
-          this.loading = false
-          getList(page.currentPage, page.pageSize, Object.assign(params, this.query)).then(res => {
-            const data = res.data.data
-            // this.page.total = data.total
-            this.data = data.records
-            this.loading = false
+          this.$message({
+            type: 'success',
+            message: '操作成功!'
           })
-
-        },
-        logCurrentChange(currentPage) {
-          this.dynamicPage.currentPage = currentPage
-        },
-        logSizeChange(pageSize) {
-          this.dynamicPage.pageSize = pageSize
-        },
-      },
-    beforeRouteLeave(to, form, next) {
-      this.$store.dispatch('SetHide', false)
-      next()
-    }
-    }
+        })
+    },
+    selectionChange(list) {
+      this.selectionList = list
+    },
+    searchReset() {
+      this.query = {
+        projectId: this.projectId
+      }
+      this.onLoad(this.page)
+    },
+    searchChange(params, done) {
+      this.query = params
+      this.query.projectId = this.projectId
+      this.page.currentPage = 1
+      this.onLoad(this.page, params)
+      done()
+    },
+    currentChange(currentPage) {
+      this.page.currentPage = currentPage
+    },
+    sizeChange(pageSize) {
+      this.page.pageSize = pageSize
+    },
+    refreshChange() {
+      this.onLoad(this.page, this.query)
+    },
+    onLoad(page, params = {}) {
+      this.loading = true
+      getList(page.currentPage, page.pageSize, Object.assign(params, this.query)).then(res => {
+        const data = res.data.data
+        this.page.total = data.total
+        this.data = data.records
+        this.loading = false
+      })
+    },
+    logCurrentChange(currentPage) {
+      this.dynamicPage.currentPage = currentPage
+    },
+    logSizeChange(pageSize) {
+      this.dynamicPage.pageSize = pageSize
+    },
+    // 根据任务获取负责人
+    getDicSelectText(type, value) {
+      if (validatenull(value)) {
+        return ''
+      }
+      const bl = this.$refs.crud.DIC.hasOwnProperty(type)
+      if (bl) {
+        const obj = this.$refs.crud.DIC[type].find(item => item.id == value)
+        console.log(obj, 'obj')
+        if (!validatenull(obj)) {
+          return obj.ownerId
+        }
+      }
+      return ''
+    },
+    /* 当前日期
+   * dates为数字类型，0代表今日,-1代表昨日，1代表明日，
+   * 返回yyyy-mm-dd格式字符串，dates不传默认代表今日。
+   * */
+    getDay(dates) {
+      const dd = new Date()
+      const n = dates || 0
+      dd.setDate(dd.getDate() + n)
+      const y = dd.getFullYear()
+      let m = dd.getMonth() + 1
+      let d = dd.getDate()
+      m = m < 10 ? '0' + m : m
+      d = d < 10 ? '0' + d : d
+      const day = y + '-' + m + '-' + d
+      return day
+    },
+  },
+  beforeRouteLeave(to, form, next) {
+    this.$store.dispatch('SetHide', false)
+    next()
+  }
+}
 
 </script>
 
