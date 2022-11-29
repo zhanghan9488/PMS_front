@@ -19,14 +19,6 @@
       :cell-style="cellStyle"
       @cell-click="cellClick"
     >
-      <template slot="menu" slot-scope="{ row, size, type, index }">
-        <el-button
-          :size="size"
-          type="text"
-          @click="handleExamine(row, row.index)"
-          >审核</el-button
-        >
-      </template>
     </avue-crud>
 
     <!--任务查看详情-->
@@ -45,9 +37,8 @@
     </el-dialog>
   </basic-container>
 </template>
-  
   <script>
-import { getList } from "../../api/projectProgress/projectTaskAllView"
+import { getList ,getProjectCity} from "../../api/projectProgress/projectTaskAllView"
 // import option from '@/const/projectTaskMaintain/projectTaskMaintain'
 import { mapGetters } from "vuex";
 import TaskView from "./componets/taskview";
@@ -57,8 +48,13 @@ export default {
   components: { TaskView },
   data() {
     return {
-      msg: "项目进度计划",
+      msg: "全员任务查看",
       loading: false,
+      sizeForm: 'small',
+        daySection:[],
+        // 日期选择器做选择限定
+        startDate: '',
+       
       // 按钮loading
       buttonLoading: {
         export: false,
@@ -100,7 +96,7 @@ export default {
         emptyBtnIcon: "el-icon-refresh-left",
         searchSize: "mini",
         searchShow: true,
-        searchMenuSpan: 6,
+        searchMenuSpan: 4,
         addBtn: false,
         editBtn: false,
         delBtn: false,
@@ -108,25 +104,31 @@ export default {
         addTitle: "新增任务",
         editTitle: "编辑任务",
         cellBtn: false,
-        menuWidth: 270,
+        // menuWidth: 270,
+        menu:false,
         column: [
          
           {
             label: "编号",
             prop: "taskNo",
             type: "index",
-            sortable: true,
+            // sortable: false,
             addDisplay: false,
             display: false,
-            fixed: true,
+            // fixed: true,
             width: 70,
           },
           {
             label: "所属地",
             prop: "cityKey",
             type:"select",
+            order:16,
+            search:true,
+            searchLabel:"",
+            searchLabelWidth:5,
+            searchPlaceholder: "所属地",
             dataType: "number",
-            dicUrl: "/api/blade-system/dict/dictionary?code=cities",
+            dicUrl: "/api/blade-projectCityManager/projectCityManager/queryCityByManager",
             props: {
               label: "dictValue",
               value: "dictKey",
@@ -138,10 +140,10 @@ export default {
             prop: "ownerName",
             labelWidth: 120,
             width: 110,
-            order: 15,
-            search: true,
-            searchLabel: "",
-            searchLabelWidth: 5,
+            search:true,
+            searchLabel:"",
+            searchLabelWidth:5,
+            order:13,
             searchPlaceholder: "负责人",
             cell: true,
             filterable: true,
@@ -149,18 +151,23 @@ export default {
           {
             label:"项目名称",
             prop:"projectName",
-            type:"input"
+            type:"input",
+            search:true,
+            order:15,
+            searchLabel:"",
+            searchLabelWidth:5,
+            searchPlaceholder: "项目名称",
           },
           {
             label: "任务名称",
             prop: "taskName",
             labelWidth: "120",
             minWidth: 180,
+            order:14,
             searchPlaceholder: "任务名称",
             search: true,
             searchLabel: "",
             searchLabelWidth: 5,
-            
             // fixed: true,
             overHidden: true,
             maxlength: 50,
@@ -176,32 +183,17 @@ export default {
             },
           },
          
-          {
-            label: "任务类型",
-            prop: "taskType",
-            type: "select",
-            dicUrl: "/api/blade-system/dict/dictionary?code=task_type",
-            props: {
-              label: "dictValue",
-              value: "dictKey",
-            },
-            dataType: "number",
-            labelWidth: 120,
-            width: 80,
-            order: 15,
-            rules: [
-              {
-                required: true,
-                message: "任务类型不能为空",
-                trigger: "[change, blur]",
-              },
-            ],
-          },
+         
           {
             label: "状态",
             prop: "taskState",
             type: "select",
-            disabled: true,
+            // disabled: true,
+            search: true,
+            searchLabel: "",
+            searchLabelWidth: 5,
+            searchPlaceholder: "状态",
+            order:12,
             dicUrl: "/api/blade-system/dict/dictionary?code=project_task_state",
             props: {
               label: "dictValue",
@@ -210,100 +202,9 @@ export default {
             dataType: "number",
             labelWidth: 120,
             width: 100,
-            order: 4,
-            search: true,
-            searchLabel: "",
-            searchLabelWidth: 5,
-            searchPlaceholder: "状态",
-            rules: [
-              {
-                required: true,
-                message: "状态不能为空",
-                trigger: "[change, blur]",
-              },
-            ],
+           
           },
-          {
-            label: "优先级",
-            prop: "priorityLevel",
-            type: "input",
-            // dicUrl: '/api/blade-system/dict/dictionary?code=project_task_priority',
-            labelWidth: 120,
-            width: 60,
-            order: 16,
-            maxlength: 3,
-            rules: [
-              {
-                required: true,
-                message: "优先级不能为空",
-                trigger: "blur",
-              },
-              {
-                pattern: /^\d{0,3}$/,
-                message: "优先级只能输入3位以内数字",
-                trigger: "blur",
-              },
-            ],
-          },
-        //   {
-        //     label: "父节点任务名称",
-        //     prop: "parentId",
-        //     type: "tree",
-        //     props: {
-        //       label: "taskName",
-        //       value: "id",
-        //     },
-        //     dicData: [],
-        //     // dicUrl: '/api/projectTask/projectTask/getTask?projectId=' + this.$store.getters.projectId,
-        //     labelWidth: 120,
-        //     order: 14,
-        //     hide: true,
-        //     formslot: true,
-        //     fixed: true,
-        //     overHidden: true,
-        //   },
-         
-        //   {
-        //     label: "负责人",
-        //     prop: "ownerId",
-        //     labelWidth: 120,
-        //     width: 110,
-        //     order: 15,
-        //     search: true,
-        //     searchLabel: "",
-        //     searchLabelWidth: 5,
-        //     searchPlaceholder: "负责人",
-        //     type: "select",
-        //     cell: true,
-        //     filterable: true,
-        //     // dicUrl: '/api/blade-projectMember/projectMember/allMemberList?projectId=' + this.$store.getters.projectId,
-        //     dicFormatter: (res) => {
-        //       return res.data;
-        //     },
-        //     dicData: [],
-        //     props: {
-        //       label: "realName",
-        //       value: "userId",
-        //     },
-        //   },
-          {
-            label: "前置任务",
-            prop: "preTaskId",
-            dataType: "number",
-            type: "tree",
-            hide: true,
-            props: {
-              label: "taskName",
-              value: "taskNo",
-              desc: "taskNo",
-            },
-            dicData: [],
-            // dicUrl: '/api/projectTask/projectTask/getTask?projectId=' + this.$store.getters.projectId,
-            cell: true,
-            labelWidth: 120,
-            minWidth: 160,
-            order: 13,
-          },
+
           {
             label: "计划工数",
             prop: "planDays",
@@ -432,94 +333,16 @@ export default {
           },
           {
             label: "实际进度率",
+            labelWidth: 140,
             prop: "actualProgressRate",
             formatter: (val, value, label) => {
               return parseInt(value * 100);
             },
-            labelWidth: 120,
             append: "%",
             formslot: true,
             // hide: true,
             disabled: true,
             display: false,
-          },
-          {
-            label: "关联需求",
-            prop: "demandId",
-            labelWidth: 120,
-            order: 2,
-            hide: true,
-            type: "select",
-            filterable: true,
-            dicUrl:
-              this.$store.getters.projectId != null
-                ? "/api/blade-projectDemand/projectDemand/page?projectId=" +
-                  this.$store.getters.projectId
-                : "",
-            dicFormatter: (res) => {
-              return res.data.records;
-            },
-            props: {
-              label: "demandName",
-              value: "id",
-            },
-          },
-          {
-            label: "关联里程碑",
-            prop: "milepostId",
-            labelWidth: 120,
-            order: 3,
-            hide: true,
-            type: "select",
-            filterable: true,
-            dicUrl:
-              this.$store.getters.projectId != null
-                ? "/api/blade-projectMilepost/projectMilepost/list?projectId=" +
-                  this.$store.getters.projectId
-                : "",
-            dicFormatter: (res) => {
-              return res.data.records;
-            },
-            props: {
-              label: "milepostName",
-              value: "id",
-            },
-          },
-          {
-            label: "驳回次数",
-            prop: "rejectCount",
-            type: "input",
-          },
-          {
-            label: "内容描述",
-            prop: "remark",
-            labelWidth: 120,
-            order: 0,
-            component: "AvueUeditor",
-            params: {
-              options: {
-                action: "/api/blade-resource/oss/endpoint/put-file-attach",
-                customConfig: {
-                  // 编辑器不自动被内容撑高
-                  autoHeightEnabled: true,
-                  // 初始容器高度
-                  initialFrameHeight: 240,
-                  elementPathEnabled: false,
-                  wordCount: false,
-                  enableAutoSave: false,
-                  // 初始容器宽度
-                  initialFrameWidth: "100%",
-                }, // wangEditor编辑的配置
-                props: {
-                  res: "data",
-                  url: "link",
-                  name: "originalName",
-                },
-              },
-            },
-            hide: true,
-            minRows: 3,
-            span: 24,
           },
         ],
       },
@@ -591,6 +414,9 @@ export default {
       console.log("route");
     },
   },
+  created() {
+      this.getNowDate();
+    },
   methods: {
     //行样式
     cellStyle({ column, columnIndex }) {
@@ -653,7 +479,7 @@ export default {
           Object.assign(params, this.query)
         ).then((res) => {
           const data = res.data.data;
-          // this.page.total = data.total
+          this.page.total = data.total
           this.data = data.records;
           this.loading = false;
           resolve();

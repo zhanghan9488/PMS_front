@@ -23,7 +23,7 @@
         <el-button
           :size="size"
           type="text"
-          @click="handleExamine(row, row.index)"
+          @click="handleExamine(row)"
           >审核</el-button
         >
       </template>
@@ -58,7 +58,7 @@ export default {
   components: { TaskView },
   data() {
     return {
-      msg: "项目进度计划",
+      msg: "项目任务查看",
       loading: false,
       // 按钮loading
       buttonLoading: {
@@ -578,6 +578,9 @@ export default {
     },
   },
   methods: {
+    handleExamine(row){
+    
+    },
     //行样式
     cellStyle({ column, columnIndex }) {
       if (column.property === "taskName") {
@@ -589,7 +592,6 @@ export default {
     cellClick(row, column) {
       if (column.property === "taskName") {
         // this.$refs.crud.rowView(row)
-        // console.log(this.$refs.crud)
         this.viewVisible = true;
         this.taskId = row.id;
       }
