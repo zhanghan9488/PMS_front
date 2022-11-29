@@ -113,10 +113,12 @@
             {
               label: '日期',
               prop: 'logDate',
+              minWidth: 50,
             },
             {
               label: '项目人员',
               prop: 'ownerName',
+              minWidth: 80,
               search: true,
               searchSpan: 4,
               searchLabel: '',
@@ -127,6 +129,7 @@
             {
               label: '所属地市',
               prop: 'city',
+              minWidth: 50,
               search: true,
               searchSpan: 4,
               searchLabel: '',
@@ -136,11 +139,14 @@
             {
               label: '岗位',
               prop: 'postName',
+              minWidth: 70,
 
             },
             {
               label: '项目名称',
               prop: 'projectName',
+              minWidth: 100,
+              overHidden: true,
               search: true,
               searchSpan: 4,
               searchLabel: '',
@@ -153,11 +159,13 @@
 
               children: [{
                 label: '任务名称',
-                prop: 'taskName'
+                prop: 'taskName',
+                minWidth: 180,
               },
                 {
                   label: '进度率%',
                   prop: 'progressRate',
+                  minWidth: 50,
                   formatter: (val, value, label) => {
                     return parseInt(value * 100)
                   }
@@ -165,6 +173,7 @@
                 {
                   label: '任务处理状况',
                   prop: 'remark',
+                  minWidth: 180,
                   html: true,
                   formatter: (val) => {
                     return '<span style="white-space: pre-wrap">' + val.remark + '</span>'
