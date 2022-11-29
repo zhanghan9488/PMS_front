@@ -52,10 +52,11 @@ import { getTreeList } from "../../api/projectProgress/ProjectTaskView"
 import { getSelectedPersonnel } from "@/api/projectInforManage/projectPersonnelManage";
 import { mapGetters } from "vuex";
 import TaskView from "./componets/taskview";
+import TaskViewSh from "./componets/taskviewSh";
 
 export default {
   name: "ProjectTaskMaintain",
-  components: { TaskView },
+  components: { TaskView , TaskViewSh},
   data() {
     return {
       msg: "项目任务查看",
@@ -579,7 +580,7 @@ export default {
   },
   methods: {
     handleExamine(row){
-    
+      this.$router.push({name:'taskviewSh',query: {"row.id":taskId}})
     },
     //行样式
     cellStyle({ column, columnIndex }) {
