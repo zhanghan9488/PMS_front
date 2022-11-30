@@ -20,7 +20,6 @@
           @on-load="onLoad"
         >
           <template slot="menu" slot-scope="{row,size,type,index}">
-            <el-button v-if="row.defectState != 5" size="mini" type="text" icon="el-icon-edit" @click="$refs.crud.rowEdit(row,row.index)">编辑</el-button>
             <el-button size="mini" type="text" icon="el-icon-lock" @click="handleVoid(row,row.index)">作废</el-button>
           </template>
           <template slot="logForm" slot-scope="scope">
@@ -39,11 +38,12 @@
 </template>
 
 <script>
-import { getList, add, update, toVoid, getDetail } from '../../api/testmanage/defectmanage'
+import { getList, add, update, toVoid, getDetail, defectLog } from '../../api/testmanage/defectmanage'
 import { getSelectedPersonnel } from '../../api/projectInforManage/projectPersonnelManage'
 import { getTreeList } from '../../api/projectProgress/projectTaskMaintain'
 import { validatenull } from '@/util/validate'
 import { mapGetters } from 'vuex'
+import JSONbig from 'json-bigint'
 
 export default {
   name: 'DefectManage',
@@ -78,7 +78,7 @@ export default {
         searchMenuSpan: 3,
         searchSpan: 4,
         addBtn: true,
-        editBtn: false,
+        editBtn: true,
         delBtn: false,
         cellBtn: false,
         menuWidth: 300,
@@ -129,7 +129,6 @@ export default {
               label: 'taskName',
               value: 'id'
             },
-            dataType: 'number',
             dicData: [],
             searchPlaceholder: '请输入任务名称',
             search: true,
@@ -138,15 +137,19 @@ export default {
             parent: false,
             change: ({ value, column }) => {
               const ownerId = this.getDicSelectText('taskId', value)
-              this.form.ownerId = ownerId
-            }
+              this.form.ownerId = String(ownerId)
+            },
+            rules: [{
+              required: true,
+              message: '任务名称不能为空',
+              trigger: '[change, blur]'
+            }]
           },
           {
             label: '负责人',
             prop: 'ownerId',
             labelWidth: 120,
             type: 'select',
-            dataType: 'number',
             minWidth: 70,
             searchPlaceholder: '请选择负责人',
             search: true,
@@ -203,12 +206,40 @@ export default {
             minWidth: 100
           },
           {
+            label: '缺陷标签',
+            prop: 'defectLabel',
+            type: 'select',
+            dicUrl: '/api/blade-system/dict/dictionary?code=yes_no',
+            props: {
+              label: 'dictValue',
+              value: 'dictKey'
+            },
+            dataType: 'number',
+            placeholder: '是否自测',
+            labelWidth: 120,
+            minWidth: 100,
+            hide: true
+          },
+          {
+            label: '优先级',
+            prop: 'priority',
+            type: 'select',
+            dicUrl: '/api/blade-system/dict/dictionary?code=priority',
+            props: {
+              label: 'dictValue',
+              value: 'dictKey'
+            },
+            dataType: 'number',
+            labelWidth: 120,
+            minWidth: 100,
+            hide: true
+          },
+          {
             label: '检出人',
             prop: 'checkId',
             labelWidth: 120,
             minWidth: 150,
             type: 'select',
-            dataType: 'number',
             dicData: [],
             props: {
               label: 'realName',
@@ -287,9 +318,22 @@ export default {
         menu: false,
         column: [
           {
-            width: 500,
-            label: '处理状况',
-            prop: 'remark'
+            minWidth: 100,
+            label: '操作类型',
+            prop: 'type',
+            type: 'select',
+            dicUrl: '/api/blade-system/dict/dictionary?code=defect_type',
+            props: {
+              label: 'dictValue',
+              value: 'dictKey'
+            },
+            dataType: 'number'
+          },
+          {
+            minWidth: 400,
+            label: '缺陷处理状况',
+            prop: 'dealDesc',
+            overHidden: true
           },
           {
             width: 400,
@@ -302,14 +346,28 @@ export default {
             formslot: true
           },
           {
-            label: '时间',
+            minWidth: 100,
+            label: '操作人',
+            prop: 'createUser',
+            type: 'select',
+            dataType: 'number',
+            dicData: [],
+            props: {
+              label: 'realName',
+              value: 'userId'
+            }
+          },
+          {
+            minWidth: 100,
+            label: '操作时间',
             prop: 'createTime',
             type: 'date',
             format: 'yyyy-MM-dd',
             overHidden: true
           }
         ]
-      }
+      },
+      obj: {}
     }
   },
   computed: {
@@ -336,10 +394,16 @@ export default {
     // 切换项目时，获取负责人数据
     initData() {
       getSelectedPersonnel(this.projectId).then(res => {
+        res.data.data.forEach(e => {
+          e.userId = String(e.userId)
+          console.log(e.userId, 'e.userId')
+        })
         const column = this.findObject(this.option.column, 'ownerId')
         const checkcolumn = this.findObject(this.option.column, 'checkId')
+        const createUsercolumn = this.findObject(this.dynamicOption.column, 'createUser')
         column.dicData = res.data.data
         checkcolumn.dicData = res.data.data
+        createUsercolumn.dicData = res.data.data
       })
     },
     // openInit
@@ -353,14 +417,24 @@ export default {
       if (['add'].includes(type)) {
         this.form.checkTime = this.getDay(0)
         this.form.defectState = 1
-        this.form.checkId = this.userInfo.user_id // 默认当前用户
+        this.form.checkId = String(this.userInfo.user_id) // 默认当前用户
       }
       if (['edit'].includes(type)) {
         getDetail(this.form.id).then(res => {
           this.form = res.data.data
         })
+        this.dynamicPage = { pageSize: 10, currentPage: 1, descs: 'id' } // 重置分页
+        this.getLogList(this.dynamicPage)
       }
       done()
+    },
+    // 操作日志分页
+    getLogList(dynamicPage) {
+      defectLog(dynamicPage.currentPage, dynamicPage.pageSize, dynamicPage.descs, this.form.id).then(res => {
+        const data = res.data.data
+        this.dynamicData = data.records
+        this.dynamicPage.total = data.total
+      })
     },
     // 保存
     rowSave(row, done, loading) {
@@ -452,9 +526,11 @@ export default {
     },
     logCurrentChange(currentPage) {
       this.dynamicPage.currentPage = currentPage
+      this.getLogList(this.dynamicPage)
     },
     logSizeChange(pageSize) {
       this.dynamicPage.pageSize = pageSize
+      this.getLogList(this.dynamicPage)
     },
     // 根据任务获取负责人
     getDicSelectText(type, value) {
@@ -463,13 +539,18 @@ export default {
       }
       const bl = this.$refs.crud.DIC.hasOwnProperty(type)
       if (bl) {
-        const obj = this.$refs.crud.DIC[type].find(item => item.id == value)
-        console.log(obj, 'obj')
-        if (!validatenull(obj)) {
-          return obj.ownerId
+        this.loopDicData(this.$refs.crud.DIC[type], value)
+        if (!validatenull(this.obj)) {
+          return this.obj.ownerId
         }
       }
       return ''
+    },
+    loopDicData(data, value) {
+      data.forEach(item => {
+        if (item.children && item.children.length > 0) this.loopDicData(item.children, value)
+        if (item.id == value) this.obj = item
+      })
     },
     /* 当前日期
    * dates为数字类型，0代表今日,-1代表昨日，1代表明日，
@@ -484,9 +565,9 @@ export default {
       let d = dd.getDate()
       m = m < 10 ? '0' + m : m
       d = d < 10 ? '0' + d : d
-      const day = y + '-' + m + '-' + d
+      const day = y + '-' + m + '-' + d + ' 00:00:00'
       return day
-    },
+    }
   },
   beforeRouteLeave(to, form, next) {
     this.$store.dispatch('SetHide', false)

@@ -11,3 +11,11 @@ export const getList = (current, size, params) => {
     }
   })
 }
+/* 保存*/
+export const add = (row) => {
+  return request({
+    url: '/api/',
+    method: 'post',
+    data: row
+  })
+}
