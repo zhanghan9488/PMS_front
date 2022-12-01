@@ -154,7 +154,7 @@ export default {
             labelWidth: 120,
             minWidth: 70,
             dicFormatter: (res) => {
-              return res.data.data.filter(e => e.dicKey == 1 || e.dicKey == 2)
+              return res.data.filter(e => e.dictKey == 1 || e.dictKey == 2)
             }
           },
           {
