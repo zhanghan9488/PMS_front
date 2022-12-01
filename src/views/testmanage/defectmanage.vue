@@ -43,7 +43,6 @@ import { getSelectedPersonnel } from '../../api/projectInforManage/projectPerson
 import { getTreeList } from '../../api/projectProgress/projectTaskMaintain'
 import { validatenull } from '@/util/validate'
 import { mapGetters } from 'vuex'
-import JSONbig from 'json-bigint'
 
 export default {
   name: 'DefectManage',
@@ -241,11 +240,13 @@ export default {
             minWidth: 150,
             type: 'select',
             dicData: [],
+            dicFormatter: (res) => {
+              return res.data
+            },
             props: {
               label: 'realName',
               value: 'userId'
             },
-            clearable: false
 
           },
           {
@@ -350,7 +351,6 @@ export default {
             label: '操作人',
             prop: 'createUser',
             type: 'select',
-            dataType: 'number',
             dicData: [],
             props: {
               label: 'realName',
@@ -394,16 +394,13 @@ export default {
     // 切换项目时，获取负责人数据
     initData() {
       getSelectedPersonnel(this.projectId).then(res => {
-        res.data.data.forEach(e => {
-          e.userId = String(e.userId)
-          console.log(e.userId, 'e.userId')
-        })
         const column = this.findObject(this.option.column, 'ownerId')
         const checkcolumn = this.findObject(this.option.column, 'checkId')
         const createUsercolumn = this.findObject(this.dynamicOption.column, 'createUser')
         column.dicData = res.data.data
         checkcolumn.dicData = res.data.data
         createUsercolumn.dicData = res.data.data
+        console.log(res.data.data, 'res.data.data')
       })
     },
     // openInit
