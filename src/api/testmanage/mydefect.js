@@ -2,7 +2,7 @@ import request from '@/router/axios'
 /* 列表*/
 export const getList = (current, size, params) => {
   return request({
-    url: '/api',
+    url: '/api/blade-projectDefect/projectDefect/myDefect',
     method: 'get',
     params: {
       ...params,
@@ -11,10 +11,10 @@ export const getList = (current, size, params) => {
     }
   })
 }
-/* 保存*/
-export const add = (row) => {
+/* 处理*/
+export const update = (row) => {
   return request({
-    url: '/api/',
+    url: '/api/blade-projectDefect/projectDefect/dealDefect',
     method: 'post',
     data: row
   })
