@@ -271,7 +271,8 @@ export default {
             showWordLimit: true,
             labelWidth: 120,
             span: 24,
-            hide: true
+            hide: true,
+            addDisplay: false
           },
           {
             label: '缺陷详细描述',
@@ -413,7 +414,6 @@ export default {
         column.dicData = res.data.data
         checkcolumn.dicData = res.data.data
         createUsercolumn.dicData = res.data.data
-        console.log(res.data.data, 'res.data.data')
       })
     },
     // openInit
@@ -429,7 +429,7 @@ export default {
         this.form.defectState = 1
         this.form.checkId = String(this.userInfo.user_id) // 默认当前用户
       }
-      if (['edit'].includes(type)) {
+      if (['edit', 'view'].includes(type)) {
         getDetail(this.form.id).then(res => {
           this.form = res.data.data
         })
@@ -437,14 +437,6 @@ export default {
         this.getLogList(this.dynamicPage)
       }
       done()
-    },
-    // 操作日志分页
-    getLogList(dynamicPage) {
-      defectLog(dynamicPage.currentPage, dynamicPage.pageSize, dynamicPage.descs, this.form.id).then(res => {
-        const data = res.data.data
-        this.dynamicData = data.records
-        this.dynamicPage.total = data.total
-      })
     },
     handleEdit(row, index) {
       if(row.defectState != 5) {
@@ -539,6 +531,14 @@ export default {
         this.page.total = data.total
         this.data = data.records
         this.loading = false
+      })
+    },
+    // 操作日志分页
+    getLogList(dynamicPage) {
+      defectLog(dynamicPage.currentPage, dynamicPage.pageSize, dynamicPage.descs, this.form.id).then(res => {
+        const data = res.data.data
+        this.dynamicData = data.records
+        this.dynamicPage.total = data.total
       })
     },
     logCurrentChange(currentPage) {

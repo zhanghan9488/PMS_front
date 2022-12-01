@@ -1,48 +1,81 @@
 <template>
   <basic-container>
-    <el-row>
-      <el-col>
-        <avue-crud
-          ref="crud"
-          v-model="form"
-          :option="option"
-          :data="data"
-          :table-loading="loading"
-          :page.sync="page"
-          :before-open="beforeOpen"
-          @row-save="rowSave"
-          @row-update="rowUpdate"
-          @search-change="searchChange"
-          @search-reset="searchReset"
-          @current-change="currentChange"
-          @size-change="sizeChange"
-          @refresh-change="refreshChange"
-          @on-load="onLoad"
-        >
-          <template slot="menu" slot-scope="{row,size,type,index}">
-            <el-button v-if="row.defectState != 5" size="mini" type="text" icon="el-icon-edit" @click="$refs.crud.rowEdit(row,row.index)">编辑</el-button>
-            <el-button size="mini" type="text" icon="el-icon-lock" @click="handleVoid(row,row.index)">作废</el-button>
-          </template>
-          <template slot="logForm" slot-scope="scope">
-            <avue-crud
-              :option="dynamicOption"
-              :data="dynamicData"
-              :page.sync="dynamicPage"
-              @current-change="logCurrentChange"
-              @size-change="logSizeChange"
-            />
-          </template>
-        </avue-crud>
-      </el-col>
-    </el-row>
+    <avue-tabs :option="tabOption" @change="handleTabChange"/>
+    <span v-if="type.prop==='tab1'">
+      <el-row>
+        <el-col>
+          <avue-crud
+            ref="crud"
+            v-model="form"
+            :option="option"
+            :data="data"
+            :table-loading="loading"
+            :page.sync="page"
+            :search.sync="query"
+            :before-open="beforeOpen"
+            @row-update="rowUpdate"
+            @search-change="searchChange"
+            @search-reset="searchReset"
+            @current-change="currentChange"
+            @size-change="sizeChange"
+            @refresh-change="refreshChange"
+            @on-load="onLoad"
+          >
+            <template slot="menu" slot-scope="{row,size,type,index}">
+              <el-button size="mini" type="text" icon="el-icon-edit" @click="handleEdit(row,row.index)">处理</el-button>
+            </template>
+            <template slot="logForm" slot-scope="scope">
+              <avue-crud
+                :option="dynamicOption"
+                :data="dynamicData"
+                :page.sync="dynamicPage"
+                @current-change="logCurrentChange"
+                @size-change="logSizeChange"
+              />
+            </template>
+          </avue-crud>
+        </el-col>
+      </el-row>
+
+    </span>
+    <span v-else-if="type.prop==='tab2'">
+      <avue-crud
+        ref="crud"
+        v-model="form"
+        :option="option"
+        :data="data"
+        :table-loading="loading"
+        :page.sync="page"
+        :before-open="beforeOpen"
+        @row-update="rowUpdate"
+        @search-change="searchChange"
+        @search-reset="searchReset"
+        @current-change="currentChange"
+        @size-change="sizeChange"
+        @refresh-change="refreshChange"
+        @on-load="onLoad"
+      >
+        <template slot="menu" slot-scope="{row,size,type,index}">
+          <el-button size="mini" type="text" icon="el-icon-edit" @click="$refs.crud.rowEdit(row,row.index)">编辑</el-button>
+        </template>
+        <template slot="logForm" slot-scope="scope">
+          <avue-crud
+            :option="dynamicOption"
+            :data="dynamicData"
+            :page.sync="dynamicPage"
+            @current-change="logCurrentChange"
+            @size-change="logSizeChange"
+          />
+        </template>
+      </avue-crud>
+    </span>
   </basic-container>
 </template>
 
 <script>
-import { getList, add } from '../../api/testmanage/mydefect'
+import { getList, update } from '../../api/testmanage/mydefect'
 import { getSelectedPersonnel } from '../../api/projectInforManage/projectPersonnelManage'
-import { getTreeList } from '../../api/projectProgress/projectTaskMaintain'
-import { validatenull } from '@/util/validate'
+import { defectLog, getDetail } from '../../api/testmanage/defectmanage'
 import { mapGetters } from 'vuex'
 
 export default {
@@ -50,6 +83,16 @@ export default {
   data() {
     return {
       msg: '我的缺陷',
+      type: {},
+      tabOption: {
+        column: [{
+          label: '未完成',
+          prop: 'tab1'
+        }, {
+          label: '所有',
+          prop: 'tab2'
+        }]
+      },
       loading: false,
       page: {
         pageSize: 10,
@@ -57,7 +100,8 @@ export default {
       },
       selectionList: [],
       query: {
-        projectId: this.$store.getters.projectId
+        projectId: this.$store.getters.projectId,
+        defectState: 0
       },
       form: {},
       data: [],
@@ -95,11 +139,7 @@ export default {
             search: true,
             searchLabel: '',
             searchLabelWidth: '1px',
-            rules: [{
-              required: true,
-              message: '缺陷概要不能为空',
-              trigger: '[change, blur]'
-            }]
+            disabled: true
           },
           {
             label: '缺陷状态',
@@ -113,32 +153,23 @@ export default {
             dataType: 'number',
             labelWidth: 120,
             minWidth: 70,
+            dicFormatter: (res) => {
+              return res.data.data.filter(e => e.dicKey == 1 || e.dicKey == 2)
+            }
           },
           {
             label: '关联任务名称',
-            prop: 'taskId',
+            prop: 'taskName',
             labelWidth: 120,
             minWidth: 120,
             overHidden: true,
-            type: 'tree',
-            props: {
-              label: 'taskName',
-              value: 'id'
-            },
-            dataType: 'number',
-            dicData: [],
-            parent: false,
-            change: ({ value, column }) => {
-              const ownerId = this.getDicSelectText('taskId', value)
-              this.form.ownerId = ownerId
-            }
+            disabled: true
           },
           {
             label: '负责人',
             prop: 'ownerId',
             labelWidth: 120,
             type: 'select',
-            dataType: 'number',
             minWidth: 70,
             overHidden: true,
             dicData: [],
@@ -158,7 +189,8 @@ export default {
             },
             dataType: 'number',
             labelWidth: 120,
-            minWidth: 60
+            minWidth: 60,
+            disabled: true
           },
           {
             label: '缺陷分类',
@@ -172,6 +204,7 @@ export default {
             dataType: 'number',
             labelWidth: 120,
             minWidth: 70,
+            disabled: true
           },
           {
             label: '缺陷级别',
@@ -184,7 +217,8 @@ export default {
             },
             dataType: 'number',
             labelWidth: 120,
-            minWidth: 100
+            minWidth: 100,
+            disabled: true
           },
           {
             label: '检出人',
@@ -192,13 +226,13 @@ export default {
             labelWidth: 120,
             minWidth: 150,
             type: 'select',
-            dataType: 'number',
             dicData: [],
             props: {
               label: 'realName',
               value: 'userId'
             },
-            clearable: false
+            clearable: false,
+            disabled: true
 
           },
           {
@@ -210,7 +244,20 @@ export default {
             overHidden: true,
             labelWidth: 120,
             minWidth: 100,
-            clearable: false
+            clearable: false,
+            disabled: true
+          },
+          {
+            label: '处理情况',
+            prop: 'dealDesc',
+            type: 'textarea',
+            minRows: 3,
+            maxRows: 5,
+            maxlength: 200,
+            showWordLimit: true,
+            labelWidth: 120,
+            span: 24,
+            hide: true
           },
           {
             label: '缺陷详细描述',
@@ -271,9 +318,22 @@ export default {
         menu: false,
         column: [
           {
-            width: 500,
-            label: '处理状况',
-            prop: 'remark'
+            minWidth: 100,
+            label: '操作类型',
+            prop: 'type',
+            type: 'select',
+            dicUrl: '/api/blade-system/dict/dictionary?code=defect_type',
+            props: {
+              label: 'dictValue',
+              value: 'dictKey'
+            },
+            dataType: 'number'
+          },
+          {
+            minWidth: 400,
+            label: '缺陷处理状况',
+            prop: 'dealDesc',
+            overHidden: true
           },
           {
             width: 400,
@@ -286,7 +346,19 @@ export default {
             formslot: true
           },
           {
-            label: '时间',
+            minWidth: 100,
+            label: '操作人',
+            prop: 'createUser',
+            type: 'select',
+            dicData: [],
+            props: {
+              label: 'realName',
+              value: 'userId'
+            }
+          },
+          {
+            minWidth: 100,
+            label: '操作时间',
             prop: 'createTime',
             type: 'date',
             format: 'yyyy-MM-dd',
@@ -313,8 +385,8 @@ export default {
     }
   },
   created() {
+    this.type = this.tabOption.column[0]
     this.initData()
-    this.openInitData()
   },
   methods: {
     // 切换项目时，获取负责人数据
@@ -322,52 +394,28 @@ export default {
       getSelectedPersonnel(this.projectId).then(res => {
         const column = this.findObject(this.option.column, 'ownerId')
         const checkcolumn = this.findObject(this.option.column, 'checkId')
+        const createUsercolumn = this.findObject(this.dynamicOption.column, 'createUser')
         column.dicData = res.data.data
         checkcolumn.dicData = res.data.data
-      })
-    },
-    // openInit
-    openInitData() {
-      getTreeList(undefined, undefined, { projectId: this.projectId }).then(res => {
-        const column = this.findObject(this.option.column, 'taskId')
-        column.dicData = res.data.data
+        createUsercolumn.dicData = res.data.data
       })
     },
     beforeOpen(done, type) {
-      if (['add'].includes(type)) {
-        this.form.checkTime = this.getDay(0)
-        this.form.defectState = 1
-        this.form.checkId = this.userInfo.user_id // 默认当前用户
-      }
-      if (['edit'].includes(type)) {
+      if (['edit', 'view'].includes(type)) {
         getDetail(this.form.id).then(res => {
           this.form = res.data.data
         })
+        this.dynamicPage = { pageSize: 10, currentPage: 1, descs: 'id' } // 重置分页
+        this.getLogList(this.dynamicPage)
       }
       done()
     },
-    // 保存
-    rowSave(row, done, loading) {
-      this.form.projectId = this.projectId // 项目id
-      this.form.id = undefined // id置空
-      this.form.defectType = 0
-      this.form.checkName = this.form.$checkId
-      this.form.ownerName = this.form.$ownerId
-      add(this.form).then(() => {
-        this.onLoad(this.page)
-        this.$message({
-          type: 'success',
-          message: '操作成功!'
-        })
-        done()
-      }, error => {
-        window.console.log(error)
-        loading()
-      })
+    handleEdit(row, index) {
+      this.$refs.crud.rowEdit(row, index)
     },
     // 更新
     rowUpdate(row, index, done, loading) {
-      this.form.defectType = 1
+      this.form.defectType = 2
       this.form.checkName = this.form.$checkId
       this.form.ownerName = this.form.$ownerId
       update(this.form).then(() => {
@@ -382,32 +430,21 @@ export default {
         loading()
       })
     },
-    // 作废
-    handleVoid(row) {
-      this.$confirm('确定将选择数据作废?', {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      })
-        .then(() => {
-          return toVoid(row.id)
-        })
-        .then(() => {
-          this.onLoad(this.page)
-          this.$message({
-            type: 'success',
-            message: '操作成功!'
-          })
-        })
-    },
     selectionChange(list) {
       this.selectionList = list
     },
     searchReset() {
+      let defectState
+      if (this.type.prop === 'tab1') {
+        defectState = 0
+      } else {
+        defectState = ''
+      }
       this.query = {
+        defectState: defectState,
         projectId: this.projectId
       }
-      this.onLoad(this.page)
+      this.onLoad(this.page, this.query)
     },
     searchChange(params, done) {
       this.query = params
@@ -426,35 +463,24 @@ export default {
       this.onLoad(this.page, this.query)
     },
     onLoad(page, params = {}) {
+      if (!this.query.projectId) {
+        return
+      }
+      if (this.type.prop === 'tab1') {
+        this.query.defectState = 0 // 未完成
+      } else {
+        this.query.defectState = undefined // 全部
+      }
+      this.getList(page, params)
+    },
+    getList(page, params = {}) {
       this.loading = true
-      this.loading = false
       getList(page.currentPage, page.pageSize, Object.assign(params, this.query)).then(res => {
         const data = res.data.data
         this.page.total = data.total
         this.data = data.records
         this.loading = false
       })
-    },
-    logCurrentChange(currentPage) {
-      this.dynamicPage.currentPage = currentPage
-    },
-    logSizeChange(pageSize) {
-      this.dynamicPage.pageSize = pageSize
-    },
-    // 根据任务获取负责人
-    getDicSelectText(type, value) {
-      if (validatenull(value)) {
-        return ''
-      }
-      const bl = this.$refs.crud.DIC.hasOwnProperty(type)
-      if (bl) {
-        const obj = this.$refs.crud.DIC[type].find(item => item.id == value)
-        console.log(obj, 'obj')
-        if (!validatenull(obj)) {
-          return obj.ownerId
-        }
-      }
-      return ''
     },
     /* 当前日期
      * dates为数字类型，0代表今日,-1代表昨日，1代表明日，
@@ -471,6 +497,26 @@ export default {
       d = d < 10 ? '0' + d : d
       const day = y + '-' + m + '-' + d
       return day
+    },
+    // tab切换时触发
+    handleTabChange(column) {
+      this.type = column
+    },
+    // 操作日志分页
+    getLogList(dynamicPage) {
+      defectLog(dynamicPage.currentPage, dynamicPage.pageSize, dynamicPage.descs, this.form.id).then(res => {
+        const data = res.data.data
+        this.dynamicData = data.records
+        this.dynamicPage.total = data.total
+      })
+    },
+    logCurrentChange(currentPage) {
+      this.dynamicPage.currentPage = currentPage
+      this.getLogList(this.dynamicPage)
+    },
+    logSizeChange(pageSize) {
+      this.dynamicPage.pageSize = pageSize
+      this.getLogList(this.dynamicPage)
     }
   },
   beforeRouteLeave(to, form, next) {
