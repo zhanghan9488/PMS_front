@@ -56,7 +56,7 @@
         @on-load="onLoad"
       >
         <template slot="menu" slot-scope="{row,size,type,index}">
-          <el-button size="mini" type="text" icon="el-icon-edit" @click="$refs.crud.rowEdit(row,row.index)">编辑</el-button>
+          <el-button size="mini" type="text" icon="el-icon-edit" @click="$refs.crud.rowEdit(row,row.index)">处理</el-button>
         </template>
         <template slot="logForm" slot-scope="scope">
           <avue-crud
