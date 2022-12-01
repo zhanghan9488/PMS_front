@@ -20,7 +20,8 @@
           @on-load="onLoad"
         >
           <template slot="menu" slot-scope="{row,size,type,index}">
-            <el-button size="mini" type="text" icon="el-icon-lock" @click="handleVoid(row,row.index)">作废</el-button>
+            <el-button size="mini" type="text" :icon="row.defectState != 5 ? 'el-icon-edit' : 'el-icon-view'" @click="handleEdit(row,row.index)">{{ row.defectState != 5 ? '编辑' : '查看'}}</el-button>
+            <el-button v-if="row.defectState != 5" size="mini" type="text" icon="el-icon-lock" @click="handleVoid(row,row.index)">作废</el-button>
           </template>
           <template slot="logForm" slot-scope="scope">
             <avue-crud
@@ -77,7 +78,7 @@ export default {
         searchMenuSpan: 3,
         searchSpan: 4,
         addBtn: true,
-        editBtn: true,
+        editBtn: false,
         delBtn: false,
         cellBtn: false,
         menuWidth: 300,
@@ -261,6 +262,18 @@ export default {
             clearable: false
           },
           {
+            label: '处理情况',
+            prop: 'dealDesc',
+            type: 'textarea',
+            minRows: 3,
+            maxRows: 5,
+            maxlength: 200,
+            showWordLimit: true,
+            labelWidth: 120,
+            span: 24,
+            hide: true
+          },
+          {
             label: '缺陷详细描述',
             prop: 'defectDesc',
             labelWidth: 120,
@@ -432,6 +445,13 @@ export default {
         this.dynamicData = data.records
         this.dynamicPage.total = data.total
       })
+    },
+    handleEdit(row, index) {
+      if(row.defectState != 5) {
+        this.$refs.crud.rowEdit(row, index)
+      } else {
+        this.$refs.crud.rowView(row, index)
+      }
     },
     // 保存
     rowSave(row, done, loading) {
