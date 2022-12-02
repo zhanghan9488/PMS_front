@@ -26,7 +26,7 @@
         v-dialogDrag
         :visible.sync="viewVisible"
         title="任务详情"
-        width="70%"
+        width="80%"
         append-to-body
         destroy-on-close
         :close-on-click-modal="false"
@@ -538,4 +538,3 @@
     padding: 0 !important;
   }
   </style>
-  

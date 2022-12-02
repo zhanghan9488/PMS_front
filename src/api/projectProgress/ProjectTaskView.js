@@ -27,12 +27,10 @@ export const getTaskDetail = (id) => {
   })
 }
 
-export const getToExamine = (id) => {
+export const getToExamine = (data) => {
   return request({
     url: '/api/projectTask/projectTask/auditTask',
     method: 'post',
-    params: {
-      id
-    }
+    data: data
   })
 }

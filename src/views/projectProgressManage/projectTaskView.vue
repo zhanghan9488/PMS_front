@@ -23,6 +23,7 @@
         <el-button
           :size="size"
           type="text"
+          icon="el-icon-document-checked"
           @click="handleExamine(row)"
           >审核</el-button>
     </template>
@@ -36,12 +37,15 @@
       append-to-body
       destroy-on-close
       width="75%"
-
       :close-on-click-modal="false"
       class="avue-dialog"
       @opened="taskViewShOpened"
 >
-      <task-view-sh ref="taskViewSh" :task-id="taskId"  />
+      <task-view-sh ref="taskViewSh" :task-id="taskId" @examineForm="examineData"  />
+      <div class="avue-dialog__footer">
+        <el-button size="mini" @click="dialoghandleExamine=false">取 消</el-button>
+        <el-button size="mini" type="primary" @click="submitExamine">确 定</el-button>
+      </div>
       </el-dialog> 
     <!--任务查看详情-->
     <el-dialog
@@ -61,7 +65,7 @@
 </template>
 
 <script>
-import { getTreeList } from "../../api/projectProgress/ProjectTaskView"
+import { getTreeList, getToExamine } from "../../api/projectProgress/ProjectTaskView"
 // import option from '@/const/projectTaskMaintain/projectTaskMaintain'
 import { getSelectedPersonnel } from "@/api/projectInforManage/projectPersonnelManage";
 // import { getToExamine } from "../../../api/projectProgress/ProjectTaskView"
@@ -118,7 +122,8 @@ export default {
         emptyBtnIcon: "el-icon-refresh-left",
         searchSize: "mini",
         searchShow: true,
-        searchMenuSpan: 6,
+        searchMenuSpan: 3,
+        searchSpan: 4,
         addBtn: false,
         editBtn: false,
         delBtn: false,
@@ -574,6 +579,7 @@ export default {
       viewVisible: false,
       dialoghandleExamine:false,
       taskId: "",
+      examineForm: {}
     };
   },
   computed: {
@@ -614,6 +620,20 @@ export default {
       this.dialoghandleExamine=true
       this.taskId = row.id;
 
+    },
+    examineData(data) {
+      this.examineForm = data
+    },
+    submitExamine() {
+      getToExamine(this.examineForm).then(() => {
+        this.$message({
+          type: 'success',
+          message: '操作成功!'
+        })
+        this.dialoghandleExamine = false
+      }, error => {
+        window.console.log(error)
+      })
     },
     //行样式
     cellStyle({ column, columnIndex }) {
