@@ -98,6 +98,10 @@ export default {
         pageSize: 10,
         currentPage: 1
       },
+      allPage: {
+        pageSize: 10,
+        currentPage: 1
+      },
       selectionList: [],
       query: {
         projectId: this.$store.getters.projectId,
@@ -378,7 +382,11 @@ export default {
     projectId(val) {
       this.query.projectId = val
       this.initData()
-      this.onLoad(this.page, this.query)
+      if (this.type.prop === 'tab1') {
+        this.onLoad(this.page, this.query)
+      } else {
+        this.onLoad(this.allPage,this.query)
+      }
     },
     '$route'() {
       console.log('route')
@@ -419,7 +427,11 @@ export default {
       this.form.checkName = this.form.$checkId
       this.form.ownerName = this.form.$ownerId
       update(this.form).then(() => {
-        this.onLoad(this.page)
+        if (this.type.prop === 'tab1') {
+          this.onLoad(this.page)
+        } else {
+          this.onLoad(this.allPage)
+        }
         this.$message({
           type: 'success',
           message: '操作成功!'
@@ -434,33 +446,56 @@ export default {
       this.selectionList = list
     },
     searchReset() {
-      let defectState
       if (this.type.prop === 'tab1') {
-        defectState = 0
+        this.query = {
+          defectState: 0,
+          projectId: this.projectId
+        }
+        this.onLoad(this.page, this.query)
       } else {
-        defectState = ''
+        this.query = {
+          defectState: '',
+          projectId: this.projectId
+        }
+        this.onLoad(this.allPage, this.query)
       }
-      this.query = {
-        defectState: defectState,
-        projectId: this.projectId
-      }
-      this.onLoad(this.page, this.query)
     },
     searchChange(params, done) {
       this.query = params
       this.query.projectId = this.projectId
-      this.page.currentPage = 1
-      this.onLoad(this.page, params)
+      if (this.type.prop === 'tab1') {
+        this.page.currentPage = 1
+        this.onLoad(this.page, params)
+      } else {
+        this.allPage.currentPage = 1
+        this.onLoad(this.allPage, params)
+      }
       done()
     },
     currentChange(currentPage) {
-      this.page.currentPage = currentPage
+      if (this.type.prop === 'tab1') {
+        this.page.currentPage = currentPage
+        this.onLoad(this.page)
+      } else {
+        this.allPage.currentPage = currentPage
+        this.onLoad(this.allPage)
+      }
     },
     sizeChange(pageSize) {
-      this.page.pageSize = pageSize
+      if (this.type.prop === 'tab1') {
+        this.page.pageSize = pageSize
+        this.onLoad(this.page)
+      } else {
+        this.allPage.pageSize = pageSize
+        this.onLoad(this.allPage)
+      }
     },
     refreshChange() {
-      this.onLoad(this.page, this.query)
+      if (this.type.prop === 'tab1') {
+        this.onLoad(this.page, this.query)
+      } else {
+        this.onLoad(this.page, this.query)
+      }
     },
     onLoad(page, params = {}) {
       if (!this.query.projectId) {
@@ -477,7 +512,11 @@ export default {
       this.loading = true
       getList(page.currentPage, page.pageSize, Object.assign(params, this.query)).then(res => {
         const data = res.data.data
-        this.page.total = data.total
+        if (this.type.prop === 'tab1') {
+          this.page.total = data.total
+        } else {
+          this.allPage.total = data.total
+        }
         this.data = data.records
         this.loading = false
       })

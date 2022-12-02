@@ -42,7 +42,7 @@
         :option="option"
         :data="data"
         :table-loading="loading"
-        :page.sync="page"
+        :page.sync="allPage"
         :permission="permissionList"
         :before-open="beforeOpen"
         @row-update="rowUpdate"
@@ -90,6 +90,10 @@ export default {
         }]
       },
       page: {
+        pageSize: 10,
+        currentPage: 1
+      },
+      allPage: {
         pageSize: 10,
         currentPage: 1
       },
@@ -436,7 +440,11 @@ export default {
   watch: {
     projectId(val) {
       this.query.projectId = val
-      this.onLoad(this.page, this.query)
+      if (this.type.prop === 'tab1') {
+        this.onLoad(this.page, this.query)
+      } else {
+        this.onLoad(this.allPage, this.query)
+      }
     },
     '$route'() {
       console.log('route')
@@ -480,7 +488,11 @@ export default {
         return
       }
       update(row).then((res) => {
-        this.onLoad(this.page)
+        if (this.type.prop === 'tab1') {
+          this.onLoad(this.page, this.query)
+        } else {
+          this.onLoad(this.allPage, this.query)
+        }
         this.$message({
           type: 'success',
           message: '操作成功!'
@@ -492,33 +504,56 @@ export default {
       })
     },
     searchReset() {
-      let taskState
       if (this.type.prop === 'tab1') {
-        taskState = 0
+        this.query = {
+          taskState: 0,
+          projectId: this.projectId
+        }
+        this.onLoad(this.page, this.query)
       } else {
-        taskState = ''
+        this.query = {
+          taskState: '',
+          projectId: this.projectId
+        }
+        this.onLoad(this.allPage, this.query)
       }
-      this.query = {
-        taskState: taskState,
-        projectId: this.projectId
-      }
-      this.onLoad(this.page, this.query)
     },
     searchChange(params, done) {
       this.query = params
       this.query.projectId = this.projectId
-      this.page.currentPage = 1
-      this.onLoad(this.page, params)
+      if (this.type.prop === 'tab1') {
+        this.page.currentPage = 1 // 未完成
+        this.onLoad(this.page, params)
+      } else {
+        this.allPage.currentPage = 1 // 全部
+        this.onLoad(this.allPage, params)
+      }
       done()
     },
     currentChange(currentPage) {
-      this.page.currentPage = currentPage
+      if (this.type.prop === 'tab1') {
+        this.page.currentPage = currentPage
+        this.onLoad(this.page)
+      } else {
+        this.allPage.currentPage = currentPage
+        this.onLoad(this.allPage)
+      }
     },
     sizeChange(pageSize) {
-      this.page.pageSize = pageSize
+      if (this.type.prop === 'tab1') {
+        this.page.pageSize = pageSize
+        this.onLoad(this.page)
+      } else {
+        this.allPage.pageSize = pageSize
+        this.onLoad(this.allPage)
+      }
     },
     refreshChange() {
-      this.onLoad(this.page, this.query)
+      if (this.type.prop === 'tab1') {
+        this.onLoad(this.page, this.query)
+      } else {
+        this.onLoad(this.allPage, this.query)
+      }
     },
     async onLoad(page, params = {}) {
       if (!this.query.projectId) {
@@ -538,7 +573,11 @@ export default {
       return new Promise((resolve) => {
         getTreeList(page.currentPage, page.pageSize, Object.assign(params, this.query)).then(res => {
           const data = res.data.data
-          this.page.total = data.total
+          if (this.type.prop === 'tab1') {
+            this.page.total = data.total
+          } else {
+            this.allPage.total = data.total
+          }
           this.data = data.records
           const column = this.findObject(this.option.column, 'preTaskId')
           column.dicData = JSON.parse(JSON.stringify(this.data)) // 序列化
