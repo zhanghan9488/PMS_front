@@ -11,9 +11,9 @@
           <el-descriptions-item label="负责人">{{ form.ownerName }}</el-descriptions-item>
           <el-descriptions-item label="所属地">{{ form.cityValue }}</el-descriptions-item>
           <el-descriptions-item label="父节点任务名称">{{ form.parentTaskName  }}</el-descriptions-item>
-          <el-descriptions-item label="前置任务">{{ form.preTaskId }}</el-descriptions-item>
-          <el-descriptions-item label="关联需求">{{ form.demandId }}</el-descriptions-item>
-          <el-descriptions-item label="关联里程碑">{{ form.milepostId }}</el-descriptions-item>
+          <el-descriptions-item label="前置任务">{{ form.preTaskName }}</el-descriptions-item>
+          <el-descriptions-item label="关联需求">{{ form.demandName }}</el-descriptions-item>
+          <el-descriptions-item label="关联里程碑">{{ form.milepostName}}</el-descriptions-item>
         </el-descriptions>
         <el-descriptions class="margin-top" :labelStyle="{'font-weight': 'bold','padding-left': '40px' }" :column="1" direction="vertical">
           <el-descriptions-item label="内容描述">
@@ -81,6 +81,7 @@
             logOption: {
               height: 'calc(40vh)',
               tip: false,
+              indexLabel:'序号',
               border: true,
               index: true,
               selection: false,
@@ -92,13 +93,14 @@
               column: [
                 {
                   label: '操作类型',
-                  prop: 'type'
+                  prop: 'taskTypeName'
                 },
                 {
                   minWidth: 400,
                   label: '处理状况/审核意见',
                   prop: 'remark'
                 },
+               
                 {
                   width: 400,
                   label: '操作内容',
@@ -108,6 +110,10 @@
                     return '<span style="white-space: pre-wrap">' + val.content + '</span>'
                   },
                   formslot: true
+                },
+                {
+                  label:'操作人',
+                  prop:'createUserName',
                 },
                 {
                   label: '时间',

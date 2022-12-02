@@ -2,7 +2,7 @@ import request from '@/router/axios';
 
 export const getList = (current, size, params) => {
   return request({
-    url: '/api/blade-projectFile/projectFile/list',
+    url: '/api/blade-projectFile/projectFile/page',
     method: 'get',
     params: {
       ...params,
@@ -34,7 +34,7 @@ export const remove = (ids) => {
 
 export const add = (row) => {
   return request({
-    url: '/api/blade-projectFile/projectFile/submit',
+    url: '/api//blade-projectFile/projectFile/save',
     method: 'post',
     data: row
   })
