@@ -750,8 +750,8 @@ export default {
         message: ''
       }, // 项目启动的表单
       launchItemProjectId: '', // 项目启动的项目id值
-      fileListInstructions: null, // 需求规格说明书 文件
-      fileListSummary: null, // 开工会议纪要 文件
+      fileListInstructions: [], // 需求规格说明书 文件
+      fileListSummary: [], // 开工会议纪要 文件
       fileOptionLaunchItemOption: {
         labelPosition: 'top',
         submitBtn: false,
@@ -1049,8 +1049,8 @@ export default {
       this.formLaunchItem = {}
       this.fileFormLaunchItem.fileListInstructions = []
       this.fileFormLaunchItem.fileListSummary = []
-      this.fileListInstructions = null
-      this.fileListSummary = null
+      this.fileListInstructions = []
+      this.fileListSummary = []
       this.enclosureFileList = []
       // 根据项目id获取当前所选择的项目的启动信息
       this.launchItemProjectId = this.selectionList[0].id
@@ -1072,10 +1072,10 @@ export default {
         const fileArrayList = resData && resData.fileArrayList
         fileArrayList && fileArrayList.map((item) => {
           if (item.fileType == '2') {
-            this.fileFormLaunchItem.fileListInstructions = [{ label: item.originalName, value: item.link }]
-            this.fileListInstructions = item
+            this.fileFormLaunchItem.fileListInstructions.push({ label: item.originalName, value: item.link })
+            this.fileListInstructions = [item]
           } else if (item.fileType == '3') {
-            this.fileFormLaunchItem.fileListSummary = [{ label: item.originalName, value: item.link }]
+            this.fileFormLaunchItem.fileListSummary.push({ label: item.originalName, value: item.link })
             this.fileListSummary = item
           } else {
             this.enclosureFileList.push(item)
@@ -1100,16 +1100,15 @@ export default {
     // 项目启动 弹出框 报告 上传后
     uploadAfterLaunchItem(res, done, loading, column) {
       if (column.prop == 'fileListInstructions') {
-        this.fileListInstructions = res
-        this.fileListInstructions.fileType = '2'
+        res.fileType = '2'
+        this.fileListInstructions.push(res)
       } else if (column.prop == 'fileListSummary') {
-        this.fileListSummary = res
-        this.fileListSummary.fileType = '3'
+        res.fileType = '3'
+        this.fileListSummary.push(res)
       } else {
+        res.fileType = ''
         this.fileListInstructions = ''
-        this.fileListInstructions.fileType = ''
         this.fileListSummary = ''
-        this.fileListSummary.fileType = ''
       }
       done()
     },
@@ -1152,13 +1151,14 @@ export default {
 
     // 启动弹出框点击确定按钮
     handleSubmitLaunchItem(formName) {
-      let fileListInstructionsCopy = {}
-      fileListInstructionsCopy = this.fileListInstructions && JSON.parse(JSON.stringify(this.fileListInstructions))
-      let fileListSummaryCopy = {}
-      fileListSummaryCopy = this.fileListSummary && JSON.parse(JSON.stringify(this.fileListSummary))
-      const fileArrayList = []
-      if (fileListInstructionsCopy) fileArrayList.push(fileListInstructionsCopy)
-      if (fileListSummaryCopy) fileArrayList.push(fileListSummaryCopy)
+      let fileListInstructionsCopy = []
+      fileListInstructionsCopy = [...this.fileListInstructions]
+      let fileListSummaryCopy = []
+     fileListSummaryCopy = [...this.fileListSummary]
+      let fileArrayList = []
+      fileArrayList = fileListInstructionsCopy.concat(fileListSummaryCopy)
+      // if (fileListInstructionsCopy) fileArrayList.push(fileListInstructionsCopy)
+      // if (fileListSummaryCopy) fileArrayList.push(fileListSummaryCopy)
       this.$refs[formName].validate((valid) => {
         if (valid) {
           const formObj = {
