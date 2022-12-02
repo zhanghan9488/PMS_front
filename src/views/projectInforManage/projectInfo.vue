@@ -684,6 +684,7 @@ export default {
       dialogFormInitItem: false, // 项目立项弹框
       clearableInitItem: true,
       disabledInitItem: true, // 项目立项中的禁用
+      // 立项form
       formInitItem: {
         id: '',
         projectName: null,
@@ -697,7 +698,7 @@ export default {
         benefitAnalysis: ''
       }, // 项目立项的表单
       initProjectId: '', // 项目立项的项目id值
-      fileListInitItem: null,
+      fileListInitItem: [],// 可研报告附件
       fileOptionInitItemOption: {
         labelPosition: 'top',
         submitBtn: false,
@@ -718,7 +719,6 @@ export default {
               url: 'link',
               name: 'originalName'
             },
-            limit: 1,
             fileSize: 20000,
             accept: '.rar,.zip,.doc,.docx,.pdf',
             tip: '支持格式:.rar .zip .doc .docx .pdf, 单个文件不能超过20MB',
@@ -726,7 +726,7 @@ export default {
           }
         ]
       },
-      fileFormInitItem: {},
+      fileFormInitItem: {},//附件
       rulesInitItem: {
         initiationDate: [
           { required: true, message: '请选择立项日期', trigger: 'change' }
@@ -772,7 +772,6 @@ export default {
               url: 'link',
               name: 'originalName'
             },
-            limit: 1,
             fileSize: 20000,
             accept: '.rar,.zip,.doc,.docx,.pdf',
             tip: '支持格式:.rar .zip .doc .docx .pdf, 单个文件不能超过20MB',
@@ -791,7 +790,6 @@ export default {
               url: 'link',
               name: 'originalName'
             },
-            limit: 1,
             fileSize: 20000,
             accept: '.rar,.zip,.doc,.docx,.pdf',
             tip: '支持格式:.rar .zip .doc .docx .pdf, 单个文件不能超过20MB',
@@ -923,9 +921,8 @@ export default {
       }
       this.formInitItem = {}
       this.fileFormInitItem.fileList = []
-      this.fileListInitItem = null
+      this.fileListInitItem = []
       // 根据项目id获取当前所选择的项目的立项信息
-      console.log(this.selectionList[0])
       this.initProjectId = this.selectionList[0].id
       const projectName = this.selectionList[0].projectName
       const projectManager = this.selectionList[0].$projectManager // 翻译后的数据
@@ -937,12 +934,15 @@ export default {
         this.formInitItem.projectName = projectName
         this.formInitItem.leader = projectManager
         // 处理 报告
-        const file = resData.bladeFile
-        const fileBoolean = !((file && Object.keys(file).length == 0))
-
-        if (file && fileBoolean) {
-          this.fileFormInitItem.fileList = [{ label: file.originalName, value: file.link }]
-          this.fileListInitItem = file
+        const file = JSON.stringify(resData.bladeFile) // 打印值和实际值不一样，当打印的对象和数组在打印后进行了赋值修改等操作，就会造成此现象
+        const fileBoolean = !(JSON.parse(file).length = 0)
+        const fileArr = []
+        if (fileBoolean) {
+          JSON.parse(file).forEach(e => {
+            fileArr.push({label: e.originalName, value: e.link})
+            this.fileFormInitItem.fileList = fileArr
+          })
+          this.fileListInitItem = JSON.parse(file)
         }
       }, error => {
         window.console.log(error)
@@ -950,7 +950,7 @@ export default {
     },
     // 项目立项 弹出框 报告 上传后
     uploadAfterInitItem(res, done, loading, column) {
-      this.fileListInitItem = res
+      this.fileListInitItem.push(res)
       done()
     },
     // 上传失败
@@ -960,9 +960,24 @@ export default {
     // 项目立项 弹出框 报告 删除后
     uploadDeleteInitItem(file, column) {
       // 清空上传
-      this.fileListInitItem = null
-      this.fileFormInitItem.fileList = []
-      return this.$confirm('是否确定移除该附件？');
+      // this.fileListInitItem = null
+      // this.fileFormInitItem.fileList = []
+      // return this.$confirm('是否确定移除该附件？');
+      return new Promise((resolve, reject) => {
+        this.$confirm("此操作将删除该文件, 是否继续?", "提示", {
+          confirmButtonText: "确定",
+          cancelButtonText: "取消",
+          type: "warning"
+        })
+          .then(() => {
+            this.fileFormInitItem.fileList.splice(Number(file.uid), 1)
+            this.fileListInitItem.splice(Number(file.uid), 1)
+            resolve();	//resolve 使用resolve才会执行删除操作
+          })
+          .catch(() => {
+            reject();
+          });
+      });
     },
     // 项目立项 弹出框 报告 超出上传限制回调
     uploadExceedInitItem() {
@@ -975,7 +990,7 @@ export default {
 
     // 立项弹出框点击确定按钮
     handleSubmitInitItem(formName) {
-      let fileListCopy = {}
+      let fileListCopy =[]
       fileListCopy = this.fileListInitItem && JSON.parse(JSON.stringify(this.fileListInitItem))
       this.$refs[formName].validate((valid) => {
         if (valid) {
@@ -1104,18 +1119,31 @@ export default {
     },
     // 项目启动 弹出框 报告 删除后
     uploadDeleteLaunchItem(file, column) {
-      if (column.prop == 'fileListInstructions') {
-        this.fileListInstructions = null
-        this.fileFormLaunchItem.fileListInstructions = []
-      } else if (column.prop == 'fileListSummary') {
-        this.fileListSummary = null
-        this.fileFormLaunchItem.fileListSummary = []
-      } else {
-        this.fileListInstructions = null
-        this.fileFormLaunchItem.fileListInstructions = []
-        this.fileListSummary = null
-        this.fileFormLaunchItem.fileListSummary = []
-      }
+      return new Promise((resolve, reject) => {
+        this.$confirm("此操作将删除该文件, 是否继续?", "提示", {
+          confirmButtonText: "确定",
+          cancelButtonText: "取消",
+          type: "warning"
+        })
+          .then(() => {
+            if (column.prop == 'fileListInstructions') {
+              this.fileFormLaunchItem.fileListInstructions.splice(Number(file.uid), 1)
+              this.fileListInstructions.splice(Number(file.uid), 1)
+            } else if (column.prop == 'fileListSummary') {
+              this.fileFormLaunchItem.fileListSummary.splice(Number(file.uid), 1)
+              this.fileListSummary.splice(Number(file.uid), 1)
+            } else {
+              this.fileFormLaunchItem.fileListInstructions.splice(Number(file.uid), 1)
+              this.fileListInstructions.splice(Number(file.uid), 1)
+              this.fileFormLaunchItem.fileListSummary.splice(Number(file.uid), 1)
+              this.fileListSummary.splice(Number(file.uid), 1)
+            }
+            resolve();	//resolve 使用resolve才会执行删除操作
+          })
+          .catch(() => {
+            reject();
+          });
+      });
     },
     // 项目启动 弹出框 报告 超出上传限制回调
     uploadExceedLaunchItem(limit, files, fileList, column) {
