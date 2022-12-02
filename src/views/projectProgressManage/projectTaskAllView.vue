@@ -407,13 +407,13 @@
       },
     },
     watch: {
-      projectId(val) {
-        if (val) {
-          this.query.projectId = val;
-          this.initData();
-          this.onLoad(this.page, this.query);
-        }
-      },
+    //   projectId(val) {
+    //     if (val) {
+    //       this.query.projectId = val;
+    //       this.initData();
+    //       this.onLoad(this.page, this.query);
+    //     }
+    //   },
       $route() {
         console.log("route");
       },

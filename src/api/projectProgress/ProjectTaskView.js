@@ -26,3 +26,13 @@ export const getTaskDetail = (id) => {
     }
   })
 }
+
+export const getToExamine = (id) => {
+  return request({
+    url: '/api/projectTask/projectTask/auditTask',
+    method: 'post',
+    params: {
+      id
+    }
+  })
+}

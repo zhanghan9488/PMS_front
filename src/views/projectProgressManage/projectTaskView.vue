@@ -24,17 +24,31 @@
           :size="size"
           type="text"
           @click="handleExamine(row)"
-          >审核</el-button
-        >
-      </template>
+          >审核</el-button>
+    </template>
+     
+    
     </avue-crud>
+    <el-dialog 
+      v-dialogDrag
+      title="任务详情" 
+      :visible.sync="dialoghandleExamine"
+      append-to-body
+      destroy-on-close
+      width="75%"
 
+      :close-on-click-modal="false"
+      class="avue-dialog"
+      @opened="taskViewShOpened"
+>
+      <task-view-sh ref="taskViewSh" :task-id="taskId"  />
+      </el-dialog> 
     <!--任务查看详情-->
     <el-dialog
       v-dialogDrag
       :visible.sync="viewVisible"
       title="任务详情"
-      width="70%"
+      width="75%"
       append-to-body
       destroy-on-close
       :close-on-click-modal="false"
@@ -50,6 +64,8 @@
 import { getTreeList } from "../../api/projectProgress/ProjectTaskView"
 // import option from '@/const/projectTaskMaintain/projectTaskMaintain'
 import { getSelectedPersonnel } from "@/api/projectInforManage/projectPersonnelManage";
+// import { getToExamine } from "../../../api/projectProgress/ProjectTaskView"
+
 import { mapGetters } from "vuex";
 import TaskView from "./componets/taskview";
 import TaskViewSh from "./componets/taskviewSh";
@@ -451,6 +467,20 @@ export default {
               value: "id",
             },
           },
+         {
+              label: "日期范围",
+              prop: "planStartTimeEnd",
+              type: "daterange",
+              format:'yyyy-MM-dd',
+              valueFormat:'yyyy-MM-dd',
+              startPlaceholder: '日期开始范围自定义',
+              endPlaceholder: '日期结束范围自定义',
+              hide:true,
+              search: true,
+            searchLabel:'',
+            searchLabelWidth:5,
+            searchPlaceholder:'选择计划开始时间范围',
+          },
           {
             label: "关联里程碑",
             prop: "milepostId",
@@ -542,6 +572,7 @@ export default {
       },
       // 任务详情
       viewVisible: false,
+      dialoghandleExamine:false,
       taskId: "",
     };
   },
@@ -580,7 +611,9 @@ export default {
   },
   methods: {
     handleExamine(row){
-      this.$router.push({name:'taskviewSh',query: {"row.id":taskId}})
+      this.dialoghandleExamine=true
+      this.taskId = row.id;
+
     },
     //行样式
     cellStyle({ column, columnIndex }) {
@@ -600,6 +633,12 @@ export default {
     taskViewOpened() {
       this.$refs.taskView.getTaskView();
       this.$refs.taskView.getLogData();
+    },
+    taskViewShOpened() {
+      this.$refs.taskViewSh.getTaskViewSh()
+      // debugger;
+      this.$refs.taskViewSh.getLogData();
+      // this.$refs.taskViewSh.getTojlExamine();
     },
     // openInitData弹窗获取父节点
     openInitData() {

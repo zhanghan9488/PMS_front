@@ -11,9 +11,9 @@
           <el-descriptions-item label="负责人">{{ form.ownerName }}</el-descriptions-item>
           <el-descriptions-item label="所属地">{{ form.cityValue }}</el-descriptions-item>
           <el-descriptions-item label="父节点任务名称">{{ form.parentTaskName  }}</el-descriptions-item>
-          <el-descriptions-item label="前置任务">{{ form.preTaskId }}</el-descriptions-item>
-          <el-descriptions-item label="关联需求">{{ form.demandId }}</el-descriptions-item>
-          <el-descriptions-item label="关联里程碑">{{ form.milepostId }}</el-descriptions-item>
+          <el-descriptions-item label="前置任务">{{ form.preTaskName}}</el-descriptions-item>
+          <el-descriptions-item label="关联需求">{{ form.demandIdName }}</el-descriptions-item>
+          <el-descriptions-item label="关联里程碑">{{ form.milepostName}}</el-descriptions-item>
         </el-descriptions>
         <el-descriptions class="margin-top" :labelStyle="{'font-weight': 'bold','padding-left': '40px' }" :column="1" direction="vertical">
           <el-descriptions-item label="内容描述">
@@ -23,16 +23,8 @@
           </el-descriptions-item>
         </el-descriptions>
       </el-col>
+
        <el-col>
-        <group-tag label="操作记录" style="padding-bottom: 10px"/>
-        <avue-crud
-          :data="logData"
-          :option="logOption"
-          :page.sync="dynamicPage"
-          @current-change="allCurrentChange"
-          @size-change="allSizeChange" ></avue-crud>
-      </el-col>
-      <el-col>
         <group-tag label="进度信息"/>
         <el-descriptions class="margin-top" :labelStyle="labelStyle" :column="3">
           <el-descriptions-item label="计划开始时间">{{ form.planBeginTime }}</el-descriptions-item>
@@ -44,15 +36,32 @@
           <el-descriptions-item label="实际进度率">{{ form.actualProgressRate }}</el-descriptions-item>
         </el-descriptions>
       </el-col>
+       <el-col>
+        <group-tag label="操作记录" style="padding-bottom: 10px"/>
+        <avue-crud
+          :data="logData"
+          :option="logOption"
+          :page.sync="dynamicPage"
+          @current-change="allCurrentChange"
+          @size-change="allSizeChange" ></avue-crud>
+      </el-col>
+     
       <el-col>
         <group-tag label="审核意见"/>
-        <el-descriptions class="margin-top" :labelStyle="{'font-weight': 'bold','padding-left': '40px' }" :column="1" direction="vertical">
-          <el-descriptions-item label="内容描述">
+        <!-- <el-descriptions class="margin-top" :labelStyle="{'font-weight': 'bold','padding-left': '40px' }" :column="1" direction="vertical">
+          <el-descriptions-item label="审核备注">
             <el-col>
               <el-input type="textarea" :rows="2"  placeholder="请输入内容"  v-model="textarea"></el-input>
             </el-col>
           </el-descriptions-item>
-        </el-descriptions>
+        </el-descriptions> -->
+        <avue-form :option="option1"></avue-form>
+        <!-- <el-descriptions class="margin-top" :labelStyle="labelStyle" :column="3">
+          <el-descriptions-item label="审核人">{{ form.auditUserId }}</el-descriptions-item>
+          <el-descriptions-item label="驳回时间">{{ form.auditTime }}</el-descriptions-item>
+          <el-descriptions-item label="驳回类型">{{ form.rejectType }}</el-descriptions-item>
+          <el-descriptions-item label="审核状态">{{ form.auditState }}</el-descriptions-item>
+          </el-descriptions> -->
       </el-col>
     </el-row>
 </template>
@@ -61,6 +70,8 @@
     import GroupTag from "./group-tag";
     import { getTaskDetail } from "../../../api/projectProgress/ProjectTaskView"
     import { taskOperationLog } from "../../../api/projectProgress/myTask";
+    import { getToExamine } from "../../../api/projectProgress/ProjectTaskView"
+
 
     export default {
         name: "TaskViewSh",
@@ -88,12 +99,71 @@
               currentPage: 1,
               descs: 'id'
             },
+            option1:{
+              span:8,
+              column:[
+                {
+                  label:"审核备注",
+                  prop:"auditContent",
+                  type:'textarea',
+                  span:24,
+                  minRows:3,
+                  maxRows:5,
+                },
+                {
+                  label:"审核人",
+                  prop:"createUserName",
+                  type:'input',
+                  span:8,
+                  disabled:true,
+                },
+                {
+                  label:'驳回时间',
+                  prop:'auditTime',
+                  span:8,
+                },
+                {
+                  label:'驳回类型',
+                  prop:'rejectType',
+                  type:select,
+                  span:8,
+                  dicUrl:"/api/blade-system/dict/dictionary?code=project_task_reject_type",
+                  dicMethod: 'post',
+                  props: {
+                    label: 'dictValue',
+                    value: 'dictKey'
+                  },
+      // dataType: "number",
+
+              //     dicData:[
+              //   {
+              //     label:"全返工",
+              //     value:1
+              //   },{
+              //     label:"半返工",
+              //     value:2
+              //   },{
+              //     label:"部分修改",
+              //     value:3
+              //   }
+              // ]
+                },
+                {
+                  label:'审核状态',
+                  prop:'auditState',
+                  span:8,
+                  hide:true,
+                  display:false,
+                }
+              ]
+            },
             logData: [],
             logOption: {
               height: 'calc(40vh)',
               tip: false,
               border: true,
               index: true,
+              indexLabel:'序号',
               selection: false,
               searchShow: false,
               addBtn: false,
@@ -103,7 +173,7 @@
               column: [
                 {
                   label: '操作类型',
-                  prop: 'type'
+                  prop: 'taskTypeName'
                 },
                 {
                   minWidth: 400,
@@ -121,6 +191,10 @@
                   formslot: true
                 },
                 {
+                  label:'操作人',
+                  prop:'createUserName',
+                },
+                {
                   label: '时间',
                   prop: 'createTime',
                   type: 'date',
@@ -132,7 +206,7 @@
           }
       },
       methods: {
-          getTaskView() {
+          getTaskViewSh() {
             getTaskDetail(this.taskId).then(res => {
               this.form = res.data.data
             })
@@ -142,6 +216,11 @@
             const data = res.data.data
             this.logData = data.records
             this.logPage.total = data.total
+          })
+        },
+        getTojlExamine(){
+          getToExamine(this.taskId).then(res=>{
+            this.form = res.data.data
           })
         },
         allcurrentChange(currentPage) {
@@ -155,7 +234,6 @@
       }
     }
 </script>
-
 <style lang="scss">
 .margin-top {
   padding-top: 10px;
