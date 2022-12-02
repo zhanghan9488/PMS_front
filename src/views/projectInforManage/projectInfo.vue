@@ -257,7 +257,9 @@ import { mapGetters } from 'vuex'
 export default {
   data() {
     return {
-      form: {},
+      form: {
+        fileList: []
+      },
       query: {},
       loading: true,
       page: {
@@ -585,7 +587,7 @@ export default {
             label: '上传附件',
             prop: 'fileList',
             type: 'upload',
-            limit: 1,
+            // limit: 1,
             fileSize: 20000,
             accept: '.rar,.zip,.doc,.docx,.pdf',
             loadText: '附件上传中，请稍等',
@@ -807,7 +809,7 @@ export default {
       enclosureFileList: [], // 启动里的附件信息列表
       // 项目启动部分代码---end---
 
-      fileListProject: null,
+      fileListProject: [],
       selectedProjectId: '', // 选中的项目id
       selectedProjectName: '', // //选中的项目名称
       headerCellClassName: 'headerCellClassName', // 样式name
@@ -878,7 +880,7 @@ export default {
     },
     //  上传附件 上传后
     uploadAfterProject(res, done, loading, column) {
-      this.fileListProject = res
+      this.fileListProject.push(res)
       done()
     },
     // 上传失败
@@ -894,8 +896,8 @@ export default {
           type: "warning"
         })
           .then(() => {
-            this.fileListProject = null
-            this.form.fileList = []
+            this.form.fileList.splice(Number(file.uid), 1)
+            this.fileListProject.splice(Number(file.uid), 1)
             resolve();	//resolve 使用resolve才会执行删除操作
           })
           .catch(() => {
@@ -1281,11 +1283,15 @@ export default {
           const resData = res.data.data
           this.form = res.data.data
           // 处理 上传附件
-          const file = resData.bladeFile
-          const fileBoolean = !((file && Object.keys(file).length == 0))
-          if (file && fileBoolean) {
-            this.form.fileList = [{ label: file.originalName, value: file.link }]
-            this.fileListProject = file
+          const file = JSON.stringify(resData.bladeFile) // 打印值和实际值不一样，当打印的对象和数组在打印后进行了赋值修改等操作，就会造成此现象
+          const fileBoolean = !(JSON.parse(file).length = 0)
+          const fileArr = []
+          if (fileBoolean) {
+            JSON.parse(file).forEach(e => {
+              fileArr.push({label: e.originalName, value: e.link})
+              this.form.fileList = fileArr
+            })
+            this.fileListProject = JSON.parse(file)
           }
         })
       }
