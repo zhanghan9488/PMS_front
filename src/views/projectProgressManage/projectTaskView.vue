@@ -122,14 +122,14 @@ export default {
         emptyBtnIcon: "el-icon-refresh-left",
         searchSize: "mini",
         searchShow: true,
-        searchMenuSpan: 3,
+        searchMenuSpan: 4,
         searchSpan: 4,
         addBtn: false,
         editBtn: false,
         delBtn: false,
         dialogWidth: "70%",
-        addTitle: "新增任务",
-        editTitle: "编辑任务",
+        // addTitle: "新增任务",
+        // editTitle: "编辑任务",
         cellBtn: false,
         menuWidth: 270,
         column: [
@@ -338,6 +338,20 @@ export default {
             ],
           },
           {
+            label: "日期范围",
+            prop: 'daterange',
+            type: 'date',
+            hide: true,
+            format:'yyyy-MM-dd',
+            valueFormat:'yyyy-MM-dd',
+            searchRange:true,
+            search: true,
+            searchLabel:'',
+            searchLabelWidth:5,
+            startPlaceholder: '计划开始',
+            endPlaceholder: '日期范围',
+          },
+          {
             label: "计划开始时间",
             prop: "planBeginTime",
             type: "date",
@@ -471,20 +485,6 @@ export default {
               label: "demandName",
               value: "id",
             },
-          },
-         {
-              label: "日期范围",
-              prop: "planStartTimeEnd",
-              type: "daterange",
-              format:'yyyy-MM-dd',
-              valueFormat:'yyyy-MM-dd',
-              startPlaceholder: '日期开始范围自定义',
-              endPlaceholder: '日期结束范围自定义',
-              hide:true,
-              search: true,
-            searchLabel:'',
-            searchLabelWidth:5,
-            searchPlaceholder:'选择计划开始时间范围',
           },
           {
             label: "关联里程碑",
@@ -717,12 +717,19 @@ export default {
       }
     },
     getList(page, params = {}) {
+      let queryData = Object.assign(params, this.query);
+      if(this.query.daterange){
+        queryData.planStartTimeStart = this.query.daterange[0];
+        queryData.planStartTimeEnd = this.query.daterange[1];
+        delete queryData.daterange;
+      }
       this.loading = true;
       return new Promise((resolve) => {
         getTreeList(
           page.currentPage,
           page.pageSize,
-          Object.assign(params, this.query)
+          Object.assign(params, this.query),
+          queryData
         ).then((res) => {
           const data = res.data.data;
           // this.page.total = data.total
