@@ -33,7 +33,11 @@
           <el-descriptions-item label="实际开始时间">{{ form.actualBeginTime }}</el-descriptions-item>
           <el-descriptions-item label="实际结束时间">{{ form.actualEndTime }}</el-descriptions-item>
           <el-descriptions-item label="实际工数">{{ form.actualDays }}</el-descriptions-item>
-          <el-descriptions-item label="实际进度率">{{ form.actualProgressRate }}</el-descriptions-item>
+          <el-descriptions-item label="实际进度率">
+            <el-input size="mini" type="text" v-model="form.actualProgressRate">
+              <template slot="append">%</template>
+            </el-input>
+            </el-descriptions-item>
         </el-descriptions>
       </el-col>
        <el-col>
@@ -100,6 +104,9 @@
               descs: 'id'
             },
             option1:{
+              // submitBtn:false,
+              // emptyBtn:false,
+              menuPosition:'right',
               span:8,
               column:[
                 {
@@ -120,15 +127,21 @@
                 {
                   label:'驳回时间',
                   prop:'auditTime',
+                  type:"date",
                   span:8,
+                  pickerOptions: {
+                  disabledDate(time) {
+                 return time.getTime() < Date.now();
+                    },
+                  },
                 },
                 {
                   label:'驳回类型',
                   prop:'rejectType',
-                  type:select,
+                  type:"select",
                   span:8,
                   dicUrl:"/api/blade-system/dict/dictionary?code=project_task_reject_type",
-                  dicMethod: 'post',
+                  // dicMethod: 'post',
                   props: {
                     label: 'dictValue',
                     value: 'dictKey'
@@ -206,6 +219,9 @@
           }
       },
       methods: {
+        submitBtn(){
+
+        },
           getTaskViewSh() {
             getTaskDetail(this.taskId).then(res => {
               this.form = res.data.data
@@ -218,11 +234,11 @@
             this.logPage.total = data.total
           })
         },
-        getTojlExamine(){
-          getToExamine(this.taskId).then(res=>{
-            this.form = res.data.data
-          })
-        },
+        // getTojlExamine(){
+        //   getToExamine(this.taskId).then(res=>{
+        //     this.form = res.data.data
+        //   })
+        // },
         allcurrentChange(currentPage) {
           this.logPage.currentPage = currentPage
           this.getLogList(this.logPage)
