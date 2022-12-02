@@ -59,7 +59,7 @@
             </el-col>
           </el-descriptions-item>
         </el-descriptions> -->
-        <avue-form :option="option1"></avue-form>
+        <avue-form v-model="form1" :option="option1" @submit="handleSubmit"></avue-form>
         <!-- <el-descriptions class="margin-top" :labelStyle="labelStyle" :column="3">
           <el-descriptions-item label="审核人">{{ form.auditUserId }}</el-descriptions-item>
           <el-descriptions-item label="驳回时间">{{ form.auditTime }}</el-descriptions-item>
@@ -89,6 +89,14 @@
       },
       data() {
           return {
+           
+            form:{ auditState:'',
+            auditContent:'',
+            auditUserId:'',
+            auditTime:'',
+            actualProgressRate:'',
+            rejectType:''
+          },
             textarea:'',
             msg: '任务查看详情',
             form: {},
@@ -145,26 +153,28 @@
                   props: {
                     label: 'dictValue',
                     value: 'dictKey'
-                  },
-      // dataType: "number",
-
-              //     dicData:[
-              //   {
-              //     label:"全返工",
-              //     value:1
-              //   },{
-              //     label:"半返工",
-              //     value:2
-              //   },{
-              //     label:"部分修改",
-              //     value:3
-              //   }
-              // ]
+                  }
                 },
                 {
                   label:'审核状态',
                   prop:'auditState',
                   span:8,
+                  type:"select",
+                  span:8,
+                  dicData:[{
+                    label:'未提交',
+                    value:0
+                   },{
+                    label:'带审核',
+                    value:1
+                   },{
+                    label:'通过',
+                    value:2
+                   },{
+                    label:'驳回',
+                    value:3
+                   },],
+                  value:3,
                   hide:true,
                   display:false,
                 }
@@ -219,9 +229,41 @@
           }
       },
       methods: {
-        submitBtn(){
+        handleSubmit(formName){
 
-        },
+           formName={
+            auditState:this.form.auditState,
+            auditContent:this.form.auditContent,
+            auditUserId:this.form.createUserName,
+            auditTime:this.form.auditTime,
+            actualProgressRate:this.form.actualProgressRate,
+            rejectType:this.form.rejectType
+          }
+          getToExamine(formName).then(()=>{
+            this.$message({
+              type: 'success',
+              message: '操作成功!'
+            })
+            this.dialogFormInitItem = false
+          }, error => {
+            window.console.log(error)
+          })
+      },
+  
+        // saveProjectApproval(formObj).then(() => {
+        //     this.$message({
+        //       type: 'success',
+        //       message: '操作成功!'
+        //     })
+        //     this.dialogFormInitItem = false
+        //   }, error => {
+        //     window.console.log(error)
+        //   })
+        // } else {
+        //   return false
+        // }
+
+
           getTaskViewSh() {
             getTaskDetail(this.taskId).then(res => {
               this.form = res.data.data
