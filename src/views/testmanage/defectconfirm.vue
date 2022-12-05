@@ -125,7 +125,7 @@ export default {
         searchShow: true,
         searchMenuSpan: 3,
         searchSpan: 4,
-        addBtn: true,
+        addBtn: false,
         editBtn: false,
         delBtn: false,
         cellBtn: false,
@@ -158,7 +158,7 @@ export default {
             labelWidth: 120,
             minWidth: 70,
             dicFormatter: (res) => {
-              return res.data.filter(e => e.dictKey == 2 || e.dictKey == 3)
+              return res.data.filter(e => e.dictKey == 2 || e.dictKey == 3 || e.dictKey == 4)
             }
           },
           {
