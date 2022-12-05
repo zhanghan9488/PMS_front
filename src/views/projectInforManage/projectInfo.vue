@@ -1073,10 +1073,10 @@ export default {
         fileArrayList && fileArrayList.map((item) => {
           if (item.fileType == '2') {
             this.fileFormLaunchItem.fileListInstructions.push({ label: item.originalName, value: item.link })
-            this.fileListInstructions = [item]
+            this.fileListInstructions.push(item)
           } else if (item.fileType == '3') {
             this.fileFormLaunchItem.fileListSummary.push({ label: item.originalName, value: item.link })
-            this.fileListSummary = item
+            this.fileListSummary.push(item)
           } else {
             this.enclosureFileList.push(item)
           }
@@ -1107,8 +1107,8 @@ export default {
         this.fileListSummary.push(res)
       } else {
         res.fileType = ''
-        this.fileListInstructions = ''
-        this.fileListSummary = ''
+        this.fileListInstructions = []
+        this.fileListSummary = []
       }
       done()
     },
@@ -1302,7 +1302,7 @@ export default {
       if (['add'].includes(type)) {
         this.form.projectManager = this.userId// 默认选中当前登陆账号的经理
         this.form.developLanguage = ''
-        this.fileListProject = {}
+        this.fileListProject = []
         this.form.fileList = []
       }
       if (['edit', 'view'].includes(type)) {
