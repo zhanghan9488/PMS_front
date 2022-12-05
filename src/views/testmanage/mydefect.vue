@@ -225,6 +225,37 @@ export default {
             disabled: true
           },
           {
+            label: '缺陷标签',
+            prop: 'defectLabel',
+            type: 'select',
+            dicUrl: '/api/blade-system/dict/dictionary?code=yes_no',
+            props: {
+              label: 'dictValue',
+              value: 'dictKey'
+            },
+            dataType: 'number',
+            placeholder: '是否自测',
+            labelWidth: 120,
+            minWidth: 100,
+            hide: true,
+            disabled: true
+          },
+          {
+            label: '优先级',
+            prop: 'priority',
+            type: 'select',
+            dicUrl: '/api/blade-system/dict/dictionary?code=priority',
+            props: {
+              label: 'dictValue',
+              value: 'dictKey'
+            },
+            dataType: 'number',
+            labelWidth: 120,
+            minWidth: 100,
+            hide: true,
+            disabled: true
+          },
+          {
             label: '检出人',
             prop: 'checkId',
             labelWidth: 120,
@@ -291,7 +322,8 @@ export default {
               }
             },
             hide: true,
-            span: 24
+            span: 24,
+            disabled: true
           },
           {
             labelWidth: 120,
