@@ -29,7 +29,7 @@
                 <span style="margin-left: 20px;">{{ upleft.projectManagerName }}</span>
               </div>
               <div class="info-div">
-                <div style="width: 50%;display: inline-block">
+                <div style="width: 100%;display: inline-block">
                   <span>统计周期： &nbsp;&nbsp;&nbsp;<i class="el-icon-date"></i>&nbsp;{{ upleft.planStart }}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ~ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<i class="el-icon-date"></i>&nbsp;{{ upleft.planEnd }}</span>
                 </div>
                 <div style="width: 48%;display: inline-block">
@@ -261,7 +261,7 @@ export default {
       },
       query: {
         projectId: this.$store.getters.projectId,
-        defectState: 0
+        // defectState: 0
       },
       form:{},
       activeName: 'first',
@@ -896,7 +896,6 @@ export default {
     },
     initData() {
       getSelectedPersonnel(this.projectId).then(res => {
-        console.log('rs',res)
         const column = this.findObject(this.option.column, 'ownerId')
         const checkcolumn = this.findObject(this.option.column, 'checkId')
         // const createUsercolumn = this.findObject(this.dynamicOption.column, 'createUser')
@@ -950,12 +949,12 @@ export default {
     queryProjectBasicInfo() {
       console.log(this.timeThree())
       queryProjectBasicInfo(this.projectId).then(res => {
-        const resData = res.data.data
-        this.upleft.avatar = resData.avatar // 头像
+        // const resData = res.data.data
+        
         // this.upleft.projectManagerName = resData.projectManagerName // 人名
-        this.upleft.projectName = resData.projectName// 项目名称
-        this.upleft.projectStateName = resData.projectStateName // 状态
-        this.upleft.progressRate = resData.progressRate && parseInt(resData.progressRate * 100) // 项目进度
+        // this.upleft.projectName = resData.projectName// 项目名称
+        // this.upleft.projectStateName = resData.projectStateName // 状态
+        // this.upleft.progressRate = resData.progressRate && parseInt(resData.progressRate * 100) // 项目进度
       })
     },
     //获取左上绩效统计信息
@@ -966,6 +965,7 @@ export default {
       //   practicalNum:'',//实际工作量
       //   attendanceTime:'',//出勤时间
       getPerformanceStatistics(queryStartDate,queryEndDate,this.projectId).then(res =>{
+        this.upleft.avatar = res.data.data.avatar // 头像
         this.upleft.projectManagerName = res.data.data.ownerName
         this.upleft.practicalNum = res.data.data.actualWorkload
         this.upleft.projectNum = res.data.data.planWorkload
@@ -1112,8 +1112,11 @@ export default {
       this.loading = true
       // console.log(this.page)
       getmyDefectList(page.currentPage, page.pageSize, Object.assign(params, this.query)).then(res => {
+        console.log(res)
+        debugger
+        console.log('2222wqwdq')
         const data = res.data.data
-          this.page.total = data.total
+        this.page.total = data.total
         this.defectData = data.records
         this.loading = false
       })
