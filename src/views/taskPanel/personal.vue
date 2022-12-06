@@ -1,21 +1,24 @@
 <template>
   <basic-container>
     <div class="all">
+
+
+
       <div class="page-up">
         <div class="page-up-left">
-          <div class="up-left-head">基本信息</div>
+          <div class="up-left-head">任务进度绩效统计</div>
           <div class="up-left-info">
             <div class="left-info">
-              <div class="info-div grid-content bg-purple">
+              <!-- <div class="info-div grid-content bg-purple">
                 <span class="info-label">项目名称：</span>
                 <span>{{ upleft.projectName }}</span>
-              </div>
-              <div class="info-div grid-content bg-purple">
+              </div> -->
+              <!-- <div class="info-div grid-content bg-purple">
                 <span class="info-label">状态：</span>
                 <span v-if="upleft.projectStateName" :style="setProjectStateStyle(upleft.projectStateName)" class="setProjectStateClass">{{ upleft.projectStateName }}</span>
-              </div>
+              </div> -->
               <div class="info-div grid-content bg-purple" style="display:flex; flex-direction:row; align-items:center;">
-                <span class="info-label">负责人：</span>
+                <span class="info-label">人员姓名：</span>
                 <el-image
                   v-if="upleft.avatar"
                   :src="upleft.avatar"
@@ -24,21 +27,101 @@
                 <span style="margin-left: 20px;">{{ upleft.projectManagerName }}</span>
               </div>
               <div class="info-div">
-                <div style="width: 48%;display: inline-block">
-                  <span>开始时间： {{ upleft.planStart }}</span>
+                <div style="width: 50%;display: inline-block">
+                  <span>统计周期： &nbsp;&nbsp;&nbsp;<i class="el-icon-date"></i>&nbsp;{{ upleft.planStart }}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ~ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<i class="el-icon-date"></i>&nbsp;{{ upleft.planEnd }}</span>
                 </div>
                 <div style="width: 48%;display: inline-block">
-                  <span>结束时间： {{ upleft.planEnd }}</span>
+                  <span> </span>
                 </div>
               </div>
               <div class="info-div">
-                <span class="info-label" style="margin-bottom: 10px;">项目进度：</span>
-                <el-progress :text-inside="true" :percentage="upleft.progressRate" :stroke-width="18" color="#67c23a"/>
+                <el-row :gutter="20">
+                  <el-col :span="8"><div class="grid-content bg-purple" style="display:flex">
+                    <span style="width:25px; height:25px; background:#24d2d3;border-radius:50%"></span>
+                    <span style="margin-left:5px;margin-top: 2px;">计划工作量：{{upleft.projectNum}}</span>
+                  </div></el-col>
+                  <el-col :span="8"><div class="grid-content bg-purple" style="display:flex">
+                    <span style="width:25px; height:25px; background:#fec03d;border-radius:50%"></span>
+                    <span style="margin-left:5px;margin-top: 2px;">实际工作量：{{upleft.practicalNum}}</span>
+                  </div></el-col>
+                  <el-col :span="8"><div class="grid-content bg-purple" style="display:flex">
+                    <span style="width:25px; height:25px; background:#52c1f5;border-radius:50%"></span>
+                    <span style="margin-left:5px;margin-top: 2px;">出勤时间：{{upleft.attendanceTime}}</span>
+                  </div></el-col>
+                </el-row>
               </div>
             </div>
           </div>
         </div>
-        <div class="page-up-right"/>
+        <div class="page-up-right">
+          <div class="up-left-head">任务驳回统计</div>
+          <div class="up-left-info">
+            <div class="left-info">
+              
+             
+              
+              <div class="info-div">
+                <div style="width: 48%;display: inline-block">
+                  <span style="position:absolute;top:135px;right:446px">统计周期： <i class="el-icon-date"></i>&nbsp;{{ upleft.planStart }}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ~ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<i class="el-icon-date"></i>&nbsp;{{ upleft.planEnd }}</span>
+                </div>
+                <div style="width: 48%;display: inline-block">
+                  <span> </span>
+                </div>
+              </div>
+              
+
+              <div style="margin-left:20px;margin-top: 50px;">
+                <template>
+                  <el-table
+                  :header-cell-style="{background:'#d9ecff',color:'#252525'}"
+                    :data="tableData"
+                    style="width: 100%">
+                    <el-table-column
+                      prop="submitCount"
+                      label="完成任务提交次数"
+                      align="center"
+                      width="150">
+                    </el-table-column>
+                      <el-table-column label="驳回统计" align="center">
+                        <el-table-column
+                          prop="rejectCount"
+                          label="总计"
+                          align="center"
+                          width="120">
+                        </el-table-column>
+                        <el-table-column
+                          prop="rejectAllCount"
+                          label="全返工"
+                          align="center"
+                          width="120">
+                        </el-table-column>
+                        <el-table-column
+                          prop="rejectHalfCount"
+                          label="半返工"
+                          align="center"
+                          width="120">
+                        </el-table-column>
+                        <el-table-column
+                          prop="fixCount"
+                          label="部分修正"
+                          align="center"
+                          width="120">
+                        </el-table-column>
+                        
+                      </el-table-column>
+                      <el-table-column
+                          prop="rejectionRate"
+                          align="center"
+                          label="驳回率"
+                          width="125">
+                        </el-table-column>
+                    </el-table-column>
+                  </el-table>
+                </template>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
       <div class="page-down">
         <el-card>
@@ -107,6 +190,42 @@
                 </avue-crud>
               </template>
             </el-tab-pane>
+            <el-tab-pane label="我的缺陷" name="third">
+              <template>
+                <!-- table-loading表格等待框的控制 -->
+                <!-- option表格配置项 -->
+                <!-- data显示的数据 -->
+                <avue-crud
+                  ref="crud"
+                  v-model="form"
+                  :option="option"
+                  :data="data"
+                  :table-loading="loading"
+                  :page.sync="page"
+                  :search.sync="query"
+                  :before-open="beforeOpen1"
+                  @row-update="rowUpdate"
+                  @search-change="searchChange"
+                  @current-change="currentChange"
+                  @size-change="sizeChange"
+                  @refresh-change="refreshChange"
+                  @on-load="onLoad"
+                >
+                  <template slot="menu" slot-scope="{row,size,type,index}">
+                    <el-button size="mini" type="text" icon="el-icon-edit" @click="handleEdit(row,row.index)">处理</el-button>
+                  </template>
+                  <template slot="logForm" slot-scope="scope">
+                    <avue-crud
+                      :option="dynamicOption"
+                      :data="dynamicData"
+                      :page.sync="dynamicPage"
+                      @current-change="logCurrentChange"
+                      @size-change="logSizeChange"
+                    />
+                  </template>
+                </avue-crud>
+              </template>
+            </el-tab-pane>
           </el-tabs>
         </el-card>
       </div>
@@ -115,8 +234,10 @@
 </template>
 
 <script>
-import { queryProjectBasicInfo, homepageProjectTask, homepageProjectTaskDefer } from '@/api/taskPanel/personal'
+import { queryProjectBasicInfo, homepageProjectTask, defectUpdate,homepageProjectTaskDefer,getPerformanceStatistics,getRejectList,getmyDefectList } from '@/api/taskPanel/personal'
+import { getSelectedPersonnel } from '../../api/projectInforManage/projectPersonnelManage'
 import { update, taskOperationLog } from '../../api/projectProgress/myTask'
+import { defectLog, getDetail } from '../../api/testmanage/defectmanage'
 import { mapGetters } from 'vuex'
 export default {
   data() { // 个人主页面板
@@ -128,8 +249,20 @@ export default {
         projectStateName: '', // 状态
         planStart: '', // 开始时间
         planEnd: '', // 结束时间
-        progressRate: ''// 项目进度
+        progressRate: '',// 项目进度
+        projectNum:'', //计划工作量
+        practicalNum:'',//实际工作量
+        attendanceTime:'',//出勤时间
       },
+      page: {
+        pageSize: 10,
+        currentPage: 1
+      },
+      query: {
+        projectId: this.$store.getters.projectId,
+        defectState: 0
+      },
+      form:{},
       activeName: 'first',
       DelayTaskList: [],
       DelayList: [],
@@ -138,6 +271,14 @@ export default {
         currentPage: 1,
         total: 0
       },
+      tableData: [{
+          submitCount: '', //提交次数
+          rejectCount: ' ', //驳回数
+          rejectAllCount: ' ', //全返工数
+          rejectHalfCount: ' ', //半数返工
+          fixCount: ' ', //部分修改数
+          rejectionRate: '' //驳回率
+        }, ],
       formDelayTask: {}, // 我的任务
       loadingDelayTaskList: false,
       optionDelayTaskList: {
@@ -148,6 +289,7 @@ export default {
         addBtn: false,
         dialogWidth: '70%',
         labelWidth: 120,
+        
         menuWidth: 100,
         column: [
           { label: '任务名称', prop: 'taskName', disabled: true, order: 15, type: 'input', fixed: true, minWidth: 150 },
@@ -435,6 +577,205 @@ export default {
           }
         ]
       },
+      option: {
+        delBtn: false,
+        selection: false,
+        addBtn: false,
+        editBtn: false,
+        dialogWidth: '70%',
+        labelWidth: 120,
+        menuWidth: 100,
+        column: [
+          {
+            label: '缺陷概要',
+            prop: 'defectSummary',
+            labelWidth: 120,
+            minWidth: 120,
+            overHidden: true,
+            maxlength: 50,
+            searchPlaceholder: '请输入缺陷概要',
+            searchLabel: '',
+            searchLabelWidth: '1px',
+            disabled: true
+          },
+          {
+            label: '缺陷状态',
+            prop: 'defectState',
+            type: 'select',
+            dicUrl: '/api/blade-system/dict/dictionary?code=defect_state',
+            props: {
+              label: 'dictValue',
+              value: 'dictKey'
+            },
+            dataType: 'number',
+            labelWidth: 120,
+            minWidth: 70,
+            dicFormatter: (res) => {
+              return res.data.filter(e => e.dictKey == 1 || e.dictKey == 2)
+            }
+          },
+          {
+            label: '优先级',
+            prop: 'priority',
+            type: 'select',
+            dicUrl: '/api/blade-system/dict/dictionary?code=priority',
+            props: {
+              label: 'dictValue',
+              value: 'dictKey'
+            },
+            dataType: 'number',
+            labelWidth: 120,
+            minWidth: 70,
+            disabled: true
+            // dicFormatter: (res) => {
+            //   return res.data.filter(e => e.dictKey == 1 || e.dictKey == 2)
+            // }
+          },
+          {
+            label: '关联任务名称',
+            prop: 'taskName',
+            labelWidth: 120,
+            minWidth: 120,
+            overHidden: true,
+            disabled: true
+          },
+          {
+            label: '负责人',
+            prop: 'ownerId',
+            labelWidth: 120,
+            type: 'select',
+            minWidth: 70,
+            overHidden: true,
+            dicData: [],
+            disabled: true,
+            props: {
+              label: 'realName',
+              value: 'userId'
+            }
+          },
+          {
+            label: '测试阶段',
+            prop: 'testPhase',
+            type: 'select',
+            dicUrl: '/api/blade-system/dict/dictionary?code=test_phase',
+            props: {
+              label: 'dictValue',
+              value: 'dictKey'
+            },
+            dataType: 'number',
+            labelWidth: 120,
+            minWidth: 60,
+            disabled: true
+          },
+          {
+            label: '缺陷分类',
+            prop: 'defectClassification',
+            type: 'select',
+            dicUrl: '/api/blade-system/dict/dictionary?code=defect_classification',
+            props: {
+              label: 'dictValue',
+              value: 'dictKey'
+            },
+            dataType: 'number',
+            labelWidth: 120,
+            minWidth: 70,
+            disabled: true
+          },
+          {
+            label: '缺陷级别',
+            prop: 'defectLevel',
+            type: 'select',
+            dicUrl: '/api/blade-system/dict/dictionary?code=defect_level',
+            props: {
+              label: 'dictValue',
+              value: 'dictKey'
+            },
+            dataType: 'number',
+            labelWidth: 120,
+            minWidth: 100,
+            disabled: true
+          },
+          {
+            label: '检出人',
+            prop: 'checkId',
+            labelWidth: 120,
+            minWidth: 150,
+            type: 'select',
+            dicData: [],
+            props: {
+              label: 'realName',
+              value: 'userId'
+            },
+            clearable: false,
+            disabled: true
+
+          },
+          {
+            label: '检出日期',
+            prop: 'checkTime',
+            type: 'date',
+            format: 'yyyy-MM-dd',
+            valueFormat: 'yyyy-MM-dd HH:mm:ss',
+            overHidden: true,
+            labelWidth: 120,
+            minWidth: 100,
+            clearable: false,
+            disabled: true
+          },
+          {
+            label: '处理情况',
+            prop: 'dealDesc',
+            type: 'textarea',
+            minRows: 3,
+            maxRows: 5,
+            maxlength: 200,
+            showWordLimit: true,
+            labelWidth: 120,
+            span: 24,
+            hide: true
+          },
+          {
+            label: '缺陷详细描述',
+            prop: 'defectDesc',
+            labelWidth: 120,
+            order: 0,
+            disabled: true,
+            component: 'AvueUeditor',
+            params: {
+              options: {
+                action: '/api/blade-resource/oss/endpoint/put-file-attach',
+                customConfig: {
+                  // 编辑器不自动被内容撑高
+                  autoHeightEnabled: true,
+                  // 初始容器高度
+                  initialFrameHeight: 240,
+                  elementPathEnabled: false,
+                  wordCount: false,
+                  enableAutoSave: false,
+                  // 初始容器宽度
+                  initialFrameWidth: '100%'
+                }, // wangEditor编辑的配置
+                props: {
+                  res: 'data',
+                  url: 'link',
+                  name: 'originalName'
+                }
+              }
+            },
+            hide: true,
+            span: 24
+          },
+          {
+            labelWidth: 120,
+            label: '操作日志',
+            prop: 'log',
+            span: 24,
+            hide: true,
+            addDisplay: false,
+            formslot: true
+          }
+        ]
+      },
       formDelay: {}, // 已延迟任务
       // 操作日志
       dynamicPage: {
@@ -498,12 +839,20 @@ export default {
       }
     }
   },
+  created() {
+    this.initData()
+  },
   watch: {
     projectId(val) {
+      this.query.projectId = val
+      this.initData()
       if (val) {
         this.queryProjectBasicInfo()// 获取基本信息
         this.onLoadHomepageProjectTask(this.pageDelayTask)// 获取我的任务列表
         this.onLoadHomepageProjectTaskDefer(this.pageDelay)// 获取已延迟任务列表
+        this.getPerformanceStatistics() //获取绩效
+        this.getRejectList() //驳回
+        this.getmyDefectList() //缺陷
       }
     },
     '$route'() {
@@ -511,8 +860,13 @@ export default {
     }
   },
   mounted() {
-    if (this.projectId) {
+    if (this.query.projectId) {
       this.queryProjectBasicInfo()
+      this.getPerformanceStatistics()
+      this.getRejectList()
+      this.onLoad(this.page) //缺陷
+      this.upleft.planStart = this.timeThree()[0]
+      this.upleft.planEnd = this.timeThree()[1]
     }
   },
   methods: {
@@ -530,6 +884,17 @@ export default {
         }
       }
     },
+    initData() {
+      getSelectedPersonnel(this.projectId).then(res => {
+        console.log('rs',res)
+        const column = this.findObject(this.option.column, 'ownerId')
+        const checkcolumn = this.findObject(this.option.column, 'checkId')
+        // const createUsercolumn = this.findObject(this.dynamicOption.column, 'createUser')
+        column.dicData = res.data.data
+        checkcolumn.dicData = res.data.data
+        // createUsercolumn.dicData = res.data.data
+      })
+    },
     // 任务查看
     cellClick(row, column) {
       if (column.property === 'taskName') {
@@ -541,19 +906,125 @@ export default {
         this.$refs.crudDelayList.rowView(row)
       }
     },
+    beforeOpen1(done, type) {
+      if (['edit', 'view'].includes(type)) {
+        getDetail(this.form.id).then(res => {
+          this.form = res.data.data
+        })
+        this.dynamicPage = { pageSize: 10, currentPage: 1, descs: 'id' } // 重置分页
+        this.getLogList(this.dynamicPage)
+      }
+      done()
+    },
+    handleEdit(row, index) {
+      this.$refs.crud.rowEdit(row, index)
+    },
+    rowUpdate(row, index, done, loading) {
+      this.form.defectType = 2
+      // this.form.projectId = this.query.projectId
+      this.form.checkName = this.form.$checkId
+      this.form.ownerName = this.form.$ownerId
+      defectUpdate(this.form).then(() => {
+          this.onLoad(this.page)
+        this.$message({
+          type: 'success',
+          message: '操作成功!'
+        });
+        done();
+      }, error => {
+        loading()
+        console.log(error)
+      })
+    },
     // 获取左上基本信息
     queryProjectBasicInfo() {
+      console.log(this.timeThree())
       queryProjectBasicInfo(this.projectId).then(res => {
         const resData = res.data.data
         this.upleft.avatar = resData.avatar // 头像
-        this.upleft.projectManagerName = resData.projectManagerName // 人名
+        // this.upleft.projectManagerName = resData.projectManagerName // 人名
         this.upleft.projectName = resData.projectName// 项目名称
         this.upleft.projectStateName = resData.projectStateName // 状态
-        this.upleft.planStart = resData.planStart // 项目开始时间
-        this.upleft.planEnd = resData.planEnd // 项目结束时间
         this.upleft.progressRate = resData.progressRate && parseInt(resData.progressRate * 100) // 项目进度
       })
     },
+    //获取左上绩效统计信息
+    getPerformanceStatistics(){
+      let queryStartDate = this.timeThree()[0] + ' ' + '00:00:00'
+      let queryEndDate = this.timeThree()[1] + ' ' + '00:00:00'
+      // projectNum:'', //计划工作量
+      //   practicalNum:'',//实际工作量
+      //   attendanceTime:'',//出勤时间
+      getPerformanceStatistics(queryStartDate,queryEndDate,this.projectId).then(res =>{
+        this.upleft.projectManagerName = res.data.data.ownerName
+        this.upleft.practicalNum = res.data.data.actualWorkload  
+        this.upleft.projectNum = res.data.data.planWorkload  
+        this.upleft.attendanceTime = res.data.data.actualManDay
+        console.log('绩效信息',res)
+      })
+    },
+    //获取右上角的驳回
+    getRejectList(){
+      let queryStartDate = this.timeThree()[0] +' ' + '00:00:00'
+      let queryEndDate = this.timeThree()[1] +' ' + '00:00:00'
+      getRejectList(queryStartDate,queryEndDate,this.projectId).then(res =>{
+        // console.log('驳回',res)
+        this.tableData[0].submitCount = res.data.data.submitCount
+        this.tableData[0].rejectCount = res.data.data.rejectCount
+        this.tableData[0].rejectAllCount = res.data.data.rejectAllCount
+        this.tableData[0].rejectHalfCount = res.data.data.rejectHalfCount
+        this.tableData[0].fixCount = res.data.data.fixCount
+        this.tableData[0].rejectionRate = res.data.data.rejectionRate
+      })
+    },
+    handleEdit(row, index) {
+      this.$refs.crud.rowEdit(row, index)
+    },
+    //获取系统所在日期月份的开始和结束
+    timeThree() {
+            // 当天
+            let thatDay = ''
+            // 当月第一天
+            let oneDayTime = ''
+            // 当月最后一天
+            let zDay = ''
+            let date = new Date();
+            let curr_date = date.getDate();
+            let curr_month = date.getMonth() + 1;
+            let curr_year = date.getFullYear();
+            String(curr_month).length < 2 ? (curr_month = "0" + curr_month) : curr_month;
+            String(curr_date).length < 2 ? (curr_date = "0" + curr_date) : curr_date;
+            thatDay = curr_year + "-" + curr_month + "-" + curr_date;
+
+            String(curr_year).length < 2 ? (curr_year = "0" + curr_year) : curr_year;
+            var m = date.getMonth() + 1;
+            String(m).length < 2
+                ? (m = "0" + m)
+                : m;
+            var d = '01';
+            oneDayTime = curr_year + "-" + m + "-" + d;
+            //结束时间
+            var currentMonth = date.getMonth();
+            var nextMonth = ++currentMonth;
+            var nextMonthFirstDay = new Date(date.getFullYear(), nextMonth, 1);
+            var oneDay = 1000 * 60 * 60 * 24;
+            var date1 = new Date(nextMonthFirstDay - oneDay);
+            var yy = date1.getFullYear();
+            String(yy).length < 2
+                ? (yy = "0" + yy)
+                : yy;
+            var mm = date1.getMonth() + 1;
+            String(mm).length < 2
+                ? (mm = "0" + mm)
+                : mm
+            var dd = date1.getDate();
+            String(dd).length < 2
+                ? (dd = "0" + dd)
+                : dd;
+            zDay = yy + "-" + mm + "-" + dd;
+            
+            return [oneDayTime, zDay]
+        },
     // 更新1
     rowUpdateTask(row, index, done, loading) {
       row.projectId = this.projectId // 项目id
@@ -597,6 +1068,7 @@ export default {
     onLoadHomepageProjectTask(pageDelayTask, params = {}) {
       this.loadingDelayTaskList = true
       const obj = { id: this.projectId }
+      const obj1 = {projectId: this.projectId}
       homepageProjectTask(pageDelayTask.currentPage, pageDelayTask.pageSize, obj).then(res => {
         const data = res.data.data
         this.pageDelayTask.total = data.total
@@ -606,8 +1078,36 @@ export default {
         })
         this.loadingDelayTaskList = false
       })
+      
     },
-
+    currentChange() {
+        this.onLoad(this.page)
+    },
+    sizeChange() {
+        this.onLoad(this.page)
+    },
+    refreshChange() {
+      
+        this.onLoad(this.page)
+     
+    },
+    onLoad(page, params = {}) {
+      if (!this.query.projectId) {
+        return
+      }
+      this.getmyDefectList(page, params)
+    },
+    //获取缺陷
+    getmyDefectList(page, params = {}) {
+      this.loading = true
+      // console.log(this.page)
+      getmyDefectList(page.currentPage, page.pageSize, Object.assign(params, this.query)).then(res => {
+        const data = res.data.data
+          this.page.total = data.total
+        this.data = data.records
+        this.loading = false
+      })
+    },
     // 更新2
     rowUpdateDelay(row, index, done, loading) {
       row.projectId = this.projectId // 项目id
@@ -703,6 +1203,11 @@ export default {
         this.dynamicData = data.records
         this.dynamicPage.total = data.total
       })
+      defectLog(dynamicPage.currentPage, dynamicPage.pageSize, dynamicPage.descs, this.form.id).then(res => {
+        const data = res.data.data
+        this.dynamicData = data.records
+        this.dynamicPage.total = data.total
+      })
     },
     /*
     * 我的任务-操作日志分页
@@ -715,9 +1220,8 @@ export default {
       this.dynamicPage.pageSize = pageSize
       this.getLogList(this.dynamicPage, this.formDelayTask.id)
     },
-    /*
-    * 已延迟-操作日志分页
-    * */
+    
+    //* 已延迟-操作日志分页
     delayCurrentChange(currentPage) {
       this.dynamicPage.currentPage = currentPage
       this.getLogList(this.dynamicPage, this.formDelay.id)
@@ -779,7 +1283,7 @@ export default {
     padding: 20px;
   }
   .page-up-left .left-info .info-div{
-    margin: 10px 0;
+    margin: 28px 0;
   }
   .page-up-left .left-info .info-label {
     display: inline-block;
@@ -788,9 +1292,19 @@ export default {
 
   .page-up-right {
     flex:1;
+    border: 1px solid #ccc;
     margin-left: 20px;
   }
-
+  .page-up-right .up-left-head {
+    box-sizing: border-box;
+    font-size: 18px;
+    border-bottom: 1px solid #ccc;
+    width: 100%;
+    height: 40px;
+    line-height: 40px;
+    font-weight: bolder;
+    padding-left: 20px;
+  }
   .page-down {
     width: 100%;
     margin-top: 20px;

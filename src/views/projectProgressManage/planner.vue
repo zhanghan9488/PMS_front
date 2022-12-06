@@ -56,7 +56,7 @@
         </div>
         <div style="display:flex;position:relative; top: 0; float: left;">
           <div v-for="(n,index) in date.newArrN" :key="index">
-            <div v-if="n.pmsDate == currentDate"
+            <div v-show="n.pmsDate == currentDate"
               class="today" :style="{height: bacy + 'px'}"></div>
               <div v-if="n.isHoliday == 1" class="isHoliday" :style="{height: bacy + 'px'}">
             </div>
@@ -405,11 +405,17 @@ export default {
 			let day = date.getDate();             //日 ,从 Date 对象返回一个月中的某一天 (1 ~ 31)
 			//获取当前系统时间  
 			this.currentDate = year + "-" + month + "-" + day + " " + '00:00:00'
+      console.log('当前日期',this.currentDate)
     },
     //日期
     getPlannerDate(){
       getPlannerDate(this.plannerStart,this.plannerEnd).then(res=>{
         this.date.newArrN = res.data.data
+        for(let i = 0 ; i <this.date.newArrN.length; i ++){
+          if(this.currentDate == this.date.newArrN[i].pmsDate){
+            console.log('当前日期',this.date.newArrN[i])
+          }
+        }
         // let arr= []
         // arr.push(...this.date.newArrN.pmsDate)
         // console.log(this.date.newArrN)
@@ -675,8 +681,9 @@ export default {
       this.nodeParent = this.addparent(graph)
       this.arrDate = []
       //生成任务节点
+      console.log('684',app_data)
       for (let i = 0; i < app_data.length; i++) {  
-        this.arrDate.push(this.addNode(graph, app_data[i], 1, this.getposx(app_data[i]), this.getposy(app_data[i])))
+        this.arrDate.push(this.addNode(graph, app_data[i], 1, this.getposx(app_data[i]), this.getposy(app_data[i]),app_data[i].taskType))
       }
       //其他任务
       if(otherTask.length > 0){
@@ -866,7 +873,8 @@ export default {
       return parent
     },
     //生成target
-    addNode(graph, node, type, x, y) {
+    addNode(graph, node, type, x, y,taskType) {
+      console.log(taskType)
       //第一种写法
       // let arr = node
       //console.log('add node' + node.name + ' x:' + x +  ' y:' + y)
@@ -906,7 +914,14 @@ export default {
       // if(node.planDays >= 6){
       //   width = node.planDays * 30 + 60
       // }
+      let ddiv = ''
       // if(node.taskName.l)
+      if(taskType == 2 || taskType == 5){
+        ddiv = '<div class="child3"></div>'
+      }else{
+        ddiv = '<div class="child2"></div>'
+      }
+      //  = '<div class="child2"></div>'
       let planBeginTime = node.planBeginTime.split(' ')[0]
       let planEndTime = node.planEndTime.split(' ')[0]
       const target = graph.addNode({
@@ -931,7 +946,7 @@ export default {
           wrap.style.borderRadius = '1px'
           wrap.style.margin = '0 auto'
           wrap.style.marginTop = '3.5px'
-          wrap.innerHTML += '<div class="child2"></div>';
+          wrap.innerHTML += ddiv;
           wrap.innerHTML += `<div href="#" class="my-btn" id="${node.id}"
     title=" 
     任务名：${node.taskName}
@@ -984,6 +999,12 @@ export default {
     height:23px;
     width:100%;
     border:3px solid white;
+  }
+  .child3{
+    position: absolute;
+    height:23px;
+    width:100%;
+    border:3px solid black;
   }
 `)
       return target
