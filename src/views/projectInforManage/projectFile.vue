@@ -46,7 +46,9 @@
       data() {
         return {
           form: {},
-          query: {},
+          query: {
+        projectId: this.$store.getters.projectId
+      },
           loading: true,
           page: {
             pageSize: 10,
@@ -59,7 +61,7 @@
         };
       },
       computed: {
-        ...mapGetters(["permission"]),
+        ...mapGetters(["permission","projectId"]),
         permissionList() {
           return {
             addBtn: this.vaildData(this.permission.projectFile_add, false),
@@ -69,15 +71,30 @@
           };
         },
         ids() {
-          let ids = [];
-          this.selectionList.forEach(ele => {
-            ids.push(ele.id);
-          });
-          return ids.join(",");
-        }
+        let ids = [];
+        this.selectionList.forEach((ele) => {
+          ids.push(ele.id);
+        });
+        return ids.join(",");
       },
+      $route: function () {
+        this.$store.dispatch("SetHide", true);
+      },
+    },
+    watch: {
+    projectId(val) {
+      if (val) {
+        this.query.projectId = val
+        this.onLoad(this.page, this.query)
+      }
+    },
+    '$route'() {
+      console.log('route')
+    }
+  },
       methods: {
         rowSave(row, done, loading) {
+          row.projectId=this.projectId
           add(row).then(() => {
             this.onLoad(this.page);
             this.$message({
@@ -91,6 +108,7 @@
           });
         },
         rowUpdate(row, index, done, loading) {
+          row.projectId=this.projectId
           update(row).then(() => {
             this.onLoad(this.page);
             this.$message({
@@ -151,11 +169,12 @@
           done();
         },
         searchReset() {
-          this.query = {};
+          this.query = { projectId: this.projectId};
           this.onLoad(this.page);
         },
         searchChange(params, done) {
           this.query = params;
+          this.query.projectId = this.projectId
           this.page.currentPage = 1;
           this.onLoad(this.page, params);
           done();
@@ -177,6 +196,10 @@
           this.onLoad(this.page, this.query);
         },
         onLoad(page, params = {}) {
+          if(!this.query.projectId) {
+        this.loading = false;
+        return
+      }
           this.loading = true;
           getList(page.currentPage, page.pageSize, Object.assign(params, this.query)).then(res => {
             const data = res.data.data;
