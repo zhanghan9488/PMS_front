@@ -17,6 +17,15 @@
           @refresh-change="refreshChange"
           @on-load="onLoad"
         >
+          <template slot-scope="{disabled,size}" slot="affiliatingAreaSearch">
+            <el-select v-model="query.queryAffiliatingArea" placeholder="请选择所属地市" clearable>
+              <el-option
+                v-for="item in dictData"
+                :key="item.dictValue"
+                :label="item.dictValue"
+                :value="item.dictValue"/>
+            </el-select>
+          </template>
           <template slot-scope="{row}" slot="menuLeft">
             <el-button :loading="buttonLoading.export" type="primary" size="mini" icon="el-icon-download" @click="rowExport(row)">导出</el-button>
           </template>
@@ -28,7 +37,8 @@
 </template>
 
 <script>
-  import { getWorkLoadList} from "../../api/statisticalanalysis/workloadall"
+  import { getWorkLoadList } from "../../api/statisticalanalysis/workloadall"
+  import { getCityByManagerOption } from "../../api/projectProgress/workdailyall";
   import { getToken } from '@/util/auth'
   import { downloadXls } from '@/util/util'
   import { dateNow } from '@/util/date'
@@ -76,16 +86,6 @@
           menu: false,
           column: [
             {
-              label: '',
-              prop: 'queryAffiliatingArea',
-              hide: true,
-              search: true,
-              searchSpan: 5,
-              searchLabel: '',
-              searchLabelWidth: 1,
-              searchPlaceholder: '请输入地市名称'
-            },
-            {
               label: '项目人员',
               prop: 'ownerName',
               search: true,
@@ -97,7 +97,12 @@
             {
               label: '所属地市',
               prop: 'affiliatingArea',
-              display: false
+              display: false,
+              search: true,
+              searchSpan: 4,
+              searchLabel: '',
+              searchLabelWidth: 1,
+              searchPlaceholder: '所属地市'
 
             },
             {
@@ -154,10 +159,20 @@
               }
             }
           ]
-        }
+        },
+        dictData: [], // 地市
       }
     },
+    created() {
+      this.getCityOption()
+    },
     methods: {
+      getCityOption() {
+        getCityByManagerOption().then(res => {
+          this.dictData = res.data.data
+          this.query.queryAffiliatingArea = this.dictData[0].dictValue
+        })
+      },
       selectionChange(list) {
         this.selectionList = list
       },
