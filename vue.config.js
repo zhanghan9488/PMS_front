@@ -42,7 +42,7 @@ module.exports = {
         // target: 'http://4qkruq.natappfree.cc',
 
         target: 'http://36.137.246.156:19081',
-
+        // target:"http://66rfnb.natappfree.cc",
 
         ws: true,
         pathRewrite: {
