@@ -6,7 +6,9 @@
 
       <div class="page-up">
         <div class="page-up-left">
-          <div class="up-left-head">任务进度绩效统计</div>
+          <div class="up-left-head">任务进度绩效统计
+            <!-- <span>11</span> -->
+          </div>
           <div class="up-left-info">
             <div class="left-info">
               <!-- <div class="info-div grid-content bg-purple">
@@ -22,7 +24,7 @@
                 <el-image
                   v-if="upleft.avatar"
                   :src="upleft.avatar"
-                  style="width: 50px; height: 50px;border-radius: 25px;"
+                  style="width: 50px;margin-left: 10px; height: 50px;border-radius: 25px;"
                   fit="cover"/>
                 <span style="margin-left: 20px;">{{ upleft.projectManagerName }}</span>
               </div>
@@ -62,15 +64,15 @@
 
               <div class="info-div">
                 <div style="width: 48%;display: inline-block">
-                  <span style="position:absolute;top:135px;right:446px">统计周期： <i class="el-icon-date"></i>&nbsp;{{ upleft.planStart }}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ~ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<i class="el-icon-date"></i>&nbsp;{{ upleft.planEnd }}</span>
+                  <span style="position:absolute;top:80px;left: 20px;">统计周期： <i class="el-icon-date"></i>&nbsp;{{ upleft.planStart }}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ~ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<i class="el-icon-date"></i>&nbsp;{{ upleft.planEnd }}</span>
                 </div>
-                <div style="width: 48%;display: inline-block">
+                <!-- <div style="width: 48%;display: inline-block">
                   <span> </span>
-                </div>
+                </div> -->
               </div>
 
 
-              <div style="margin-left:20px;margin-top: 50px;">
+              <div style="margin-left:20px;margin-top: 70px;">
                 <template>
                   <el-table
                   :header-cell-style="{background:'#d9ecff',color:'#252525'}"
@@ -699,7 +701,7 @@ export default {
             minWidth: 70,
             overHidden: true,
             dicData: [],
-            disabled: true,
+            // disabled: true,
             props: {
               label: 'realName',
               value: 'userId'
@@ -1301,6 +1303,7 @@ export default {
   }
 
   .page-up-right {
+    position: relative;
     flex:1;
     border: 1px solid #ccc;
     margin-left: 20px;
