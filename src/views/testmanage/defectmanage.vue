@@ -52,7 +52,8 @@ export default {
       msg: '缺陷管理',
       loading: false,
       page: {
-        pageSize: 10,
+        pageSizes: [ 10, 20, 30, 40, 50, 100 ],
+        pageSize: 15,
         currentPage: 1
       },
       selectionList: [],
@@ -62,7 +63,7 @@ export default {
       form: {},
       data: [],
       option: {
-        height: 'calc(70vh)',
+        height: 'calc(63vh)',
         tip: false,
         border: true,
         index: false,

@@ -110,7 +110,7 @@ export default {
       form: {},
       data: [],
       option: {
-        height: 'calc(70vh)',
+        height: 'calc(63vh)',
         tip: false,
         border: true,
         index: false,
