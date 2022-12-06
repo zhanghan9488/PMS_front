@@ -372,7 +372,7 @@ export default {
             overHidden: true
           },
           {
-            width: 400,
+            minWidth: 300,
             label: '操作内容',
             prop: 'content',
             html: true,
@@ -393,13 +393,13 @@ export default {
             }
           },
           {
-            minWidth: 100,
+            minWidth: 120,
             label: '操作时间',
             prop: 'createTime',
-            type: 'date',
-            format: 'yyyy-MM-dd',
+            type: 'dateTime',
+            format: 'yyyy-MM-dd HH:mm:ss',
             overHidden: true
-          }
+      }
         ]
       }
     }

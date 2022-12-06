@@ -672,12 +672,12 @@ export default {
         menu: false,
         column: [
           {
-            width: 500,
+            minWidth: 500,
             label: '处理状况',
             prop: 'remark'
           },
           {
-            width: 400,
+            minWidth: 300,
             label: '操作内容',
             prop: 'content',
             html: true,
@@ -687,10 +687,11 @@ export default {
             formslot: true
           },
           {
+            minWidth: 120,
             label: '时间',
             prop: 'createTime',
-            type: 'date',
-            format: 'yyyy-MM-dd',
+            type: 'dateTime',
+            format: 'yyyy-MM-dd HH:mm:ss',
             overHidden: true
           }
         ]

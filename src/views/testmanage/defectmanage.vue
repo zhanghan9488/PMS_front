@@ -138,7 +138,11 @@ export default {
             parent: false,
             change: ({ value, column }) => {
               const ownerId = this.getDicSelectText('taskId', value)
-              this.form.ownerId = String(ownerId)
+              if(ownerId == 0) {
+                this.form.ownerId = ''
+              } else {
+                this.form.ownerId = String(ownerId)
+              }
             },
             rules: [{
               required: true,
@@ -352,7 +356,7 @@ export default {
             overHidden: true
           },
           {
-            width: 400,
+            minWidth: 300,
             label: '操作内容',
             prop: 'content',
             html: true,
@@ -373,11 +377,11 @@ export default {
             }
           },
           {
-            minWidth: 100,
+            minWidth: 120,
             label: '操作时间',
             prop: 'createTime',
-            type: 'date',
-            format: 'yyyy-MM-dd',
+            type: 'dateTime',
+            format: 'yyyy-MM-dd HH:mm:ss',
             overHidden: true
           }
         ]
@@ -395,6 +399,7 @@ export default {
     projectId(val) {
       this.query.projectId = val
       this.initData()
+      this.openInitData()
       this.onLoad(this.page, this.query)
     },
     '$route'() {
@@ -433,6 +438,9 @@ export default {
       if (['edit', 'view'].includes(type)) {
         getDetail(this.form.id).then(res => {
           this.form = res.data.data
+          if(this.form.ownerId == 0 || this.form.ownerId == -1) {
+            this.form.ownerId = ''
+          }
         })
         this.dynamicPage = { pageSize: 10, currentPage: 1, descs: 'id' } // 重置分页
         this.getLogList(this.dynamicPage)
@@ -531,6 +539,11 @@ export default {
         const data = res.data.data
         this.page.total = data.total
         this.data = data.records
+        this.data.forEach(e => {
+          if(e.ownerId == 0 || e.ownerId == -1) {
+            e.ownerId = ''
+          }
+        })
         this.loading = false
       })
     },
