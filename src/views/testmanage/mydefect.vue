@@ -95,7 +95,7 @@ export default {
       },
       loading: false,
       page: {
-        pageSizes: [ 15, 20, 30, 40, 50, 100 ],
+        pageSizes: [15, 20, 30, 40, 50, 100],
         pageSize: 15,
         currentPage: 1
       },
@@ -159,7 +159,12 @@ export default {
             labelWidth: 120,
             minWidth: 70,
             dicFormatter: (res) => {
-              return res.data.filter(e => e.dictKey == 1 || e.dictKey == 2)
+              res.data.map(e => {
+                if (e.dictKey != 1 && e.dictKey != 2) {
+                  e.disabled = true
+                }
+              })
+              return res.data
             }
           },
           {
@@ -443,9 +448,6 @@ export default {
     },
     beforeOpen(done, type) {
       if (['edit', 'view'].includes(type)) {
-        // getDetail(this.form.id).then(res => {
-        //   this.form = res.data.data
-        // })
         this.dynamicPage = { pageSize: 10, currentPage: 1, descs: 'id' } // 重置分页
         this.getLogList(this.dynamicPage)
       }

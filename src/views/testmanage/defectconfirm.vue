@@ -159,7 +159,12 @@ export default {
             labelWidth: 120,
             minWidth: 70,
             dicFormatter: (res) => {
-              return res.data.filter(e => e.dictKey == 2 || e.dictKey == 3 || e.dictKey == 4)
+              res.data.map(e => {
+                if (e.dictKey == 1 || e.dictKey == 5) {
+                  e.disabled = true
+                }
+              })
+              return res.data
             }
           },
           {
