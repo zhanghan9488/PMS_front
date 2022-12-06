@@ -95,7 +95,8 @@ export default {
       },
       loading: false,
       page: {
-        pageSize: 10,
+        pageSizes: [ 15, 20, 30, 40, 50, 100 ],
+        pageSize: 15,
         currentPage: 1
       },
       allPage: {
