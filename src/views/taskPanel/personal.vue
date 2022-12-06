@@ -57,9 +57,9 @@
           <div class="up-left-head">任务驳回统计</div>
           <div class="up-left-info">
             <div class="left-info">
-              
-             
-              
+
+
+
               <div class="info-div">
                 <div style="width: 48%;display: inline-block">
                   <span style="position:absolute;top:135px;right:446px">统计周期： <i class="el-icon-date"></i>&nbsp;{{ upleft.planStart }}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ~ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<i class="el-icon-date"></i>&nbsp;{{ upleft.planEnd }}</span>
@@ -68,7 +68,7 @@
                   <span> </span>
                 </div>
               </div>
-              
+
 
               <div style="margin-left:20px;margin-top: 50px;">
                 <template>
@@ -107,7 +107,7 @@
                           align="center"
                           width="120">
                         </el-table-column>
-                        
+
                       </el-table-column>
                       <el-table-column
                           prop="rejectionRate"
@@ -199,13 +199,12 @@
                   ref="crud"
                   v-model="form"
                   :option="option"
-                  :data="data"
+                  :data="defectData"
                   :table-loading="loading"
-                  :page.sync="page"
+                  :page.sync="pageDefect"
                   :search.sync="query"
                   :before-open="beforeOpen1"
                   @row-update="rowUpdate"
-                  @search-change="searchChange"
                   @current-change="currentChange"
                   @size-change="sizeChange"
                   @refresh-change="refreshChange"
@@ -289,7 +288,7 @@ export default {
         addBtn: false,
         dialogWidth: '70%',
         labelWidth: 120,
-        
+
         menuWidth: 100,
         column: [
           { label: '任务名称', prop: 'taskName', disabled: true, order: 15, type: 'input', fixed: true, minWidth: 150 },
@@ -577,6 +576,59 @@ export default {
           }
         ]
       },
+      formDelay: {}, // 已延迟任务
+      // 操作日志
+      dynamicPage: {
+        pageSize: 10,
+        currentPage: 1,
+        descs: 'id'
+      },
+      dynamicData: [],
+      dynamicOption: {
+        height: 'calc(40vh)',
+        tip: false,
+        border: true,
+        index: true,
+        selection: false,
+        searchShow: false,
+        addBtn: false,
+        delBtn: false,
+        cellBtn: false,
+        menu: false,
+        column: [
+          {
+            minWidth: 500,
+            label: '处理状况',
+            prop: 'remark'
+          },
+          {
+            minWidth: 300,
+            label: '操作内容',
+            prop: 'content',
+            html: true,
+            formatter: (val) => {
+              return '<span style="white-space: pre-wrap">' + val.content + '</span>'
+            },
+            formslot: true
+          },
+          {
+            minWidth: 120,
+            label: '时间',
+            prop: 'createTime',
+            type: 'dateTime',
+            format: 'yyyy-MM-dd HH:mm:ss',
+            overHidden: true
+          }
+        ]
+      },
+      /*
+       * 我的缺陷
+       * */
+      pageDefect: {
+        pageSize: 10,
+        currentPage: 1
+      },
+      defectData: [],
       option: {
         delBtn: false,
         selection: false,
@@ -776,51 +828,6 @@ export default {
           }
         ]
       },
-      formDelay: {}, // 已延迟任务
-      // 操作日志
-      dynamicPage: {
-        pageSize: 10,
-        currentPage: 1,
-        descs: 'id'
-      },
-      dynamicData: [],
-      dynamicOption: {
-        height: 'calc(40vh)',
-        tip: false,
-        border: true,
-        index: true,
-        selection: false,
-        searchShow: false,
-        addBtn: false,
-        delBtn: false,
-        cellBtn: false,
-        menu: false,
-        column: [
-          {
-            minWidth: 500,
-            label: '处理状况',
-            prop: 'remark'
-          },
-          {
-            minWidth: 300,
-            label: '操作内容',
-            prop: 'content',
-            html: true,
-            formatter: (val) => {
-              return '<span style="white-space: pre-wrap">' + val.content + '</span>'
-            },
-            formslot: true
-          },
-          {
-            minWidth: 120,
-            label: '时间',
-            prop: 'createTime',
-            type: 'dateTime',
-            format: 'yyyy-MM-dd HH:mm:ss',
-            overHidden: true
-          }
-        ]
-      },
     }
   },
   computed: {
@@ -909,9 +916,9 @@ export default {
     },
     beforeOpen1(done, type) {
       if (['edit', 'view'].includes(type)) {
-        getDetail(this.form.id).then(res => {
-          this.form = res.data.data
-        })
+        // getDetail(this.form.id).then(res => {
+        //   this.form = res.data.data
+        // })
         this.dynamicPage = { pageSize: 10, currentPage: 1, descs: 'id' } // 重置分页
         this.getLogList(this.dynamicPage)
       }
@@ -958,8 +965,8 @@ export default {
       //   attendanceTime:'',//出勤时间
       getPerformanceStatistics(queryStartDate,queryEndDate,this.projectId).then(res =>{
         this.upleft.projectManagerName = res.data.data.ownerName
-        this.upleft.practicalNum = res.data.data.actualWorkload  
-        this.upleft.projectNum = res.data.data.planWorkload  
+        this.upleft.practicalNum = res.data.data.actualWorkload
+        this.upleft.projectNum = res.data.data.planWorkload
         this.upleft.attendanceTime = res.data.data.actualManDay
         console.log('绩效信息',res)
       })
@@ -1023,7 +1030,7 @@ export default {
                 ? (dd = "0" + dd)
                 : dd;
             zDay = yy + "-" + mm + "-" + dd;
-            
+
             return [oneDayTime, zDay]
         },
     // 更新1
@@ -1079,7 +1086,7 @@ export default {
         })
         this.loadingDelayTaskList = false
       })
-      
+
     },
     currentChange() {
         this.onLoad(this.page)
@@ -1088,9 +1095,9 @@ export default {
         this.onLoad(this.page)
     },
     refreshChange() {
-      
+
         this.onLoad(this.page)
-     
+
     },
     onLoad(page, params = {}) {
       if (!this.query.projectId) {
@@ -1105,7 +1112,7 @@ export default {
       getmyDefectList(page.currentPage, page.pageSize, Object.assign(params, this.query)).then(res => {
         const data = res.data.data
           this.page.total = data.total
-        this.data = data.records
+        this.defectData = data.records
         this.loading = false
       })
     },
@@ -1174,8 +1181,10 @@ export default {
       console.log(tab)
       if(tab.name == 'first') {
         this.onLoadHomepageProjectTask(this.pageDelayTask)
-      } else {
+      } else if (tab.name == 'second') {
         this.onLoadHomepageProjectTaskDefer(this.pageDelay)
+      } else {
+        this.onLoad(this.pageDefect)
       }
 
     },
@@ -1221,7 +1230,7 @@ export default {
       this.dynamicPage.pageSize = pageSize
       this.getLogList(this.dynamicPage, this.formDelayTask.id)
     },
-    
+
     //* 已延迟-操作日志分页
     delayCurrentChange(currentPage) {
       this.dynamicPage.currentPage = currentPage

@@ -443,9 +443,9 @@ export default {
     },
     beforeOpen(done, type) {
       if (['edit', 'view'].includes(type)) {
-        getDetail(this.form.id).then(res => {
-          this.form = res.data.data
-        })
+        // getDetail(this.form.id).then(res => {
+        //   this.form = res.data.data
+        // })
         this.dynamicPage = { pageSize: 10, currentPage: 1, descs: 'id' } // 重置分页
         this.getLogList(this.dynamicPage)
       }

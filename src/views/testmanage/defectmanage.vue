@@ -138,7 +138,7 @@ export default {
             parent: false,
             change: ({ value, column }) => {
               const ownerId = this.getDicSelectText('taskId', value)
-              if(ownerId == 0) {
+              if (ownerId == 0) {
                 this.form.ownerId = ''
               } else {
                 this.form.ownerId = String(ownerId)
