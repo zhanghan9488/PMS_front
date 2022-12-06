@@ -489,6 +489,7 @@ export default {
        this.ppannerK = res.data.data.end.split(' ')[0]
        this.date = this.getWeek(this.ppannerE, this.ppannerK,1)
        this.scrollerWidth = this.date.eveArr.length * 30
+       console.log(this.plannerData)
        this.initmap(this.plannerData,this.noDispatchTask,this.noPlans,this.otherTask)
        this.getPlannerDate()
     })   
@@ -941,7 +942,7 @@ export default {
           wrap.style.display = 'flex'
           wrap.style.color = '#fff'
           wrap.style.alignItems = 'center'
-          wrap.style.justifyContent = 'center'
+          // wrap.style.justifyContent = 'center'
           wrap.style.textAlign = 'center'
           wrap.style.borderRadius = '1px'
           wrap.style.margin = '0 auto'
@@ -1002,9 +1003,9 @@ export default {
   }
   .child3{
     position: absolute;
-    height:23px;
-    width:100%;
-    border:3px solid black;
+    height:22px;
+    width:97%;
+    border:2px solid black;
   }
 `)
       return target
@@ -1042,7 +1043,7 @@ export default {
           wrap.style.display = 'flex'
           wrap.style.color = '#fff'
           wrap.style.alignItems = 'center'
-          wrap.style.justifyContent = 'center'
+          // wrap.style.justifyContent = 'center'
           wrap.style.textAlign = 'center'
           wrap.style.borderRadius = '1px'
           wrap.style.margin = '0 auto'
