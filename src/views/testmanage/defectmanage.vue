@@ -137,6 +137,7 @@ export default {
             searchLabelWidth: '1px',
             parent: false,
             change: ({ value, column }) => {
+              console.log(value, 'value')
               const ownerId = this.getDicSelectText('taskId', value)
               if (ownerId == 0) {
                 this.form.ownerId = ''
