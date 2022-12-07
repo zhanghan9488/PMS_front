@@ -3,6 +3,7 @@
     <el-row>
       <el-col>
         <avue-crud
+          v-if="hisCityData"
           ref="crud"
           v-model="form"
           :option="option"
@@ -166,7 +167,7 @@ export default {
               prop: 'progressRate',
               minWidth: 50,
               formatter: (val, value, label) => {
-                return parseInt(value * 100)
+                return this.NumberMu(value, 100)
               }
             },
             {
@@ -214,6 +215,7 @@ export default {
           }
         ]
       },
+      hisCityData: false,
       dictData: [], // 地市
       queryParams: {
         size: 10,
@@ -236,7 +238,8 @@ export default {
     getCityOption() {
       getCityByManagerOption().then(res => {
         this.dictData = res.data.data
-        this.query.city = this.dictData[0].dictValue
+        this.query.city = this.dictData && this.dictData[0].dictValue
+        this.hisCityData = true
       })
     },
     getProjectOption() {

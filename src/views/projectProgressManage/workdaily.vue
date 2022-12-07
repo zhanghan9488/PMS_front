@@ -120,7 +120,7 @@ export default {
               prop: 'progressRate',
               minWidth: 50,
               formatter: (val, value, label) => {
-                return parseInt(value * 100)
+                return this.NumberMu(value, 100)
               }
             },
             {
