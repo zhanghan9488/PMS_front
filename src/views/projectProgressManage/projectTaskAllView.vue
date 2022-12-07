@@ -98,7 +98,7 @@ export default {
         searchSize: "mini",
         searchShow: true,
         searchMenuSpan: 3,
-        serachSpan: 4,
+        searchSpan: 4,
         addBtn: false,
         editBtn: false,
         delBtn: false,
