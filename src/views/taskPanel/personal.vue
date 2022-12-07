@@ -653,9 +653,14 @@ export default {
             dataType: 'number',
             labelWidth: 120,
             minWidth: 70,
-            // dicFormatter: (res) => {
-            //   return res.data.filter(e => e.dictKey == 1 || e.dictKey == 2)
-            // }
+            dicFormatter: (res) => {
+              res.data.map(e => {
+                if (e.dictKey != 1 && e.dictKey != 2) {
+                e.disabled = true
+                }
+              })
+              return res.data
+            }
           },
           {
             label: '优先级',
