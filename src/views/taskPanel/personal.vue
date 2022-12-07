@@ -2,8 +2,6 @@
   <basic-container>
     <div class="all">
 
-
-
       <div class="page-up">
         <div class="page-up-left">
           <div class="up-left-head">任务进度绩效统计
@@ -30,25 +28,25 @@
               </div>
               <div class="info-div">
                 <div style="width: 100%;display: inline-block">
-                  <span>统计周期： &nbsp;&nbsp;&nbsp;<i class="el-icon-date"></i>&nbsp;{{ upleft.planStart }}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ~ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<i class="el-icon-date"></i>&nbsp;{{ upleft.planEnd }}</span>
+                  <span>统计周期： &nbsp;&nbsp;&nbsp;<i class="el-icon-date"/>&nbsp;{{ upleft.planStart }}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ~ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<i class="el-icon-date"/>&nbsp;{{ upleft.planEnd }}</span>
                 </div>
                 <div style="width: 48%;display: inline-block">
-                  <span> </span>
+                  <span/>
                 </div>
               </div>
               <div class="info-div">
                 <el-row :gutter="20">
                   <el-col :span="8"><div class="grid-content bg-purple" style="display:flex">
-                    <span style="width:25px; height:25px; background:#24d2d3;border-radius:50%"></span>
-                    <span style="margin-left:5px;margin-top: 2px;">计划工作量：{{upleft.projectNum}}</span>
+                    <span style="width:25px; height:25px; background:#24d2d3;border-radius:50%"/>
+                    <span style="margin-left:5px;margin-top: 2px;">计划工作量：{{ upleft.projectNum }}</span>
                   </div></el-col>
                   <el-col :span="8"><div class="grid-content bg-purple" style="display:flex">
-                    <span style="width:25px; height:25px; background:#fec03d;border-radius:50%"></span>
-                    <span style="margin-left:5px;margin-top: 2px;">实际工作量：{{upleft.practicalNum}}</span>
+                    <span style="width:25px; height:25px; background:#fec03d;border-radius:50%"/>
+                    <span style="margin-left:5px;margin-top: 2px;">实际工作量：{{ upleft.practicalNum }}</span>
                   </div></el-col>
                   <el-col :span="8"><div class="grid-content bg-purple" style="display:flex">
-                    <span style="width:25px; height:25px; background:#52c1f5;border-radius:50%"></span>
-                    <span style="margin-left:5px;margin-top: 2px;">出勤时间：{{upleft.attendanceTime}}</span>
+                    <span style="width:25px; height:25px; background:#52c1f5;border-radius:50%"/>
+                    <span style="margin-left:5px;margin-top: 2px;">出勤时间：{{ upleft.attendanceTime }}</span>
                   </div></el-col>
                 </el-row>
               </div>
@@ -60,63 +58,54 @@
           <div class="up-left-info">
             <div class="left-info">
 
-
-
               <div class="info-div">
                 <div style="width: 48%;display: inline-block">
-                  <span style="position:absolute;top:80px;left: 20px;">统计周期： <i class="el-icon-date"></i>&nbsp;{{ upleft.planStart }}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ~ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<i class="el-icon-date"></i>&nbsp;{{ upleft.planEnd }}</span>
+                  <span style="position:absolute;top:80px;left: 20px;">统计周期： <i class="el-icon-date"/>&nbsp;{{ upleft.planStart }}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ~ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<i class="el-icon-date"/>&nbsp;{{ upleft.planEnd }}</span>
                 </div>
                 <!-- <div style="width: 48%;display: inline-block">
                   <span> </span>
                 </div> -->
               </div>
 
-
               <div style="margin-left:20px;margin-top: 70px;">
                 <template>
                   <el-table
-                  :header-cell-style="{background:'#d9ecff',color:'#252525'}"
+                    :header-cell-style="{background:'#d9ecff',color:'#252525'}"
                     :data="tableData"
                     style="width: 100%">
                     <el-table-column
                       prop="submitCount"
                       label="完成任务提交次数"
                       align="center"
-                      width="150">
-                    </el-table-column>
-                      <el-table-column label="驳回统计" align="center">
-                        <el-table-column
-                          prop="rejectCount"
-                          label="总计"
-                          align="center"
-                          width="120">
-                        </el-table-column>
-                        <el-table-column
-                          prop="rejectAllCount"
-                          label="全返工"
-                          align="center"
-                          width="120">
-                        </el-table-column>
-                        <el-table-column
-                          prop="rejectHalfCount"
-                          label="半返工"
-                          align="center"
-                          width="120">
-                        </el-table-column>
-                        <el-table-column
-                          prop="fixCount"
-                          label="部分修正"
-                          align="center"
-                          width="120">
-                        </el-table-column>
-
-                      </el-table-column>
+                      width="150"/>
+                    <el-table-column label="驳回统计" align="center">
                       <el-table-column
-                          prop="rejectionRate"
-                          align="center"
-                          label="驳回率"
-                          width="125">
-                        </el-table-column>
+                        prop="rejectCount"
+                        label="总计"
+                        align="center"
+                        width="120"/>
+                      <el-table-column
+                        prop="rejectAllCount"
+                        label="全返工"
+                        align="center"
+                        width="120"/>
+                      <el-table-column
+                        prop="rejectHalfCount"
+                        label="半返工"
+                        align="center"
+                        width="120"/>
+                      <el-table-column
+                        prop="fixCount"
+                        label="部分修正"
+                        align="center"
+                        width="120"/>
+
+                    </el-table-column>
+                    <el-table-column
+                      prop="rejectionRate"
+                      align="center"
+                      label="驳回率"
+                      width="125"/>
                     </el-table-column>
                   </el-table>
                 </template>
@@ -137,15 +126,15 @@
               </span>
               <template>
                 <avue-crud
+                  ref="crudDelayList"
                   v-model="formDelayTask"
                   :option="optionDelayTaskList"
                   :table-loading="loadingDelayTaskList"
                   :data="DelayTaskList"
-                  ref="crudDelayList"
                   :page.sync="pageDelayTask"
                   :cell-style="cellStyle"
-                  @cell-click="cellClick"
                   :before-open="delayTaskBeforeOpen"
+                  @cell-click="cellClick"
                   @row-update="rowUpdateTask"
                   @current-change="currentChangeDelayTask"
                   @size-change="sizeChangeDelayTask"
@@ -166,15 +155,15 @@
             <el-tab-pane label="已延迟任务" name="second">
               <template>
                 <avue-crud
+                  ref="crudDelayList"
                   v-model="formDelay"
                   :option="optionDelayList"
                   :table-loading="loadingDelayList"
                   :data="DelayList"
-                  ref="crudDelayList"
                   :page.sync="pageDelay"
                   :cell-style="cellStyle"
-                  @cell-click="cellDelayClick"
                   :before-open="beforeOpen"
+                  @cell-click="cellDelayClick"
                   @row-update="rowUpdateDelay"
                   @current-change="currentChangeDelay"
                   @size-change="sizeChangeDelay"
@@ -235,7 +224,7 @@
 </template>
 
 <script>
-import { queryProjectBasicInfo, homepageProjectTask, defectUpdate,homepageProjectTaskDefer,getPerformanceStatistics,getRejectList,getmyDefectList } from '@/api/taskPanel/personal'
+import { queryProjectBasicInfo, homepageProjectTask, defectUpdate, homepageProjectTaskDefer, getPerformanceStatistics, getRejectList, getmyDefectList } from '@/api/taskPanel/personal'
 import { getSelectedPersonnel } from '../../api/projectInforManage/projectPersonnelManage'
 import { update, taskOperationLog } from '../../api/projectProgress/myTask'
 import { defectLog, getDetail } from '../../api/testmanage/defectmanage'
@@ -250,20 +239,20 @@ export default {
         projectStateName: '', // 状态
         planStart: '', // 开始时间
         planEnd: '', // 结束时间
-        progressRate: '',// 项目进度
-        projectNum:'', //计划工作量
-        practicalNum:'',//实际工作量
-        attendanceTime:'',//出勤时间
+        progressRate: '', // 项目进度
+        projectNum: '', // 计划工作量
+        practicalNum: '', // 实际工作量
+        attendanceTime: ''// 出勤时间
       },
       page: {
         pageSize: 10,
         currentPage: 1
       },
       query: {
-        projectId: this.$store.getters.projectId,
+        projectId: this.$store.getters.projectId
         // defectState: 0
       },
-      form:{},
+      form: {},
       activeName: 'first',
       DelayTaskList: [],
       DelayList: [],
@@ -273,13 +262,13 @@ export default {
         total: 0
       },
       tableData: [{
-          submitCount: '', //提交次数
-          rejectCount: ' ', //驳回数
-          rejectAllCount: ' ', //全返工数
-          rejectHalfCount: ' ', //半数返工
-          fixCount: ' ', //部分修改数
-          rejectionRate: '' //驳回率
-        }, ],
+        submitCount: '', // 提交次数
+        rejectCount: ' ', // 驳回数
+        rejectAllCount: ' ', // 全返工数
+        rejectHalfCount: ' ', // 半数返工
+        fixCount: ' ', // 部分修改数
+        rejectionRate: '' // 驳回率
+      }],
       formDelayTask: {}, // 我的任务
       loadingDelayTaskList: false,
       optionDelayTaskList: {
@@ -400,7 +389,7 @@ export default {
               disabledDate(time) {
                 return time.getTime() > Date.now() // 结束时间选择今天之前
               }
-            },
+            }
           },
           {
             label: '实际进度率',
@@ -537,7 +526,7 @@ export default {
               disabledDate(time) {
                 return time.getTime() > Date.now() // 结束时间选择今天之前
               }
-            },
+            }
           },
           {
             label: '实际进度率',
@@ -549,10 +538,10 @@ export default {
             order: 5,
             rules: [
               {
-              pattern: /^100$|^(\d|[1-9]\d)$/,
-              message: '实际进度率为0-100整数',
-              trigger: 'blur'
-            }]
+                pattern: /^100$|^(\d|[1-9]\d)$/,
+                message: '实际进度率为0-100整数',
+                trigger: 'blur'
+              }]
 
           },
           { label: '备注', prop: 'explain', disabled: true, type: 'textarea', minRow: 2, span: 24 },
@@ -829,7 +818,7 @@ export default {
             formslot: true
           }
         ]
-      },
+      }
     }
   },
   computed: {
@@ -849,9 +838,6 @@ export default {
       }
     }
   },
-  created() {
-    this.initData()
-  },
   watch: {
     projectId(val) {
       this.query.projectId = val
@@ -860,21 +846,24 @@ export default {
         this.queryProjectBasicInfo()// 获取基本信息
         this.onLoadHomepageProjectTask(this.pageDelayTask)// 获取我的任务列表
         this.onLoadHomepageProjectTaskDefer(this.pageDelay)// 获取已延迟任务列表
-        this.getPerformanceStatistics() //获取绩效
-        this.getRejectList() //驳回
-        this.getmyDefectList() //缺陷
+        this.getPerformanceStatistics() // 获取绩效
+        this.getRejectList() // 驳回
+        this.getmyDefectList() // 缺陷
       }
     },
     '$route'() {
       console.log('route')
     }
   },
+  created() {
+    this.initData()
+  },
   mounted() {
     if (this.query.projectId) {
       this.queryProjectBasicInfo()
       this.getPerformanceStatistics()
       this.getRejectList()
-      this.onLoad(this.page) //缺陷
+      this.onLoad(this.page) // 缺陷
       this.upleft.planStart = this.timeThree()[0]
       this.upleft.planEnd = this.timeThree()[1]
     }
@@ -934,12 +923,12 @@ export default {
       this.form.checkName = this.form.$checkId
       this.form.ownerName = this.form.$ownerId
       defectUpdate(this.form).then(() => {
-          this.onLoad(this.page)
+        this.onLoad(this.page)
         this.$message({
           type: 'success',
           message: '操作成功!'
-        });
-        done();
+        })
+        done()
       }, error => {
         loading()
         console.log(error)
@@ -950,34 +939,34 @@ export default {
       console.log(this.timeThree())
       queryProjectBasicInfo(this.projectId).then(res => {
         // const resData = res.data.data
-        
+
         // this.upleft.projectManagerName = resData.projectManagerName // 人名
         // this.upleft.projectName = resData.projectName// 项目名称
         // this.upleft.projectStateName = resData.projectStateName // 状态
         // this.upleft.progressRate = resData.progressRate && parseInt(resData.progressRate * 100) // 项目进度
       })
     },
-    //获取左上绩效统计信息
-    getPerformanceStatistics(){
-      let queryStartDate = this.timeThree()[0] + ' ' + '00:00:00'
-      let queryEndDate = this.timeThree()[1] + ' ' + '00:00:00'
+    // 获取左上绩效统计信息
+    getPerformanceStatistics() {
+      const queryStartDate = this.timeThree()[0] + ' ' + '00:00:00'
+      const queryEndDate = this.timeThree()[1] + ' ' + '00:00:00'
       // projectNum:'', //计划工作量
       //   practicalNum:'',//实际工作量
       //   attendanceTime:'',//出勤时间
-      getPerformanceStatistics(queryStartDate,queryEndDate,this.projectId).then(res =>{
+      getPerformanceStatistics(queryStartDate, queryEndDate, this.projectId).then(res => {
         this.upleft.avatar = res.data.data.avatar // 头像
         this.upleft.projectManagerName = res.data.data.ownerName
         this.upleft.practicalNum = res.data.data.actualWorkload
         this.upleft.projectNum = res.data.data.planWorkload
         this.upleft.attendanceTime = res.data.data.actualManDay
-        console.log('绩效信息',res)
+        console.log('绩效信息', res)
       })
     },
-    //获取右上角的驳回
-    getRejectList(){
-      let queryStartDate = this.timeThree()[0] +' ' + '00:00:00'
-      let queryEndDate = this.timeThree()[1] +' ' + '00:00:00'
-      getRejectList(queryStartDate,queryEndDate,this.projectId).then(res =>{
+    // 获取右上角的驳回
+    getRejectList() {
+      const queryStartDate = this.timeThree()[0] + ' ' + '00:00:00'
+      const queryEndDate = this.timeThree()[1] + ' ' + '00:00:00'
+      getRejectList(queryStartDate, queryEndDate, this.projectId).then(res => {
         // console.log('驳回',res)
         this.tableData[0].submitCount = res.data.data.submitCount
         this.tableData[0].rejectCount = res.data.data.rejectCount
@@ -990,55 +979,55 @@ export default {
     handleEdit(row, index) {
       this.$refs.crud.rowEdit(row, index)
     },
-    //获取系统所在日期月份的开始和结束
+    // 获取系统所在日期月份的开始和结束
     timeThree() {
-            // 当天
-            let thatDay = ''
-            // 当月第一天
-            let oneDayTime = ''
-            // 当月最后一天
-            let zDay = ''
-            let date = new Date();
-            let curr_date = date.getDate();
-            let curr_month = date.getMonth() + 1;
-            let curr_year = date.getFullYear();
-            String(curr_month).length < 2 ? (curr_month = "0" + curr_month) : curr_month;
-            String(curr_date).length < 2 ? (curr_date = "0" + curr_date) : curr_date;
-            thatDay = curr_year + "-" + curr_month + "-" + curr_date;
+      // 当天
+      let thatDay = ''
+      // 当月第一天
+      let oneDayTime = ''
+      // 当月最后一天
+      let zDay = ''
+      const date = new Date()
+      let curr_date = date.getDate()
+      let curr_month = date.getMonth() + 1
+      let curr_year = date.getFullYear()
+      String(curr_month).length < 2 ? (curr_month = '0' + curr_month) : curr_month
+      String(curr_date).length < 2 ? (curr_date = '0' + curr_date) : curr_date
+      thatDay = curr_year + '-' + curr_month + '-' + curr_date
 
-            String(curr_year).length < 2 ? (curr_year = "0" + curr_year) : curr_year;
-            var m = date.getMonth() + 1;
-            String(m).length < 2
-                ? (m = "0" + m)
-                : m;
-            var d = '01';
-            oneDayTime = curr_year + "-" + m + "-" + d;
-            //结束时间
-            var currentMonth = date.getMonth();
-            var nextMonth = ++currentMonth;
-            var nextMonthFirstDay = new Date(date.getFullYear(), nextMonth, 1);
-            var oneDay = 1000 * 60 * 60 * 24;
-            var date1 = new Date(nextMonthFirstDay - oneDay);
-            var yy = date1.getFullYear();
-            String(yy).length < 2
-                ? (yy = "0" + yy)
-                : yy;
-            var mm = date1.getMonth() + 1;
-            String(mm).length < 2
-                ? (mm = "0" + mm)
-                : mm
-            var dd = date1.getDate();
-            String(dd).length < 2
-                ? (dd = "0" + dd)
-                : dd;
-            zDay = yy + "-" + mm + "-" + dd;
+      String(curr_year).length < 2 ? (curr_year = '0' + curr_year) : curr_year
+      var m = date.getMonth() + 1
+      String(m).length < 2
+        ? (m = '0' + m)
+        : m
+      var d = '01'
+      oneDayTime = curr_year + '-' + m + '-' + d
+      // 结束时间
+      var currentMonth = date.getMonth()
+      var nextMonth = ++currentMonth
+      var nextMonthFirstDay = new Date(date.getFullYear(), nextMonth, 1)
+      var oneDay = 1000 * 60 * 60 * 24
+      var date1 = new Date(nextMonthFirstDay - oneDay)
+      var yy = date1.getFullYear()
+      String(yy).length < 2
+        ? (yy = '0' + yy)
+        : yy
+      var mm = date1.getMonth() + 1
+      String(mm).length < 2
+        ? (mm = '0' + mm)
+        : mm
+      var dd = date1.getDate()
+      String(dd).length < 2
+        ? (dd = '0' + dd)
+        : dd
+      zDay = yy + '-' + mm + '-' + dd
 
-            return [oneDayTime, zDay]
-        },
+      return [oneDayTime, zDay]
+    },
     // 更新1
     rowUpdateTask(row, index, done, loading) {
       row.projectId = this.projectId // 项目id
-      row.actualProgressRate = ((row.actualProgressRate) / 100).toFixed(2) // 进度率传值为小数0-1
+      row.actualProgressRate = this.NumberDiv(row.actualProgressRate, 100, 2) // 进度率传值为小数0-1
       if (isNaN(row.actualProgressRate)) {
         row.actualProgressRate = 0
       }
@@ -1078,28 +1067,25 @@ export default {
     onLoadHomepageProjectTask(pageDelayTask, params = {}) {
       this.loadingDelayTaskList = true
       const obj = { id: this.projectId }
-      const obj1 = {projectId: this.projectId}
+      const obj1 = { projectId: this.projectId }
       homepageProjectTask(pageDelayTask.currentPage, pageDelayTask.pageSize, obj).then(res => {
         const data = res.data.data
         this.pageDelayTask.total = data.total
         this.DelayTaskList = data.records
         this.DelayTaskList.forEach(item => {
-          item.actualProgressRate = parseInt(((item.actualProgressRate) * 100))
+          item.actualProgressRate = this.NumberMu(item.actualProgressRate, 100)
         })
         this.loadingDelayTaskList = false
       })
-
     },
     currentChange() {
-        this.onLoad(this.page)
+      this.onLoad(this.page)
     },
     sizeChange() {
-        this.onLoad(this.page)
+      this.onLoad(this.page)
     },
     refreshChange() {
-
-        this.onLoad(this.page)
-
+      this.onLoad(this.page)
     },
     onLoad(page, params = {}) {
       if (!this.query.projectId) {
@@ -1107,7 +1093,7 @@ export default {
       }
       this.getmyDefectList(page, params)
     },
-    //获取缺陷
+    // 获取缺陷
     getmyDefectList(page, params = {}) {
       this.loading = true
       // console.log(this.page)
@@ -1124,7 +1110,7 @@ export default {
     // 更新2
     rowUpdateDelay(row, index, done, loading) {
       row.projectId = this.projectId // 项目id
-      row.actualProgressRate = ((row.actualProgressRate) / 100).toFixed(2) // 进度率传值为小数0-1
+      row.actualProgressRate = this.NumberDiv(row.actualProgressRate, 100, 2) // 进度率传值为小数0-1
       if (isNaN(row.actualProgressRate)) {
         row.actualProgressRate = 0
       }
@@ -1171,7 +1157,7 @@ export default {
         this.pageDelay.total = data.total
         this.DelayList = data.records
         this.DelayList.forEach(item => {
-          item.actualProgressRate = parseInt(((item.actualProgressRate) * 100))
+          item.actualProgressRate = this.NumberMu(item.actualProgressRate, 100)
         })
         this.loadingDelayList = false
       })
@@ -1184,14 +1170,13 @@ export default {
     // 点击tabs出发
     handleTabsClick(tab, event) {
       console.log(tab)
-      if(tab.name == 'first') {
+      if (tab.name == 'first') {
         this.onLoadHomepageProjectTask(this.pageDelayTask)
       } else if (tab.name == 'second') {
         this.onLoadHomepageProjectTaskDefer(this.pageDelay)
       } else {
         this.onLoad(this.pageDefect)
       }
-
     },
     // 我的任务编辑框打开
     delayTaskBeforeOpen(done, type) {
@@ -1209,7 +1194,7 @@ export default {
       }
       done()
     },
-    /*操作日志分页
+    /* 操作日志分页
     * id 弹窗id
     * */
     getLogList(dynamicPage, id) {
@@ -1244,7 +1229,7 @@ export default {
     delaySizeChange(pageSize) {
       this.dynamicPage.pageSize = pageSize
       this.getLogList(this.dynamicPage, this.formDelay.id)
-    },
+    }
   },
   beforeRouteLeave(to, form, next) {
     this.$store.dispatch('SetHide', false)

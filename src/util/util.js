@@ -458,3 +458,43 @@ export function judgeMenu(data, menu) {
   })
   return flag
 }
+/*
+* 两数相乘精度溢出问题--zhanghan
+* */
+export function NumberMu(arg1, arg2) {
+  let m = 0
+  const s1 = arg1.toString()
+  const s2 = arg2.toString()
+  try {
+    m += s1.split('.')[1].length
+  } catch (e) {
+  }
+  try {
+    m += s2.split('.')[1].length
+  } catch (e) {
+  }
+
+  return Number(s1.replace('.', '')) * Number(s2.replace('.', '')) / Math.pow(10, m)
+}
+/*
+* 两数相除精度溢出问题--zhanghan
+* arg1 除数，
+* arg2 被除数，
+* digit保留的小数点后的位数
+* */
+export function NumberDiv(arg1, arg2, digit) {
+  var t1 = 0, t2 = 0, r1, r2
+  try { t1 = arg1.toString().split('.')[1].length } catch (e) {}
+  try { t2 = arg2.toString().split('.')[1].length } catch (e) {}
+  r1 = Number(arg1.toString().replace('.', ''))
+  r2 = Number(arg2.toString().replace('.', ''))
+  // 获取小数点后的计算值
+  const result = ((r1 / r2) * Math.pow(10, t2 - t1)).toString()
+  let result2 = result.split('.')[1]
+  if (result2) {
+    result2 = result2.substring(0, digit>result2.length ? result2.length : digit)
+  } else {
+    result2 = 0
+  }
+  return Number(result.split('.')[0] + '.' + result2)
+}

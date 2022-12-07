@@ -7,7 +7,7 @@ import './permission'; // 权限
 import './error'; // 日志
 import './cache';//页面缓存
 import store from './store';
-import {loadStyle, handleTree, selectSetDicLabel, judgeMenu} from './util/util'
+import {loadStyle, handleTree, selectSetDicLabel, judgeMenu, NumberMu, NumberDiv} from './util/util'
 import * as urls from '@/config/env';
 import Element from 'element-ui';
 import {
@@ -58,6 +58,8 @@ Vue.prototype.website = website;
 Vue.prototype.handleTree = handleTree // 构造树结构
 Vue.prototype.selectSetDicLabel = selectSetDicLabel // 回显数据字典
 Vue.prototype.judgeMenu = judgeMenu // 判断菜单权限
+Vue.prototype.NumberMu = NumberMu // 相乘精度问题
+Vue.prototype.NumberDiv = NumberDiv // 相除精度问题
 Vue.prototype.$bus = new Vue() // 事件车
 // 动态加载阿里云字体库
 iconfontVersion.forEach(ele => {

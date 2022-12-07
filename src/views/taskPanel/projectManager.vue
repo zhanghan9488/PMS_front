@@ -921,7 +921,7 @@ export default {
         this.pageDelayTask.total = data.total
         this.DelayTaskList = data.records
         this.DelayTaskList.forEach(item => {
-          item.actualProgressRate = parseInt(((item.actualProgressRate) * 100))
+          item.actualProgressRate = this.NumberMu(item.actualProgressRate, 100)
         })
         this.loadingDelayTaskList = false
       })
@@ -982,7 +982,7 @@ export default {
         this.pageAllTask.total = data.total
         this.AllTaskList = data.records
         this.AllTaskList.forEach(item => {
-          item.actualProgressRate = parseInt(((item.actualProgressRate) * 100))
+          item.actualProgressRate = this.NumberMu(item.actualProgressRate, 100)
         })
         this.loadingAllTaskList = false
       })

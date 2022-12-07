@@ -473,7 +473,7 @@ export default {
     // 更新
     rowUpdate(row, index, done, loading) {
       row.projectId = this.projectId // 项目id
-      row.actualProgressRate = ((row.actualProgressRate) / 100).toFixed(2) // 进度率传值为小数0-1
+      row.actualProgressRate = this.NumberDiv(row.actualProgressRate, 100, 2) // 进度率传值为小数0-1
       if (isNaN(row.actualProgressRate)) {
         row.actualProgressRate = 0
       }
@@ -593,7 +593,7 @@ export default {
         // if (item.children.length > 0) {
         //   this.loopListData(item.children)
         // }
-        item.actualProgressRate = parseInt(((item.actualProgressRate) * 100))
+        item.actualProgressRate = this.NumberMu(item.actualProgressRate, 100)
         if (item.preTaskId === 0) {
           item.preTaskId = ''
         }
