@@ -149,6 +149,13 @@ export default {
             format: 'yyyy-MM-dd',
             valueFormat: 'yyyy-MM-dd HH:mm:ss',
             span: 8,
+            rules: [
+              {
+                required: true,
+                message: '驳回类型不能为空',
+                trigger: '[change, blur]'
+              }
+            ]
             // change: () => {
             //   this.$emit('examineForm', this.examineForm)
             // },
@@ -223,7 +230,7 @@ export default {
             props: {
               label: 'dictValue',
               value: 'dictKey'
-            }            
+            }
           },
           {
             minWidth: 400,
@@ -299,11 +306,12 @@ export default {
     getTaskViewSh() {
       getTaskDetail(this.taskId).then(res => {
         this.form = res.data.data
-        this.form.actualProgressRate = parseInt(((this.form.actualProgressRate) * 100))
-        this.examineForm.auditUserName = this.userInfo.user_name
+        this.form.actualProgressRate = this.NumberMu(this.form.actualProgressRate, 100)
+        this.examineForm.auditUserName = this.userInfo.user_name // 前端展示
+        this.examineForm.auditUserId = this.userInfo.user_id // 后端传值
         this.examineForm.actualProgressRate = this.form.actualProgressRate
         this.examineForm.id = this.taskId
-        this.examineForm.actualProgressRate = ((this.form.actualProgressRate) / 100).toFixed(2) // 进度率传值为小数0-1
+        this.examineForm.actualProgressRate = this.NumberDiv(this.examineForm.actualProgressRate, 100, 2) // 进度率传值为小数0-1
         this.$emit('examineForm', this.examineForm)
       })
     },
