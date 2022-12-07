@@ -15,7 +15,7 @@
       @selection-change="selectionChange"
       @size-change="sizeChange"
       @refresh-change="refreshChange"
-      @on-load="onLoad"
+      @on-load="getCityList"
       :cell-style="cellStyle"
       @cell-click="cellClick"
     >
@@ -77,7 +77,7 @@ export default {
       },
       query: {
         projectId: this.$store.getters.projectId,
-        cityValue: this.cityDataFirstKey,
+        cityKey: this.cityDataFirstKey,
       },
       selectionList: [],
       data: [],
@@ -97,7 +97,8 @@ export default {
         emptyBtnIcon: "el-icon-refresh-left",
         searchSize: "mini",
         searchShow: true,
-        searchMenuSpan: 4,
+        searchMenuSpan: 3,
+        serachSpan: 4,
         addBtn: false,
         editBtn: false,
         delBtn: false,
@@ -361,8 +362,7 @@ export default {
     projectId(val) {
       if (val) {
         this.query.projectId = val;
-        this.initData();
-        this.onLoad(this.page, this.query);
+        this.getCityList(this.page, this.query);
       }
     },
     $route() {
@@ -373,7 +373,7 @@ export default {
       // this.getNowDate();
     },
   mounted() {
-    this.getCityList();
+   // this.getCityList();
   },
   methods: {
     async getCityList() {
