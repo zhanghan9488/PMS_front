@@ -103,7 +103,7 @@ export default {
       },
       data: [],
       option: {
-        height: 'calc(70vh)',
+        height: 'calc(63vh - 50px)',
         tip: false,
         tree: true,
         border: true,
