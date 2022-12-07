@@ -243,6 +243,14 @@
       //   this.getProjectOption()
       // },
       methods: {
+
+        cellStyle({ column, columnIndex }) {
+        if (column.property === "taskName") {
+          return {
+            color: "#409EFF",
+          };
+        }
+      },
         getCityOption() {
           getCityByManagerOption().then(res => {
             this.dictData = res.data.data
