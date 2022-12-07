@@ -129,7 +129,7 @@ export default {
           },
           {
             label: '审核人',
-            prop: 'auditUserId',
+            prop: 'auditUserName',
             type: 'input',
             span: 8,
             disabled: true,
@@ -137,27 +137,27 @@ export default {
               this.$emit('examineForm', this.examineForm)
             }
           },
-          {
-            label: "日期",
-              prop: "auditTime",
-              type: "date",
-          },
           // {
-          //   label: '驳回时间',
-          //   prop: 'auditTime',
-          //   type: 'date',
-          //   format: 'yyyy-MM-dd',
-          //   valueFormat: 'yyyy-MM-dd HH:mm:ss',
-          //   span: 8,
-          //   change: () => {
-          //     this.$emit('examineForm', this.examineForm)
-          //   },
-          //   pickerOptions: {
-          //     disabledDate(time) {
-          //       return time.getTime() < Date.now()
-          //     }
-          //   }
+          //   label: "日期",
+          //     prop: "auditTime",
+          //     type: "date",
           // },
+          {
+            label: '驳回时间',
+            prop: 'auditTime',
+            type: 'date',
+            format: 'yyyy-MM-dd',
+            valueFormat: 'yyyy-MM-dd HH:mm:ss',
+            span: 8,
+            // change: () => {
+            //   this.$emit('examineForm', this.examineForm)
+            // },
+            // pickerOptions: {
+            //   disabledDate(time) {
+            //     return time.getTime() < Date.now()
+            //   }
+            // }
+          },
           {
             label: '驳回类型',
             prop: 'rejectType',
@@ -300,7 +300,7 @@ export default {
       getTaskDetail(this.taskId).then(res => {
         this.form = res.data.data
         this.form.actualProgressRate = parseInt(((this.form.actualProgressRate) * 100))
-        this.examineForm.auditUserId = this.userInfo.user_id
+        this.examineForm.auditUserName = this.userInfo.user_name
         this.examineForm.actualProgressRate = this.form.actualProgressRate
         this.examineForm.id = this.taskId
         this.examineForm.actualProgressRate = ((this.form.actualProgressRate) / 100).toFixed(2) // 进度率传值为小数0-1
