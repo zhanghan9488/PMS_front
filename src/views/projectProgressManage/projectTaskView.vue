@@ -393,7 +393,7 @@ export default {
             labelWidth: 120,
             append: "%",
             formatter: (val, value, label) => {
-              return parseInt(value * 100);
+              return this.NumberMu(value, 100);
             },
             formslot: true,
             hide: true,
@@ -456,7 +456,7 @@ export default {
             label: "实际进度率",
             prop: "actualProgressRate",
             formatter: (val, value, label) => {
-              return parseInt(value * 100);
+              return this.NumberMu(value, 100);
             },
             labelWidth: 120,
             append: "%",
