@@ -91,16 +91,26 @@
               cellBtn: false,
               menu: false,
               column: [
-                {
-                  label: '操作类型',
-                  prop: 'taskTypeName'
-                },
+              {
+                label: '操作类型',
+                prop: 'type',
+                dataType: 'number',
+                dicUrl: '/api/blade-system/dict/dictionary?code=project_task_log_type',
+                // dicMethod: 'post',
+                props: {
+                  label: 'dictValue',
+                  value: 'dictKey'
+            }            
+          },
                 {
                   minWidth: 400,
                   label: '处理状况/审核意见',
                   prop: 'remark'
                 },
-               
+                {
+                  label:'操作人',
+                  prop:'createUserName',
+                },
                 {
                   width: 400,
                   label: '操作内容',
@@ -111,10 +121,7 @@
                   },
                   formslot: true
                 },
-                {
-                  label:'操作人',
-                  prop:'createUserName',
-                },
+                
                 {
                   label: '时间',
                   prop: 'createTime',

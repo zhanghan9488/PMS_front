@@ -105,6 +105,7 @@
           addTitle: "新增任务",
           editTitle: "编辑任务",
           cellBtn: false,
+          menuwidth:10,
           // menuWidth: 270,
           menu:false,
           column: [
@@ -122,20 +123,26 @@
             {
               label: "所属地",
               prop: "cityKey",
-              type:"select",
+              type:"select", 
               order:16,
               search:true,
               searchLabel:"",
               searchLabelWidth:5,
               searchPlaceholder: "所属地",
-              dataType: "number",
-              // dicUrl: "/api/blade-projectCityManager/projectCityManager/queryCityByManager",
+              // dataType: "number",
+              // dicUrl: '/api/blade-system/dict/dictionary?code=cities',
               props: {
                 label: "dictValue",
-                value: "dictKey",
+                value: "dictValue",
               },
               dicData: this.cityData,
-  
+              hide: true,
+            },
+            {
+              label:"所属地",
+              prop:"cityValue",
+              type:"input",
+              search:false,
             },
             {
               label: "负责人",
@@ -206,35 +213,6 @@
               width: 100,
   
             },
-  
-            {
-              label: "计划工数",
-              prop: "planDays",
-              type: "input",
-              labelWidth: 120,
-              hide: true,
-              order: 10,
-              cell: true,
-              append: "天",
-              width: 150,
-              blur: ({ value, column }) => {
-                console.log(value, "value");
-                this.computingTime();
-              },
-              maxlength: 50,
-              rules: [
-                {
-                  required: true,
-                  message: "计划工数不能为空",
-                  trigger: "blur",
-                },
-                {
-                  pattern: /^\d+$/,
-                  message: "计划工数为非负整数",
-                  trigger: "blur",
-                },
-              ],
-            },
             {
               label: "计划开始时间",
               prop: "planBeginTime",
@@ -268,35 +246,7 @@
               width: 150,
               order: 8,
             },
-            {
-              label: "计划进度率",
-              prop: "planProgressRate",
-              labelWidth: 120,
-              append: "%",
-              formatter: (val, value, label) => {
-                return parseInt(value * 100);
-              },
-              formslot: true,
-              hide: true,
-              disabled: true,
-              display: false,
-            },
-            // {
-            //   label: '顺序号',
-            //   prop: 'sortIndex',
-            //   labelWidth: 120,
-            //   minWidth: 75,
-            //   order: 11,
-            //   formslot: true,
-            //   maxlength: 3,
-            //   rules: [
-            //     {
-            //       pattern: /^\d{0,3}$/,
-            //       message: '顺序号只能输入3位以内数字',
-            //       trigger: 'blur'
-            //     }
-            //   ]
-            // },
+           
             {
               label: "实际工数",
               prop: "actualDays",
@@ -395,25 +345,25 @@
           editBtn: this.vaildData(this.permission.projectTask_edit, false),
         };
       },
-      ids() {
-        const ids = [];
-        this.selectionList.forEach((ele) => {
-          ids.push(ele.id);
-        });
-        return ids.join(",");
-      },
-      $route: function () {
-        this.$store.dispatch("SetHide", true);
-      },
+    //   ids() {
+    //     const ids = [];
+    //     this.selectionList.forEach((ele) => {
+    //       ids.push(ele.id);
+    //     });
+    //     return ids.join(",");
+    //   },
+    //   $route: function () {
+    //     this.$store.dispatch("SetHide", true);
+    //   },
     },
     watch: {
-    //   projectId(val) {
-    //     if (val) {
-    //       this.query.projectId = val;
-    //       this.initData();
-    //       this.onLoad(this.page, this.query);
-    //     }
-    //   },
+      projectId(val) {
+        if (val) {
+          this.query.projectId = val;
+          this.initData();
+          this.onLoad(this.page, this.query);
+        }
+      },
       $route() {
         console.log("route");
       },
@@ -436,7 +386,7 @@
           getProjectCity().then(res => {
             let column = this.findObject(this.option.column, "cityKey");
             column.dicData = res.data.data;
-            this.cityDataFirstKey = column.dicData && column.dicData[0].dictKey;
+            this.cityDataFirstKey = column.dicData && column.dicData[0].dictValue;
             this.query.cityKey = this.cityDataFirstKey;
             resolve();
             return;

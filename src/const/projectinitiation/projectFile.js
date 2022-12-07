@@ -34,6 +34,11 @@ export default {
       label:'文档类别',
       prop:'fileType',
       type: "select",
+      order:1,
+      searchLabel:'',
+      searchLabelWidth:4,
+      searchPlaceholder:'请选择文档类别',
+      search:true,
       dicUrl:"/api/blade-system/dict/dictionary?code=file_type",
       props:{
         label: 'dictValue',
@@ -63,6 +68,11 @@ export default {
     {
       label:'文档名称',
       prop:'fileName',
+      order:2,
+      search:true,
+      searchLabel:'',
+      searchLabelWidth:4,
+      searchPlaceholder:'请选择文档名称',
       // type: input,
       addDisplay: false,
 

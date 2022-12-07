@@ -138,21 +138,26 @@ export default {
             }
           },
           {
-            label: '驳回时间',
-            prop: 'auditTime',
-            type: 'date',
-            format: 'yyyy-MM-dd',
-            valueFormat: 'yyyy-MM-dd HH:mm:ss',
-            span: 8,
-            change: () => {
-              this.$emit('examineForm', this.examineForm)
-            },
-            pickerOptions: {
-              disabledDate(time) {
-                return time.getTime() < Date.now()
-              }
-            }
+            label: "日期",
+              prop: "auditTime",
+              type: "date",
           },
+          // {
+          //   label: '驳回时间',
+          //   prop: 'auditTime',
+          //   type: 'date',
+          //   format: 'yyyy-MM-dd',
+          //   valueFormat: 'yyyy-MM-dd HH:mm:ss',
+          //   span: 8,
+          //   change: () => {
+          //     this.$emit('examineForm', this.examineForm)
+          //   },
+          //   pickerOptions: {
+          //     disabledDate(time) {
+          //       return time.getTime() < Date.now()
+          //     }
+          //   }
+          // },
           {
             label: '驳回类型',
             prop: 'rejectType',
@@ -211,7 +216,14 @@ export default {
         column: [
           {
             label: '操作类型',
-            prop: 'type'
+            prop: 'type',
+            dataType: 'number',
+            dicUrl: '/api/blade-system/dict/dictionary?code=project_task_log_type',
+            // dicMethod: 'post',
+            props: {
+              label: 'dictValue',
+              value: 'dictKey'
+            }            
           },
           {
             minWidth: 400,
@@ -298,6 +310,7 @@ export default {
     getLogData() {
       taskOperationLog(this.logPage.currentPage, this.logPage.pageSize, this.logPage.descs, this.taskId).then(res => {
         const data = res.data.data
+
         this.logData = data.records
         this.logPage.total = data.total
       })

@@ -131,7 +131,7 @@ export default {
         // addTitle: "新增任务",
         // editTitle: "编辑任务",
         cellBtn: false,
-        menuWidth: 270,
+        menuWidth: 120,
         column: [
           {
             label: "任务名称",
@@ -358,7 +358,7 @@ export default {
             cell: true,
             dataType: "string",
             format: "yyyy-MM-dd",
-            valueFormat: "yyyy-MM-dd HH:mm:ss",
+            valueFormat: "yyyy-MM-dd",
             overHidden: true,
             labelWidth: 120,
             width: 150,
@@ -377,7 +377,7 @@ export default {
             prop: "planEndTime",
             type: "date",
             format: "yyyy-MM-dd",
-            valueFormat: "yyyy-MM-dd HH:mm:ss",
+            valueFormat: "yyyy-MM-dd",
             // formatter: (val, value, label) => {
             //   return val.planEndTime.substring(0, 11)
             // },
@@ -431,7 +431,7 @@ export default {
             prop: "actualBeginTime",
             type: "date",
             format: "yyyy-MM-dd",
-            valueFormat: "yyyy-MM-dd HH:mm:ss",
+            valueFormat: "yyyy-MM-dd",
             overHidden: true,
             disabled: true,
             // hide: true,
@@ -444,7 +444,7 @@ export default {
             prop: "actualEndTime",
             type: "date",
             format: "yyyy-MM-dd",
-            valueFormat: "yyyy-MM-dd HH:mm:ss",
+            valueFormat: "yyyy-MM-dd",
             overHidden: true,
             disabled: true,
             // hide: true,
