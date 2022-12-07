@@ -1,6 +1,7 @@
 <template>
   <basic-container>
     <avue-crud
+      v-if="hisCityData"
       ref="crud"
       v-model="form"
       :option="option"
@@ -9,27 +10,39 @@
       :page.sync="page"
       :permission="permissionList"
       :search.sync="query"
+      :cell-style="cellStyle"
       @search-change="searchChange"
       @search-reset="searchReset"
       @current-change="currentChange"
       @selection-change="selectionChange"
       @size-change="sizeChange"
       @refresh-change="refreshChange"
-      @on-load="getCityList"
-      :cell-style="cellStyle"
+      @on-load="onLoad"
       @cell-click="cellClick"
     >
+      <template slot-scope="{disabled,size}" slot="planBeginTimeSearch">
+        <el-date-picker
+          v-model="daySection"
+          :clearable="false"
+          type="daterange"
+          range-separator="至"
+          start-placeholder="开始日期"
+          end-placeholder="结束日期"
+          format="yyyy-MM-dd"
+          value-format="yyyy-MM-dd"
+        />
+      </template>
     </avue-crud>
 
     <!--任务查看详情-->
     <el-dialog
       v-dialogDrag
       :visible.sync="viewVisible"
+      :close-on-click-modal="false"
       title="任务详情"
       width="80%"
       append-to-body
       destroy-on-close
-      :close-on-click-modal="false"
       class="avue-dialog"
       @opened="taskViewOpened"
     >
@@ -37,27 +50,26 @@
     </el-dialog>
   </basic-container>
 </template>
-  <script>
-import { getList ,getProjectCity} from "../../api/projectProgress/projectTaskAllView"
+<script>
+import { getList, getProjectCity } from '../../api/projectProgress/projectTaskAllView'
 // import option from '@/const/projectTaskMaintain/projectTaskMaintain'
-import { mapGetters } from "vuex";
-import TaskView from "./componets/taskview";
+import { mapGetters } from 'vuex'
+import TaskView from './componets/taskview'
 
 export default {
-  name: "ProjectTaskMaintain",
+  name: 'ProjectTaskMaintain',
   components: { TaskView },
   data() {
     return {
-      msg: "全员任务查看",
+      msg: '全员任务查看',
       loading: false,
       sizeForm: 'small',
-        daySection:[],
-        // 日期选择器做选择限定
-        startDate: '',
+      // 日期选择器
+      daySection: [],
 
       // 按钮loading
       buttonLoading: {
-        export: false,
+        export: false
       },
       search: {},
       form: {},
@@ -66,118 +78,122 @@ export default {
         emptyBtn: false,
         column: [
           {
-            prop: "actualDays",
-            type: "datetime",
-          },
-        ],
+            prop: 'actualDays',
+            type: 'datetime'
+          }
+        ]
       },
       page: {
-        pageSize: 10,
-        currentPage: 1,
+        pageSizes: [15, 20, 30, 40, 50, 100],
+        pageSize: 15,
+        currentPage: 1
       },
       query: {
         projectId: this.$store.getters.projectId,
-        cityKey: this.cityDataFirstKey,
+        cityKey: this.cityDataFirstKey
       },
+
       selectionList: [],
       data: [],
       option: {
-        height: "calc(70vh)",
+        height: 'calc(65vh - 20px)',
         tip: false,
         tree: true,
         border: true,
-        index: false,
+        index: true,
+        indexLabel: '编号',
         selection: true,
         // rowKey: "id",
         // rowParentKey: "parentId",
         // defaultExpandAll: false,
-        searchBtnText: "查询",
-        searchBtnIcon: "el-icon-search",
-        emptyBtnText: "重置",
-        emptyBtnIcon: "el-icon-refresh-left",
-        searchSize: "mini",
+        searchBtnText: '查询',
+        searchBtnIcon: 'el-icon-search',
+        emptyBtnText: '重置',
+        emptyBtnIcon: 'el-icon-refresh-left',
+        searchSize: 'mini',
         searchShow: true,
         searchMenuSpan: 3,
-        searchSpan: 4,
+        searchSpan: 3,
         addBtn: false,
         editBtn: false,
         delBtn: false,
-        dialogWidth: "70%",
-        addTitle: "新增任务",
-        editTitle: "编辑任务",
+        dialogWidth: '70%',
+        addTitle: '新增任务',
+        editTitle: '编辑任务',
         cellBtn: false,
-        menuwidth:10,
+        menuwidth: 10,
         // menuWidth: 270,
-        menu:false,
+        menu: false,
         column: [
 
           {
-            label: "编号",
-            prop: "taskNo",
-            type: "index",
+            label: '编号',
+            prop: 'taskNo',
+            type: 'index',
             // sortable: false,
             addDisplay: false,
             display: false,
             // fixed: true,
             width: 70,
+            hide: true // 隐藏，使用index
           },
           {
-            label: "所属地",
-            prop: "cityKey",
-            type:"select",
-            order:16,
-            search:true,
-            searchLabel:"",
-            searchLabelWidth:5,
-            searchPlaceholder: "所属地",
+            label: '所属地',
+            prop: 'cityKey',
+            type: 'select',
+            order: 16,
+            search: true,
+            searchLabel: '',
+            searchLabelWidth: 5,
+            searchPlaceholder: '所属地',
             // dataType: "number",
             // dicUrl: '/api/blade-system/dict/dictionary?code=cities',
             props: {
-              label: "dictValue",
-              value: "dictValue",
+              label: 'dictValue',
+              value: 'dictValue'
             },
             dicData: this.cityData,
-            hide:true
+            hide: true
 
           },
           {
-            label: "所属地",
-            prop: "cityValue",
-            type:"select",
+            label: '所属地',
+            prop: 'cityValue',
+            type: 'select'
 
           },
           {
-            label: "负责人",
-            prop: "ownerName",
+            label: '负责人',
+            prop: 'ownerName',
             labelWidth: 120,
             width: 110,
-            search:true,
-            searchLabel:"",
-            searchLabelWidth:5,
-            order:13,
-            searchPlaceholder: "负责人",
-            cell: true,
-            filterable: true,
-          },
-          {
-            label:"项目名称",
-            prop:"projectName",
-            type:"input",
-            search:true,
-            order:15,
-            searchLabel:"",
-            searchLabelWidth:5,
-            searchPlaceholder: "项目名称",
-          },
-          {
-            label: "任务名称",
-            prop: "taskName",
-            labelWidth: "120",
-            minWidth: 180,
-            order:14,
-            searchPlaceholder: "任务名称",
             search: true,
-            searchLabel: "",
+            searchLabel: '',
+            searchLabelWidth: 5,
+            order: 13,
+            searchPlaceholder: '负责人',
+            cell: true,
+            filterable: true
+          },
+          {
+            label: '项目名称',
+            prop: 'projectName',
+            type: 'input',
+            search: true,
+            order: 15,
+            searchLabel: '',
+            searchLabelWidth: 5,
+            searchPlaceholder: '项目名称'
+          },
+          {
+            label: '任务名称',
+            prop: 'taskName',
+            labelWidth: '120',
+            minWidth: 180,
+            order: 14,
+            searchPlaceholder: '任务名称',
+            search: true,
+            searchLabel: '',
             searchLabelWidth: 5,
             // fixed: true,
             overHidden: true,
@@ -185,48 +201,51 @@ export default {
             rules: [
               {
                 required: true,
-                message: "任务名称不能为空",
-                trigger: "blur",
-              },
+                message: '任务名称不能为空',
+                trigger: 'blur'
+              }
             ],
             enter: ({ value, column }) => {
-              console.log("回车事件", value, column);
-            },
+              console.log('回车事件', value, column)
+            }
           },
 
-
           {
-            label: "状态",
-            prop: "taskState",
-            type: "select",
+            label: '状态',
+            prop: 'taskState',
+            type: 'select',
             // disabled: true,
             search: true,
-            searchLabel: "",
+            searchLabel: '',
             searchLabelWidth: 5,
-            searchPlaceholder: "状态",
-            order:12,
-            dicUrl: "/api/blade-system/dict/dictionary?code=project_task_state",
+            searchPlaceholder: '状态',
+            order: 12,
+            dicUrl: '/api/blade-system/dict/dictionary?code=project_task_state',
             props: {
-              label: "dictValue",
-              value: "dictKey",
+              label: 'dictValue',
+              value: 'dictKey'
             },
-            dataType: "number",
+            dataType: 'number',
             labelWidth: 120,
-            width: 100,
+            width: 100
 
           },
           {
-            label: "计划开始时间",
-            prop: "planBeginTime",
-            type: "date",
+            label: '计划开始时间',
+            prop: 'planBeginTime',
+            type: 'date',
             cell: true,
-            dataType: "string",
-            format: "yyyy-MM-dd",
-            valueFormat: "yyyy-MM-dd HH:mm:ss",
+            dataType: 'string',
+            format: 'yyyy-MM-dd',
+            valueFormat: 'yyyy-MM-dd HH:mm:ss',
             overHidden: true,
             labelWidth: 120,
             width: 150,
             order: 9,
+            search: true,
+            searchSpan: 4,
+            searchLabel: '',
+            searchLabelWidth: 1
             // pickerOptions: {
             //   disabledDate(time) {
             //     return time.getTime() < Date.now() - 8.64e7
@@ -234,11 +253,11 @@ export default {
             // },
           },
           {
-            label: "计划完成时间",
-            prop: "planEndTime",
-            type: "date",
-            format: "yyyy-MM-dd",
-            valueFormat: "yyyy-MM-dd HH:mm:ss",
+            label: '计划完成时间',
+            prop: 'planEndTime',
+            type: 'date',
+            format: 'yyyy-MM-dd',
+            valueFormat: 'yyyy-MM-dd HH:mm:ss',
             // formatter: (val, value, label) => {
             //   return val.planEndTime.substring(0, 11)
             // },
@@ -246,59 +265,59 @@ export default {
             disabled: true,
             labelWidth: 120,
             width: 150,
-            order: 8,
+            order: 8
           },
-         
+
           {
-            label: "实际工数",
-            prop: "actualDays",
-            append: "天",
+            label: '实际工数',
+            prop: 'actualDays',
+            append: '天',
             labelWidth: 120,
             order: 7,
             formslot: true,
             hide: true,
-            disabled: true,
+            disabled: true
           },
           {
-            label: "实际开始时间",
-            prop: "actualBeginTime",
-            type: "date",
-            format: "yyyy-MM-dd",
-            valueFormat: "yyyy-MM-dd HH:mm:ss",
+            label: '实际开始时间',
+            prop: 'actualBeginTime',
+            type: 'date',
+            format: 'yyyy-MM-dd',
+            valueFormat: 'yyyy-MM-dd HH:mm:ss',
             overHidden: true,
             disabled: true,
             // hide: true,
             labelWidth: 120,
             width: 150,
-            order: 6,
+            order: 6
           },
           {
-            label: "实际结束时间",
-            prop: "actualEndTime",
-            type: "date",
-            format: "yyyy-MM-dd",
-            valueFormat: "yyyy-MM-dd HH:mm:ss",
+            label: '实际结束时间',
+            prop: 'actualEndTime',
+            type: 'date',
+            format: 'yyyy-MM-dd',
+            valueFormat: 'yyyy-MM-dd HH:mm:ss',
             overHidden: true,
             disabled: true,
             // hide: true,
             labelWidth: 120,
             width: 150,
-            order: 5,
+            order: 5
           },
           {
-            label: "实际进度率",
+            label: '实际进度率',
             labelWidth: 140,
-            prop: "actualProgressRate",
+            prop: 'actualProgressRate',
             formatter: (val, value, label) => {
-              return parseInt(value * 100);
+              return this.NumberMu(value, 100)
             },
-            append: "%",
+            append: '%',
             formslot: true,
             // hide: true,
             disabled: true,
-            display: false,
-          },
-        ],
+            display: false
+          }
+        ]
       },
       excelBox: false,
       excelForm: {},
@@ -307,179 +326,203 @@ export default {
         emptyBtn: false,
         column: [
           {
-            label: "数据上传",
-            prop: "excelFile",
-            type: "upload",
+            label: '数据上传',
+            prop: 'excelFile',
+            type: 'upload',
             drag: true,
             span: 24,
             propsHttp: {
-              res: "data",
+              res: 'data'
             },
             data: {
-              projectId: this.$store.getters.projectId,
+              projectId: this.$store.getters.projectId
             },
             limit: 1,
-            tip: "请上传 .xls,.xlsx 标准格式文件",
-            action: "/api/projectTask/projectTask/importProject",
+            tip: '请上传 .xls,.xlsx 标准格式文件',
+            action: '/api/projectTask/projectTask/importProject'
           },
           {
-            label: "模板下载",
-            prop: "excelTemplate",
+            label: '模板下载',
+            prop: 'excelTemplate',
             formslot: true,
-            span: 24,
-          },
-        ],
+            span: 24
+          }
+        ]
       },
       // 任务详情
       viewVisible: false,
-      taskId: "",
-      cityData:[],
-      cityDataFirstKey:'',
-    };
+      taskId: '',
+      hisCityData: false
+    }
   },
   computed: {
-    ...mapGetters(["permission", "projectId"]),
+    ...mapGetters(['permission', 'projectId']),
     permissionList() {
       return {
         addBtn: this.vaildData(this.permission.projectTask_add, false),
         viewBtn: this.vaildData(this.permission.projectTask_view, false),
         delBtn: this.vaildData(this.permission.projectTask_delete, false),
-        editBtn: this.vaildData(this.permission.projectTask_edit, false),
-      };
-    },
-  //   ids() {
-  //     const ids = [];
-  //     this.selectionList.forEach((ele) => {
-  //       ids.push(ele.id);
-  //     });
-  //     return ids.join(",");
-  //   },
-  //   $route: function () {
-  //     this.$store.dispatch("SetHide", true);
-  //   },
+        editBtn: this.vaildData(this.permission.projectTask_edit, false)
+      }
+    }
   },
   watch: {
     projectId(val) {
       if (val) {
-        this.query.projectId = val;
-        this.getCityList(this.page, this.query);
+        this.query.projectId = val
+        this.onLoad(this.page, this.query)
       }
     },
     $route() {
-      console.log("route");
-    },
+      console.log('route')
+    }
   },
   created() {
-      // this.getNowDate();
-    },
-  mounted() {
-   // this.getCityList();
+    this.getNowDate()
+    this.getCityData()
   },
   methods: {
-    async getCityList() {
-      await this.getCityData();
-      // console.log('this.query==>',this.query);
-      this.onLoad(this.page, this.query);
-    },
-    //获取所属地数据
+    // 获取所属地数据
     getCityData() {
       return new Promise((resolve) => {
         getProjectCity().then(res => {
-          let column = this.findObject(this.option.column, "cityKey");
-          column.dicData = res.data.data;
-          this.cityDataFirstKey = column.dicData && column.dicData[0].dictValue;
-          this.query.cityKey = this.cityDataFirstKey;
-          resolve();
-          return;
-        });
-      });
+          const column = this.findObject(this.option.column, 'cityKey')
+          column.dicData = res.data.data
+          this.query.cityKey = column.dicData && column.dicData[0].dictValue
+          this.hisCityData = true
+          resolve()
+          return
+        })
+      })
     },
-    //行样式
+    // 默认进入当前系统年月份
+    getNowDate() {
+      const that = this
+      const date = new Date()
+      let year = date.getFullYear()// 当前系统年份
+      let month = date.getMonth() + 1 < 10 ? '0' + date.getMonth() + 1 : date.getMonth() + 1// 当前系统月份+1
+      const day_1 = '01'
+      //  let startDate = `${year}-${month}-${day_1}`; // 当月第一天
+      const n = 15
+      let day = date.getDate()
+      if (day <= n) {
+        if (month > 1) {
+          month = month - 1
+        } else {
+          year = year - 1
+          month = 12
+        }
+      }
+      date.setDate(date.getDate() - n)
+      year = date.getFullYear()
+      month = date.getMonth() + 1
+      day = date.getDate()
+      const startDate = year + '-' + (month < 10 ? ('0' + month) : month) + '-' + (day < 10 ? ('0' + day) : day) // 当月前n天
+
+      const curDate = new Date()
+      let y = curDate.getFullYear()
+      let m = curDate.getMonth() + 2
+      if (m > 12) {
+        m = 1
+        y++
+      }
+      const monthLastDay = new Date(y, m, 0).getDate()
+      const m1 = m<10 ? '0' + m : m
+      const endDate = `${y}-${m1}-${monthLastDay}`
+
+      this.daySection[0] = startDate
+      this.daySection[1] = endDate
+      that.query.planStartTimeStart = startDate
+      that.query.planStartTimeEnd = endDate
+    },
+    // 行样式
     cellStyle({ column, columnIndex }) {
-      if (column.property === "taskName") {
+      if (column.property === 'taskName') {
         return {
-          color: "#409EFF",
-        };
+          color: '#409EFF'
+        }
       }
     },
     cellClick(row, column) {
-      if (column.property === "taskName") {
+      if (column.property === 'taskName') {
         // this.$refs.crud.rowView(row)
         // console.log(this.$refs.crud)
-        this.viewVisible = true;
-        this.taskId = row.id;
+        this.viewVisible = true
+        this.taskId = row.id
       }
     },
     taskViewOpened() {
-      this.$refs.taskView.getTaskView();
-      this.$refs.taskView.getLogData();
+      this.$refs.taskView.getTaskView()
+      this.$refs.taskView.getLogData()
     },
     selectionChange(list) {
-      this.selectionList = list;
+      this.selectionList = list
     },
     searchReset() {
       this.query = {
-        projectId: this.projectId,
-      };
-      this.onLoad(this.page);
+        projectId: this.projectId
+      }
+      this.onLoad(this.page)
     },
     searchChange(params, done) {
-      this.query = params;
-      this.query.projectId = this.projectId;
-      this.page.currentPage = 1;
-      this.onLoad(this.page, params);
-      done();
+      this.query = params
+      this.query.projectId = this.projectId
+      this.page.currentPage = 1
+      this.onLoad(this.page, params)
+      done()
     },
     currentChange(currentPage) {
-      this.page.currentPage = currentPage;
+      this.page.currentPage = currentPage
     },
     sizeChange(pageSize) {
-      this.page.pageSize = pageSize;
+      this.page.pageSize = pageSize
     },
     refreshChange() {
-      this.onLoad(this.page, this.query);
+      this.onLoad(this.page, this.query)
     },
     async onLoad(page, params) {
       if (!this.query.projectId) {
-        return;
+        return
       }
-      await this.getList(page, params);
-      await this.loopListData(this.data);
+      this.query.planStartTimeStart = this.daySection[0] + ' 00:00:00'
+      this.query.planStartTimeEnd = this.daySection[1] + ' 23:00:00'
+      await this.getList(page, params)
+      await this.loopListData(this.data)
     },
     getList(page, params = {}) {
-      this.loading = true;
+      this.loading = true
       return new Promise((resolve) => {
         getList(
           page.currentPage,
           page.pageSize,
           Object.assign(params, this.query)
         ).then((res) => {
-          const data = res.data.data;
+          const data = res.data.data
           this.page.total = data.total
-          this.data = data.records;
-          this.loading = false;
-          resolve();
-          return;
-        });
-      });
+          this.data = data.records
+          this.loading = false
+          resolve()
+          return
+        })
+      })
     },
     // 格式化数据
     loopListData(data) {
       data.forEach((item) => {
         if (item.preTaskId === 0) {
-          item.preTaskId = "";
+          item.preTaskId = ''
         }
         if (item.ownerId === 0) {
-          item.ownerId = "";
+          item.ownerId = ''
         }
-      });
-    },
+      })
+    }
   },
   beforeRouteLeave(to, form, next) {
-    this.$store.dispatch("SetHide", false);
-    next();
-  },
-};
+    this.$store.dispatch('SetHide', false)
+    next()
+  }
+}
 </script>
 
   <style lang="scss">
