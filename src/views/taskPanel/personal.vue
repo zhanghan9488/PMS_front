@@ -664,9 +664,9 @@ export default {
             dataType: 'number',
             labelWidth: 120,
             minWidth: 70,
-            dicFormatter: (res) => {
-              return res.data.filter(e => e.dictKey == 1 || e.dictKey == 2)
-            }
+            // dicFormatter: (res) => {
+            //   return res.data.filter(e => e.dictKey == 1 || e.dictKey == 2)
+            // }
           },
           {
             label: '优先级',
@@ -854,6 +854,7 @@ export default {
   },
   watch: {
     projectId(val) {
+      console.log(val)
       this.query.projectId = val
       this.initData()
       if (val) {
@@ -862,7 +863,7 @@ export default {
         this.onLoadHomepageProjectTaskDefer(this.pageDelay)// 获取已延迟任务列表
         this.getPerformanceStatistics() //获取绩效
         this.getRejectList() //驳回
-        this.getmyDefectList() //缺陷
+        this.getmyDefectList(this.page) //缺陷
       }
     },
     '$route'() {
@@ -870,13 +871,15 @@ export default {
     }
   },
   mounted() {
+    this.upleft.planStart = this.timeThree()[0]
+      this.upleft.planEnd = this.timeThree()[1]
+    // this.$router.go(0);
     if (this.query.projectId) {
       this.queryProjectBasicInfo()
       this.getPerformanceStatistics()
       this.getRejectList()
       this.onLoad(this.page) //缺陷
-      this.upleft.planStart = this.timeThree()[0]
-      this.upleft.planEnd = this.timeThree()[1]
+      
     }
   },
   methods: {
@@ -895,7 +898,7 @@ export default {
       }
     },
     initData() {
-      getSelectedPersonnel(this.projectId).then(res => {
+      getSelectedPersonnel(this.query.projectId).then(res => {
         const column = this.findObject(this.option.column, 'ownerId')
         const checkcolumn = this.findObject(this.option.column, 'checkId')
         // const createUsercolumn = this.findObject(this.dynamicOption.column, 'createUser')
@@ -1112,9 +1115,6 @@ export default {
       this.loading = true
       // console.log(this.page)
       getmyDefectList(page.currentPage, page.pageSize, Object.assign(params, this.query)).then(res => {
-        console.log(res)
-        debugger
-        console.log('2222wqwdq')
         const data = res.data.data
         this.page.total = data.total
         this.defectData = data.records
