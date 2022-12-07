@@ -17,6 +17,7 @@
           @refresh-change="refreshChange"
           @on-load="onLoad"
         >
+
           <template slot-scope="{row}" slot="menuLeft">
             <el-button :loading="buttonLoading.export" type="primary" size="mini" icon="el-icon-download" @click="rowExport(row)">导出</el-button>
           </template>
@@ -29,7 +30,7 @@
 
 <script>
 import { getWorkLoadList } from '../../api/statisticalanalysis/worlLoadStatistics'
-import { tenantValue } from "../../api/system/tenant"
+import { tenantValue } from '../../api/system/tenant'
 import { mapGetters } from 'vuex'
 import { getToken } from '@/util/auth'
 import { downloadXls } from '@/util/util'
@@ -48,12 +49,14 @@ export default {
         export: false
       },
       page: {
-        pageSize: 10,
+        pageSizes: [ 15, 20, 30, 40, 50, 100 ],
+        pageSize: 15,
         currentPage: 1
       },
       query: {
-        queryEndDate: this.getMonth('e', 0),
-        queryStartDate: this.getMonth('s', 0),
+        queryEndDate: this.getMonth('e', this.getCurrentMonth()),
+        queryStartDate: this.getMonth('s', this.getCurrentMonth()),
+        monthDate: this.getCurrentMonth(),
         queryAffiliatingArea: '',
         queryOwnerName: '',
         queryProjectId: this.$store.getters.projectId
@@ -61,7 +64,7 @@ export default {
       form: {},
       data: [],
       option: {
-        height: 'calc(70vh)',
+        height: 'calc(65vh - 20px)',
         tip: false,
         border: true,
         index: true,
@@ -124,39 +127,27 @@ export default {
           },
           {
             label: '',
-            prop: 'queryStartDate',
-            type: 'date',
-            format: 'yyyy-MM-dd',
-            valueFormat: 'yyyy-MM-dd HH:mm:ss',
+            prop: 'monthDate',
+            type: 'month',
+            format: 'yyyy-MM',
+            valueFormat: 'yyyy-MM',
             hide: true,
             search: true,
             searchSpan: 5,
             searchLabel: '',
             searchLabelWidth: 1,
-            searchPlaceholder: '请选择开始日期',
-
-          },
-          {
-            label: '',
-            prop: 'queryEndDate',
-            type: 'date',
-            format: 'yyyy-MM-dd',
-            valueFormat: 'yyyy-MM-dd HH:mm:ss',
-            hide: true,
-            search: true,
-            searchSpan: 5,
-            searchLabel: '',
-            searchLabelWidth: 1,
-            searchPlaceholder: '请选择结束日期',
-            pickerOptions: {
-              disabledDate: this.disabledDate
+            searchPlaceholder: '请选择月份',
+            change: ({ column, value }) => {
+              if(value){
+                this.query.queryEndDate = this.getMonth('e', value)
+                this.query.queryStartDate = this.getMonth('s', value)
+              }
             }
-
           }
         ]
       },
       // 考核日期
-      assessmentDate: 15,
+      assessmentDate: 15
     }
   },
   computed: {
@@ -213,7 +204,7 @@ export default {
         this.page.total = data.total
         this.data = data.records
         this.loading = false
-      }).catch(() =>{
+      }).catch(() => {
         this.loading = false
       })
     },
@@ -240,63 +231,49 @@ export default {
         })
       })
     },
-    getAssessmentDate() {
-      tenantValue({ assessment: 'date' }).then(res =>{
-        this.assessmentDate = res.data.paramValue
-      })
+    // 当月
+    getCurrentMonth() {
+      const d = new Date()
+      const year = d.getFullYear()
+      let month = d.getMonth() + 1
+      month = month < 10 ? '0' + month : month
+      return year + '-' + month
     },
     /*
     * 查询考核月
     * type为字符串类型，有两种选择，"s"代表开始,"e"代表结束
-    * months为数字类型，不传或0代表本月，-1代表上月，1代表下月
+    * months为数字类型，年月
     * */
     getMonth(type, months) {
-      var d = new Date();
-      var year = d.getFullYear();
-      var month = d.getMonth() + 1;
-      if (Math.abs(months) > 12) {
-        months = months % 12;
-      };
-      if (months != 0) {
-        if (month + months > 12) {
-          year++;
-          month = (month + months) % 12;
-        } else if (month + months < 1) {
-          year--;
-          month = 12 + month + months;
-        } else {
-          month = month + months;
-        };
-      };
-      month = month < 10 ? "0" + month: month;
-      var date = d.getDate();
-      var firstday = year + "-" + month + "-" + "01";
-      var lastday = "";
-      if (month == "01" || month == "03" || month == "05" || month == "07" || month == "08" || month == "10" || month == "12") {
-        lastday = year + "-" + month + "-" + 31;
-      } else if (month == "02") {
+      let year = months.substring(0, 4)
+      let month = months.substring(5, 7)
+      const firstday = '-' + '01'
+      let lastday = ''
+      if (month == '01' || month == '03' || month == '05' || month == '07' || month == '08' || month == '10' || month == '12') {
+        lastday = '-' + 31
+      } else if (month == '02') {
         if ((year % 4 == 0 && year % 100 != 0) || (year % 100 == 0 && year % 400 == 0)) {
-          lastday = year + "-" + month + "-" + 29;
+          lastday = '-' + 29
         } else {
-          lastday = year + "-" + month + "-" + 28;
-        };
+          lastday = '-' + 28
+        }
       } else {
-        lastday = year + "-" + month + "-" + 30;
-      };
-      var day = "";
-      if (type == "s") {
-        day = firstday;
+        lastday = '-' + 30
+      }
+      var day = ''
+      if (type == 's') {
+        day = firstday
       } else {
-        day = lastday;
-      };
-      return day + ' 00:00:00';
+        day = lastday
+      }
+      return months + day + ' 00:00:00'
     },
     // 结束时间限制
     disabledDate(time) {
       if (this.query.queryStartDate) {
         return time.getTime() < Date.parse(this.query.queryStartDate)
       }
-    },
+    }
   },
   beforeRouteLeave(to, form, next) {
     this.$store.dispatch('SetHide', false)
