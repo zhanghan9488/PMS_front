@@ -453,7 +453,7 @@ export default {
             order: 5,
           },
           {
-            label: "实际进度率",
+            label: "实际进度率%",
             prop: "actualProgressRate",
             formatter: (val, value, label) => {
               return this.NumberMu(value, 100);

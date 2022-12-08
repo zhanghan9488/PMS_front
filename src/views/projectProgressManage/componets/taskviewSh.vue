@@ -12,7 +12,7 @@
         <el-descriptions-item label="所属地">{{ form.cityValue }}</el-descriptions-item>
         <el-descriptions-item label="父节点任务名称">{{ form.parentTaskName }}</el-descriptions-item>
         <el-descriptions-item label="前置任务">{{ form.preTaskName }}</el-descriptions-item>
-        <el-descriptions-item label="关联需求">{{ form.demandIdName }}</el-descriptions-item>
+        <el-descriptions-item label="关联需求">{{ form.demandName }}</el-descriptions-item>
         <el-descriptions-item label="关联里程碑">{{ form.milepostName }}</el-descriptions-item>
       </el-descriptions>
       <el-descriptions :label-style="{'font-weight': 'bold','padding-left': '40px' }" :column="1" class="margin-top" direction="vertical">
