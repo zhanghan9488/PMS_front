@@ -92,6 +92,7 @@ export default {
               value: 'dictKey'
             },
             labelWidth: 120,
+            dataType: 'number',
             width: 80,
             order: 2,
             rules: [{
@@ -248,12 +249,12 @@ export default {
             label: '任务进度率%',
             prop: 'actualProgressRate',
             formatter: (val, value, label) => {
-              return Number(((value) * 100).toString().substring(0, 2))
+              return this.NumberMu(value, 100)
             },
             overHidden: true,
             hide: false,
             labelWidth: 120,
-            width: 90,
+            minWidth: 100,
           },
           {
             label: '备注',

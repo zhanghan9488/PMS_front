@@ -57,8 +57,7 @@ export default {
         export: false
       },
       page: {
-        pageSizes: [ 15, 20, 30, 40, 50, 100 ],
-        pageSize: 15,
+        pageSize: 10,
         currentPage: 1
       },
       query: {
@@ -71,7 +70,7 @@ export default {
       form: {},
       data: [],
       option: {
-        height: 'calc(65vh - 20px)',
+        height: 'calc(63vh - 20px)',
         tip: false,
         border: true,
         index: true,

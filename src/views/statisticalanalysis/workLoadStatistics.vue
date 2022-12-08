@@ -49,8 +49,7 @@ export default {
         export: false
       },
       page: {
-        pageSizes: [ 15, 20, 30, 40, 50, 100 ],
-        pageSize: 15,
+        pageSize: 10,
         currentPage: 1
       },
       query: {

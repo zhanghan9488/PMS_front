@@ -52,8 +52,7 @@ export default {
       msg: '缺陷管理',
       loading: false,
       page: {
-        pageSizes: [ 15, 20, 30, 40, 50, 100 ],
-        pageSize: 15,
+        pageSize: 10,
         currentPage: 1
       },
       selectionList: [],
@@ -76,13 +75,13 @@ export default {
         emptyBtnIcon: 'el-icon-refresh-left',
         searchSize: 'mini',
         searchShow: true,
-        searchMenuSpan: 3,
+        searchMenuSpan: 4,
         searchSpan: 4,
         addBtn: true,
         editBtn: false,
         delBtn: false,
         cellBtn: false,
-        menuWidth: 300,
+        menuWidth: 200,
         dialogWidth: '70%',
         column: [
           {

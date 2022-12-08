@@ -32,7 +32,7 @@
           <el-descriptions-item label="实际开始时间">{{ form.actualBeginTime }}</el-descriptions-item>
           <el-descriptions-item label="实际结束时间">{{ form.actualEndTime }}</el-descriptions-item>
           <el-descriptions-item label="实际工数">{{ form.actualDays }}</el-descriptions-item>
-          <el-descriptions-item label="实际进度率">{{ NumberMu(form.actualProgressRate, 100) }}%</el-descriptions-item>
+          <el-descriptions-item label="实际进度率">{{ NumberMu(Number(form.actualProgressRate), 100) }}%</el-descriptions-item>
         </el-descriptions>
       </el-col>
       <el-col>

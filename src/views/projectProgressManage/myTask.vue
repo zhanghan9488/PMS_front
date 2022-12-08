@@ -103,7 +103,7 @@ export default {
       },
       data: [],
       option: {
-        height: 'calc(70vh)',
+        height: 'calc(63vh - 50px)',
         tip: false,
         tree: true,
         border: true,
@@ -120,7 +120,7 @@ export default {
         addBtn: false,
         delBtn: false,
         cellBtn: false,
-        menuWidth: 300,
+        menuWidth: 180,
         dialogWidth: '70%',
         column: [
           {

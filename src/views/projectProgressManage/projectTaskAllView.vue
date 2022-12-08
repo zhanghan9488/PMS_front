@@ -23,7 +23,6 @@
       <template slot-scope="{disabled,size}" slot="planBeginTimeSearch">
         <el-date-picker
           v-model="daySection"
-          :clearable="false"
           type="daterange"
           range-separator="至"
           start-placeholder="开始日期"
@@ -84,8 +83,7 @@ export default {
         ]
       },
       page: {
-        pageSizes: [15, 20, 30, 40, 50, 100],
-        pageSize: 15,
+        pageSize: 10,
         currentPage: 1
       },
       query: {
@@ -305,7 +303,7 @@ export default {
             order: 5
           },
           {
-            label: '实际进度率',
+            label: '实际进度率%',
             labelWidth: 140,
             prop: 'actualProgressRate',
             formatter: (val, value, label) => {
@@ -484,8 +482,10 @@ export default {
       if (!this.query.projectId) {
         return
       }
-      this.query.planStartTimeStart = this.daySection[0] + ' 00:00:00'
-      this.query.planStartTimeEnd = this.daySection[1] + ' 23:00:00'
+      if (this.daySection !== null) {
+        this.query.planStartTimeStart = this.daySection[0] + ' 00:00:00'
+        this.query.planStartTimeEnd = this.daySection[1] + ' 23:00:00'
+      }
       await this.getList(page, params)
       await this.loopListData(this.data)
     },

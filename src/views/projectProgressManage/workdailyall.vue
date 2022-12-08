@@ -82,7 +82,7 @@ export default {
       },
       page: {
         currentPage: 1,
-        pageSize: 10
+        pageSize: 10,
       },
       query: {
         projectId: this.projectId,
@@ -92,7 +92,7 @@ export default {
       form: {},
       data: [],
       option: {
-        height: 'calc(70vh)',
+        height: 'calc(65vh - 20px)',
         tip: false,
         border: true,
         index: true,

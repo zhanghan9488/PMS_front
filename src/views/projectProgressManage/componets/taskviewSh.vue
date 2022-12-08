@@ -12,7 +12,7 @@
         <el-descriptions-item label="所属地">{{ form.cityValue }}</el-descriptions-item>
         <el-descriptions-item label="父节点任务名称">{{ form.parentTaskName }}</el-descriptions-item>
         <el-descriptions-item label="前置任务">{{ form.preTaskName }}</el-descriptions-item>
-        <el-descriptions-item label="关联需求">{{ form.demandIdName }}</el-descriptions-item>
+        <el-descriptions-item label="关联需求">{{ form.demandName }}</el-descriptions-item>
         <el-descriptions-item label="关联里程碑">{{ form.milepostName }}</el-descriptions-item>
       </el-descriptions>
       <el-descriptions :label-style="{'font-weight': 'bold','padding-left': '40px' }" :column="1" class="margin-top" direction="vertical">
@@ -269,47 +269,14 @@ export default {
   },
   methods: {
     changeForm() {
-      this.examineForm.actualProgressRate = this.form.actualProgressRate
+      this.examineForm.actualProgressRate = this.NumberDiv(this.form.actualProgressRate, 100, 2) // 进度率传值为小数0-1
       this.$emit('examineForm', this.examineForm)
     },
-    // handleSubmit() {
-    //   const formName = {
-    //     auditState: this.form.auditState,
-    //     auditContent: this.form.auditContent,
-    //     auditUserId: this.form.createUserName,
-    //     auditTime: this.form.auditTime,
-    //     actualProgressRate: this.form.actualProgressRate,
-    //     rejectType: this.form.rejectType
-    //   }
-    //   getToExamine(formName).then(() => {
-    //     this.$message({
-    //       type: 'success',
-    //       message: '操作成功!'
-    //     })
-    //     this.dialogFormInitItem = false
-    //   }, error => {
-    //     window.console.log(error)
-    //   })
-    // },
-
-    // saveProjectApproval(formObj).then(() => {
-    //     this.$message({
-    //       type: 'success',
-    //       message: '操作成功!'
-    //     })
-    //     this.dialogFormInitItem = false
-    //   }, error => {
-    //     window.console.log(error)
-    //   })
-    // } else {
-    //   return false
-    // }
-
     getTaskViewSh() {
       getTaskDetail(this.taskId).then(res => {
         this.form = res.data.data
         this.form.actualProgressRate = this.NumberMu(this.form.actualProgressRate, 100)
-        this.examineForm.auditUserName = this.userInfo.user_name // 前端展示
+        this.examineForm.auditUserName = this.userInfo.nick_name // 前端展示
         this.examineForm.auditUserId = this.userInfo.user_id // 后端传值
         this.examineForm.actualProgressRate = this.form.actualProgressRate
         this.examineForm.id = this.taskId
