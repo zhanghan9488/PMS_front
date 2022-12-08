@@ -402,9 +402,7 @@ export default {
       })
     },
     onLoad(page, params = {}) {
-      if (!this.query.projectId) {
-        return
-      }
+      this.query.projectId = this.projectId
       this.getmyDefectList(page, params)
     },
     // 获取缺陷

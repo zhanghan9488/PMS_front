@@ -22,7 +22,7 @@
             @on-load="onLoad"
           >
             <template slot="menu" slot-scope="{row,size,type,index}">
-              <el-button size="mini" type="text" icon="el-icon-edit" @click="handleEdit(row,row.index)">确认</el-button>
+              <el-button v-if="row.defectState == 2" size="mini" type="text" icon="el-icon-edit" @click="handleEdit(row,row.index)">确认</el-button>
             </template>
             <template slot="logForm" slot-scope="scope">
               <avue-crud
@@ -56,7 +56,7 @@
         @on-load="onLoad"
       >
         <template slot="menu" slot-scope="{row,size,type,index}">
-          <el-button size="mini" type="text" icon="el-icon-edit" @click="$refs.crud.rowEdit(row,row.index)">确认</el-button>
+          <el-button v-if="row.defectState == 2" size="mini" type="text" icon="el-icon-edit" @click="$refs.crud.rowEdit(row,row.index)">确认</el-button>
         </template>
         <template slot="logForm" slot-scope="scope">
           <avue-crud
@@ -95,8 +95,7 @@ export default {
       },
       loading: false,
       page: {
-        pageSizes: [ 15, 20, 30, 40, 50, 100 ],
-        pageSize: 15,
+        pageSize: 10,
         currentPage: 1
       },
       allPage: {
@@ -406,7 +405,8 @@ export default {
             overHidden: true
       }
         ]
-      }
+      },
+      row: {}
     }
   },
   computed: {
@@ -449,6 +449,10 @@ export default {
       if (['edit', 'view'].includes(type)) {
         getDetail(this.form.id).then(res => {
           this.form = res.data.data
+          this.form.taskName = this.row.taskName
+          if(this.form.ownerId == 0 || this.form.ownerId == -1) {
+            this.form.ownerId = ''
+          }
         })
         this.dynamicPage = { pageSize: 10, currentPage: 1, descs: 'id' } // 重置分页
         this.getLogList(this.dynamicPage)
@@ -456,6 +460,7 @@ export default {
       done()
     },
     handleEdit(row, index) {
+      this.row = row
       this.$refs.crud.rowEdit(row, index)
     },
     // 更新
