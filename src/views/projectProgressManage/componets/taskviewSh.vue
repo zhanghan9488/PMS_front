@@ -267,47 +267,14 @@ export default {
   },
   methods: {
     changeForm() {
-      this.examineForm.actualProgressRate = this.form.actualProgressRate
+      this.examineForm.actualProgressRate = this.NumberDiv(this.form.actualProgressRate, 100, 2) // 进度率传值为小数0-1
       this.$emit('examineForm', this.examineForm)
     },
-    // handleSubmit() {
-    //   const formName = {
-    //     auditState: this.form.auditState,
-    //     auditContent: this.form.auditContent,
-    //     auditUserId: this.form.createUserName,
-    //     auditTime: this.form.auditTime,
-    //     actualProgressRate: this.form.actualProgressRate,
-    //     rejectType: this.form.rejectType
-    //   }
-    //   getToExamine(formName).then(() => {
-    //     this.$message({
-    //       type: 'success',
-    //       message: '操作成功!'
-    //     })
-    //     this.dialogFormInitItem = false
-    //   }, error => {
-    //     window.console.log(error)
-    //   })
-    // },
-
-    // saveProjectApproval(formObj).then(() => {
-    //     this.$message({
-    //       type: 'success',
-    //       message: '操作成功!'
-    //     })
-    //     this.dialogFormInitItem = false
-    //   }, error => {
-    //     window.console.log(error)
-    //   })
-    // } else {
-    //   return false
-    // }
-
     getTaskViewSh() {
       getTaskDetail(this.taskId).then(res => {
         this.form = res.data.data
         this.form.actualProgressRate = this.NumberMu(this.form.actualProgressRate, 100)
-        this.examineForm.auditUserName = this.userInfo.user_name // 前端展示
+        this.examineForm.auditUserName = this.userInfo.real_name // 前端展示
         this.examineForm.auditUserId = this.userInfo.user_id // 后端传值
         this.examineForm.actualProgressRate = this.form.actualProgressRate
         this.examineForm.id = this.taskId
