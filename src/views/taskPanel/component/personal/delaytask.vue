@@ -1,12 +1,12 @@
 <template>
   <basic-container>
     <avue-crud
-      ref="crudDelayList"
+      ref="cruddata"
       v-model="form"
       :option="option"
       :table-loading="loading"
-      :data="DelayList"
-      :page.sync="pageDelay"
+      :data="data"
+      :page.sync="page"
       :cell-style="cellStyle"
       :before-open="beforeOpen"
       @cell-click="cellDelayClick"
@@ -44,6 +44,7 @@ export default {
         total: 0
       },
       loading: false,
+      data: [],
       option: {
         // menu: false,
         // height: '400',
@@ -265,7 +266,7 @@ export default {
         return
       }
       update(row).then((res) => {
-        this.onLoad(this.pageDelay)
+        this.onLoad(this.page)
         this.$message({
           type: 'success',
           message: '操作成功!'
@@ -278,23 +279,23 @@ export default {
     },
     // 2
     currentChange(currentPage) {
-      this.pageDelay.currentPage = currentPage
+      this.page.currentPage = currentPage
     },
     sizeChange(pageSize) {
-      this.pageDelay.pageSize = pageSize
+      this.page.pageSize = pageSize
     },
     refreshChange() {
-      this.onLoad(this.pageDelay)
+      this.onLoad(this.page)
     },
     // 获取已延迟任务列表
-    onLoad(pageDelay, params = {}) {
+    onLoad(page, params = {}) {
       this.loading = true
       const obj = { id: this.projectId }
-      homepageProjectTaskDefer(pageDelay.currentPage, pageDelay.pageSize, obj).then(res => {
+      homepageProjectTaskDefer(page.currentPage, page.pageSize, obj).then(res => {
         const data = res.data.data
-        this.pageDelay.total = data.total
-        this.DelayList = data.records
-        this.DelayList.forEach(item => {
+        this.page.total = data.total
+        this.data = data.records
+        this.data.forEach(item => {
           item.actualProgressRate = this.NumberMu(item.actualProgressRate, 100)
         })
         this.loading = false
@@ -302,7 +303,7 @@ export default {
     },
     cellDelayClick(row, column) {
       if (column.property === 'taskName') {
-        this.$refs.crudDelayList.rowView(row)
+        this.$refs.cruddata.rowView(row)
       }
     },
     // 已延迟任务编辑框打开

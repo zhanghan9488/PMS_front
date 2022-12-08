@@ -17,7 +17,6 @@
       @on-load="onLoad">
       <template slot="logForm" slot-scope="scope">
         <avue-crud
-          ref="crud"
           :option="dynamicOption"
           :data="dynamicData"
           :page.sync="dynamicPage"
