@@ -129,7 +129,7 @@ export default {
         editBtn: false,
         delBtn: false,
         cellBtn: false,
-        menuWidth: 300,
+        menuWidth: 180,
         dialogWidth: '70%',
         column: [
           {

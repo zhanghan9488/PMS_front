@@ -81,7 +81,7 @@ export default {
         editBtn: false,
         delBtn: false,
         cellBtn: false,
-        menuWidth: 300,
+        menuWidth: 200,
         dialogWidth: '70%',
         column: [
           {
