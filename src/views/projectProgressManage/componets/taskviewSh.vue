@@ -45,7 +45,7 @@
       <avue-crud
         :data="logData"
         :option="logOption"
-        :page.sync="dynamicPage"
+        :page.sync="logPage"
         @current-change="allCurrentChange"
         @size-change="allSizeChange" />
     </el-col>
@@ -79,6 +79,7 @@ import { mapGetters } from 'vuex'
 export default {
   name: 'TaskViewSh',
   components: { GroupTag },
+ 
   props: {
     taskId: {
       type: [String, Number],
@@ -255,7 +256,8 @@ export default {
             label: '时间',
             prop: 'createTime',
             type: 'date',
-            format: 'yyyy-MM-dd',
+            format: 'yyyy-MM-dd HH:mm:ss',
+            valueFormat: 'yyyy-MM-dd HH:mm:ss',
             overHidden: true
           }
         ]

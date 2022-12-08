@@ -12,6 +12,18 @@ export const getRejection = (current, size, params) => {
   })
 }
 
+export const getAudit = (current, size, params) => {
+  return request({
+    url: '/api/projectTaskLog/projectTaskLog/pageAllInfo?type=2',
+    method: 'get',
+    params: {
+      ...params,
+      current,
+      size,
+    }
+  })
+}
+
 export const getDetail = (id) => {
   return request({
     url: '/api/blade-projectask/projectask/detail',

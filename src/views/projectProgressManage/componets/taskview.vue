@@ -40,7 +40,7 @@
         <avue-crud
           :data="logData"
           :option="logOption"
-          :page.sync="dynamicPage"
+          :page.sync="logPage"
           @current-change="allCurrentChange"
           @size-change="allSizeChange" ></avue-crud>
       </el-col>

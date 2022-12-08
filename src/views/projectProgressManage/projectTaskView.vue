@@ -23,6 +23,7 @@
         <el-button
           :size="size"
           type="text"
+          v-if="(row.auditStatus === 1)"
           icon="el-icon-document-checked"
           @click="handleExamine(row)"
           >审核</el-button>
@@ -656,7 +657,7 @@ export default {
     },
     taskViewShOpened() {
       this.$refs.taskViewSh.getTaskViewSh()
-      // debugger;
+      // debugger
       this.$refs.taskViewSh.getLogData();
       // this.$refs.taskViewSh.getTojlExamine();
     },
