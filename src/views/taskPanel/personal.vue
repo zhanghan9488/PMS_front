@@ -823,7 +823,8 @@ export default {
             formslot: true
           }
         ]
-      }
+      },
+      row: {},
     }
   },
   computed: {
@@ -913,15 +914,20 @@ export default {
     },
     beforeOpen1(done, type) {
       if (['edit', 'view'].includes(type)) {
-        // getDetail(this.form.id).then(res => {
-        //   this.form = res.data.data
-        // })
+        getDetail(this.form.id).then(res => {
+          this.form = res.data.data
+          this.form.taskName = this.row.taskName
+          if(this.form.ownerId == 0 || this.form.ownerId == -1) {
+            this.form.ownerId = ''
+          }
+        })
         this.dynamicPage = { pageSize: 10, currentPage: 1, descs: 'id' } // 重置分页
         this.getLogList(this.dynamicPage)
       }
       done()
     },
     handleEdit(row, index) {
+      this.row = row
       this.$refs.crud.rowEdit(row, index)
     },
     rowUpdate(row, index, done, loading) {
@@ -983,9 +989,9 @@ export default {
         this.tableData[0].rejectionRate = res.data.data.rejectionRate
       })
     },
-    handleEdit(row, index) {
-      this.$refs.crud.rowEdit(row, index)
-    },
+    // handleEdit(row, index) {
+    //   this.$refs.crud.rowEdit(row, index)
+    // },
     // 获取系统所在日期月份的开始和结束
     timeThree() {
       // 当天

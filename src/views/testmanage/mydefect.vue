@@ -407,7 +407,8 @@ export default {
             overHidden: true
           }
         ]
-      }
+      },
+      row: {}
     }
   },
   computed: {
@@ -448,12 +449,20 @@ export default {
     },
     beforeOpen(done, type) {
       if (['edit', 'view'].includes(type)) {
+        getDetail(this.form.id).then(res => {
+          this.form = res.data.data
+          this.form.taskName = this.row.taskName
+          if(this.form.ownerId == 0 || this.form.ownerId == -1) {
+            this.form.ownerId = ''
+          }
+        })
         this.dynamicPage = { pageSize: 10, currentPage: 1, descs: 'id' } // 重置分页
         this.getLogList(this.dynamicPage)
       }
       done()
     },
     handleEdit(row, index) {
+      this.row = row
       this.$refs.crud.rowEdit(row, index)
     },
     // 更新
@@ -461,6 +470,7 @@ export default {
       this.form.defectType = 2
       this.form.checkName = this.form.$checkId
       this.form.ownerName = this.form.$ownerId
+      this.form.projectId = this.projectId
       update(this.form).then(() => {
         if (this.type.prop === 'tab1') {
           this.onLoad(this.page)
