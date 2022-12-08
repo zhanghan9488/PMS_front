@@ -1207,11 +1207,6 @@ export default {
         this.dynamicData = data.records
         this.dynamicPage.total = data.total
       })
-      defectLog(dynamicPage.currentPage, dynamicPage.pageSize, dynamicPage.descs, this.form.id).then(res => {
-        const data = res.data.data
-        this.dynamicData = data.records
-        this.dynamicPage.total = data.total
-      })
     },
     /*
     * 我的任务-操作日志分页
