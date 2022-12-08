@@ -274,7 +274,7 @@ export default {
       getTaskDetail(this.taskId).then(res => {
         this.form = res.data.data
         this.form.actualProgressRate = this.NumberMu(this.form.actualProgressRate, 100)
-        this.examineForm.auditUserName = this.userInfo.real_name // 前端展示
+        this.examineForm.auditUserName = this.userInfo.nick_name // 前端展示
         this.examineForm.auditUserId = this.userInfo.user_id // 后端传值
         this.examineForm.actualProgressRate = this.form.actualProgressRate
         this.examineForm.id = this.taskId
