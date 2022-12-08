@@ -336,15 +336,18 @@ export default {
       this.onLoad(this.page)
     }
   },
+  created() {
+    this.initData()
+  },
   methods: {
     initData() {
       getSelectedPersonnel(this.query.projectId).then(res => {
         const column = this.findObject(this.option.column, 'ownerId')
         const checkcolumn = this.findObject(this.option.column, 'checkId')
-        // const createUsercolumn = this.findObject(this.dynamicOption.column, 'createUser')
+        const createUsercolumn = this.findObject(this.dynamicOption.column, 'createUser')
         column.dicData = res.data.data
         checkcolumn.dicData = res.data.data
-        // createUsercolumn.dicData = res.data.data
+        createUsercolumn.dicData = res.data.data
       })
     },
     beforeOpen(done, type) {
