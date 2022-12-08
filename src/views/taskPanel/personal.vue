@@ -125,95 +125,17 @@
                 </span>
               </span>
               <template>
-                <avue-crud
-                  ref="crudDelayList"
-                  v-model="formDelayTask"
-                  :option="optionDelayTaskList"
-                  :table-loading="loadingDelayTaskList"
-                  :data="DelayTaskList"
-                  :page.sync="pageDelayTask"
-                  :cell-style="cellStyle"
-                  :before-open="delayTaskBeforeOpen"
-                  @cell-click="cellClick"
-                  @row-update="rowUpdateTask"
-                  @current-change="currentChangeDelayTask"
-                  @size-change="sizeChangeDelayTask"
-                  @refresh-change="refreshChangeDelayTask"
-                  @on-load="onLoadHomepageProjectTask">
-                  <template slot="logForm" slot-scope="scope">
-                    <avue-crud
-                      :option="dynamicOption"
-                      :data="dynamicData"
-                      :page.sync="dynamicPage"
-                      @current-change="myCurrentChange"
-                      @size-change="mySizeChange"
-                    />
-                  </template>
-                </avue-crud>
+                <my-task ref="myTask"/>
               </template>
             </el-tab-pane>
             <el-tab-pane label="已延迟任务" name="second">
               <template>
-                <avue-crud
-                  ref="crudDelayList"
-                  v-model="formDelay"
-                  :option="optionDelayList"
-                  :table-loading="loadingDelayList"
-                  :data="DelayList"
-                  :page.sync="pageDelay"
-                  :cell-style="cellStyle"
-                  :before-open="beforeOpen"
-                  @cell-click="cellDelayClick"
-                  @row-update="rowUpdateDelay"
-                  @current-change="currentChangeDelay"
-                  @size-change="sizeChangeDelay"
-                  @refresh-change="refreshChangeDelay"
-                  @on-load="onLoadHomepageProjectTaskDefer">
-                  <template slot="logForm" slot-scope="scope">
-                    <avue-crud
-                      :option="dynamicOption"
-                      :data="dynamicData"
-                      :page.sync="dynamicPage"
-                      @current-change="delayCurrentChange"
-                      @size-change="delaySizeChange"
-                    />
-                  </template>
-                </avue-crud>
+                <delay-task ref="delayTask" />
               </template>
             </el-tab-pane>
             <el-tab-pane label="我的缺陷" name="third">
               <template>
-                <!-- table-loading表格等待框的控制 -->
-                <!-- option表格配置项 -->
-                <!-- data显示的数据 -->
-                <avue-crud
-                  ref="crud"
-                  v-model="form"
-                  :option="option"
-                  :data="defectData"
-                  :table-loading="loading"
-                  :page.sync="pageDefect"
-                  :search.sync="query"
-                  :before-open="beforeOpen1"
-                  @row-update="rowUpdate"
-                  @current-change="currentChange"
-                  @size-change="sizeChange"
-                  @refresh-change="refreshChange"
-                  @on-load="onLoad"
-                >
-                  <template slot="menu" slot-scope="{row,size,type,index}">
-                    <el-button size="mini" type="text" icon="el-icon-edit" @click="handleEdit(row,row.index)">处理</el-button>
-                  </template>
-                  <template slot="logForm" slot-scope="scope">
-                    <avue-crud
-                      :option="dynamicOption"
-                      :data="dynamicData"
-                      :page.sync="dynamicPage"
-                      @current-change="logCurrentChange"
-                      @size-change="logSizeChange"
-                    />
-                  </template>
-                </avue-crud>
+                <my-defect ref="myDefect"/>
               </template>
             </el-tab-pane>
           </el-tabs>
@@ -224,12 +146,13 @@
 </template>
 
 <script>
-import { queryProjectBasicInfo, homepageProjectTask, defectUpdate, homepageProjectTaskDefer, getPerformanceStatistics, getRejectList, getmyDefectList } from '@/api/taskPanel/personal'
-import { getSelectedPersonnel } from '../../api/projectInforManage/projectPersonnelManage'
-import { update, taskOperationLog } from '../../api/projectProgress/myTask'
-import { defectLog, getDetail } from '../../api/testmanage/defectmanage'
+import { queryProjectBasicInfo, getPerformanceStatistics, getRejectList } from '@/api/taskPanel/personal'
 import { mapGetters } from 'vuex'
+import MyTask from './component/personal/mytask'
+import DelayTask from './component/personal/delaytask'
+import MyDefect from './component/personal/mydefect'
 export default {
+  components: { MyDefect, DelayTask, MyTask },
   data() { // 个人主页面板
     return {
       upleft: {
@@ -254,13 +177,7 @@ export default {
       },
       form: {},
       activeName: 'first',
-      DelayTaskList: [],
       DelayList: [],
-      pageDelayTask: {
-        pageSize: 10,
-        currentPage: 1,
-        total: 0
-      },
       tableData: [{
         submitCount: '', // 提交次数
         rejectCount: ' ', // 驳回数
@@ -269,305 +186,6 @@ export default {
         fixCount: ' ', // 部分修改数
         rejectionRate: '' // 驳回率
       }],
-      formDelayTask: {}, // 我的任务
-      loadingDelayTaskList: false,
-      optionDelayTaskList: {
-        // menu: false,
-        // height: '400',
-        delBtn: false,
-        selection: false,
-        addBtn: false,
-        dialogWidth: '70%',
-        labelWidth: 120,
-
-        menuWidth: 100,
-        column: [
-          { label: '任务名称', prop: 'taskName', disabled: true, order: 15, type: 'input', fixed: true, minWidth: 150 },
-          // {label: "状态", prop: "taskStateName", disabled: true,type: "input", minWidth: 100,},
-          {
-            label: '状态',
-            prop: 'taskState',
-            type: 'select',
-            addDisabled: true,
-            disabled: true,
-            dicUrl: '/api/blade-system/dict/dictionary?code=project_task_state',
-            props: {
-              label: 'dictValue',
-              value: 'dictKey'
-            },
-            dataType: 'number',
-            minWidth: 100,
-            order: 2,
-            rules: [{
-              required: true,
-              message: '状态不能为空',
-              trigger: '[change, blur]'
-            }]
-          },
-          // {label: "优先级", prop: "priorityLevelName", disabled: true,type: "input", minWidth: 100,},
-          {
-            label: '优先级',
-            prop: 'priorityLevel',
-            type: 'select',
-            dicUrl: '/api/blade-system/dict/dictionary?code=project_task_priority',
-            props: {
-              label: 'dictValue',
-              value: 'dictKey'
-            },
-            dataType: 'number',
-            minWidth: 100,
-            order: 13,
-            disabled: true
-          },
-          { label: '计划工数', prop: 'planDays', disabled: true, order: 9, type: 'input', minWidth: 100 },
-          // {label: "计划开始时间", prop: "planBeginTimeYMD", disabled: true,order: 11,type: "input", minWidth: 120,},
-          // {label: "计划完成时间", prop: "planEndTimeYMD", disabled: true,order: 11,type: "input", minWidth: 120,},
-          {
-            label: '计划开始时间',
-            prop: 'planBeginTime',
-            type: 'date',
-            format: 'yyyy-MM-dd',
-            valueFormat: 'yyyy-MM-dd HH:mm:ss',
-            overHidden: true,
-            disabled: true,
-            // hide: true,
-            labelWidth: 120,
-            minWidth: 120,
-            order: 6
-          },
-          {
-            label: '计划完成时间',
-            prop: 'planEndTime',
-            type: 'date',
-            format: 'yyyy-MM-dd',
-            valueFormat: 'yyyy-MM-dd HH:mm:ss',
-            overHidden: true,
-            disabled: true,
-            // hide: true,
-            labelWidth: 120,
-            minWidth: 150,
-            order: 5
-          },
-          // {label: "实际工数", prop: "actualDays", type: "input", minWidth: 120,},
-          {
-            label: '实际工数',
-            prop: 'actualDays',
-            minWidth: 120,
-            order: 7,
-            formslot: true,
-            hide: true,
-            rules: [{
-              pattern: /^^\d+(\.\d+)?$/,
-              message: '实际工数大于等于0',
-              trigger: 'blur'
-            }]
-          },
-          // {label: "实际开始时间1", editDisplay: true, prop: "actualBeginTimeYMD", type: "input", minWidth: 120,},
-          {
-            label: '实际开始时间',
-            prop: 'actualBeginTime',
-            type: 'date',
-            format: 'yyyy-MM-dd',
-            valueFormat: 'yyyy-MM-dd HH:mm:ss',
-            overHidden: true,
-            labelWidth: 120,
-            minWidth: 150,
-            order: 6
-          },
-          // {label: "实际完成时间1", prop: "actualEndTimeYMD", type: "input", minWidth: 120,},
-          {
-            label: '实际结束时间',
-            prop: 'actualEndTime',
-            type: 'date',
-            format: 'yyyy-MM-dd',
-            valueFormat: 'yyyy-MM-dd HH:mm:ss',
-            overHidden: true,
-            labelWidth: 120,
-            minWidth: 150,
-            order: 5,
-            pickerOptions: {
-              disabledDate(time) {
-                return time.getTime() > Date.now() // 结束时间选择今天之前
-              }
-            }
-          },
-          {
-            label: '实际进度率',
-            prop: 'actualProgressRate',
-            append: '%',
-            overHidden: true,
-            hide: true,
-            width: 100,
-            order: 5,
-            rules: [{
-              pattern: /^100$|^(\d|[1-9]\d)$/,
-              message: '实际进度率为0-100整数',
-              trigger: 'blur'
-            }]
-
-          },
-          { label: '备注', prop: 'explain', disabled: true, type: 'textarea', minWidth: 120, span: 24 },
-          {
-            label: '处理状况',
-            prop: 'myRemark',
-            type: 'textarea',
-            minRows: 3,
-            maxRows: 5,
-            maxlength: 200,
-            showWordLimit: true,
-            labelWidth: 120,
-            span: 24,
-            hide: true
-          },
-          {
-            labelWidth: 120,
-            label: '操作日志',
-            prop: 'log',
-            span: 24,
-            hide: true,
-            formslot: true
-          }
-        ]
-      },
-      pageDelay: {
-        pageSize: 10,
-        currentPage: 1,
-        total: 0
-      },
-      loadingDelayList: false,
-      optionDelayList: {
-        // menu: false,
-        // height: '400',
-        delBtn: false,
-        selection: false,
-        addBtn: false,
-        dialogWidth: '70%',
-        labelWidth: 120,
-        menuWidth: 100,
-        column: [
-          { label: '任务名称', prop: 'taskName', disabled: true, order: 15, type: 'input', fixed: true, minWidth: 150 },
-          // {label: "状态", prop: "taskStateName", disabled: true,type: "input", minWidth: 100,},
-          {
-            label: '状态',
-            prop: 'taskState',
-            type: 'select',
-            addDisabled: true,
-            disabled: true,
-            dicUrl: '/api/blade-system/dict/dictionary?code=project_task_state',
-            props: {
-              label: 'dictValue',
-              value: 'dictKey'
-            },
-            dataType: 'number',
-            minWidth: 100,
-            order: 2,
-            rules: [{
-              required: true,
-              message: '状态不能为空',
-              trigger: '[change, blur]'
-            }]
-          },
-          // {label: "优先级", prop: "priorityLevelName", disabled: true,type: "input", minWidth: 100,},
-          {
-            label: '优先级',
-            prop: 'priorityLevel',
-            type: 'select',
-            dicUrl: '/api/blade-system/dict/dictionary?code=project_task_priority',
-            props: {
-              label: 'dictValue',
-              value: 'dictKey'
-            },
-            dataType: 'number',
-            minWidth: 100,
-            order: 13,
-            disabled: true
-          },
-          { label: '计划工数', prop: 'planDays', disabled: true, order: 9, type: 'input', minWidth: 100 },
-          { label: '计划开始时间', prop: 'planBeginTimeYMD', disabled: true, order: 11, type: 'input', minWidth: 120 },
-          { label: '计划完成时间', prop: 'planEndTimeYMD', disabled: true, order: 11, type: 'input', minWidth: 120 },
-          // {label: "实际工数", prop: "actualDays", type: "input", minWidth: 120,},
-          {
-            label: '实际工数',
-            prop: 'actualDays',
-            minWidth: 120,
-            order: 7,
-            formslot: true,
-            hide: true,
-            rules: [{
-              pattern: /^^\d+(\.\d+)?$/,
-              message: '实际工数大于等于0',
-              trigger: 'blur'
-            }]
-          },
-          // {label: "实际开始时间", prop: "actualBeginTimeYMD", type: "input", minWidth: 120,},
-          {
-            label: '实际开始时间',
-            prop: 'actualBeginTime',
-            type: 'date',
-            format: 'yyyy-MM-dd',
-            valueFormat: 'yyyy-MM-dd HH:mm:ss',
-            overHidden: true,
-            labelWidth: 120,
-            minWidth: 150,
-            order: 6
-          },
-          // {label: "实际完成时间", prop: "actualEndTimeYMD", type: "input", minWidth: 120,},
-          {
-            label: '实际结束时间',
-            prop: 'actualEndTime',
-            type: 'date',
-            format: 'yyyy-MM-dd',
-            valueFormat: 'yyyy-MM-dd HH:mm:ss',
-            overHidden: true,
-            labelWidth: 120,
-            minWidth: 150,
-            order: 5,
-            pickerOptions: {
-              disabledDate(time) {
-                return time.getTime() > Date.now() // 结束时间选择今天之前
-              }
-            }
-          },
-          {
-            label: '实际进度率',
-            prop: 'actualProgressRate',
-            append: '%',
-            overHidden: true,
-            hide: true,
-            width: 100,
-            order: 5,
-            rules: [
-              {
-                pattern: /^100$|^(\d|[1-9]\d)$/,
-                message: '实际进度率为0-100整数',
-                trigger: 'blur'
-              }]
-
-          },
-          { label: '备注', prop: 'explain', disabled: true, type: 'textarea', minRow: 2, span: 24 },
-          {
-            label: '处理状况',
-            prop: 'myRemark',
-            type: 'textarea',
-            minRows: 3,
-            maxRows: 5,
-            maxlength: 200,
-            showWordLimit: true,
-            labelWidth: 120,
-            span: 24,
-            hide: true
-          },
-          {
-            labelWidth: 120,
-            label: '操作日志',
-            prop: 'log',
-            span: 24,
-            hide: true,
-            formslot: true
-          }
-        ]
-      },
-      formDelay: {}, // 已延迟任务
       // 操作日志
       dynamicPage: {
         pageSize: 10,
@@ -656,7 +274,7 @@ export default {
             dicFormatter: (res) => {
               res.data.map(e => {
                 if (e.dictKey != 1 && e.dictKey != 2) {
-                e.disabled = true
+                  e.disabled = true
                 }
               })
               return res.data
@@ -824,7 +442,7 @@ export default {
           }
         ]
       },
-      row: {},
+      row: {}
     }
   },
   computed: {
@@ -848,105 +466,27 @@ export default {
     projectId(val) {
       console.log(val)
       this.query.projectId = val
-      this.initData()
       if (val) {
         this.queryProjectBasicInfo()// 获取基本信息
-        this.onLoadHomepageProjectTask(this.pageDelayTask)// 获取我的任务列表
-        this.onLoadHomepageProjectTaskDefer(this.pageDelay)// 获取已延迟任务列表
-        this.getPerformanceStatistics() //获取绩效
-        this.getRejectList() //驳回
-        this.getmyDefectList(this.page) //缺陷
+        this.getPerformanceStatistics() // 获取绩效
+        this.getRejectList() // 驳回
       }
     },
     '$route'() {
       console.log('route')
     }
   },
-  created() {
-    this.initData()
-  },
   mounted() {
     this.upleft.planStart = this.timeThree()[0]
-      this.upleft.planEnd = this.timeThree()[1]
+    this.upleft.planEnd = this.timeThree()[1]
     // this.$router.go(0);
     if (this.query.projectId) {
       this.queryProjectBasicInfo()
       this.getPerformanceStatistics()
       this.getRejectList()
-      this.onLoad(this.page) // 缺陷
     }
   },
   methods: {
-    // 行样式 备注
-    cellStyle({ column, columnIndex }) {
-      if (column.property === 'explain') {
-        return {
-          color: 'rgb(227, 63, 23)'
-        }
-      }
-      if (columnIndex === 0) {
-        return {
-          color: '#409EFF'
-          // cursor: 'pointer'
-        }
-      }
-    },
-    initData() {
-      getSelectedPersonnel(this.query.projectId).then(res => {
-        const column = this.findObject(this.option.column, 'ownerId')
-        const checkcolumn = this.findObject(this.option.column, 'checkId')
-        // const createUsercolumn = this.findObject(this.dynamicOption.column, 'createUser')
-        column.dicData = res.data.data
-        checkcolumn.dicData = res.data.data
-        // createUsercolumn.dicData = res.data.data
-      })
-    },
-    // 任务查看
-    cellClick(row, column) {
-      if (column.property === 'taskName') {
-        this.$refs.crudDelayList.rowView(row)
-      }
-    },
-    cellDelayClick(row, column) {
-      if (column.property === 'taskName') {
-        this.$refs.crudDelayList.rowView(row)
-      }
-    },
-    beforeOpen1(done, type) {
-      if (['edit', 'view'].includes(type)) {
-        getDetail(this.form.id).then(res => {
-          this.form = res.data.data
-          this.form.taskName = this.row.taskName
-          if(this.form.ownerId == 0 || this.form.ownerId == -1) {
-            this.form.ownerId = ''
-          }
-        })
-        this.dynamicPage = { pageSize: 10, currentPage: 1, descs: 'id' } // 重置分页
-        this.getLogList(this.dynamicPage)
-      }
-      done()
-    },
-    handleEdit(row, index) {
-      this.row = row
-      this.$refs.crud.rowEdit(row, index)
-    },
-    rowUpdate(row, index, done, loading) {
-      this.form.defectType = 2
-      // this.form.projectId = this.query.projectId
-      this.form.checkName = this.form.$checkId
-      this.form.ownerName = this.form.$ownerId
-      defectUpdate(this.form).then(() => {
-        this.onLoad(this.page)
-        this.$message({
-          type: 'success',
-          message: '操作成功!'
-        })
-        done()
-      }, error => {
-        loading()
-        console.log(error)
-      })
-    },
     // 获取左上基本信息
     queryProjectBasicInfo() {
       console.log(this.timeThree())
@@ -989,9 +529,6 @@ export default {
         this.tableData[0].rejectionRate = res.data.data.rejectionRate
       })
     },
-    // handleEdit(row, index) {
-    //   this.$refs.crud.rowEdit(row, index)
-    // },
     // 获取系统所在日期月份的开始和结束
     timeThree() {
       // 当天
@@ -1037,203 +574,24 @@ export default {
 
       return [oneDayTime, zDay]
     },
-    // 更新1
-    rowUpdateTask(row, index, done, loading) {
-      row.projectId = this.projectId // 项目id
-      row.actualProgressRate = this.NumberDiv(row.actualProgressRate, 100, 2) // 进度率传值为小数0-1
-      if (isNaN(row.actualProgressRate)) {
-        row.actualProgressRate = 0
-      }
-      if (this.formDelayTask.actualProgressRate == 100 && (this.formDelayTask.actualEndTime === '' || this.formDelayTask.actualEndTime === null)) {
-        this.$message.error('进度率为100%时，实际结束时间不能为空')
-        loading()
-        return
-      }
-      if (this.formDelayTask.actualEndTime !== '' && this.formDelayTask.actualEndTime !== null && this.formDelayTask.actualProgressRate != 100) {
-        this.$message.error('实际结束时间不为空时，进度率必填且是100%')
-        loading()
-        return
-      }
-      update(row).then((res) => {
-        this.onLoadHomepageProjectTask(this.pageDelayTask)
-        this.$message({
-          type: 'success',
-          message: '操作成功!'
-        })
-        done()
-      }, error => {
-        window.console.log(error)
-        loading()
-      })
-    },
-    // 1
-    currentChangeDelayTask(currentPage) {
-      this.pageDelayTask.currentPage = currentPage
-    },
-    sizeChangeDelayTask(pageSize) {
-      this.pageDelayTask.pageSize = pageSize
-    },
-    refreshChangeDelayTask() {
-      this.onLoadHomepageProjectTask(this.pageDelayTask)
-    },
-    // 获取我的任务列表
-    onLoadHomepageProjectTask(pageDelayTask, params = {}) {
-      this.loadingDelayTaskList = true
-      const obj = { id: this.projectId }
-      const obj1 = { projectId: this.projectId }
-      homepageProjectTask(pageDelayTask.currentPage, pageDelayTask.pageSize, obj).then(res => {
-        const data = res.data.data
-        this.pageDelayTask.total = data.total
-        this.DelayTaskList = data.records
-        this.DelayTaskList.forEach(item => {
-          item.actualProgressRate = this.NumberMu(item.actualProgressRate, 100)
-        })
-        this.loadingDelayTaskList = false
-      })
-    },
-    currentChange() {
-      this.onLoad(this.page)
-    },
-    sizeChange() {
-      this.onLoad(this.page)
-    },
-    refreshChange() {
-      this.onLoad(this.page)
-    },
-    onLoad(page, params = {}) {
-      if (!this.query.projectId) {
-        return
-      }
-      this.getmyDefectList(page, params)
-    },
-    // 获取缺陷
-    getmyDefectList(page, params = {}) {
-      this.loading = true
-      // console.log(this.page)
-      getmyDefectList(page.currentPage, page.pageSize, Object.assign(params, this.query)).then(res => {
-        const data = res.data.data
-        this.page.total = data.total
-        this.defectData = data.records
-        this.loading = false
-      })
-    },
-    // 更新2
-    rowUpdateDelay(row, index, done, loading) {
-      row.projectId = this.projectId // 项目id
-      row.actualProgressRate = this.NumberDiv(row.actualProgressRate, 100, 2) // 进度率传值为小数0-1
-      if (isNaN(row.actualProgressRate)) {
-        row.actualProgressRate = 0
-      }
-      console.log(row.actualProgressRate, 'row.actualProgressRate')
-      console.log(row.actualEndTime, 'row.actualEndTime')
-      if (this.formDelay.actualProgressRate == 100 && (this.formDelay.actualEndTime === '' || this.formDelay.actualEndTime === null)) {
-        this.$message.error('进度率为100%时，实际结束时间不能为空')
-        loading()
-        return
-      }
-      if (this.formDelay.actualEndTime !== '' && this.formDelay.actualEndTime !== null && this.formDelay.actualProgressRate != 100) {
-        this.$message.error('实际结束时间不为空时，进度率必填且是100%')
-        loading()
-        return
-      }
-      update(row).then((res) => {
-        this.onLoadHomepageProjectTaskDefer(this.pageDelay)
-        this.$message({
-          type: 'success',
-          message: '操作成功!'
-        })
-        done()
-      }, error => {
-        window.console.log(error)
-        loading()
-      })
-    },
-    // 2
-    currentChangeDelay(currentPage) {
-      this.pageDelay.currentPage = currentPage
-    },
-    sizeChangeDelay(pageSize) {
-      this.pageDelay.pageSize = pageSize
-    },
-    refreshChangeDelay() {
-      this.onLoadHomepageProjectTaskDefer(this.pageDelay)
-    },
-    // 获取已延迟任务列表
-    onLoadHomepageProjectTaskDefer(pageDelay, params = {}) {
-      this.loadingDelayList = true
-      const obj = { id: this.projectId }
-      homepageProjectTaskDefer(pageDelay.currentPage, pageDelay.pageSize, obj).then(res => {
-        const data = res.data.data
-        this.pageDelay.total = data.total
-        this.DelayList = data.records
-        this.DelayList.forEach(item => {
-          item.actualProgressRate = this.NumberMu(item.actualProgressRate, 100)
-        })
-        this.loadingDelayList = false
-      })
-    },
-
     filterHandler(value, row, column) {
       const property = column['property']
       return row[property] === value
     },
     // 点击tabs出发
     handleTabsClick(tab, event) {
-      console.log(tab)
+      const page = {
+        pageSize: 10,
+        currentPage: 1,
+        total: 0
+      }
       if (tab.name == 'first') {
-        this.onLoadHomepageProjectTask(this.pageDelayTask)
+        this.$refs.myTask.onLoad(page)
       } else if (tab.name == 'second') {
-        this.onLoadHomepageProjectTaskDefer(this.pageDelay)
+        this.$refs.delayTask.onLoad(page)
       } else {
-        this.onLoad(this.pageDefect)
+        this.$refs.myDefect.onLoad(page)
       }
-    },
-    // 我的任务编辑框打开
-    delayTaskBeforeOpen(done, type) {
-      if (['edit', 'view'].includes(type)) {
-        this.dynamicPage = { pageSize: 10, currentPage: 1, descs: 'id' } // 切换tab时，重置分页
-        this.getLogList(this.dynamicPage, this.formDelayTask.id)
-      }
-      done()
-    },
-    // 已延迟任务编辑框打开
-    beforeOpen(done, type) {
-      if (['edit', 'view'].includes(type)) {
-        this.dynamicPage = { pageSize: 10, currentPage: 1, descs: 'id' } // 切换tab时，重置分页
-        this.getLogList(this.dynamicPage, this.formDelay.id)
-      }
-      done()
-    },
-    /* 操作日志分页
-    * id 弹窗id
-    * */
-    getLogList(dynamicPage, id) {
-      taskOperationLog(dynamicPage.currentPage, dynamicPage.pageSize, dynamicPage.descs, id).then(res => {
-        const data = res.data.data
-        this.dynamicData = data.records
-        this.dynamicPage.total = data.total
-      })
-    },
-    /*
-    * 我的任务-操作日志分页
-    * */
-    myCurrentChange(currentPage) {
-      this.dynamicPage.currentPage = currentPage
-      this.getLogList(this.dynamicPage, this.formDelayTask.id)
-    },
-    mySizeChange(pageSize) {
-      this.dynamicPage.pageSize = pageSize
-      this.getLogList(this.dynamicPage, this.formDelayTask.id)
-    },
-
-    //* 已延迟-操作日志分页
-    delayCurrentChange(currentPage) {
-      this.dynamicPage.currentPage = currentPage
-      this.getLogList(this.dynamicPage, this.formDelay.id)
-    },
-    delaySizeChange(pageSize) {
-      this.dynamicPage.pageSize = pageSize
-      this.getLogList(this.dynamicPage, this.formDelay.id)
     }
   },
   beforeRouteLeave(to, form, next) {
