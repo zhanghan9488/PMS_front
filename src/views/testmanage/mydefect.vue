@@ -56,7 +56,7 @@
         @on-load="onLoad"
       >
         <template slot="menu" slot-scope="{row,size,type,index}">
-          <el-button size="mini" type="text" icon="el-icon-edit" @click="$refs.crud.rowEdit(row,row.index)">处理</el-button>
+          <el-button size="mini" type="text" icon="el-icon-edit" @click="handleEdit(row,row.index)">处理</el-button>
         </template>
         <template slot="logForm" slot-scope="scope">
           <avue-crud
@@ -123,7 +123,7 @@ export default {
         emptyBtnIcon: 'el-icon-refresh-left',
         searchSize: 'mini',
         searchShow: true,
-        searchMenuSpan: 3,
+        searchMenuSpan: 4,
         searchSpan: 4,
         addBtn: false,
         editBtn: false,

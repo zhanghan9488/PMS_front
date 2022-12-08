@@ -75,7 +75,7 @@ export default {
         emptyBtnIcon: 'el-icon-refresh-left',
         searchSize: 'mini',
         searchShow: true,
-        searchMenuSpan: 3,
+        searchMenuSpan: 4,
         searchSpan: 4,
         addBtn: true,
         editBtn: false,

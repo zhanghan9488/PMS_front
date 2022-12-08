@@ -22,7 +22,7 @@
             @on-load="onLoad"
           >
             <template slot="menu" slot-scope="{row,size,type,index}">
-              <el-button v-if="row.defectState == 2" size="mini" type="text" icon="el-icon-edit" @click="handleEdit(row,row.index)">确认</el-button>
+              <el-button size="mini" type="text" icon="el-icon-edit" @click="handleEdit(row,row.index)">确认</el-button>
             </template>
             <template slot="logForm" slot-scope="scope">
               <avue-crud
@@ -56,7 +56,8 @@
         @on-load="onLoad"
       >
         <template slot="menu" slot-scope="{row,size,type,index}">
-          <el-button v-if="row.defectState == 2" size="mini" type="text" icon="el-icon-edit" @click="$refs.crud.rowEdit(row,row.index)">确认</el-button>
+          <el-button size="mini" type="text" icon="el-icon-edit" @click="handleView(row,row.index)">查看</el-button>
+          <el-button v-if="row.defectState == 2" size="mini" type="text" icon="el-icon-edit" @click="handleEdit(row,row.index)">确认</el-button>
         </template>
         <template slot="logForm" slot-scope="scope">
           <avue-crud
@@ -123,7 +124,7 @@ export default {
         emptyBtnIcon: 'el-icon-refresh-left',
         searchSize: 'mini',
         searchShow: true,
-        searchMenuSpan: 3,
+        searchMenuSpan: 4,
         searchSpan: 4,
         addBtn: false,
         editBtn: false,
@@ -462,6 +463,10 @@ export default {
     handleEdit(row, index) {
       this.row = row
       this.$refs.crud.rowEdit(row, index)
+    },
+    handleView(row, index) {
+      this.row = row
+      this.$refs.crud.rowView(row, index)
     },
     // 更新
     rowUpdate(row, index, done, loading) {
