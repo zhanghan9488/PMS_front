@@ -4,7 +4,7 @@
 
 <script>
     export default {
-        name: "OterFile"
+        name: "OtherFile"
     }
 </script>
 
