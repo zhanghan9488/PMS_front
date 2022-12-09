@@ -27,11 +27,11 @@
     <el-col>
       <group-tag label="进度信息"/>
       <el-descriptions :label-style="labelStyle" :column="3" class="margin-top">
-        <el-descriptions-item label="计划开始时间">{{ form.planBeginTime }}</el-descriptions-item>
-        <el-descriptions-item label="计划结束时间">{{ form.planEndTime }}</el-descriptions-item>
+        <el-descriptions-item label="计划开始时间">{{ form.planBeginTime.substring(0,10) }}</el-descriptions-item>
+        <el-descriptions-item label="计划结束时间">{{ form.planEndTime.substring(0,10) }}</el-descriptions-item>
         <el-descriptions-item label="计划工数">{{ form.planDays }}</el-descriptions-item>
-        <el-descriptions-item label="实际开始时间">{{ form.actualBeginTime }}</el-descriptions-item>
-        <el-descriptions-item label="实际结束时间">{{ form.actualEndTime }}</el-descriptions-item>
+        <el-descriptions-item label="实际开始时间">{{ form.actualBeginTime.substring(0,10) }}</el-descriptions-item>
+        <el-descriptions-item label="实际结束时间">{{ form.actualEndTime.substring(0,10) }}</el-descriptions-item>
         <el-descriptions-item label="实际工数">{{ form.actualDays }}</el-descriptions-item>
         <el-descriptions-item label="实际进度率">
           <el-input v-model="form.actualProgressRate" size="mini" type="text" @change="changeForm">

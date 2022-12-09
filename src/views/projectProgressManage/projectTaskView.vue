@@ -364,11 +364,11 @@ export default {
             labelWidth: 120,
             width: 150,
             order: 9,
-            // pickerOptions: {
-            //   disabledDate(time) {
-            //     return time.getTime() < Date.now() - 8.64e7
-            //   }
-            // },
+            pickerOptions: {
+              disabledDate(time) {
+                return time.getTime() < Date.now() - 8.64e7
+              }
+            },
             blur: ({ value, column }) => {
               this.computingTime();
             },
@@ -379,9 +379,9 @@ export default {
             type: "date",
             format: "yyyy-MM-dd",
             valueFormat: "yyyy-MM-dd",
-            // formatter: (val, value, label) => {
-            //   return val.planEndTime.substring(0, 11)
-            // },
+            formatter: (val, value, label) => {
+              return val.planEndTime.substring(0,10)
+            },
             overHidden: true,
             disabled: true,
             labelWidth: 120,
