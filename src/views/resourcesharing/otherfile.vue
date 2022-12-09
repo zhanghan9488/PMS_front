@@ -72,28 +72,35 @@
               searchSpan: 5,
               searchLabel: '',
               searchLabelWidth: 1,
-              searchPlaceholder: '请输入项目名称'
+              searchPlaceholder: '请输入资料名称'
             },
             {
               label: '资料类型',
               prop: 'fileTypeName',
               minWidth: 150,
+            },
+            {
+              label: '',
+              prop: 'fileType',
+              hide: true,
+              type: 'select',
+              dicUrl: '/api/blade-system/dict/dictionary?code=other_file_type',
+              props: {
+                label: 'dictValue',
+                value: 'dictKey'
+              },
+              dataType: 'number',
               search: true,
               searchSpan: 5,
               searchLabel: '',
               searchLabelWidth: 1,
-              searchPlaceholder: '请输入文档类别'
+              searchPlaceholder: '请选择资料类型'
             },
             {
               label: '附件信息',
               prop: 'fileName',
               overHidden: true,
               minWidth: 400,
-              search: true,
-              searchSpan: 5,
-              searchLabel: '',
-              searchLabelWidth: 1,
-              searchPlaceholder: '请输入文档名称'
             },
             {
               label: '上传时间',
@@ -107,6 +114,11 @@
               label: '上传人',
               prop: 'createUserName',
               minWidth: 100,
+              search: true,
+              searchSpan: 5,
+              searchLabel: '',
+              searchLabelWidth: 1,
+              searchPlaceholder: '请输入上传人'
             },
           ]
 

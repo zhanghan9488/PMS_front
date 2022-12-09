@@ -78,12 +78,25 @@
                   label: '文档类别',
                   prop: 'fileTypeName',
                   minWidth: 150,
+                },
+                {
+                  label: '',
+                  prop: 'fileType',
+                  hide: true,
+                  type: 'select',
+                  dicUrl: '/api/blade-system/dict/dictionary?code=file_type',
+                  props: {
+                    label: 'dictValue',
+                    value: 'dictKey'
+                  },
+                  dataType: 'number',
                   search: true,
                   searchSpan: 5,
                   searchLabel: '',
                   searchLabelWidth: 1,
-                  searchPlaceholder: '请输入文档类别'
+                  searchPlaceholder: '请选择文档类别'
                 },
+
                 {
                   label: '文档名称',
                   prop: 'fileName',

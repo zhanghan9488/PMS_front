@@ -517,12 +517,15 @@ export default {
             drag: true,
             span: 24,
             propsHttp: {
+              url:'url',
+              name:'originalName',
               res: 'data'
             },
             data: {
               projectId: this.$store.getters.projectId
             },
             limit: 1,
+            accept: '.xls,.xlsx',
             tip: '请上传 .xls,.xlsx 标准格式文件',
             action: '/api/projectTask/projectTask/importProject'
           },

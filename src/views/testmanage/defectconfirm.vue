@@ -160,7 +160,7 @@ export default {
             minWidth: 70,
             dicFormatter: (res) => {
               res.data.map(e => {
-                if (e.dictKey == 1 || e.dictKey == 5) {
+                if (e.dictKey == 1 || e.dictKey == 2 || e.dictKey == 5) {
                   e.disabled = true
                 }
               })
