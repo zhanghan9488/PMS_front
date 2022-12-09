@@ -26,11 +26,11 @@
       <el-col>
         <group-tag label="进度信息"/>
         <el-descriptions class="margin-top" :labelStyle="labelStyle" :column="3">
-          <el-descriptions-item label="计划开始时间">{{ form.planBeginTime }}</el-descriptions-item>
-          <el-descriptions-item label="计划结束时间">{{ form.planEndTime }}</el-descriptions-item>
-          <el-descriptions-item label="计划工数">{{ form.planDays }}</el-descriptions-item>
-          <el-descriptions-item label="实际开始时间">{{ form.actualBeginTime }}</el-descriptions-item>
-          <el-descriptions-item label="实际结束时间">{{ form.actualEndTime }}</el-descriptions-item>
+          <el-descriptions-item label="计划开始时间">{{ form.planBeginTime.substring(0,10) }}</el-descriptions-item>
+          <el-descriptions-item label="计划结束时间">{{ form.planEndTime.substring(0,10) }}</el-descriptions-item>
+          <el-descriptions-item label="计划工数">{{ form.planDays}}</el-descriptions-item>
+          <el-descriptions-item label="实际开始时间">{{ form.actualBeginTime.substring(0,10) }}</el-descriptions-item>
+          <el-descriptions-item label="实际结束时间">{{ form.actualEndTime.substring(0,10) }}</el-descriptions-item>
           <el-descriptions-item label="实际工数">{{ form.actualDays }}</el-descriptions-item>
           <el-descriptions-item label="实际进度率">{{ NumberMu(Number(form.actualProgressRate), 100) }}%</el-descriptions-item>
         </el-descriptions>
@@ -126,7 +126,8 @@
                   label: '时间',
                   prop: 'createTime',
                   type: 'date',
-                  format: 'yyyy-MM-dd',
+                  format: 'yyyy-MM-dd HH:mm:ss',
+                  valueFormat: 'yyyy-MM-dd HH:mm:ss',
                   overHidden: true
                 }
               ]

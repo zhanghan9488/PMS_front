@@ -30,16 +30,16 @@
         </el-button>
       </template> -->
       <template slot="menu" slot-scope="{ row, size, type, index }">
-        <el-button :size="size" type="text" @click="downloadFile">下载</el-button>
+        <el-button :size="size" type="text" @click=" uploadPreview(file)">下载</el-button>
         <el-button :size="size" type="text" @click="rowDel(row, index)">删除</el-button>
      </template>
-     <el-col :span="24">
+     <!-- <el-col :span="24">
                 <el-form-item label="附件信息：">
                   <template v-for="item in enclosureFileList">
                     <p @click="downloadFile(item.link,item.FileName)">{{ item.FileName}}</p>
                   </template>
                 </el-form-item>
-              </el-col>
+              </el-col> -->
     </avue-crud>
   </basic-container>
 </template>
