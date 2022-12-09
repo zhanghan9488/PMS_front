@@ -47,7 +47,7 @@ export default {
     },
     {
       label: "上传附件",
-      prop: "fileTypeName",
+      prop: "fileList",
       type: 'upload',
       limit: 1,
       fileSize: 20000,
@@ -58,7 +58,7 @@ export default {
       propsHttp: {
         res: 'data',
         url: 'link',
-        name: 'fileName',
+        name: 'originalName',
       },
       action: "/api/blade-resource/oss/endpoint/put-file-attach",
       hide:true,

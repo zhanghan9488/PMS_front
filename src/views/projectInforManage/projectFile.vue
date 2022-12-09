@@ -30,10 +30,16 @@
         </el-button>
       </template> -->
       <template slot="menu" slot-scope="{ row, size, type, index }">
-        <el-button :size="size" type="text" @click="download(row, index)">下载</el-button>
+        <el-button :size="size" type="text" @click="downloadFile">下载</el-button>
         <el-button :size="size" type="text" @click="rowDel(row, index)">删除</el-button>
      </template>
-   
+     <el-col :span="24">
+                <el-form-item label="附件信息：">
+                  <template v-for="item in enclosureFileList">
+                    <p @click="downloadFile(item.link,item.FileName)">{{ item.FileName}}</p>
+                  </template>
+                </el-form-item>
+              </el-col>
     </avue-crud>
   </basic-container>
 </template>
@@ -47,6 +53,7 @@
     name:"projectFile",
     data() {
       return {
+        fileType:[],
         form: {},
         query: {
       projectId: this.$store.getters.projectId,
@@ -96,10 +103,11 @@
   }
 },
     methods: {
+
       uploadPreview(file,column,done) {
       this.downloadFile(file.url, file.name)
     },
-      downloadFile(link, fileName) { // link是文件的下载链接
+      downloadFile(link, originalName) { // link是文件的下载链接
     const xhr = new XMLHttpRequest()
     xhr.open('GET', link, true)
     xhr.responseType = 'blob'
@@ -109,7 +117,7 @@
         const blobUrl = window.URL.createObjectURL(blob)
         const a = document.createElement('a')
         a.href = blobUrl
-        a.download = fileName
+        a.download = originalName
         a.click()
         window.URL.revokeObjectURL(blobUrl)
       }
