@@ -147,7 +147,6 @@
         },
         rowDownLoad(row) {
           downloadFileBlob(row.attachUrl, row.fileName)
-
         }
       }
     }
