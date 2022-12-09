@@ -627,6 +627,7 @@ export default {
     },
     submitExamine() {
       getToExamine(this.examineForm).then(() => {
+        this.onLoad(this.page);
         this.$message({
           type: 'success',
           message: '操作成功!'

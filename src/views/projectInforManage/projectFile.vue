@@ -30,8 +30,8 @@
         </el-button>
       </template> -->
       <template slot="menu" slot-scope="{ row, size, type, index }">
-        <el-button :size="size" type="text" @click=" uploadPreview(file)">下载</el-button>
-        <el-button :size="size" type="text" @click="rowDel(row, index)">删除</el-button>
+        <el-button :size="size" icon="el-icon-download" type="text" @click=" rowDownLoad(row)">下载</el-button>
+        <el-button :size="size" icon="el-icon-delete" type="text" @click="rowDel(row, index)">删除</el-button>
      </template>
      <!-- <el-col :span="24">
                 <el-form-item label="附件信息：">
@@ -47,6 +47,7 @@
 <script>
   import {getList, getDetail, add, update, remove} from "../../api/projectinitiation/projectFile";
   import option from "../../const/projectinitiation/projectFile";
+  import { downloadFileBlob } from "../../util/util"
   import {mapGetters} from "vuex";
 
   export default {
@@ -103,27 +104,31 @@
   }
 },
     methods: {
+      //下载
+      rowDownLoad(row) {
+          downloadFileBlob(row.attachUrl, row.fileName)
+        },
 
-      uploadPreview(file,column,done) {
-      this.downloadFile(file.url, file.name)
-    },
-      downloadFile(link, originalName) { // link是文件的下载链接
-    const xhr = new XMLHttpRequest()
-    xhr.open('GET', link, true)
-    xhr.responseType = 'blob'
-    xhr.onload = function() {
-      if (this.status === 200) {
-        const blob = new Blob([this.response])
-        const blobUrl = window.URL.createObjectURL(blob)
-        const a = document.createElement('a')
-        a.href = blobUrl
-        a.download = originalName
-        a.click()
-        window.URL.revokeObjectURL(blobUrl)
-      }
-    }
-    xhr.send()
-  },
+  //     uploadPreview(file,column,done) {
+  //     this.downloadFile(file.url, file.name)
+  //   },
+  //     downloadFile(link, originalName) { // link是文件的下载链接
+  //   const xhr = new XMLHttpRequest()
+  //   xhr.open('GET', link, true)
+  //   xhr.responseType = 'blob'
+  //   xhr.onload = function() {
+  //     if (this.status === 200) {
+  //       const blob = new Blob([this.response])
+  //       const blobUrl = window.URL.createObjectURL(blob)
+  //       const a = document.createElement('a')
+  //       a.href = blobUrl
+  //       a.download = originalName
+  //       a.click()
+  //       window.URL.revokeObjectURL(blobUrl)
+  //     }
+  //   }
+  //   xhr.send()
+  // },
       // 文件上传回调
       uploadAfter (res, done, loading,column) {
         this.uploadFile = res
