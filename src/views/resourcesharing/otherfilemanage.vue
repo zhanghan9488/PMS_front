@@ -141,6 +141,7 @@
         title: '',
         visible: false,
         fileForm: {},
+        fileArr: [], // 附件上传后暂存
         optionForm: {
           labelPosition: 'top',
           submitBtn: false,
@@ -245,14 +246,28 @@
         downloadFileBlob(row.attachUrl, row.fileName)
       },
       uploadAfter(res, done, loading,column) {
-        console.log(res, 'res')
-
+        this.fileArr.push(res)
+        loading
       },
       uploadPreview() {
 
       },
-      uploadDelete() {
-
+      uploadDelete(file,column) {
+        return new Promise((resolve, reject) => {
+          this.$confirm("此操作将删除该文件, 是否继续?", "提示", {
+            confirmButtonText: "确定",
+            cancelButtonText: "取消",
+            type: "warning"
+          })
+            .then(() => {
+              this.fileForm.fileVO.splice(Number(file.uid), 1)
+              this.fileArr.splice(Number(file.uid), 1)
+              resolve();	//resolve 使用resolve才会执行删除操作
+            })
+            .catch(() => {
+              reject();
+            });
+        });
       }
     }
   }
