@@ -100,6 +100,7 @@ export default {
         border: true,
         index: true,
         indexLabel: '编号',
+        indexWidth: 80,
         selection: true,
         // rowKey: "id",
         // rowParentKey: "parentId",

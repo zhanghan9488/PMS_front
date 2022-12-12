@@ -66,6 +66,9 @@ export default {
         }, 1000);
         return;
       }
+      this.$store.dispatch('DEL_PROJECT_ID', null).then(() => {
+        this.$store.dispatch('DEL_PROJECT_NAME', null)
+      })
       this.pass = true;
       setTimeout(() => {
         this.$store.commit("CLEAR_LOCK");

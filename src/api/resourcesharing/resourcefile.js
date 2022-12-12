@@ -22,3 +22,19 @@ export const getOtherFileList = (current, size, params) => {
     }
   })
 }
+export const otherFileAdd = (data) => {
+  return request({
+    url: '/api/otherFile/otherFile/submit',
+    method: 'post',
+    data:data
+  })
+}
+export const otherFileDel = (ids) => {
+  return request({
+    url: '/api/otherFile/otherFile/remove',
+    method: 'post',
+    params:{
+      ids
+    }
+  })
+}
