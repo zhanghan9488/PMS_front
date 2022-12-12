@@ -251,7 +251,6 @@
               label: '视频',
               prop: 'video',
               type: 'upload',
-              listType: 'picture-img',
               loadText: '附件上传中，请稍等',
               span: 24,
               propsHttp: {
@@ -261,7 +260,7 @@
               },
               fileSize: 200000,
               limit: 1,
-              accept: 'video/avi',
+              accept: 'video/mp4',
               tip: '支持格式:video/mp4,单个文件不能超过200MB',
               action: '/api/blade-resource/oss/endpoint/put-file-attach',
               // formslot:true,
