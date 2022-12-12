@@ -57,9 +57,13 @@
       v-dialogDrag
       :visible.sync="showVideo"
       append-to-body
-      width="90%"
+      :fullscree="true"
+      @close="closeDialog"
     >
-      <show-video :src="videoSrc"/>
+      <div style="height: 500px">
+        <show-video ref="video" :src="videoSrc"/>
+      </div>
+
 
     </el-dialog>
 
@@ -169,6 +173,7 @@
         title: '',
         visible: false,
         showVideo: false,
+        videoSrc: '',
         fileForm: {},
         fileAttach: '',
         fileArr: {}, // 附件上传后暂存
@@ -251,6 +256,8 @@
               label: '视频',
               prop: 'video',
               type: 'upload',
+              fileType:'video',
+              listType: 'picture-img',
               loadText: '附件上传中，请稍等',
               span: 24,
               propsHttp: {
@@ -314,8 +321,7 @@
         this.visible = true
         this.title = '新增视频'
         this.fileArr = {}
-        this.fileForm.fileVO = {}
-        this.fileForm.fileAttach = ''
+        this.fileForm.video = {}
       },
       submitFile() {
         //如果存在验证不通过，msg为错误信息
@@ -362,12 +368,11 @@
         downloadFileBlob(row.attachUrl, row.fileName)
       },
       uploadAfterFile(res, done, loading,column) {
-        console.log(res)
         this.fileArr = res
-        console.log(JSON.stringify(res.link),' res.link')
-        this.fileForm.video = res
-        console.log(this.fileForm)
-        done()
+        this.fileForm.video = res.link
+        if(column.prop == 'fileAttach') {
+          done()
+        }
         loading()
       },
       uploadPreviewFile(file,column,done) {
@@ -408,45 +413,17 @@
       },
       // 任务查看
       cellClick(row, column) {
-        if (column.property === 'fileName') {
+        if (column.property === 'originalFileName') {
           // 匹配 视频
-          var videolist = ['mp4', 'm2v', 'mkv'];
-          const result = videolist.some(function (item) {
-            return item == suffix;
-          })
-
-            this.showVideo = true
-          this.videoSrc = row.attachUrl
+         if(row.originalFileName.indexOf('mp4') !== -1) {
+           this.showVideo = true
+           this.videoSrc = row.attachUrl
+         }
         }
       },
-      handleVideoSuccess(res, file, fileList) {
-        this.$message({
-          center: true,
-          message: '图片上传成功',
-          type: 'success',
-        })
-        console.log(file,'sfsfsfsf')
-      },
-      //上传前回调
-      beforeVideoUpload(file) {
-        // ++
-        console.log(file)
-        this.fileForm.video = file
-        this.imagePreview(this.fileForm.video, 1)
-        return false
-      },
-      //**重点**，上传的文件转化为base64格式，用于展示，视频也是调用这个方法
-      imagePreview(file, v) {
-        var self = this
-        //定义一个文件阅读器
-        var reader = new FileReader()
-        //文件装载后将其显示在图片预览里
-        reader.onload = function (e) {
-          //将bade64位图片保存至数组里供上面图片显示
-          self.fileForm.url = e.target.result
-        }
-        reader.readAsDataURL(file)
-      },
+      closeDialog() {
+        this.$refs.video.onPlayerLoad()
+      }
     }
   }
 </script>
