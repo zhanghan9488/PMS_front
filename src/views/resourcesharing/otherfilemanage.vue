@@ -8,11 +8,14 @@
       :table-loading="loading"
       :page.sync="page"
       :search.sync="query"
+      :cell-style="cellStyle"
+      @cell-click="cellClick"
       @search-change="searchChange"
       @search-reset="searchReset"
       @current-change="currentChange"
       @size-change="sizeChange"
       @refresh-change="refreshChange"
+      @row-del="rowDel"
       @on-load="onLoad"
     >
       <template slot-scope="{row}" slot="menuLeft">
@@ -35,12 +38,14 @@
         <el-col>
           <avue-form
             ref="form"
-            :option="optionForm"
+            :option="type == 1 ? optionForm : optionVideo"
             v-model="fileForm"
-            :upload-after="uploadAfter"
-            :upload-preview="uploadPreview"
-            :upload-delete="uploadDelete"
-          ></avue-form>
+            :upload-after="uploadAfterFile"
+            :upload-preview="uploadPreviewFile"
+            :upload-delete="uploadDeleteFile"
+            :upload-exceed="uploadExceedFile"
+          >
+          </avue-form>
         </el-col>
       </el-row>
       <div class="avue-dialog__footer">
@@ -48,16 +53,28 @@
         <el-button size="mini" type="primary" @click="submitFile">确 定</el-button>
       </div>
     </el-dialog>
+    <el-dialog
+      v-dialogDrag
+      :visible.sync="showVideo"
+      append-to-body
+      width="90%"
+    >
+      <show-video :src="videoSrc"/>
+
+    </el-dialog>
+
 
   </basic-container>
 </template>
 
 <script>
-  import { getOtherFileList } from "../../api/resourcesharing/resourcefile"
+  import { getOtherFileList, otherFileAdd, otherFileDel } from "../../api/resourcesharing/resourcefile"
   import { downloadFileBlob } from "../../util/util"
+  import ShowVideo from "../../components/showvideo";
 
   export default {
     name: "OtherFileManage",
+    components: {ShowVideo},
     data() {
       return {
         msg: '其他资料管理',
@@ -88,13 +105,14 @@
           searchMenuSpan: 4,
           addBtn: false,
           menu: true,
-          menuWidth: 120,
+          menuWidth: 300,
           column: [
             {
               label: '资料名称',
-              prop: 'projectName',
+              prop: 'fileName',
               overHidden: true,
               minWidth: 120,
+              span: 12,
               search: true,
               searchSpan: 5,
               searchLabel: '',
@@ -103,7 +121,15 @@
             },
             {
               label: '资料类型',
-              prop: 'fileTypeName',
+              prop: 'fileType',
+              type:'select',
+              span: 12,
+              dicUrl: '/api/blade-system/dict/dictionary?code=other_file_type',
+              props: {
+                label: 'dictValue',
+                value: 'dictKey'
+              },
+              dataType: 'number',
               minWidth: 150,
               search: true,
               searchSpan: 5,
@@ -113,9 +139,10 @@
             },
             {
               label: '附件信息',
-              prop: 'fileName',
+              prop: 'originalFileName',
               overHidden: true,
               minWidth: 400,
+              span: 12,
               search: true,
               searchSpan: 5,
               searchLabel: '',
@@ -138,10 +165,13 @@
           ]
 
         },
+        type: 1, // 文档1 视频2
         title: '',
         visible: false,
+        showVideo: false,
         fileForm: {},
-        fileArr: [], // 附件上传后暂存
+        fileAttach: '',
+        fileArr: {}, // 附件上传后暂存
         optionForm: {
           labelPosition: 'top',
           submitBtn: false,
@@ -149,7 +179,7 @@
           column: [
             {
               label:'资料名称',
-              prop:'projectName',
+              prop:'fileName',
               type:'input',
               span: 13,
             },
@@ -182,9 +212,59 @@
                 res: 'data'
               },
               fileSize: 20000,
+              limit: 1,
               accept: '.rar,.zip,.doc,.docx,.pdf,.xls,.xlsx',
               tip: '支持格式:.rar .zip .doc .docx .pdf .xls .xlsx单个文件不能超过20MB',
               action: '/api/blade-resource/oss/endpoint/put-file-attach'
+            },
+          ]
+        },
+        optionVideo: {
+          labelPosition: 'top',
+          submitBtn: false,
+          emptyBtn: false,
+          column: [
+            {
+              label:'资料名称',
+              prop:'fileName',
+              type:'input',
+              span: 13,
+            },
+            {
+              label:'资料类别',
+              prop:'fileType',
+              type:'select',
+              span: 13,
+              dicUrl: '/api/blade-system/dict/dictionary?code=other_file_type',
+              props: {
+                label: 'dictValue',
+                value: 'dictKey'
+              },
+              dataType: 'number',
+              rules: [{
+                required: true,
+                message: "请输入资料类别",
+                trigger: "[blur,change]"
+              }]
+            },
+            {
+              label: '视频',
+              prop: 'video',
+              type: 'upload',
+              listType: 'picture-img',
+              loadText: '附件上传中，请稍等',
+              span: 24,
+              propsHttp: {
+                url:'url',
+                name:'originalName',
+                res: 'data'
+              },
+              fileSize: 200000,
+              limit: 1,
+              accept: 'video/avi',
+              tip: '支持格式:video/mp4,单个文件不能超过200MB',
+              action: '/api/blade-resource/oss/endpoint/put-file-attach',
+              // formslot:true,
             },
           ]
         }
@@ -223,15 +303,38 @@
         })
       },
       handleFileAdd() {
+        this.type = 1
         this.visible = true
         this.title = '新增文档'
+        this.fileArr = {}
+        this.fileForm.fileVO = {}
 
+      },
+      handleVideoAdd() {
+        this.type = 2
+        this.visible = true
+        this.title = '新增视频'
+        this.fileArr = {}
+        this.fileForm.fileVO = {}
+        this.fileForm.fileAttach = ''
       },
       submitFile() {
         //如果存在验证不通过，msg为错误信息
         this.$refs.form.validate((valid, done,msg) => {
           if (valid) {
-            console.log(this.fileForm, 'fileForm')
+            this.fileArr.fileType = this.fileForm.fileType
+            this.fileArr.fileTypeName = this.fileForm.$fileType
+            this.fileForm.fileVO =  this.fileArr
+            otherFileAdd(this.fileForm).then(res => {
+              this.onLoad(this.page)
+              this.$message({
+                type: 'success',
+                message: '操作成功!'
+              })
+              this.visible = false
+            }, error => {
+              console.log(error)
+            })
             done()
           } else {
             console.log('error submit!!');
@@ -239,20 +342,43 @@
           }
         })
       },
-      handleVideoAdd() {
-
+      rowDel(row) {
+        this.$confirm('确定将选择数据删除?', {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'warning'
+        })
+          .then(() => {
+            return otherFileDel(row.id)
+          })
+          .then(() => {
+            this.onLoad(this.page)
+            this.$message({
+              type: 'success',
+              message: '操作成功!'
+            })
+          })
       },
       rowDownLoad(row) {
         downloadFileBlob(row.attachUrl, row.fileName)
       },
-      uploadAfter(res, done, loading,column) {
-        this.fileArr.push(res)
-        loading
+      uploadAfterFile(res, done, loading,column) {
+        console.log(res)
+        this.fileArr = res
+        console.log(JSON.stringify(res.link),' res.link')
+        this.fileForm.video = res
+        console.log(this.fileForm)
+        done()
+        loading()
       },
-      uploadPreview() {
-
+      uploadPreviewFile(file,column,done) {
+        if (this.type = 2) {
+          this.$confirm('是否查看视频').then(()=>{
+            done()//默认执行打开方法
+          });
+        }
       },
-      uploadDelete(file,column) {
+      uploadDeleteFile(file,column) {
         return new Promise((resolve, reject) => {
           this.$confirm("此操作将删除该文件, 是否继续?", "提示", {
             confirmButtonText: "确定",
@@ -260,19 +386,94 @@
             type: "warning"
           })
             .then(() => {
-              this.fileForm.fileVO.splice(Number(file.uid), 1)
-              this.fileArr.splice(Number(file.uid), 1)
+              this.fileForm.fileVO = {}
+              this.fileArr = {}
               resolve();	//resolve 使用resolve才会执行删除操作
             })
             .catch(() => {
               reject();
             });
         });
-      }
+      },
+      uploadExceedFile() {
+        this.$message.error('超出上传限制文件数量')
+      },
+      // 行样式 备注
+      cellStyle({ column, columnIndex }) {
+        if (columnIndex === 3) {
+          return {
+            color: '#409EFF'
+            // cursor: 'pointer'
+          }
+        }
+      },
+      // 任务查看
+      cellClick(row, column) {
+        if (column.property === 'fileName') {
+          // 匹配 视频
+          var videolist = ['mp4', 'm2v', 'mkv'];
+          const result = videolist.some(function (item) {
+            return item == suffix;
+          })
+
+            this.showVideo = true
+          this.videoSrc = row.attachUrl
+        }
+      },
+      handleVideoSuccess(res, file, fileList) {
+        this.$message({
+          center: true,
+          message: '图片上传成功',
+          type: 'success',
+        })
+        console.log(file,'sfsfsfsf')
+      },
+      //上传前回调
+      beforeVideoUpload(file) {
+        // ++
+        console.log(file)
+        this.fileForm.video = file
+        this.imagePreview(this.fileForm.video, 1)
+        return false
+      },
+      //**重点**，上传的文件转化为base64格式，用于展示，视频也是调用这个方法
+      imagePreview(file, v) {
+        var self = this
+        //定义一个文件阅读器
+        var reader = new FileReader()
+        //文件装载后将其显示在图片预览里
+        reader.onload = function (e) {
+          //将bade64位图片保存至数组里供上面图片显示
+          self.fileForm.url = e.target.result
+        }
+        reader.readAsDataURL(file)
+      },
     }
   }
 </script>
 
 <style scoped>
-
+  .avatar-uploader .el-upload {
+    border: 1px dashed #d9d9d9;
+    border-radius: 6px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+  .avatar-uploader .el-upload:hover {
+    border-color: #409EFF;
+  }
+  .avatar-uploader-icon {
+    font-size: 28px;
+    color: #8c939d;
+    width: 178px;
+    height: 178px;
+    line-height: 178px;
+    text-align: center;
+  }
+  .avatar {
+    width: 178px;
+    height: 178px;
+    display: block;
+  }
 </style>

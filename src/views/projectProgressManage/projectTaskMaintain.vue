@@ -329,7 +329,7 @@ export default {
             cell: true,
             dataType: 'string',
             format: 'yyyy-MM-dd',
-            valueFormat: 'yyyy-MM-dd',
+            valueFormat: 'yyyy-MM-dd ',
             overHidden: true,
             labelWidth: 120,
             width: 150,

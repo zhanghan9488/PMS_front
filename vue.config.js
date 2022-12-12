@@ -36,10 +36,10 @@ module.exports = {
         // target: 'http://sv9pak.natappfree.cc',
         // target: 'http://192.168.3.113:19081',
         //  target: 'http://192.168.3.131:8081',
-        // target: 'http://mulc.cn:19081',
+        target: 'http://mulc.cn:19081',
         // target: 'http://kzaszr.natappfree.cc',
         //测试服务器接口地址
-        target: ' http://qdx2ra.natappfree.cc',
+        // target: ' http://qdx2ra.natappfree.cc',
 
         // target: 'http://36.137.246.156:19081',
         // target:"http://66rfnb.natappfree.cc",
