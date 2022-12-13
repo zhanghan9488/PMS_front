@@ -11,7 +11,6 @@
       style="width: 100%;"
       @play="onPlayerPlay"
       @pause="onPlayerPause"
-      @seeking="seeking"
       autoplay="autoplay"
       ref="video">
     </video>
@@ -72,7 +71,8 @@
           // 播放回调
           onPlayerPlay(player){
             // this.globalSetting = true
-            console.log("player play!", player);
+            this.$refs.video.play()
+            console.log("player play!");
             // document.getElementsByClassName("vjs-control-bar").style.display = "block";
             // document.getElementsByClassName("vjs-control-bar").style.display = "block";
           },
@@ -80,17 +80,13 @@
           // 暂停回调
           onPlayerPause(player){
             this.$refs.video.pause()
-            console.log("player pause!", player);
+            console.log("player pause!");
             // this.globalSetting.controls = false;
             // console.log("player pause!", player);
             // var video = document.getElementById("video");
             // video.controls=false;
             // document.getElementsByClassName("vjs-control-bar").style.display = "none";
-          },
-        onPlayerLoad(player) {
-          this.$refs.video.pause()
-          console.log("player pause!", player);
-        }
+          }
       },
 
         beforeDestroy() {

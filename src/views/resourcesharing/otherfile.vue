@@ -8,6 +8,8 @@
       :table-loading="loading"
       :page.sync="page"
       :search.sync="query"
+      :cell-style="cellStyle"
+      @cell-click="cellClick"
       @search-change="searchChange"
       @search-reset="searchReset"
       @current-change="currentChange"
@@ -20,15 +22,31 @@
       </template>
     </avue-crud>
 
+    <!--在线播放-->
+    <el-dialog
+      v-dialogDrag
+      :visible.sync="showVideo"
+      append-to-body
+      :fullscree="true"
+      @opened="openDialog"
+      @close="closeDialog"
+    >
+      <div style="height: 500px">
+        <show-video ref="video" :src="videoSrc"/>
+      </div>
+    </el-dialog>
+
   </basic-container>
 </template>
 
 <script>
   import { getOtherFileList } from "../../api/resourcesharing/resourcefile"
-  import { downloadFileBlob } from "../../util/util"
+  import { downloadFileBase64 } from "../../util/util"
+  import ShowVideo from "../../components/showvideo";
 
   export default {
     name: "OtherFile",
+    components: {ShowVideo},
     data() {
       return {
         msg: '其他资料',
@@ -65,7 +83,7 @@
           column: [
             {
               label: '资料名称',
-              prop: 'projectName',
+              prop: 'fileName',
               overHidden: true,
               minWidth: 120,
               search: true,
@@ -76,13 +94,7 @@
             },
             {
               label: '资料类型',
-              prop: 'fileTypeName',
-              minWidth: 150,
-            },
-            {
-              label: '',
               prop: 'fileType',
-              hide: true,
               type: 'select',
               dicUrl: '/api/blade-system/dict/dictionary?code=other_file_type',
               props: {
@@ -98,7 +110,7 @@
             },
             {
               label: '附件信息',
-              prop: 'fileName',
+              prop: 'originalFileName',
               overHidden: true,
               minWidth: 400,
             },
@@ -122,7 +134,9 @@
             },
           ]
 
-        }
+        },
+        showVideo: false,
+        videoSrc: '',
       }
     },
     methods: {
@@ -158,7 +172,33 @@
         })
       },
       rowDownLoad(row) {
-        downloadFileBlob(row.attachUrl, row.fileName)
+        downloadFileBase64(row.attachUrl, row.originalFileName)
+      },
+      // 行样式 备注
+      cellStyle({ column, columnIndex }) {
+        if (columnIndex === 3) {
+          return {
+            color: '#409EFF'
+            // cursor: 'pointer'
+          }
+        }
+      },
+      // 任务查看
+      cellClick(row, column) {
+        if (column.property === 'originalFileName') {
+          // 匹配 视频
+          if(row.originalFileName.indexOf('mp4') !== -1) {
+            this.showVideo = true
+            this.videoSrc = row.attachUrl
+          }
+        }
+      },
+      openDialog() {
+        this.$refs.video.onPlayerPlay()
+      },
+      closeDialog() {
+        this.$refs.video.onPlayerPause()
+        this.showVideo = false
       }
     }
   }

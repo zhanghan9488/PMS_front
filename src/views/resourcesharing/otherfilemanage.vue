@@ -53,18 +53,18 @@
         <el-button size="mini" type="primary" @click="submitFile">确 定</el-button>
       </div>
     </el-dialog>
+    <!--在线播放-->
     <el-dialog
       v-dialogDrag
       :visible.sync="showVideo"
       append-to-body
       :fullscree="true"
+      @opened="openDialog"
       @close="closeDialog"
     >
       <div style="height: 500px">
         <show-video ref="video" :src="videoSrc"/>
       </div>
-
-
     </el-dialog>
 
 
@@ -108,6 +108,7 @@
           searchShow: true,
           searchMenuSpan: 4,
           addBtn: false,
+          editBtn: false,
           menu: true,
           menuWidth: 300,
           column: [
@@ -369,14 +370,15 @@
       },
       uploadAfterFile(res, done, loading,column) {
         this.fileArr = res
-        this.fileForm.video = res.link
         if(column.prop == 'fileAttach') {
           done()
+        } else if (column.prop == 'video'){
+          this.fileForm.video = res.link
         }
         loading()
       },
       uploadPreviewFile(file,column,done) {
-        if (this.type = 2) {
+        if (column.prop == 'video') {
           this.$confirm('是否查看视频').then(()=>{
             done()//默认执行打开方法
           });
@@ -421,8 +423,12 @@
          }
         }
       },
+      openDialog() {
+        this.$refs.video.onPlayerPlay()
+      },
       closeDialog() {
-        this.$refs.video.onPlayerLoad()
+        this.$refs.video.onPlayerPause()
+        this.showVideo = false
       }
     }
   }

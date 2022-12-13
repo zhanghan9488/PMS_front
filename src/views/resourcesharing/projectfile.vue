@@ -25,7 +25,7 @@
 
 <script>
   import { getProjectFileList } from "../../api/resourcesharing/resourcefile"
-  import { downloadFileBlob } from "../../util/util"
+  import { downloadFileBase64 } from "../../util/util"
 
   export default {
         name: "ProjectFile",
@@ -159,7 +159,7 @@
           })
         },
         rowDownLoad(row) {
-          downloadFileBlob(row.attachUrl, row.fileName)
+          downloadFileBase64(row.attachUrl, row.fileName)
         }
       }
     }
