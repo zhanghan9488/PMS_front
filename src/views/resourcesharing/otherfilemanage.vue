@@ -58,14 +58,20 @@
       v-dialogDrag
       :visible.sync="showVideo"
       append-to-body
-      :fullscree="true"
+      :fullscreen="true"
       @opened="openDialog"
       @close="closeDialog"
     >
-      <div style="height: 500px">
-        <show-video ref="video" :src="videoSrc"/>
+      <div>
+        <show-video v-if="showVideo" ref="video" :src="videoSrc"/>
       </div>
     </el-dialog>
+    <div id="app" v-if="false">
+      <div id="mask" ref="mask">
+        <show-video ref="video" :src="videoSrc" class="mask_img"/>
+      </div>
+    </div>
+
 
 
   </basic-container>
@@ -74,7 +80,7 @@
 <script>
   import { getOtherFileList, otherFileAdd, otherFileDel } from "../../api/resourcesharing/resourcefile"
   import { downloadFileBlob } from "../../util/util"
-  import ShowVideo from "../../components/showvideo";
+  import ShowVideo from "../../components/showvideo"
 
   export default {
     name: "OtherFileManage",
@@ -122,7 +128,7 @@
               searchSpan: 5,
               searchLabel: '',
               searchLabelWidth: 1,
-              searchPlaceholder: '请输入项目名称'
+              searchPlaceholder: '请输入资料名称'
             },
             {
               label: '资料类型',
@@ -140,7 +146,7 @@
               searchSpan: 5,
               searchLabel: '',
               searchLabelWidth: 1,
-              searchPlaceholder: '请输入文档类别'
+              searchPlaceholder: '请输入资料类型'
             },
             {
               label: '附件信息',
@@ -152,7 +158,7 @@
               searchSpan: 5,
               searchLabel: '',
               searchLabelWidth: 1,
-              searchPlaceholder: '请输入文档名称'
+              searchPlaceholder: '请输入附件信息'
             },
             {
               label: '上传时间',
@@ -217,10 +223,9 @@
                 name:'originalName',
                 res: 'data'
               },
-              fileSize: 20000,
               limit: 1,
               accept: '.rar,.zip,.doc,.docx,.pdf,.xls,.xlsx',
-              tip: '支持格式:.rar .zip .doc .docx .pdf .xls .xlsx单个文件不能超过20MB',
+              tip: '支持格式:.rar .zip .doc .docx .pdf .xls .xlsx',
               action: '/api/blade-resource/oss/endpoint/put-file-attach'
             },
           ]
@@ -266,10 +271,9 @@
                 name:'originalName',
                 res: 'data'
               },
-              fileSize: 200000,
               limit: 1,
               accept: 'video/mp4',
-              tip: '支持格式:video/mp4,单个文件不能超过200MB',
+              tip: '支持格式:.mp4',
               action: '/api/blade-resource/oss/endpoint/put-file-attach',
               // formslot:true,
             },
@@ -392,6 +396,11 @@
             type: "warning"
           })
             .then(() => {
+              if(column.prop == 'fileAttach') {
+                this.fileForm.fileAttach = {}
+              } else if (column.prop == 'video'){
+                this.fileForm.video = {}
+              }
               this.fileForm.fileVO = {}
               this.fileArr = {}
               resolve();	//resolve 使用resolve才会执行删除操作
@@ -420,11 +429,13 @@
          if(row.originalFileName.indexOf('mp4') !== -1) {
            this.showVideo = true
            this.videoSrc = row.attachUrl
+           // this.openDialog()
+           this.$refs.mask.style.height = window.document.getElementById('app').clientHeight + 'px'
          }
         }
       },
       openDialog() {
-        this.$refs.video.onPlayerPlay()
+        this.$refs.video.$refs.video.onPlayerPlay()
       },
       closeDialog() {
         this.$refs.video.onPlayerPause()
@@ -457,5 +468,24 @@
     width: 178px;
     height: 178px;
     display: block;
+  }
+  #mask{
+    width: 100%;
+    height: 100%;
+    opacity: 0.95;
+    background-color: black;
+    bottom: 0;
+    left: 0;
+    position: fixed;
+    z-index: 998;
+  }
+  .mask_img{
+    width: 50%;
+    height: 100%;
+    z-index: 999;
+    opacity: 1;
+    bottom: 0;
+    left: 0;
+    /*position: fixed;*/
   }
 </style>
