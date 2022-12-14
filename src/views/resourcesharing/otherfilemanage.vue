@@ -315,6 +315,8 @@
         this.title = '新增文档'
         this.fileArr = {}
         this.fileForm.fileVO = {}
+        this.fileForm.fileName = ''
+        this.fileForm.fileType = ''
 
       },
       handleVideoAdd() {
@@ -323,6 +325,8 @@
         this.title = '新增视频'
         this.fileArr = {}
         this.fileForm.video = {}
+        this.fileForm.fileName = ''
+        this.fileForm.fileType = ''
       },
       submitFile() {
         //如果存在验证不通过，msg为错误信息
