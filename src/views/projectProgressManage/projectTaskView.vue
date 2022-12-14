@@ -23,7 +23,7 @@
         <el-button
           :size="size"
           type="text"
-          v-if="(row.auditStatus === 1)"
+          v-if="(row.auditStatus === 1 && permission.taskview_view )"
           icon="el-icon-document-checked"
           @click="handleExamine(row)"
           >审核</el-button>
