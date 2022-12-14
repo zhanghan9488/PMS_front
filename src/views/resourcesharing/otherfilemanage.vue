@@ -78,7 +78,7 @@
 </template>
 
 <script>
-  import { getOtherFileList, otherFileAdd, otherFileDel } from "../../api/resourcesharing/resourcefile"
+  import { getOtherFileList, otherFileAdd, otherFileDel, otherFileUpload } from "../../api/resourcesharing/resourcefile"
   import { downloadFileBlob } from "../../util/util"
   import ShowVideo from "../../components/showvideo"
 
@@ -182,7 +182,6 @@
         showVideo: false,
         videoSrc: '',
         fileForm: {},
-        fileAttach: '',
         fileArr: {}, // 附件上传后暂存
         optionForm: {
           labelPosition: 'top',
@@ -214,7 +213,7 @@
             },
             {
               label: '附件上传',
-              prop: 'fileAttach',
+              prop: 'file',
               type: 'upload',
               loadText: '附件上传中，请稍等',
               span: 24,
@@ -224,9 +223,13 @@
                 res: 'data'
               },
               limit: 1,
-              accept: '.rar,.zip,.doc,.docx,.pdf,.xls,.xlsx',
-              tip: '支持格式:.rar .zip .doc .docx .pdf .xls .xlsx',
-              action: '/api/blade-resource/oss/endpoint/put-file-attach'
+              accept: '.rar,.zip,.doc,.docx,.pdf,.ppt,.xls,.xlsx',
+              tip: '支持格式:.rar .zip .doc .docx .pdf .ppt .xls .xlsx',
+              action: '/api/blade-resource/oss/endpoint/put-file-attach',
+              httpRequest: (config => {
+                config.type = 'file'
+                this.uploadFile(config)
+              }),
             },
           ]
         },
@@ -275,6 +278,10 @@
               accept: 'video/mp4',
               tip: '支持格式:.mp4',
               action: '/api/blade-resource/oss/endpoint/put-file-attach',
+              httpRequest: (config => {
+                config.type = 'video'
+                this.uploadFile(config)
+              }),
               // formslot:true,
             },
           ]
@@ -282,6 +289,38 @@
       }
     },
     methods: {
+      uploadFile(config) {
+        this.$message({
+          type: 'success',
+          message: '文件上传中........!'
+        })
+        const loading = this.$loading({
+          lock: true,
+          text: '导入中，若数据量过大，则时间较长，在此期间请勿操作，请等待......',
+          spinner: 'el-icon-loading',
+          background: 'rgba(0, 0, 0, 0.7)'
+        });
+        //上传文件的需要formdata类型;所以要转
+        let FormDatas = new FormData()
+        FormDatas.append('file',config.file);
+        otherFileUpload(FormDatas).then(res=>{
+          loading.close()
+          const data = res.data.data
+          this.fileArr = data
+          if(config.type == 'file') {
+            const item = [{
+                label: data.originalName,
+                value: data.link
+              }]
+            this.fileForm.file = item
+          } else if(config.type == 'video') {
+            this.fileForm.video = data.link
+          }
+
+        }).catch(() => {
+          loading.close()
+        })
+      },
       searchReset() {
         this.query = {}
         this.onLoad(this.page)
