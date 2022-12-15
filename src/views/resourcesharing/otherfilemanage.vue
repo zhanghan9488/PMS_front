@@ -59,21 +59,9 @@
       :visible.sync="showVideo"
       append-to-body
       :fullscreen="true"
-      @opened="openDialog"
-      @close="closeDialog"
     >
-      <div>
-        <show-video v-if="showVideo" ref="video" :src="videoSrc"/>
-      </div>
+        <show-video v-if="showVideo" ref="video" :src-url="videoSrc"/>
     </el-dialog>
-    <div id="app" v-if="false">
-      <div id="mask" ref="mask">
-        <show-video ref="video" :src="videoSrc" class="mask_img"/>
-      </div>
-    </div>
-
-
-
   </basic-container>
 </template>
 
@@ -472,63 +460,12 @@
          if(row.originalFileName.indexOf('mp4') !== -1) {
            this.showVideo = true
            this.videoSrc = row.attachUrl
-           // this.openDialog()
-           this.$refs.mask.style.height = window.document.getElementById('app').clientHeight + 'px'
          }
         }
-      },
-      openDialog() {
-        this.$refs.video.$refs.video.onPlayerPlay()
-      },
-      closeDialog() {
-        this.$refs.video.onPlayerPause()
-        this.showVideo = false
       }
     }
   }
 </script>
 
 <style scoped>
-  .avatar-uploader .el-upload {
-    border: 1px dashed #d9d9d9;
-    border-radius: 6px;
-    cursor: pointer;
-    position: relative;
-    overflow: hidden;
-  }
-  .avatar-uploader .el-upload:hover {
-    border-color: #409EFF;
-  }
-  .avatar-uploader-icon {
-    font-size: 28px;
-    color: #8c939d;
-    width: 178px;
-    height: 178px;
-    line-height: 178px;
-    text-align: center;
-  }
-  .avatar {
-    width: 178px;
-    height: 178px;
-    display: block;
-  }
-  #mask{
-    width: 100%;
-    height: 100%;
-    opacity: 0.95;
-    background-color: black;
-    bottom: 0;
-    left: 0;
-    position: fixed;
-    z-index: 998;
-  }
-  .mask_img{
-    width: 50%;
-    height: 100%;
-    z-index: 999;
-    opacity: 1;
-    bottom: 0;
-    left: 0;
-    /*position: fixed;*/
-  }
 </style>
