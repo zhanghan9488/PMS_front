@@ -684,7 +684,7 @@ export default {
       //生成任务节点
       console.log('684',app_data)
       for (let i = 0; i < app_data.length; i++) {  
-        this.arrDate.push(this.addNode(graph, app_data[i], 1, this.getposx(app_data[i]), this.getposy(app_data[i]),app_data[i].taskType))
+        this.arrDate.push(this.addNode(graph, app_data[i], 1, this.getposx(app_data[i]), this.getposy(app_data[i]),app_data[i].taskState))
       }
       //其他任务
       if(otherTask.length > 0){
@@ -874,8 +874,8 @@ export default {
       return parent
     },
     //生成target
-    addNode(graph, node, type, x, y,taskType) {
-      console.log(taskType)
+    addNode(graph, node, type, x, y,taskState) {
+      // console.log(taskType)
       //第一种写法
       // let arr = node
       //console.log('add node' + node.name + ' x:' + x +  ' y:' + y)
@@ -917,7 +917,7 @@ export default {
       // }
       let ddiv = ''
       // if(node.taskName.l)
-      if(taskType == 2 || taskType == 5){
+      if(taskState == 2 || taskState == 5){
         ddiv = '<div class="child3"></div>'
       }else{
         ddiv = '<div class="child2"></div>'
@@ -1003,8 +1003,8 @@ export default {
   }
   .child3{
     position: absolute;
-    height:22px;
-    width:97%;
+    height:24px;
+    width:99%;
     border:2px solid black;
   }
 `)
