@@ -278,10 +278,6 @@
     },
     methods: {
       uploadFile(config) {
-        this.$message({
-          type: 'success',
-          message: '文件上传中........!'
-        })
         const loading = this.$loading({
           lock: true,
           text: '导入中，若数据量过大，则时间较长，在此期间请勿操作，请等待......',
@@ -292,7 +288,6 @@
         let FormDatas = new FormData()
         FormDatas.append('file',config.file);
         otherFileUpload(FormDatas).then(res=>{
-          loading.close()
           const data = res.data.data
           this.fileArr = data
           if(config.type == 'file') {
@@ -304,7 +299,7 @@
           } else if(config.type == 'video') {
             this.fileForm.video = data.link
           }
-
+          loading.close()
         }).catch(() => {
           loading.close()
         })
@@ -345,6 +340,7 @@
         this.visible = true
         this.title = '新增文档'
         this.fileArr = {}
+        this.fileForm.file = {}
         this.fileForm.fileVO = {}
         this.fileForm.fileName = ''
         this.fileForm.fileType = ''
@@ -356,6 +352,7 @@
         this.title = '新增视频'
         this.fileArr = {}
         this.fileForm.video = {}
+        this.fileForm.fileVO = {}
         this.fileForm.fileName = ''
         this.fileForm.fileType = ''
       },

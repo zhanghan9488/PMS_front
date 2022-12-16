@@ -28,12 +28,8 @@
       :visible.sync="showVideo"
       append-to-body
       :fullscree="true"
-      @opened="openDialog"
-      @close="closeDialog"
     >
-      <div style="height: 500px">
-        <show-video ref="video" :src="videoSrc"/>
-      </div>
+        <show-video v-if="showVideo" ref="video" :src="videoSrc"/>
     </el-dialog>
 
   </basic-container>
@@ -192,13 +188,6 @@
             this.videoSrc = row.attachUrl
           }
         }
-      },
-      openDialog() {
-        this.$refs.video.onPlayerPlay()
-      },
-      closeDialog() {
-        this.$refs.video.onPlayerPause()
-        this.showVideo = false
       }
     }
   }
