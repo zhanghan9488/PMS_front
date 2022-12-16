@@ -917,7 +917,7 @@ export default {
       // }
       let ddiv = ''
       // if(node.taskName.l)
-      if(taskType == 2 || taskType == 5){
+      if(taskState == 2 || taskState == 5){
         ddiv = '<div class="child3"></div>'
       }else{
         ddiv = '<div class="child2"></div>'
