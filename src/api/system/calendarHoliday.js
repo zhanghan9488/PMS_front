@@ -12,8 +12,8 @@ export const getList = (params) => {
 
 export const getSetup = (params) => {
   return request({
-    url: '/apiblade-calendarHoliday/calendarHoliday/updateBatchDate',
-    method: 'get',
+    url: '/api/blade-calendarHoliday/calendarHoliday/updateBatchDate',
+    method: 'post',
     params: {
       ...params,
     }

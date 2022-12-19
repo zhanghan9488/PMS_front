@@ -3,7 +3,7 @@
 
     <el-button type="primary" @click="dialogFormVisible = true">设置</el-button>
     <el-dialog title="日期设置" :visible.sync="dialogFormVisible" append-to-body="true">
-      <avue-form :data="setupData" :option="setupOption"></avue-form>
+      <avue-form v-model="setup" :data="setupData" :option="setupOption"></avue-form>
       <div class="avue-dialog__footer">
         <el-button size="mini" @click="dialogFormVisible=false">取 消</el-button>
         <el-button size="mini" type="primary" @click="submitExamine">确 定</el-button>
@@ -31,8 +31,7 @@
 </template>
   
 <script>
-import { getList } from '../../api/system/calendarHoliday'
-import { getSetup } from '../../api/system/calendarHoliday'
+import { getList , getSetup} from '../../api/system/calendarHoliday'
 export default {
   name: 'calendarHoliday',
   data() {
@@ -90,7 +89,9 @@ export default {
       // },
       // formLabelWidth: '120px',
       currentDate: null,
-      dateList: []
+      examineForm:{},
+      dateList: [],
+      setup:{}
     }
   },
   mounted() {
@@ -98,10 +99,22 @@ export default {
   },
   methods: {
     //确定按钮
-    submitExamine(){
-      // getSetup(){
-        
-      // }
+    submitExamine: {
+      // const setObj={
+      //   isHoliday:this.setup.isHoliday,
+      //   startDate:this.setup.startDate,
+      //   endDate:this.setup.endDate,
+      //   holidayName:this.setup.holidayName
+      // },
+      // getSetup(setObj).then(() => {
+      //   this.$message({
+      //     type: 'success',
+      //     message: '操作成功!'
+      //   })
+      //   this.dialoghandleExamine = false
+      // }, error => {
+      //   window.console.log(error)
+      // })
     },
     //根据传入数据筛选天
     initDate(date) {
