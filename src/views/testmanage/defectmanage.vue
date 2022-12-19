@@ -20,8 +20,8 @@
           @on-load="onLoad"
         >
         <template slot="menuLeft">
-        <el-button type="primary" size="small" icon="el-icon-upload2" @click="handleExport(row)">导出</el-button>
-        </template>>
+        <el-button  type="primary" size="small" icon="el-icon-upload2" @click="handleExport(row)">导出</el-button>
+        </template>
           <template slot="menu" slot-scope="{row,size,type,index}">
             <el-button size="mini" type="text" :icon="row.defectState != 5 ? 'el-icon-edit' : 'el-icon-view'" @click="handleEdit(row,row.index)">{{ row.defectState != 5 ? '编辑' : '查看'}}</el-button>
             <el-button v-if="row.defectState != 5" size="mini" type="text" icon="el-icon-lock" @click="handleVoid(row,row.index)">作废</el-button>
