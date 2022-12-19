@@ -14,7 +14,16 @@ export const getSetup = (params) => {
   return request({
     url: '/api/blade-calendarHoliday/calendarHoliday/updateBatchDate',
     method: 'post',
-    params: {
+    data: {
+      ...params,
+    }
+  })
+} 
+export const getIndependent = (params) => {
+  return request({
+    url: '/api/blade-calendarHoliday/calendarHoliday/update',
+    method: 'post',
+    data: {
       ...params,
     }
   })

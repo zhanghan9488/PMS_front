@@ -31,7 +31,7 @@
 </template>
   
 <script>
-import { getList , getSetup} from '../../api/system/calendarHoliday'
+import { getList,getSetup,getIndependent} from '../../api/system/calendarHoliday'
 export default {
   name: 'calendarHoliday',
   data() {
@@ -99,26 +99,30 @@ export default {
   },
   methods: {
     //确定按钮
-    submitExamine: {
-      // const setObj={
-      //   isHoliday:this.setup.isHoliday,
-      //   startDate:this.setup.startDate,
-      //   endDate:this.setup.endDate,
-      //   holidayName:this.setup.holidayName
-      // },
-      // getSetup(setObj).then(() => {
-      //   this.$message({
-      //     type: 'success',
-      //     message: '操作成功!'
-      //   })
-      //   this.dialoghandleExamine = false
-      // }, error => {
-      //   window.console.log(error)
-      // })
+    submitExamine() {
+    // debugger      
+    const setObj={
+        isHoliday:this.setup.isHoliday,
+        startDate:this.setup.startDate,
+        endDate:this.setup.endDate,
+        holidayName:this.setup.holidayName
+      }
+      getSetup(setObj).then(() => {
+
+        this.$message({
+          type: 'success',
+          message: '操作成功!'
+        })
+        this.dialogFormVisible = false
+        this.getDateList()
+      }, error => {
+        window.console.log(error)
+      })
     },
     //根据传入数据筛选天
     initDate(date) {
       let id = date.day.split('-').join('')
+      // debugger
       let obj = {}
       this.dateList.forEach(item => {
         if (item.id === id) {
@@ -142,6 +146,7 @@ export default {
         isShow: false,
         data: {}
       }
+      // console.log(dateData)
       this.dateData.forEach(item => {
         if (item.stateTime.split(' ')[0] === data.day) {
           obj.isShow = true
@@ -151,10 +156,11 @@ export default {
       return obj
     },
     changeCalendar({ isShow, data }, datas) {
-      // if (isShow) {
-      // this.getInfo(data.id)
+      if (isShow) {
+      this.getInfo(data.id)
+      console.log(isShow,data)
       this.detail.stateTime = data.stateTime;
-      // }
+      }
       let id = this.$route.query.id
       this.year = new Date(datas.day).getFullYear()
       this.month = new Date(datas.day).getMonth() + 1
