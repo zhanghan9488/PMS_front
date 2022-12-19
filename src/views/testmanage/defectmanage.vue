@@ -19,6 +19,9 @@
           @refresh-change="refreshChange"
           @on-load="onLoad"
         >
+        <template slot="menuLeft">
+        <el-button type="primary" size="small" icon="el-icon-upload2" @click="handleExport(row)">导出</el-button>
+        </template>>
           <template slot="menu" slot-scope="{row,size,type,index}">
             <el-button size="mini" type="text" :icon="row.defectState != 5 ? 'el-icon-edit' : 'el-icon-view'" @click="handleEdit(row,row.index)">{{ row.defectState != 5 ? '编辑' : '查看'}}</el-button>
             <el-button v-if="row.defectState != 5" size="mini" type="text" icon="el-icon-lock" @click="handleVoid(row,row.index)">作废</el-button>
@@ -44,6 +47,13 @@ import { getSelectedPersonnel } from '../../api/projectInforManage/projectPerson
 import { getTreeList } from '../../api/projectProgress/projectTaskMaintain'
 import { validatenull } from '@/util/validate'
 import { mapGetters } from 'vuex'
+import { downloadXls } from '@/util/util'
+import { dateNow } from '@/util/date'
+import { getToken } from '@/util/auth'
+import { exportBlob } from '@/api/common'
+import NProgress from 'nprogress'
+import 'nprogress/nprogress.css'
+import func from '@/util/func'
 
 export default {
   name: 'DefectManage',
@@ -62,6 +72,7 @@ export default {
       form: {},
       data: [],
       option: {
+        // excelBtn:true,
         height: 'calc(63vh)',
         tip: false,
         border: true,
@@ -507,6 +518,26 @@ export default {
             message: '操作成功!'
           })
         })
+    },
+    //导出
+    handleExport() {
+      const defectSummary = func.toStr(this.query.defectSummary);
+      const defectState = func.toStr(this.query.defectState);
+      const taskId = func.toStr(this.query.taskId);
+      const ownerId = func.toStr(this.query.ownerId);
+      const defectClassification = func.toStr(this.query.defectClassification);
+      const projectId = func.toStr(this.projectId);
+      this.$confirm("是否导出缺陷管理数据?", "提示", {
+        confirmButtonText: "确定",
+        cancelButtonText: "取消",
+        type: "warning"
+      }).then(() => {
+        NProgress.start();
+        exportBlob(`/api/blade-projectDefect/projectDefect/exportDefect?${this.website.tokenHeader}=${getToken()}&projectId=${projectId}&defectSummary=${defectSummary}&defectState=${defectState}&taskId=${taskId}&ownerId=${ownerId}&defectClassification=${defectClassification}`).then(res => {
+          downloadXls(res.data, `缺陷管理数据表${dateNow()}.xlsx`);
+          NProgress.done();
+        })
+      });
     },
     selectionChange(list) {
       this.selectionList = list
