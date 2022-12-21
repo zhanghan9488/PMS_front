@@ -6,6 +6,7 @@
           ref="crud"
           v-model="form"
           :option="option"
+          :search.sync="query"
           :data="data"
           :table-loading="loading"
           :page.sync="page"

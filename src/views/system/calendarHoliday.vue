@@ -9,11 +9,18 @@
         <el-button size="mini" type="primary" @click="submitExamine">确 定</el-button>
       </div>
     </el-dialog> 
+    <el-dialog title="日期设置" :visible.sync="oneDayFormVisible" append-to-body="true">
+      <avue-form v-model="oneDayForm" :option="oneDayOption"></avue-form>
+      <div class="avue-dialog__footer">
+        <el-button size="mini" @click="oneDayFormVisible=false">取 消</el-button>
+        <el-button size="mini" type="primary" @click="oneDayExamine">确 定</el-button>
+      </div>
+    </el-dialog> 
     <el-calendar v-model="currentDate" v-if="dateList.length">
       <template slot="dateCell" slot-scope="{date, data}">
         <template>
-          <div :class="weekItem(data) ? 'calendar-inner week' : 'calendar-inner'"
-            @click="changeCalendar(isDate(data), data)">
+          <div :class="weekItem(data) || initDate(data).holidayName ? 'calendar-inner week' : 'calendar-inner'"
+            @dblclick="dblclick(data, initDate(data).holidayName)">
             <div class="date-item">
               <div>
                 {{ data.day.split('-').slice(1).join('-') }}
@@ -32,6 +39,7 @@
   
 <script>
 import { getList,getSetup,getIndependent} from '../../api/system/calendarHoliday'
+import {dateFormat} from '../../util/date'
 export default {
   name: 'calendarHoliday',
   data() {
@@ -46,7 +54,7 @@ export default {
             prop:'isHoliday',
             type:'select',
             row:true,
-            dicUrl:'/api/blade-system/dict/dictionary?code=is_holiday',
+            dicUrl:'/api/blade-system/dict/dictionary?code=work_day',
             props: {
               label: 'dictValue',
               value: 'dictKey'
@@ -75,8 +83,40 @@ export default {
           },
         ]
       },
+      oneDayOption: {
+        span:12,
+        submitBtn:false,
+        emptyBtn:false,
+        column:[
+          {
+            label:'工作日设定',
+            prop:'isHoliday',
+            type:'select',
+            row:true,
+            dicUrl:'/api/blade-system/dict/dictionary?code=work_day',
+            props: {
+              label: 'dictValue',
+              value: 'dictKey'
+            },
+          }, {
+            prop:'id',
+            display:false,
+            row:true,
+          },
+         
+          {
+            label:'备注',
+            prop:'holidayName',
+            row:true,
+            type:'textarea',
+            minRows:3,
+            maxRows:5
+          },
+        ]
+      },
       setupData:[],
       dialogFormVisible: false,
+      oneDayFormVisible: false,
       // form: {
       //   name: '',
       //   region: '',
@@ -88,16 +128,50 @@ export default {
       //   desc: ''
       // },
       // formLabelWidth: '120px',
-      currentDate: null,
+      currentDate: new Date(),
       examineForm:{},
       dateList: [],
-      setup:{}
+      setup:{},
+      oneDayForm: {
+        isHoliday: '',
+        date: '',
+        holidayName: ''
+      },
+    }
+  },
+  watch: {
+    currentDate (value, oldVal) {
+      let newValue = dateFormat(new Date(value), 'yyyy-MM')
+      let newOldValue = dateFormat(new Date(oldVal), 'yyyy-MM')
+      if (newValue !== newOldValue) {
+        this.getDateList(newValue.split('-'))
+      }
     }
   },
   mounted() {
-    this.getDateList()
+    let date = dateFormat(new Date(this.currentDate), 'yyyy-MM')
+    this.getDateList(date.split('-'))
   },
   methods: {
+    oneDayExamine(){
+      const oneObj={
+       id:this.oneDayForm.id,
+        isHoliday:this.oneDayForm.isHoliday,
+        holidayName:this.oneDayForm.holidayName,
+      }
+      console.log(oneObj)
+      getIndependent(oneObj).then(()=>{
+        this.$message({
+          type: 'success',
+          message: '操作成功!'
+        })
+        this.dialogFormVisible = false
+        let date = dateFormat(new Date(this.currentDate), 'yyyy-MM')
+        this.getDateList(date.split('-'))
+      }, error => {
+        window.console.log(error)
+      })
+    },
     //确定按钮
     submitExamine() {
     // debugger      
@@ -114,7 +188,8 @@ export default {
           message: '操作成功!'
         })
         this.dialogFormVisible = false
-        this.getDateList()
+        let date = dateFormat(new Date(this.currentDate), 'yyyy-MM')
+        this.getDateList(date.split('-'))
       }, error => {
         window.console.log(error)
       })
@@ -136,24 +211,17 @@ export default {
       let dateNumber = new Date(date.day).getDay()
       return (dateNumber === 6 || dateNumber === 0)
     },
-    getDateList() {
-      getList({ pmsYear: 2022, pmsMonth: 12 }).then(res => {
+    getDateList(date) {
+      getList({ pmsYear: date[0], pmsMonth: date[1] }).then(res => {
         this.dateList = res.data.data
       })
     },
-    isDate(data) {
-      let obj = {
-        isShow: false,
-        data: {}
-      }
-      // console.log(dateData)
-      this.dateData.forEach(item => {
-        if (item.stateTime.split(' ')[0] === data.day) {
-          obj.isShow = true
-          obj.data = item
-        }
-      })
-      return obj
+    dblclick (data,holidayName,isHoliday) {
+      this.oneDayForm.isHoliday = this.setup.isHoliday
+      this.oneDayForm.id = data.day.split('-').join('')
+      this.oneDayForm.holidayName = holidayName
+      this.oneDayFormVisible = true
+      console.log(this.oneDayForm)
     },
     changeCalendar({ isShow, data }, datas) {
       if (isShow) {

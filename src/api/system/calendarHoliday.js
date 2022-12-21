@@ -21,7 +21,7 @@ export const getSetup = (params) => {
 } 
 export const getIndependent = (params) => {
   return request({
-    url: '/api/blade-calendarHoliday/calendarHoliday/update',
+    url: '/api/blade-calendarHoliday/calendarHoliday/update?isSet=1',
     method: 'post',
     data: {
       ...params,
