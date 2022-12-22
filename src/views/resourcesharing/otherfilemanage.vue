@@ -40,7 +40,6 @@
             ref="form"
             :option="type == 1 ? optionForm : optionVideo"
             v-model="fileForm"
-            :upload-after="uploadAfterFile"
             :upload-preview="uploadPreviewFile"
             :upload-delete="uploadDeleteFile"
             :upload-exceed="uploadExceedFile"
@@ -400,15 +399,6 @@
       rowDownLoad(row) {
         downloadFileBlob(row.attachUrl, row.fileName)
       },
-      uploadAfterFile(res, done, loading,column) {
-        this.fileArr = res
-        if(column.prop == 'fileAttach') {
-          done()
-        } else if (column.prop == 'video'){
-          this.fileForm.video = res.link
-        }
-        loading()
-      },
       uploadPreviewFile(file,column,done) {
         if (column.prop == 'video') {
           this.$confirm('是否查看视频').then(()=>{
@@ -442,11 +432,14 @@
         this.$message.error('超出上传限制文件数量')
       },
       // 行样式 备注
-      cellStyle({ column, columnIndex }) {
-        if (columnIndex === 3) {
-          return {
-            color: '#409EFF'
-            // cursor: 'pointer'
+      cellStyle({ row, column }) {
+        if (column.property === 'originalFileName') {
+          // 匹配 视频
+          if (row.originalFileName.indexOf('mp4') !== -1) {
+            return {
+              color: '#409EFF'
+              // cursor: 'pointer'
+            }
           }
         }
       },
