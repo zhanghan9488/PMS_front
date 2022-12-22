@@ -19,8 +19,8 @@
     <el-calendar v-model="currentDate" v-if="dateList.length">
       <template slot="dateCell" slot-scope="{date, data}">
         <template>
-          <div :class="weekItem(data) || initDate(data).holidayName ? 'calendar-inner week' : 'calendar-inner'"
-            @dblclick="dblclick(data, initDate(data).holidayName)">
+          <div :class="weekItem(data) || initDate(data).holidayName || setObj ? 'calendar-inner week' : 'calendar-inner'"
+            @dblclick="dblclick(data, initDate(data))">
             <div class="date-item">
               <div>
                 {{ data.day.split('-').slice(1).join('-') }}
@@ -155,7 +155,7 @@ export default {
   methods: {
     oneDayExamine(){
       const oneObj={
-       id:this.oneDayForm.id,
+        id:this.oneDayForm.id,
         isHoliday:this.oneDayForm.isHoliday,
         holidayName:this.oneDayForm.holidayName,
       }
@@ -168,6 +168,7 @@ export default {
         this.oneDayFormVisible = false
         let date = dateFormat(new Date(this.currentDate), 'yyyy-MM')
         this.getDateList(date.split('-'))
+       
       }, error => {
         window.console.log(error)
       })
@@ -216,10 +217,10 @@ export default {
         this.dateList = res.data.data
       })
     },
-    dblclick (data,holidayName,isHoliday) {
-      this.oneDayForm.isHoliday = this.setup.isHoliday
+    dblclick (data, itemDate) {
+      this.oneDayForm.isHoliday = itemDate.isHoliday + ''
       this.oneDayForm.id = data.day.split('-').join('')
-      this.oneDayForm.holidayName = holidayName
+      this.oneDayForm.holidayName = itemDate.holidayName
       this.oneDayFormVisible = true
       console.log(this.oneDayForm)
     },
