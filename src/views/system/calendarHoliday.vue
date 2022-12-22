@@ -165,7 +165,7 @@ export default {
           type: 'success',
           message: '操作成功!'
         })
-        this.dialogFormVisible = false
+        this.oneDayFormVisible = false
         let date = dateFormat(new Date(this.currentDate), 'yyyy-MM')
         this.getDateList(date.split('-'))
       }, error => {
