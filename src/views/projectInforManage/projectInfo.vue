@@ -331,6 +331,28 @@ export default {
             slot: true
           },
           {
+            label: '项目类型',
+            prop: 'projectType',
+            type: 'select',
+            order:8,
+            span: 12,
+            search:true,
+            searchLabel: '',
+            searchLabelWidth: 5,
+            searchPlaceholder: '项目类型',
+            dicUrl: '/api/blade-system/dict/dictionary?code=project_type',
+            props:{
+              label:'dictValue',
+              value:'dictKey'
+            },
+            dataType: 'number',
+            rules: [{
+              required: true,
+              message: '请输入项目类型',
+              trigger: 'blur'
+            }]
+          },
+          {
             label: '项目简称',
             prop: 'projectShortName',
             type: 'input',
