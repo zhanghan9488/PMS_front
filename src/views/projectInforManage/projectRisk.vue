@@ -596,14 +596,14 @@ export default {
     handleExport() {
       const demandName = func.toStr(this.query.demandName);
       const projectId = func.toStr(this.projectId);
-      this.$confirm("是否导出项目风险模板?", "提示", {
+      this.$confirm("是否导出项目风险数据?", "提示", {
         confirmButtonText: "确定",
         cancelButtonText: "取消",
         type: "warning"
       }).then(() => {
         NProgress.start();
-        exportBlob(`/api/projectRisk/projectRisk/exportRisk?${this.website.tokenHeader}=${getToken()}&projectId=${projectId}&demandName=${demandName}`).then(res => {
-          downloadXls(res.data, `项目风险模板${dateNow()}.xlsx`);
+        exportBlob(`/api/projectRisk/projectRisk/exportRisk?${this.website.tokenHeader}=${getToken()}&projectId=${projectId}`).then(res => {
+          downloadXls(res.data, `项目风险数据${dateNow()}.xlsx`);
           NProgress.done();
         })
       });

@@ -1019,6 +1019,7 @@ export default {
     },
     //生成其他项目的任务
     addNodeB(graph, node, type, x, y) {
+      
       let w = (this.getDiffDay(node.planEndTime, node.planBeginTime) + 1) * 30
       // if(w <= 90){
       let name = node.taskName
@@ -1078,8 +1079,18 @@ export default {
     },
     //生成待分配的任务
     addNodeC(graph, node, type, x, y) {
-      let name = node.taskName.slice(0, 4)
+      
+      
+      // let name = node.taskName.slice(0, 4)
       let width = node.planDays * 30
+
+      name = node.taskName
+      // }
+      //根据节点长度显示对应内容长度
+      if (width < 90) {
+        name = node.taskName.slice(0, 4)
+      }
+
       let planBeginTime = node.planBeginTime.split(' ')[0]
       let planEndTime = node.planEndTime.split(' ')[0]
       const target = graph.addNode({
@@ -1099,7 +1110,7 @@ export default {
           wrap.style.display = 'flex'
           wrap.style.color = '#fff'
           wrap.style.alignItems = 'center'
-          wrap.style.justifyContent = 'center'
+          // wrap.style.justifyContent = 'center'
           wrap.style.textAlign = 'center'
           wrap.style.borderRadius = '1px'
           wrap.style.margin = '0 auto'
