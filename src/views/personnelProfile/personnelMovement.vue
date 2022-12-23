@@ -3,7 +3,14 @@
     <div class="config-div">
       <el-form :inline="true" :model="listQuery" :size="sizeForm"  >
         <el-form-item label="">
-          <el-input v-model="listQuery.affiliatingArea" class="input-width" placeholder="所属地"></el-input>
+          <!--<el-input v-model="listQuery.affiliatingArea" class="input-width" placeholder="所属地"></el-input>-->
+          <el-select v-model="listQuery.affiliatingArea" placeholder="请选择所属地市" clearable>
+            <el-option
+              v-for="item in dictData"
+              :key="item.dictValue"
+              :label="item.dictValue"
+              :value="item.dictValue"/>
+          </el-select>
         </el-form-item>
         <el-form-item label="">
           <el-input v-model="listQuery.realName" class="input-width" placeholder="人员姓名"></el-input>
@@ -85,6 +92,8 @@
 <script>
   import {mapGetters} from "vuex";
   import {getList,getItemList} from "@/api/personnelProfile/personnelMovement";
+  import { getCityByManagerOption } from "../../api/projectProgress/workdailyall"
+
   const defaultListQuery = {
     current: 1,
     size: 500,
@@ -121,6 +130,8 @@
           }
         },
         listQuery: Object.assign({}, defaultListQuery),
+        hisCityData: false,
+        dictData: [],
         listLoading: false,
         total: 10,
         colors:['#9ab26a','#f0e0a5','#56b574','#a6c309','#5074db'],//项目背景颜色由几种颜色循环显示
@@ -171,7 +182,7 @@
       this.getNowDate();
     },
     mounted() {
-      this.getList();
+      this.getCityOption()
       this.getItemList();
       this.$nextTick(()=>{
         //先获取到 该表格的宽度
@@ -181,9 +192,15 @@
           this.$refs.couponTable.bodyWrapper.scrollLeft = 600 // 初始化滚动条定位到当天
         },1000)//必须是1000以上 才能生效
       })
-
     },
     methods:{
+      getCityOption() {
+        getCityByManagerOption().then(res => {
+          this.dictData = res.data.data
+          this.listQuery.affiliatingArea = this.dictData && this.dictData[0].dictValue
+          this.getList();
+        })
+      },
       //默认进入当前系统年月份
       getNowDate() {
         let that = this;
