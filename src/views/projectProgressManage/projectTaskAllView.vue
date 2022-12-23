@@ -159,7 +159,6 @@ export default {
             label: '所属地',
             prop: 'cityValue',
             type: 'select'
-
           },
           {
             label: '负责人',
@@ -389,6 +388,7 @@ export default {
           column.dicData = res.data.data
           this.query.cityKey = column.dicData && column.dicData[0].dictValue
           this.hisCityData = true
+          debugger
           resolve()
           return
         })
