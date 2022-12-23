@@ -40,12 +40,16 @@
             ref="form"
             :option="type == 1 ? optionForm : optionVideo"
             v-model="fileForm"
-            :upload-after="uploadAfterFile"
             :upload-preview="uploadPreviewFile"
             :upload-delete="uploadDeleteFile"
             :upload-exceed="uploadExceedFile"
           >
           </avue-form>
+          <el-progress
+            v-if="progress"
+            :percentage="progressPercent"
+            :status="importStatus"
+          ></el-progress>
         </el-col>
       </el-row>
       <div class="avue-dialog__footer">
@@ -273,11 +277,15 @@
               // formslot:true,
             },
           ]
-        }
+        },
+        progress: false,
+        progressPercent: 0,
+        importStatus: "",
       }
     },
     methods: {
       uploadFile(config) {
+        this.progress = true
         const loading = this.$loading({
           lock: true,
           text: '导入中，若数据量过大，则时间较长，在此期间请勿操作，请等待......',
@@ -287,7 +295,13 @@
         //上传文件的需要formdata类型;所以要转
         let FormDatas = new FormData()
         FormDatas.append('file',config.file);
-        otherFileUpload(FormDatas).then(res=>{
+        this.progressPercent = 0
+        const uploadEvent = (progressEvent) => {
+          this.progressPercent = Number(
+            ((progressEvent.loaded / progressEvent.total) * 100).toFixed(2)
+          );
+        };
+        otherFileUpload(FormDatas, uploadEvent).then(res=>{
           const data = res.data.data
           this.fileArr = data
           if(config.type == 'file') {
@@ -300,8 +314,11 @@
             this.fileForm.video = data.link
           }
           loading.close()
+          this.$message.success("上传成功");
+          this.importStatus = "success";
         }).catch(() => {
           loading.close()
+          this.importStatus = "exception";
         })
       },
       searchReset() {
@@ -341,6 +358,7 @@
         this.title = '新增文档'
         this.fileArr = {}
         this.fileForm.file = {}
+        this.fileForm.video = {}
         this.fileForm.fileVO = {}
         this.fileForm.fileName = ''
         this.fileForm.fileType = ''
@@ -352,6 +370,7 @@
         this.title = '新增视频'
         this.fileArr = {}
         this.fileForm.video = {}
+        this.fileForm.file = {}
         this.fileForm.fileVO = {}
         this.fileForm.fileName = ''
         this.fileForm.fileType = ''
@@ -400,15 +419,6 @@
       rowDownLoad(row) {
         downloadFileBlob(row.attachUrl, row.fileName)
       },
-      uploadAfterFile(res, done, loading,column) {
-        this.fileArr = res
-        if(column.prop == 'fileAttach') {
-          done()
-        } else if (column.prop == 'video'){
-          this.fileForm.video = res.link
-        }
-        loading()
-      },
       uploadPreviewFile(file,column,done) {
         if (column.prop == 'video') {
           this.$confirm('是否查看视频').then(()=>{
@@ -442,11 +452,14 @@
         this.$message.error('超出上传限制文件数量')
       },
       // 行样式 备注
-      cellStyle({ column, columnIndex }) {
-        if (columnIndex === 3) {
-          return {
-            color: '#409EFF'
-            // cursor: 'pointer'
+      cellStyle({ row, column }) {
+        if (column.property === 'originalFileName') {
+          // 匹配 视频
+          if (row.originalFileName.indexOf('mp4') !== -1) {
+            return {
+              color: '#409EFF'
+              // cursor: 'pointer'
+            }
           }
         }
       },

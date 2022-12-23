@@ -1,36 +1,42 @@
 <template>
   <basic-container>
-    <avue-crud
-      ref="crud"
-      v-model="form"
-      :option="option"
-      :data="data"
-      :table-loading="loading"
-      :page.sync="page"
-      :permission="permissionList"
-      :search.sync="query"
-      @search-change="searchChange"
-      @search-reset="searchReset"
-      @current-change="currentChange"
-      @selection-change="selectionChange"
-      @size-change="sizeChange"
-      @refresh-change="refreshChange"
-      @on-load="onLoad"
-      :cell-style="cellStyle"
-      @cell-click="cellClick"
-    >
-      <template slot="menu" slot-scope="{ row, size, type, index }">
-        <el-button
-          :size="size"
-          type="text"
-          v-if="(row.auditStatus === 1 && permission.taskview_view )"
-          icon="el-icon-document-checked"
-          @click="handleExamine(row)"
+    <div id="printArea">
+      <avue-crud
+        ref="crud"
+        v-model="form"
+        :option="option"
+        :data="data"
+        :table-loading="loading"
+        :page.sync="page"
+        :permission="permissionList"
+        :search.sync="query"
+        @search-change="searchChange"
+        @search-reset="searchReset"
+        @current-change="currentChange"
+        @selection-change="selectionChange"
+        @size-change="sizeChange"
+        @refresh-change="refreshChange"
+        @on-load="onLoad"
+        :cell-style="cellStyle"
+        @cell-click="cellClick"
+      >
+        <template slot-scope="{row}" slot="menuLeft">
+          <el-button v-print="print" type="primary" size="mini" icon="el-icon-printer" @click="printMe()">打印</el-button>
+        </template>
+        <template slot="menu" slot-scope="{ row, size, type, index }">
+          <el-button
+            :size="size"
+            type="text"
+            v-if="(row.auditStatus === 1 && permission.taskview_view )"
+            icon="el-icon-document-checked"
+            @click="handleExamine(row)"
           >审核</el-button>
-    </template>
-     
-    
-    </avue-crud>
+        </template>
+
+
+      </avue-crud>
+    </div>
+
     <el-dialog 
       v-dialogDrag
       title="任务详情" 
@@ -108,7 +114,7 @@ export default {
       selectionList: [],
       data: [],
       option: {
-        height: "calc(70vh)",
+        //height: "calc(70vh)",
         tip: false,
         tree: true,
         border: true,
@@ -315,28 +321,11 @@ export default {
             prop: "planDays",
             type: "input",
             labelWidth: 120,
-            hide: true,
             order: 10,
             cell: true,
             append: "天",
-            width: 150,
-            blur: ({ value, column }) => {
-              console.log(value, "value");
-              this.computingTime();
-            },
-            maxlength: 50,
-            rules: [
-              {
-                required: true,
-                message: "计划工数不能为空",
-                trigger: "blur",
-              },
-              {
-                pattern: /^\d+$/,
-                message: "计划工数为非负整数",
-                trigger: "blur",
-              },
-            ],
+            width: 100,
+            maxlength: 50
           },
           {
             label: "日期范围",
@@ -368,9 +357,6 @@ export default {
               disabledDate(time) {
                 return time.getTime() < Date.now() - 8.64e7
               }
-            },
-            blur: ({ value, column }) => {
-              this.computingTime();
             },
           },
           {
@@ -423,8 +409,6 @@ export default {
             append: "天",
             labelWidth: 120,
             order: 7,
-            formslot: true,
-            hide: true,
             disabled: true,
           },
           {
@@ -580,7 +564,24 @@ export default {
       viewVisible: false,
       dialoghandleExamine:false,
       taskId: "",
-      examineForm: {}
+      examineForm: {},
+      print: {
+        id: 'printArea',
+        popTitle: '打印', // 打印配置页上方标题
+        extraHead: '', //最上方的头部文字，附加在head标签上的额外标签,使用逗号分隔
+        preview: '', // 是否启动预览模式，默认是false（开启预览模式，可以先预览后打印）
+        previewTitle: '', // 打印预览的标题（开启预览模式后出现）,
+        previewPrintBtnLabel: '', // 打印预览的标题的下方按钮文本，点击可进入打印（开启预览模式后出现）
+        zIndex: '', // 预览的窗口的z-index，默认是 20002（此值要高一些，这涉及到预览模式是否显示在最上面）
+        previewBeforeOpenCallback() {}, //预览窗口打开之前的callback（开启预览模式调用）
+        previewOpenCallback() {}, // 预览窗口打开之后的callback（开启预览模式调用）
+        beforeOpenCallback() {}, // 开启打印前的回调事件
+        openCallback() {}, // 调用打印之后的回调事件
+        closeCallback() {}, //关闭打印的回调事件（无法确定点击的是确认还是取消）
+        url: '',
+        standard: '',
+        extraCss: '',
+      },
     };
   },
   computed: {
@@ -763,6 +764,10 @@ export default {
         column.dicData = res.data.data;
       });
     },
+    printMe() {
+      this.option.menu = false
+
+    }
   },
   beforeRouteLeave(to, form, next) {
     this.$store.dispatch("SetHide", false);
@@ -776,5 +781,15 @@ export default {
 /deep/ .el-table__row {
   height: 100px !important;
   padding: 0 !important;
+}
+@page {
+  size: auto;
+  margin: 3mm;
+}
+
+html {
+  background-color: #ffffff;
+  height: auto;
+  margin: 0px;
 }
 </style>

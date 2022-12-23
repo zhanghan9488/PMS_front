@@ -27,9 +27,9 @@
       v-dialogDrag
       :visible.sync="showVideo"
       append-to-body
-      :fullscree="true"
+      :fullscreen="true"
     >
-        <show-video v-if="showVideo" ref="video" :src="videoSrc"/>
+        <show-video v-if="showVideo" ref="video" :src-url="videoSrc"/>
     </el-dialog>
 
   </basic-container>
@@ -171,11 +171,14 @@
         downloadFileBase64(row.attachUrl, row.originalFileName)
       },
       // 行样式 备注
-      cellStyle({ column, columnIndex }) {
-        if (columnIndex === 3) {
-          return {
-            color: '#409EFF'
-            // cursor: 'pointer'
+      cellStyle({ row, column }) {
+        if (column.property === 'originalFileName') {
+          // 匹配 视频
+          if (row.originalFileName.indexOf('mp4') !== -1) {
+            return {
+              color: '#409EFF'
+              // cursor: 'pointer'
+            }
           }
         }
       },
