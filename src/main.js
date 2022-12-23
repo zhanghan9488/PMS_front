@@ -25,6 +25,8 @@ import website from '@/config/website';
 import crudCommon from '@/mixins/crud';
 // 业务组件
 import tenantPackage from './views/system/tenantpackage';
+import Print from 'vue-print-nb'
+Vue.use(Print)
 
 // 注册全局crud驱动
 window.$crudCommon = crudCommon;
