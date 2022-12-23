@@ -624,8 +624,12 @@ export default {
         width: this.scrollerWidth + 100,
         height:this.bacy + this.bgHeight + 30,
         grid: this.grid,
+        //限制节点移动的核心代码
         interacting: function(cellView){
             if(cellView.cell.id.slice(-1) == 'x'){
+              return {nodeMovable: false}
+            }
+            if(cellView.cell.id.slice(-1) == 'y'){
               return {nodeMovable: false}
             }
             return true
@@ -915,9 +919,11 @@ export default {
       // if(node.planDays >= 6){
       //   width = node.planDays * 30 + 60
       // }
+      let nodeId = node.id
       let ddiv = ''
       // if(node.taskName.l)
       if(taskState == 2 || taskState == 5){
+        nodeId = nodeId + 'y'
         ddiv = '<div class="child3"></div>'
       }else{
         ddiv = '<div class="child2"></div>'
@@ -927,9 +933,10 @@ export default {
       let planEndTime = node.planEndTime.split(' ')[0]
       const target = graph.addNode({
         shape: 'html',
-        id: node.id,
+        id: nodeId,
         x: x,
         y: y,
+        // disableMove: false,
         zIndex: 1,
         width: w,       //控制按钮的长宽
         height: 30,
@@ -1030,7 +1037,7 @@ export default {
         id: node.id + 'x',
         x: x,
         y: y,
-        disableMove: false,
+        // disableMove: false,
         zIndex: 5,
         width: w,       //控制按钮的长宽
         height: 30,
@@ -1251,7 +1258,9 @@ export default {
           if(target.id.slice(-1) == 'x'){
             this.$message('当前任务为其他项目的任务');
           }
-          
+          if(target.id.slice(-1) == 'y'){
+            this.$message('当前任务已完成');
+          }
         // }
       // })
       // if(startx != target.position().x || starty != tagrte.position().y){
@@ -1553,8 +1562,7 @@ export default {
     //       if(target.size().width / 30 >= 7 && starty >= 570 && target.position().y <= (this.webPeople.length + this.javaPeope.length + 2)*30){
     //             return target.size(target.size().width + 60, starth)
     //             console.log('比爱')
-    //       }
-    //94年的射手
+    //       
     //   this.datecoo.forEach(item => {
     //       //如果该节点比较长
     getDate() {
