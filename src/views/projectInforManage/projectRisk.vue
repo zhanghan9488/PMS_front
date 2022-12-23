@@ -760,5 +760,7 @@ export default {
 </script>
 
 <style>
-
+  .el-upload-list__item-name{
+    display: none;
+  }
 </style>
