@@ -90,7 +90,6 @@
       rowSave(row, done, loading) {
       row.projectId = this.projectId
         add(row).then(() => {
-          debugger
           this.onLoad(this.page);
           this.$message({
             type: "success",

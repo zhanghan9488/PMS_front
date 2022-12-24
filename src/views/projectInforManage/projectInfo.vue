@@ -1,6 +1,7 @@
 <template>
   <basic-container>
     <avue-crud
+    v-if="hisCityData"
       ref="crud"
       :option="option"
       :table-loading="loading"
@@ -9,6 +10,7 @@
       :permission="permissionList"
       :before-open="beforeOpen"
       v-model="form"
+      :search.sync="query"
       :cell-style="cellStyle"
       :upload-after="uploadAfterProject"
       :upload-delete="uploadDeleteProject"
@@ -261,14 +263,13 @@ export default {
       form: {
         fileList: []
       },
-      query: {cityKey: this.cityDataFirstKey},
       loading: true,
-     
       page: {
         pageSize: 10,
         currentPage: 1,
         total: 0
       },
+      query: {cityKey: this.cityDataFirstKey},
       selectionList: [],
       option: {
         dialogWidth: '80%',
@@ -377,7 +378,7 @@ export default {
             searchLabel: '',
             searchLabelWidth: 5,
             searchPlaceholder: '所属地',
-            // dataType: "number",
+            // dataType: "string",
             // dicUrl: '/api/blade-system/dict/dictionary?code=cities',
             props: {
               label: 'dictValue',
@@ -890,7 +891,7 @@ export default {
         getProjectCity().then(res => {
           const column = this.findObject(this.option.column, 'cityKey')
           column.dicData = res.data.data
-          this.query.cityKey = column.dicData && column.dicData[0].dictKey
+          this.query.cityKey = column.value = column.dicData[0].dictKey
           this.hisCityData = true
           resolve()
           return

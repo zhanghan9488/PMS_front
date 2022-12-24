@@ -19,7 +19,7 @@
     <el-calendar v-model="currentDate" v-if="dateList.length">
       <template slot="dateCell" slot-scope="{date, data}">
         <template>
-          <div :class="weekItem(data) || initDate(data).holidayName || setObj ? 'calendar-inner week' : 'calendar-inner'"
+          <div :class=" initDate(data).isHoliday ? 'calendar-inner week' : 'calendar-inner'"
             @dblclick="dblclick(data, initDate(data))">
             <div class="date-item">
               <div>
@@ -197,6 +197,7 @@ export default {
     },
     //根据传入数据筛选天
     initDate(date) {
+      console.log(date)
       let id = date.day.split('-').join('')
       // debugger
       let obj = {}
@@ -205,12 +206,23 @@ export default {
           obj = item
         }
       })
-      return obj
+      console.log(obj)
+        return obj
+   
+      
     },
     // 周末致灰
     weekItem(date) {
-      let dateNumber = new Date(date.day).getDay()
-      return (dateNumber === 6 || dateNumber === 0)
+     console.log('date',date.day + ' ' + '00:00:00')
+      //let dateNumber = new Date(date.day).getDay()
+      this.dateList.forEach(item =>{
+        if(item.pmsDate == date.day + ' ' + '00:00:00'){
+            // console.log('111111')
+            return 1
+     
+        }
+      })
+      //return (dateNumber === 6 || dateNumber === 0)
     },
     getDateList(date) {
       getList({ pmsYear: date[0], pmsMonth: date[1] }).then(res => {
