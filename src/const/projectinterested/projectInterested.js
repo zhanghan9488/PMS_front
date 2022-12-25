@@ -30,6 +30,7 @@ export default {
       viewDisplay: false,
     },
     {
+      labelWidth: 120,
       label: "相关方名称",
       prop: "interestedName",
       type: "input",
@@ -44,6 +45,7 @@ export default {
       }],
     },
     {
+      labelWidth: 120,
       label: "相关方类型",
       prop: "interestedType",
       type: "select",
@@ -65,6 +67,7 @@ export default {
     },
    
     {
+      labelWidth: 120,
       label: "对项目影响",
       prop: "projectImpact",
       type:'textarea',
@@ -78,6 +81,7 @@ export default {
       }],
     },
     {
+      labelWidth: 120,
       label:'重要程度',
       prop:'interestedDegree',
       type:'select',
@@ -89,16 +93,19 @@ export default {
       dataType: 'number',
     },
     {
+      labelWidth: 120,
       label: "角色说明",
       prop: "roleDescription",
       type: "input",
     },
     {
+      labelWidth: 120,
       label: "联系人",
       prop: "contactPerson",
       type: "input",
     },
     {
+      labelWidth: 120,
       label: "联系方式",
       prop: "contactPhone",
       type: "input",
