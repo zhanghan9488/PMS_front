@@ -71,7 +71,7 @@
 
 <script>
   import { getOtherFileList, otherFileAdd, otherFileDel, otherFileUpload } from "../../api/resourcesharing/resourcefile"
-  import { downloadFileBlob } from "../../util/util"
+  import { downloadFileBase64 } from "../../util/util"
   import ShowVideo from "../../components/showvideo"
 
   export default {
@@ -417,7 +417,7 @@
           })
       },
       rowDownLoad(row) {
-        downloadFileBlob(row.attachUrl, row.fileName)
+        downloadFileBase64(row.attachUrl, row.originalFileName)
       },
       uploadPreviewFile(file,column,done) {
         if (column.prop == 'video') {
