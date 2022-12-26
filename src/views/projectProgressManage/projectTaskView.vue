@@ -587,6 +587,11 @@ export default {
             vue.option.height = 'calc(70vh)'
             vue.option.searchShow = true
             vue.option.header = true
+            let arr = ['taskName', 'taskState', 'daterange', 'ownerId']
+            for (const i in arr) {
+              const column = vue.findObject(vue.option.column, arr[i])
+              column.search = true // 隐藏搜索
+            }
           })
         }, // 调用打印之后的回调事件
         closeCallback(vue) {
@@ -597,6 +602,11 @@ export default {
             vue.option.height = 'calc(70vh)'
             vue.option.searchShow = true
             vue.option.header = true
+            let arr = ['taskName', 'taskState', 'daterange', 'ownerId']
+            for (const i in arr) {
+              const column = vue.findObject(vue.option.column, arr[i])
+              column.search = true // 隐藏搜索
+            }
           })
         }, //关闭打印的回调事件（无法确定点击的是确认还是取消）
         url: '',
@@ -786,14 +796,16 @@ export default {
       });
     },
     printMe() {
-      this.isShow = false
-      this.$nextTick(() => {
-        this.isShow = true
+        this.$refs.crud.doLayout()
         this.option.height = undefined
         this.option.menu = false // 隐藏操作栏
-        this.option.searchShow = false // 隐藏搜索
         this.option.header = false // 隐藏头部操作
-      })
+      let arr = ['taskName', 'taskState', 'daterange', 'ownerId']
+      for (const i in arr) {
+        const column = this.findObject(this.option.column, arr[i])
+        column.search = false // 隐藏搜索
+      }
+
 
     }
   },
