@@ -2,6 +2,7 @@
   <basic-container>
     <div id="printArea">
       <avue-crud
+        v-if="isShow"
         ref="crud"
         v-model="form"
         :option="option"
@@ -114,7 +115,7 @@ export default {
       selectionList: [],
       data: [],
       option: {
-        //height: "calc(70vh)",
+        height: "calc(70vh)",
         tip: false,
         tree: true,
         border: true,
@@ -565,6 +566,7 @@ export default {
       dialoghandleExamine:false,
       taskId: "",
       examineForm: {},
+      isShow:true,
       print: {
         id: 'printArea',
         popTitle: '打印', // 打印配置页上方标题
@@ -575,9 +577,28 @@ export default {
         zIndex: '', // 预览的窗口的z-index，默认是 20002（此值要高一些，这涉及到预览模式是否显示在最上面）
         previewBeforeOpenCallback() {}, //预览窗口打开之前的callback（开启预览模式调用）
         previewOpenCallback() {}, // 预览窗口打开之后的callback（开启预览模式调用）
-        beforeOpenCallback() {}, // 开启打印前的回调事件
-        openCallback() {}, // 调用打印之后的回调事件
-        closeCallback() {}, //关闭打印的回调事件（无法确定点击的是确认还是取消）
+        beforeOpenCallback(vue) {
+        }, // 开启打印前的回调事件
+        openCallback(vue) {
+          vue.isShow = false
+          vue.$nextTick(() => {
+            vue.isShow = true
+            vue.option.menu = true
+            vue.option.height = 'calc(70vh)'
+            vue.option.searchShow = true
+            vue.option.header = true
+          })
+        }, // 调用打印之后的回调事件
+        closeCallback(vue) {
+          vue.isShow = false
+          vue.$nextTick(() => {
+            vue.isShow = true
+            vue.option.menu = true
+            vue.option.height = 'calc(70vh)'
+            vue.option.searchShow = true
+            vue.option.header = true
+          })
+        }, //关闭打印的回调事件（无法确定点击的是确认还是取消）
         url: '',
         standard: '',
         extraCss: '',
@@ -765,7 +786,14 @@ export default {
       });
     },
     printMe() {
-      this.option.menu = false
+      this.isShow = false
+      this.$nextTick(() => {
+        this.isShow = true
+        this.option.height = undefined
+        this.option.menu = false // 隐藏操作栏
+        this.option.searchShow = false // 隐藏搜索
+        this.option.header = false // 隐藏头部操作
+      })
 
     }
   },
