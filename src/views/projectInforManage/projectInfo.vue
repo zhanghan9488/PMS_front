@@ -891,7 +891,9 @@ export default {
         getProjectCity().then(res => {
           const column = this.findObject(this.option.column, 'cityKey')
           column.dicData = res.data.data
-          this.query.cityKey = column.value = column.dicData[0].dictKey
+          if(column.dicData.length > 0) {
+            this.query.cityKey = column.dicData[0].dictKey
+          }
           this.hisCityData = true
           resolve()
           return
