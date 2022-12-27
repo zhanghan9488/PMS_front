@@ -23,6 +23,7 @@
         <el-button type="primary" size="mini" icon="el-icon-plus" @click="handleVideoAdd()">新增视频</el-button>
       </template>
       <template slot-scope="{row}" slot="menu">
+        <el-button type="text" size="mini" icon="el-icon-edit" @click="rowEdit(row)">编辑</el-button>
         <el-button type="text" size="mini" icon="el-icon-download" @click="rowDownLoad(row)">下载</el-button>
       </template>
     </avue-crud>
@@ -310,6 +311,7 @@
                 value: data.link
               }]
             this.fileForm.file = item
+            console.log(this.fileForm.file, 'this.fileForm.file')
           } else if(config.type == 'video') {
             this.fileForm.video = data.link
           }
@@ -362,6 +364,7 @@
         this.fileForm.fileVO = {}
         this.fileForm.fileName = ''
         this.fileForm.fileType = ''
+        this.progressPercent = 0
 
       },
       handleVideoAdd() {
@@ -374,6 +377,7 @@
         this.fileForm.fileVO = {}
         this.fileForm.fileName = ''
         this.fileForm.fileType = ''
+        this.progressPercent = 0
       },
       submitFile() {
         //如果存在验证不通过，msg为错误信息
@@ -471,6 +475,22 @@
            this.showVideo = true
            this.videoSrc = row.attachUrl
          }
+        }
+      },
+      rowEdit(row) {
+        this.visible = true
+        this.fileForm = row
+        if(row.originalFileName.indexOf('mp4') !== -1) {
+          this.type = 2
+          this.fileForm.video = row.attachUrl
+        } else  {
+          this.type = 1
+          this.fileForm.file = row.originalFileName
+        }
+        this.fileArr = {
+          attachId: row.attachId,
+          link: row.attachUrl,
+          originalName: row.originalName,
         }
       }
     }
