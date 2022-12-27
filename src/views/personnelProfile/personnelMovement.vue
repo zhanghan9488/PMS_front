@@ -197,7 +197,9 @@
       getCityOption() {
         getCityByManagerOption().then(res => {
           this.dictData = res.data.data
-          this.listQuery.affiliatingArea = this.dictData && this.dictData[0].dictValue
+          if(this.dictData.length > 0) {
+            this.listQuery.affiliatingArea = this.dictData && this.dictData[0].dictValue
+          }
           this.getList();
         })
       },

@@ -381,7 +381,9 @@
         getProjectCity().then(res => {
           const column = this.findObject(this.option.column, 'cityValue')
           column.dicData = res.data.data
-          this.query.cityValue = column.dicData && column.dicData[0].dictValue
+          if (column.dicData.length > 0) {
+            this.query.cityValue = column.dicData && column.dicData[0].dictValue
+          }
           this.hisCityData = true
           resolve()
           return
@@ -633,4 +635,3 @@
   <style scoped>
   
   </style>
-  

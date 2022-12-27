@@ -238,7 +238,9 @@ export default {
     getCityOption() {
       getCityByManagerOption().then(res => {
         this.dictData = res.data.data
-        this.query.city = this.dictData && this.dictData[0].dictValue
+        if(this.dictData.length > 0) {
+          this.query.city = this.dictData && this.dictData[0].dictValue
+        }
         this.hisCityData = true
       })
     },

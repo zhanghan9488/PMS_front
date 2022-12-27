@@ -202,7 +202,9 @@ export default {
         getCityOption() {
             getCityByManagerOption().then(res => {
                 this.dictData = res.data.data
+              if(this.dictData.length > 0) {
                 this.query.affiliatingArea = this.dictData[0].dictValue
+              }
                 this.hisCityData = true
             })
         },
@@ -337,4 +339,3 @@ export default {
 <style scoped>
 
 </style>
-    
