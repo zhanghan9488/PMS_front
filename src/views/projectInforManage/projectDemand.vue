@@ -316,7 +316,7 @@ export default {
 };
 </script>
 
-<style>
+<style scoped>
   .el-upload-list__item-name{
     display: none;
   }
