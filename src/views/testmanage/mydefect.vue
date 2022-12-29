@@ -138,6 +138,7 @@ export default {
             type: 'input',
             labelWidth: 120,
             minWidth: 70,
+            disabled: true
           },
           {
             label: '缺陷概要',
