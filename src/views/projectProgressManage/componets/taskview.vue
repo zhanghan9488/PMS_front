@@ -36,13 +36,26 @@
         </el-descriptions>
       </el-col>
       <el-col>
-        <group-tag label="操作记录" style="padding-bottom: 10px"/>
-        <avue-crud
-          :data="logData"
-          :option="logOption"
-          :page.sync="logPage"
-          @current-change="allCurrentChange"
-          @size-change="allSizeChange" ></avue-crud>
+        <el-tabs v-model="activeName" @tab-click="handleClick">
+          <el-tab-pane name="first">
+            <span slot="label"><group-tag label="操作记录" style="padding-bottom: 10px"/></span>
+            <avue-crud
+              :data="logData"
+              :option="logOption"
+              :page.sync="logPage"
+              @current-change="allCurrentChange"
+              @size-change="allSizeChange" ></avue-crud>
+          </el-tab-pane>
+          <el-tab-pane name="second">
+            <span slot="label"><group-tag label="Git提交记录" style="padding-bottom: 10px"/></span>
+            <avue-crud
+              :data="gitData"
+              :option="gitOption"
+              :page.sync="gitPage"
+              @current-change="gitCurrentChange"
+              @size-change="gitSizeChange" ></avue-crud>
+          </el-tab-pane>
+        </el-tabs>
       </el-col>
     </el-row>
 </template>
@@ -51,6 +64,7 @@
     import GroupTag from "./group-tag";
     import { getTaskDetail } from "../../../api/projectProgress/ProjectTaskView"
     import { taskOperationLog } from "../../../api/projectProgress/myTask";
+    import { getGitCommitList } from "../../../api/projectInfo/gitInfo";
 
     export default {
         name: "TaskView",
@@ -72,6 +86,7 @@
              'text-align': 'right'
 
         },
+            activeName: 'first',
             logPage: {
               pageSize: 10,
               currentPage: 1,
@@ -131,6 +146,66 @@
                   overHidden: true
                 }
               ]
+            },
+            gitData: [],
+            gitPage: {
+              pageSize: 10,
+              currentPage: 1,
+            },
+            gitOption: {
+              height: 'calc(40vh)',
+              tip: false,
+              indexLabel:'序号',
+              border: true,
+              index: true,
+              selection: false,
+              searchShow: false,
+              addBtn: false,
+              delBtn: false,
+              cellBtn: false,
+              menu: false,
+              column: [
+                {
+                  label: 'gitlab提交标题',
+                  prop: 'commitTitle',
+                  minWidth: 200,
+                },
+                {
+                  minWidth: 300,
+                  label: '提交内容描述',
+                  prop: 'commitMessage'
+                },
+                {
+                  label:'提交代码行数',
+                  prop:'commitTotalRows',
+                  minWidth: 100,
+                },
+                {
+                  minWidth: 300,
+                  label: 'gitlab网页Url',
+                  prop: 'gitWebUrl',
+                },
+                {
+                  minWidth: 100,
+                  label: '提交人',
+                  prop: 'committerName',
+                },
+                {
+                  minWidth: 100,
+                  label: '提交人邮箱',
+                  prop: 'committerEmail',
+                },
+                {
+                  label: '提交时间',
+                  prop: 'committedDate',
+                  type: 'date',
+                  format: 'yyyy-MM-dd HH:mm:ss',
+                  valueFormat: 'yyyy-MM-dd HH:mm:ss',
+                  overHidden: true,
+                  minWidth: 100,
+                }
+              ]
+
             }
           }
       },
@@ -154,6 +229,20 @@
         allsizeChange(pageSize) {
           this.logPage.pageSize = pageSize
           this.getLogList(this.logPage)
+        },
+        handleClick(tab) {
+            if(tab.name == 'first') {
+              this.getLogData()
+            } else if(tab.name == 'second') {
+              this.getGitData()
+            }
+        },
+        getGitData() {
+          getGitCommitList(this.gitPage.currentPage, this.gitPage.pageSize, this.taskId).then(res => {
+            const data = res.data.data
+            this.gitData = data.records
+            this.gitPage.total = data.total
+          })
         }
       }
     }
