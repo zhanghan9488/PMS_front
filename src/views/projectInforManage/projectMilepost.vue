@@ -183,13 +183,13 @@ export default {
       done(newFile)
     },
     //导入之后的代码
-    uploadAfter(res, done, loading, column) {
-      window.console.log(column);
-      this.excelForm = {}
-      this.excelBox = false;
-      this.refreshChange();
-      done();
-    },
+    // uploadAfter(res, done, loading, column) {
+    //   window.console.log(column);
+    //   this.excelForm = {}
+    //   this.excelBox = false;
+    //   this.refreshChange();
+    //   done();
+    // },
     rowSave(row, done, loading) {
       row.projectId = this.projectId
       add(row).then(() => {

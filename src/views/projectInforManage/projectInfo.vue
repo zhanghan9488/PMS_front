@@ -1,6 +1,7 @@
 <template>
   <basic-container>
     <avue-crud
+    v-if="hisCityData"
       ref="crud"
       :option="option"
       :table-loading="loading"
@@ -9,6 +10,7 @@
       :permission="permissionList"
       :before-open="beforeOpen"
       v-model="form"
+      :search.sync="query"
       :cell-style="cellStyle"
       :upload-after="uploadAfterProject"
       :upload-delete="uploadDeleteProject"
@@ -250,6 +252,7 @@
 <script>
 import { getList, updatePlus, add, update, remove, getInitInfoSelectById, saveProjectApproval, startUp, getLaunchInfoSelectById, getMilepostList } from '@/api/projectInfo/projectInfo'
 // import option from "@/const/projectInfo/projectInfo";
+import { getProjectCity } from '../../api/projectProgress/projectTaskAllView'
 import { getDictionary } from '@/api/system/dict'
 import { getProjectOption } from "@/api/projectInfo/projectInfo"
 import { mapGetters } from 'vuex'
@@ -260,13 +263,13 @@ export default {
       form: {
         fileList: []
       },
-      query: {},
       loading: true,
       page: {
         pageSize: 10,
         currentPage: 1,
         total: 0
       },
+      query: {cityKey: this.cityDataFirstKey},
       selectionList: [],
       option: {
         dialogWidth: '80%',
@@ -331,6 +334,28 @@ export default {
             slot: true
           },
           {
+            label: '项目类型',
+            prop: 'projectType',
+            type: 'select',
+            order:8,
+            span: 12,
+            search:true,
+            searchLabel: '',
+            searchLabelWidth: 5,
+            searchPlaceholder: '项目类型',
+            dicUrl: '/api/blade-system/dict/dictionary?code=project_type',
+            props:{
+              label:'dictValue',
+              value:'dictKey'
+            },
+            dataType: 'number',
+            rules: [{
+              required: true,
+              message: '请输入项目类型',
+              trigger: 'blur'
+            }]
+          },
+          {
             label: '项目简称',
             prop: 'projectShortName',
             type: 'input',
@@ -345,23 +370,22 @@ export default {
             }]
           },
           {
-            label:'所属地市',
-            prop:'cityKey',
-            type:'select',
-            order:8,
-            // minWidth: 100,
-            span:12,
-            dicUrl: '/api/blade-system/dict/dictionary?code=cities',
-            props:{
-              label:'dictValue',
-              value:'dictKey'
+            label: '所属地',
+            prop: 'cityKey',
+            type: 'select',
+            order: 16,
+            search: true,
+            searchLabel: '',
+            searchLabelWidth: 5,
+            searchPlaceholder: '所属地',
+            // dataType: "string",
+            // dicUrl: '/api/blade-system/dict/dictionary?code=cities',
+            props: {
+              label: 'dictValue',
+              value: 'dictKey'
             },
-            dataType: 'number',
-            rules:[{
-              required:true,
-              message:'所属地市不能为空',
-              trigger:'blur',
-            }],
+            dicData: this.cityData,
+            // hide: true
           },
           {
             label: '项目经理',
@@ -832,7 +856,8 @@ export default {
         }
       },
       userId: '', // 登陆用户的id值,
-      flag: false// 判断跳转菜单
+      flag: false,// 判断跳转菜单
+      hisCityData: false
     }
   },
   computed: {
@@ -856,7 +881,25 @@ export default {
   mounted() {
     this.userId = this.userInfo.user_id
   },
+  created() {
+    this.getCityData()
+  },
   methods: {
+    //获取当前城市
+    getCityData() {
+      return new Promise((resolve) => {
+        getProjectCity().then(res => {
+          const column = this.findObject(this.option.column, 'cityKey')
+          column.dicData = res.data.data
+          if(column.dicData.length > 0) {
+            this.query.cityKey = column.dicData[0].dictKey
+          }
+          this.hisCityData = true
+          resolve()
+          return
+        })
+      })
+    },
     indexMethod(index) {
       return index + 1
     },

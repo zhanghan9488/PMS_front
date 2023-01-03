@@ -133,6 +133,14 @@ export default {
         dialogWidth: '70%',
         column: [
           {
+            label: '缺陷编码',
+            prop: 'defectNo',
+            type: 'input',
+            labelWidth: 120,
+            minWidth: 70,
+            disabled: true
+          },
+          {
             label: '缺陷概要',
             prop: 'defectSummary',
             labelWidth: 120,
@@ -159,7 +167,7 @@ export default {
             minWidth: 70,
             dicFormatter: (res) => {
               res.data.map(e => {
-                if (e.dictKey != 1 && e.dictKey != 2) {
+                if (e.dictKey != 1 && e.dictKey != 2 && e.dictKey != 6) {
                   e.disabled = true
                 }
               })

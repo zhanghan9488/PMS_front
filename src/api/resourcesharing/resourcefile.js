@@ -38,3 +38,12 @@ export const otherFileDel = (ids) => {
     }
   })
 }
+export const otherFileUpload = (data, onUploadProgress) => {
+  return request({
+    url: '/api/blade-resource/oss/endpoint/put-file-attach',
+    method: 'post',
+    timeout: 60 * 60 * 10000,
+    data:data,
+    onUploadProgress
+  })
+}

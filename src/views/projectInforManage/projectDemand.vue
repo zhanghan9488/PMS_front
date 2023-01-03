@@ -176,6 +176,7 @@ export default {
       this.excelBox = true;
     },
     uploadBefore(file, done, loading, column) {
+      
       const columnFile = this.findObject(this.excelOption.column, 'excelFile')
       columnFile.data.projectId = this.projectId // 更新导入projectId
       var newFile = new File([file], file.name, { projectId: this.projectId })
@@ -183,6 +184,7 @@ export default {
     },
     //导入之后的代码
     uploadAfter(res, done, loading, column) {
+      
       window.console.log(column);
       this.excelBox = false;
       this.refreshChange();
@@ -314,6 +316,8 @@ export default {
 };
 </script>
 
-<style>
-
+<style scoped>
+  .el-upload-list__item-name{
+    display: none;
+  }
 </style>

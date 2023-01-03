@@ -23,6 +23,7 @@
         <el-button type="primary" size="mini" icon="el-icon-plus" @click="handleVideoAdd()">新增视频</el-button>
       </template>
       <template slot-scope="{row}" slot="menu">
+        <el-button type="text" size="mini" icon="el-icon-edit" @click="rowEdit(row)">编辑</el-button>
         <el-button type="text" size="mini" icon="el-icon-download" @click="rowDownLoad(row)">下载</el-button>
       </template>
     </avue-crud>
@@ -40,12 +41,16 @@
             ref="form"
             :option="type == 1 ? optionForm : optionVideo"
             v-model="fileForm"
-            :upload-after="uploadAfterFile"
             :upload-preview="uploadPreviewFile"
             :upload-delete="uploadDeleteFile"
             :upload-exceed="uploadExceedFile"
           >
           </avue-form>
+          <el-progress
+            v-if="progress"
+            :percentage="progressPercent"
+            :status="importStatus"
+          ></el-progress>
         </el-col>
       </el-row>
       <div class="avue-dialog__footer">
@@ -59,27 +64,15 @@
       :visible.sync="showVideo"
       append-to-body
       :fullscreen="true"
-      @opened="openDialog"
-      @close="closeDialog"
     >
-      <div>
-        <show-video v-if="showVideo" ref="video" :src="videoSrc"/>
-      </div>
+        <show-video v-if="showVideo" ref="video" :src-url="videoSrc"/>
     </el-dialog>
-    <div id="app" v-if="false">
-      <div id="mask" ref="mask">
-        <show-video ref="video" :src="videoSrc" class="mask_img"/>
-      </div>
-    </div>
-
-
-
   </basic-container>
 </template>
 
 <script>
-  import { getOtherFileList, otherFileAdd, otherFileDel } from "../../api/resourcesharing/resourcefile"
-  import { downloadFileBlob } from "../../util/util"
+  import { getOtherFileList, otherFileAdd, otherFileDel, otherFileUpload } from "../../api/resourcesharing/resourcefile"
+  import { downloadFileBase64 } from "../../util/util"
   import ShowVideo from "../../components/showvideo"
 
   export default {
@@ -182,7 +175,6 @@
         showVideo: false,
         videoSrc: '',
         fileForm: {},
-        fileAttach: '',
         fileArr: {}, // 附件上传后暂存
         optionForm: {
           labelPosition: 'top',
@@ -214,7 +206,7 @@
             },
             {
               label: '附件上传',
-              prop: 'fileAttach',
+              prop: 'file',
               type: 'upload',
               loadText: '附件上传中，请稍等',
               span: 24,
@@ -224,9 +216,13 @@
                 res: 'data'
               },
               limit: 1,
-              accept: '.rar,.zip,.doc,.docx,.pdf,.xls,.xlsx',
-              tip: '支持格式:.rar .zip .doc .docx .pdf .xls .xlsx',
-              action: '/api/blade-resource/oss/endpoint/put-file-attach'
+              accept: '.rar,.zip,.doc,.docx,.pdf,.ppt,.xls,.xlsx',
+              tip: '支持格式:.rar .zip .doc .docx .pdf .ppt .xls .xlsx',
+              action: '/api/blade-resource/oss/endpoint/put-file-attach',
+              httpRequest: (config => {
+                config.type = 'file'
+                this.uploadFile(config)
+              }),
             },
           ]
         },
@@ -275,13 +271,58 @@
               accept: 'video/mp4',
               tip: '支持格式:.mp4',
               action: '/api/blade-resource/oss/endpoint/put-file-attach',
+              httpRequest: (config => {
+                config.type = 'video'
+                this.uploadFile(config)
+              }),
               // formslot:true,
             },
           ]
-        }
+        },
+        progress: false,
+        progressPercent: 0,
+        importStatus: "",
       }
     },
     methods: {
+      uploadFile(config) {
+        this.progress = true
+        const loading = this.$loading({
+          lock: true,
+          text: '导入中，若数据量过大，则时间较长，在此期间请勿操作，请等待......',
+          spinner: 'el-icon-loading',
+          background: 'rgba(0, 0, 0, 0.7)'
+        });
+        //上传文件的需要formdata类型;所以要转
+        let FormDatas = new FormData()
+        FormDatas.append('file',config.file);
+        this.progressPercent = 0
+        const uploadEvent = (progressEvent) => {
+          this.progressPercent = Number(
+            ((progressEvent.loaded / progressEvent.total) * 100).toFixed(2)
+          );
+        };
+        otherFileUpload(FormDatas, uploadEvent).then(res=>{
+          const data = res.data.data
+          this.fileArr = data
+          if(config.type == 'file') {
+            const item = [{
+                label: data.originalName,
+                value: data.link
+              }]
+            this.fileForm.file = item
+            console.log(this.fileForm.file, 'this.fileForm.file')
+          } else if(config.type == 'video') {
+            this.fileForm.video = data.link
+          }
+          loading.close()
+          this.$message.success("上传成功");
+          this.importStatus = "success";
+        }).catch(() => {
+          loading.close()
+          this.importStatus = "exception";
+        })
+      },
       searchReset() {
         this.query = {}
         this.onLoad(this.page)
@@ -318,7 +359,12 @@
         this.visible = true
         this.title = '新增文档'
         this.fileArr = {}
+        this.fileForm.file = {}
+        this.fileForm.video = {}
         this.fileForm.fileVO = {}
+        this.fileForm.fileName = ''
+        this.fileForm.fileType = ''
+        this.progressPercent = 0
 
       },
       handleVideoAdd() {
@@ -327,6 +373,11 @@
         this.title = '新增视频'
         this.fileArr = {}
         this.fileForm.video = {}
+        this.fileForm.file = {}
+        this.fileForm.fileVO = {}
+        this.fileForm.fileName = ''
+        this.fileForm.fileType = ''
+        this.progressPercent = 0
       },
       submitFile() {
         //如果存在验证不通过，msg为错误信息
@@ -370,16 +421,7 @@
           })
       },
       rowDownLoad(row) {
-        downloadFileBlob(row.attachUrl, row.fileName)
-      },
-      uploadAfterFile(res, done, loading,column) {
-        this.fileArr = res
-        if(column.prop == 'fileAttach') {
-          done()
-        } else if (column.prop == 'video'){
-          this.fileForm.video = res.link
-        }
-        loading()
+        downloadFileBase64(row.attachUrl, row.originalFileName)
       },
       uploadPreviewFile(file,column,done) {
         if (column.prop == 'video') {
@@ -414,11 +456,14 @@
         this.$message.error('超出上传限制文件数量')
       },
       // 行样式 备注
-      cellStyle({ column, columnIndex }) {
-        if (columnIndex === 3) {
-          return {
-            color: '#409EFF'
-            // cursor: 'pointer'
+      cellStyle({ row, column }) {
+        if (column.property === 'originalFileName') {
+          // 匹配 视频
+          if (row.originalFileName.indexOf('mp4') !== -1) {
+            return {
+              color: '#409EFF'
+              // cursor: 'pointer'
+            }
           }
         }
       },
@@ -429,63 +474,28 @@
          if(row.originalFileName.indexOf('mp4') !== -1) {
            this.showVideo = true
            this.videoSrc = row.attachUrl
-           // this.openDialog()
-           this.$refs.mask.style.height = window.document.getElementById('app').clientHeight + 'px'
          }
         }
       },
-      openDialog() {
-        this.$refs.video.$refs.video.onPlayerPlay()
-      },
-      closeDialog() {
-        this.$refs.video.onPlayerPause()
-        this.showVideo = false
+      rowEdit(row) {
+        this.visible = true
+        this.fileForm = row
+        if(row.originalFileName.indexOf('mp4') !== -1) {
+          this.type = 2
+          this.fileForm.video = row.attachUrl
+        } else  {
+          this.type = 1
+          this.fileForm.file = row.originalFileName
+        }
+        this.fileArr = {
+          attachId: row.attachId,
+          link: row.attachUrl,
+          originalName: row.originalName,
+        }
       }
     }
   }
 </script>
 
 <style scoped>
-  .avatar-uploader .el-upload {
-    border: 1px dashed #d9d9d9;
-    border-radius: 6px;
-    cursor: pointer;
-    position: relative;
-    overflow: hidden;
-  }
-  .avatar-uploader .el-upload:hover {
-    border-color: #409EFF;
-  }
-  .avatar-uploader-icon {
-    font-size: 28px;
-    color: #8c939d;
-    width: 178px;
-    height: 178px;
-    line-height: 178px;
-    text-align: center;
-  }
-  .avatar {
-    width: 178px;
-    height: 178px;
-    display: block;
-  }
-  #mask{
-    width: 100%;
-    height: 100%;
-    opacity: 0.95;
-    background-color: black;
-    bottom: 0;
-    left: 0;
-    position: fixed;
-    z-index: 998;
-  }
-  .mask_img{
-    width: 50%;
-    height: 100%;
-    z-index: 999;
-    opacity: 1;
-    bottom: 0;
-    left: 0;
-    /*position: fixed;*/
-  }
 </style>

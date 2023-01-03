@@ -624,8 +624,12 @@ export default {
         width: this.scrollerWidth + 100,
         height:this.bacy + this.bgHeight + 30,
         grid: this.grid,
+        //限制节点移动的核心代码
         interacting: function(cellView){
             if(cellView.cell.id.slice(-1) == 'x'){
+              return {nodeMovable: false}
+            }
+            if(cellView.cell.id.slice(-1) == 'y'){
               return {nodeMovable: false}
             }
             return true
@@ -684,7 +688,7 @@ export default {
       //生成任务节点
       console.log('684',app_data)
       for (let i = 0; i < app_data.length; i++) {  
-        this.arrDate.push(this.addNode(graph, app_data[i], 1, this.getposx(app_data[i]), this.getposy(app_data[i]),app_data[i].taskType))
+        this.arrDate.push(this.addNode(graph, app_data[i], 1, this.getposx(app_data[i]), this.getposy(app_data[i]),app_data[i].taskState))
       }
       //其他任务
       if(otherTask.length > 0){
@@ -874,8 +878,8 @@ export default {
       return parent
     },
     //生成target
-    addNode(graph, node, type, x, y,taskType) {
-      console.log(taskType)
+    addNode(graph, node, type, x, y,taskState) {
+      // console.log(taskType)
       //第一种写法
       // let arr = node
       //console.log('add node' + node.name + ' x:' + x +  ' y:' + y)
@@ -915,9 +919,11 @@ export default {
       // if(node.planDays >= 6){
       //   width = node.planDays * 30 + 60
       // }
+      let nodeId = node.id
       let ddiv = ''
       // if(node.taskName.l)
-      if(taskType == 2 || taskType == 5){
+      if(taskState == 2 || taskState == 5){
+        nodeId = nodeId + 'y'
         ddiv = '<div class="child3"></div>'
       }else{
         ddiv = '<div class="child2"></div>'
@@ -927,9 +933,10 @@ export default {
       let planEndTime = node.planEndTime.split(' ')[0]
       const target = graph.addNode({
         shape: 'html',
-        id: node.id,
+        id: nodeId,
         x: x,
         y: y,
+        // disableMove: false,
         zIndex: 1,
         width: w,       //控制按钮的长宽
         height: 30,
@@ -1003,8 +1010,8 @@ export default {
   }
   .child3{
     position: absolute;
-    height:22px;
-    width:97%;
+    height:24px;
+    width:99%;
     border:2px solid black;
   }
 `)
@@ -1012,6 +1019,7 @@ export default {
     },
     //生成其他项目的任务
     addNodeB(graph, node, type, x, y) {
+      
       let w = (this.getDiffDay(node.planEndTime, node.planBeginTime) + 1) * 30
       // if(w <= 90){
       let name = node.taskName
@@ -1030,7 +1038,7 @@ export default {
         id: node.id + 'x',
         x: x,
         y: y,
-        disableMove: false,
+        // disableMove: false,
         zIndex: 5,
         width: w,       //控制按钮的长宽
         height: 30,
@@ -1071,8 +1079,18 @@ export default {
     },
     //生成待分配的任务
     addNodeC(graph, node, type, x, y) {
-      let name = node.taskName.slice(0, 4)
+      
+      
+      // let name = node.taskName.slice(0, 4)
       let width = node.planDays * 30
+
+      name = node.taskName
+      // }
+      //根据节点长度显示对应内容长度
+      if (width < 90) {
+        name = node.taskName.slice(0, 4)
+      }
+
       let planBeginTime = node.planBeginTime.split(' ')[0]
       let planEndTime = node.planEndTime.split(' ')[0]
       const target = graph.addNode({
@@ -1092,7 +1110,7 @@ export default {
           wrap.style.display = 'flex'
           wrap.style.color = '#fff'
           wrap.style.alignItems = 'center'
-          wrap.style.justifyContent = 'center'
+          // wrap.style.justifyContent = 'center'
           wrap.style.textAlign = 'center'
           wrap.style.borderRadius = '1px'
           wrap.style.margin = '0 auto'
@@ -1251,7 +1269,9 @@ export default {
           if(target.id.slice(-1) == 'x'){
             this.$message('当前任务为其他项目的任务');
           }
-          
+          if(target.id.slice(-1) == 'y'){
+            this.$message('当前任务已完成');
+          }
         // }
       // })
       // if(startx != target.position().x || starty != tagrte.position().y){
@@ -1553,8 +1573,7 @@ export default {
     //       if(target.size().width / 30 >= 7 && starty >= 570 && target.position().y <= (this.webPeople.length + this.javaPeope.length + 2)*30){
     //             return target.size(target.size().width + 60, starth)
     //             console.log('比爱')
-    //       }
-    //94年的射手
+    //       
     //   this.datecoo.forEach(item => {
     //       //如果该节点比较长
     getDate() {
