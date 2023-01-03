@@ -67,33 +67,38 @@
       <el-table-column
         prop="riskPoint"
         label="风险点"
-        width="180">
+        width="240">
       </el-table-column>
       <el-table-column
         prop="changeReason"
-        label="变更内容"
+        label="变更原因"
         width="180">
       </el-table-column>
       <el-table-column
         prop="riskType"
         :formatter="sfktFormate"
+        width="120"
         label="风险类型">
       </el-table-column>
       <el-table-column
         prop="riskLevel"
         :formatter="sfktFormateT"
+        width="120"
         label="风险等级">
       </el-table-column>
       <el-table-column
         prop="riskResult"
+        width="240"
         label="风险后果">
       </el-table-column>
       <el-table-column
         prop="riskPlan"
+        width="240"
         label="风险预案">
       </el-table-column>
       <el-table-column
         prop="createUserName"
+        width="120"
         label="变更人">
       </el-table-column>
       <el-table-column
@@ -759,7 +764,7 @@ export default {
 };
 </script>
 
-<style>
+<style scoped>
   .el-upload-list__item-name{
     display: none;
   }

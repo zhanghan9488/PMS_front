@@ -133,6 +133,14 @@ export default {
         dialogWidth: '70%',
         column: [
           {
+            label: '缺陷编码',
+            prop: 'defectNo',
+            type: 'input',
+            labelWidth: 120,
+            minWidth: 70,
+            disabled: true
+          },
+          {
             label: '缺陷概要',
             prop: 'defectSummary',
             labelWidth: 120,
