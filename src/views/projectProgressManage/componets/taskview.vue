@@ -65,6 +65,7 @@
     import { getTaskDetail } from "../../../api/projectProgress/ProjectTaskView"
     import { taskOperationLog } from "../../../api/projectProgress/myTask";
     import { getGitCommitList } from "../../../api/projectInfo/gitInfo";
+    import { mapGetters } from 'vuex'
 
     export default {
         name: "TaskView",
@@ -209,6 +210,9 @@
             }
           }
       },
+      computed: {
+        ...mapGetters(['permission', 'projectId']),
+      },
       methods: {
           getTaskView() {
             getTaskDetail(this.taskId).then(res => {
@@ -222,11 +226,11 @@
             this.logPage.total = data.total
           })
         },
-        allcurrentChange(currentPage) {
+        allCurrentChange(currentPage) {
           this.logPage.currentPage = currentPage
           this.getLogList(this.logPage)
         },
-        allsizeChange(pageSize) {
+        allSizeChange(pageSize) {
           this.logPage.pageSize = pageSize
           this.getLogList(this.logPage)
         },
@@ -238,12 +242,24 @@
             }
         },
         getGitData() {
-          getGitCommitList(this.gitPage.currentPage, this.gitPage.pageSize, this.taskId).then(res => {
+          const params = {
+            taskNo: this.form.taskNo,
+            pmsProjectId: this.projectId
+          }
+          getGitCommitList(this.gitPage.currentPage, this.gitPage.pageSize,  Object.assign(params)).then(res => {
             const data = res.data.data
             this.gitData = data.records
             this.gitPage.total = data.total
           })
-        }
+        },
+        gitCurrentChange(currentPage) {
+          this.gitPage.currentPage = currentPage
+          this.getGitData(this.logPage)
+        },
+        gitSizeChange(pageSize) {
+          this.gitPage.pageSize = pageSize
+          this.getGitData(this.logPage)
+        },
       }
     }
 </script>
