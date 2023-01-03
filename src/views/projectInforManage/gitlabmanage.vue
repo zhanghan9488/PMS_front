@@ -32,6 +32,7 @@
       data() {
           return {
             msg: 'gitlab库管理',
+            loading: false,
             form: {},
             query: {
               pmsProjectId: this.$store.getters.projectId

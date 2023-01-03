@@ -6,7 +6,7 @@ export const getGitCommitList = (current, size, params) => {
     url: '/api/blade-gitProjectCommitRecord/gitProjectCommitRecord/list',
     method: 'get',
     params: {
-      params,
+      ...params,
       current,
       size
     }
