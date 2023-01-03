@@ -26,6 +26,7 @@ const getters = {
   logsFlag: (state, getters) => getters.logsLen === 0,
   flowRoutes: state => state.dict.flowRoutes,
   projectId: state => state.project.projectId,
+  pageId: state => state.project.pageId,
   projectName: state => state.project.projectName,
   hide: state => state.project.hide
 }

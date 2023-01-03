@@ -374,7 +374,9 @@ export default {
             prop: 'cityKey',
             type: 'select',
             order: 16,
+            span:12,
             search: true,
+            addDisabled:false,
             searchLabel: '',
             searchLabelWidth: 5,
             searchPlaceholder: '所属地',
@@ -404,6 +406,18 @@ export default {
             rules: [{
               required: true,
               message: '请选择项目经理',
+              trigger: 'change'
+            }]
+          },
+          { 
+            label: 'wikiId',
+            prop: 'pageId',
+            type: 'input',
+            order:13,
+            span:12,
+            rules: [{
+              required: true,
+              message: '请选择wiki',
               trigger: 'change'
             }]
           },

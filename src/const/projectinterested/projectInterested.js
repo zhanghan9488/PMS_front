@@ -30,6 +30,7 @@ export default {
       viewDisplay: false,
     },
     {
+      labelWidth:100,
       label: "相关方名称",
       prop: "interestedName",
       type: "input",
@@ -44,6 +45,7 @@ export default {
       }],
     },
     {
+      labelWidth:100,
       label: "相关方类型",
       prop: "interestedType",
       type: "select",
@@ -65,6 +67,7 @@ export default {
     },
    
     {
+      labelWidth:100,
       label: "对项目影响",
       prop: "projectImpact",
       type:'textarea',
@@ -79,6 +82,7 @@ export default {
     },
     {
       label:'重要程度',
+      labelWidth:100,
       prop:'interestedDegree',
       type:'select',
       dicUrl: '/api/blade-system/dict/dictionary?code=interested_degree',
@@ -90,16 +94,19 @@ export default {
     },
     {
       label: "角色说明",
+      labelWidth:100,
       prop: "roleDescription",
       type: "input",
     },
     {
       label: "联系人",
+      labelWidth:100,
       prop: "contactPerson",
       type: "input",
     },
     {
       label: "联系方式",
+      labelWidth:100,
       prop: "contactPhone",
       type: "input",
     },

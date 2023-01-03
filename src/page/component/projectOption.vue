@@ -81,8 +81,10 @@ export default {
         this.total = data.total
         if (this.value === null && this.options.length > 0) {
           this.$store.dispatch('SetProjectId', this.options[0].id).then(() => {
+            debugger
             this.value = this.options[0].projectName
             this.$store.dispatch('SetProjectName', this.value)
+            this.$store.dispatch('SetPageId', this.options[0].pageId)
           })
         }
       })
@@ -116,6 +118,7 @@ export default {
       this.$store.dispatch('SetProjectId', row.id).then(() => {
         this.$store.dispatch('SetProjectName', row.projectName)
         this.value = row.projectName
+        this.$store.dispatch('SetPageId', row.pageId)
         this.$message({
           type: 'success',
           message: '项目切换成功!'
