@@ -30,11 +30,7 @@ export default {
       viewDisplay: false,
     },
     {
-<<<<<<< HEAD
-      labelWidth:100,
-=======
       labelWidth: 120,
->>>>>>> f73975825724b9ac516c5d1199208ae03224ca7d
       label: "相关方名称",
       prop: "interestedName",
       type: "input",
@@ -49,11 +45,7 @@ export default {
       }],
     },
     {
-<<<<<<< HEAD
-      labelWidth:100,
-=======
       labelWidth: 120,
->>>>>>> f73975825724b9ac516c5d1199208ae03224ca7d
       label: "相关方类型",
       prop: "interestedType",
       type: "select",
@@ -75,11 +67,7 @@ export default {
     },
    
     {
-<<<<<<< HEAD
-      labelWidth:100,
-=======
       labelWidth: 120,
->>>>>>> f73975825724b9ac516c5d1199208ae03224ca7d
       label: "对项目影响",
       prop: "projectImpact",
       type:'textarea',
