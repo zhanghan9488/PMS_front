@@ -15,7 +15,7 @@ const project = {
       state.projectId = projectId
     },
     SET_PAGE_ID: (state, pageId) => {
-      localStorage.setItem('SET_PROJECT_ID', pageId)
+      localStorage.setItem('SET_PAGE_ID', pageId)
       state.pageId = pageId
     },
     SET_PROJECT_NAME: (state, projectName) => {
