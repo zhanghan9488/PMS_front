@@ -15,7 +15,7 @@ export const getGitCommitList = (current, size, params) => {
 /*GIT库管理list*/
 export const getList = (current, size, params) => {
   return request({
-    url: '/api/blade-gitProjectDic/gitProjectDic/page',
+    url: '/api/blade-gitProjectDic/gitProjectDic/list',
     method: 'get',
     params: {
       ...params,
@@ -45,5 +45,14 @@ export const update = (data) => {
     url: '/api/blade-gitProjectDic/gitProjectDic/submit',
     method: 'post',
     data: data
+  })
+}
+export const del = (ids) => {
+  return request({
+    url: '/api/blade-gitProjectDic/gitProjectDic/remove',
+    method: 'post',
+    params: {
+      ids
+    }
   })
 }
