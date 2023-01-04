@@ -191,12 +191,12 @@
                   overHidden: true,
                 },
                 {
-                  minWidth: 100,
+                  minWidth: 80,
                   label: '提交人',
                   prop: 'committerName',
                 },
                 {
-                  minWidth: 100,
+                  minWidth: 110,
                   label: '提交人邮箱',
                   prop: 'committerEmail',
                 },
