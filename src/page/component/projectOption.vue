@@ -81,7 +81,6 @@ export default {
         this.total = data.total
         if (this.value === null && this.options.length > 0) {
           this.$store.dispatch('SetProjectId', this.options[0].id).then(() => {
-            debugger
             this.value = this.options[0].projectName
             this.$store.dispatch('SetProjectName', this.value)
             this.$store.dispatch('SetPageId', this.options[0].pageId)
