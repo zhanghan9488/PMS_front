@@ -70,7 +70,7 @@
           width="240">
         </el-table-column>
         <el-table-column
-          prop="total"
+          prop="problemTotal"
           label="总问题"
           width="240">
         </el-table-column>
@@ -289,7 +289,7 @@
             addDisplay: false,
         },
         {
-            gutter:120,
+                gutter:120,
                 labelWidth: 110,
                 label: '风险跟踪',
                 prop: 'log',
@@ -337,7 +337,7 @@
       },
       dynamicData: [],
       dynamicOption: {
-        height: 'calc(40vh)',
+        height: 'calc(45vh)',
         tip: false,
         border: true,
         index: true,
@@ -525,11 +525,11 @@
       },
       logCurrentChange(currentPage) {
         this.dynamicPage.currentPage = currentPage
-        this.getRiskTracking(this.dynamicPage)
+        this.getDetailsList(this.dynamicPage)
       },
       logSizeChange(pageSize) {
         this.dynamicPage.pageSize = pageSize
-        this.getRiskTracking(this.dynamicPage)
+        this.getDetailsList(this.dynamicPage)
       },
       sfktFormateT(row){
         console.log('row',row.riskLevel)
