@@ -39,7 +39,7 @@
   
           <el-button type="text" size="mini"  @click="riskTracking(row)">统计</el-button>
         </template>
-        <!-- <template slot="logForm" slot-scope="scope">
+        <template slot="logForm" slot-scope="scope">
           <avue-crud
             :option="dynamicOption"
             :data="dynamicData"
@@ -47,7 +47,7 @@
             @current-change="logCurrentChange"
             @size-change="logSizeChange"
           />
-        </template> -->
+        </template>
       </avue-crud>
       <el-dialog
         width="80%"
@@ -65,42 +65,43 @@
         :data="tableData"
         style="width: 100%">
         <el-table-column
-          prop="riskPoint"
+          prop="authorName"
           label="人员姓名"
           width="240">
         </el-table-column>
         <el-table-column
-          prop="changeReason"
+          prop="total"
           label="总问题"
-          width="180">
+          width="240">
         </el-table-column>
         <el-table-column
-          prop="riskType"
-          :formatter="sfktFormate"
-          width="120"
+          prop="bugs"
+          width="240"
           label="bug数量">
         </el-table-column>
         <el-table-column
-          prop="riskLevel"
-          :formatter="sfktFormateT"
-          width="120"
+          prop="loopholies"
+          width="240"
           label="漏洞数量">
         </el-table-column>
         <el-table-column
-          prop="riskResult"
+          prop="violations"
           width="240"
           label="违规数量">
         </el-table-column>
         <el-table-column
-          prop="riskPlan"
-          width="240"
-          label="复杂度数量">
-        </el-table-column>
-        <el-table-column
-          prop="updateTime"
+          prop="scanTime"
           label="扫描时间">
         </el-table-column>
       </el-table>
+      <el-pagination align='center' 
+        @size-change="handleSizeChange" 
+        @current-change="handleCurrentChange"
+        :current-page="detailsPage.current" 
+        :page-size="detailsPage.size" 
+        layout="total,  prev, pager, next, jumper" 
+        :total="total">
+        </el-pagination>
     </template>
     <!-- <el-pagination align='center' @size-change="handleSizeChange" @current-change="handleCurrentChange" 
               :current-page="currentPage" 
@@ -110,20 +111,11 @@
               </el-pagination> -->
       <!-- <avue-crud :data="sikData" :option="sikOption" ></avue-crud> -->
       </el-dialog>
-      <el-dialog title="用户数据导入" append-to-body :visible.sync="excelBox" width="555px">
-        <avue-form :option="excelOption" v-model="excelForm" :upload-before="uploadBefore" :upload-after="uploadAfter">
-          <template slot="excelTemplate">
-            <el-button type="primary" @click="handleTemplate">
-              点击下载
-            </el-button>
-          </template>
-        </avue-form>
-      </el-dialog>
     </basic-container>
   </template>
   
   <script>
-    import {getList, getDetail, add, update, remove,getRiskTracking} from "../../api/projectInfo/projectRisk"; 
+    import {getList,getDetail,getStatistics,getDetailsList} from "../../api/testmanage/sonar"; 
   //   import option from "../../const/projectInfo/projectRisk";
   import { mapGetters } from "vuex";
   import func from "@/util/func";
@@ -138,17 +130,27 @@
       return {
         excelBox: false,
         detailBox:false,
+        rowId:'',
         data: [],
         form: {},
         query: {
-          projectId: this.$store.getters.projectId
+            pmsProjectId: this.$store.getters.projectId
         },
+        total:10,
         loading: true,
+        detailsPage:{
+            size:10,
+            
+            current:1,
+        },
         page: {
           pageSize: 10,
           currentPage: 1,
           total: 0
         },
+        currentPage: 1, // 当前页码
+        total: 20, // 总条数
+        pageSize: 2, // 每页的数据条数
         selectionList: [],
         tableData: [{
               date: '2016-05-02',
@@ -169,239 +171,228 @@
             }],
         option: {
           height:'auto',
+          editBtn: false,
+          viewBtn:true,
           menuWidth:300,
-    calcHeight: 30,
-    tip: false,
-    searchShow: true,
-    // cellBtn:true,
-    searchMenuSpan: 6,
-    delBtn: true,
-    border: true,
-    index: true,
-    // viewBtn: true,
-    selection: true,
-    dialogClickModal: false,
-  
-    column: [
-      // {
-      //   label: "ID",
-      //   prop: "id",
-      //   type: "input",
-      // },
-      // {
-      //   label: "项目id",
-      //   prop: "projectId",
-      //   type: "input",
-      // },
-      {
-        label: "扫描时间",
-        prop: "riskType",
-        type: "select",
-        search: true,
-        searchPlaceholder:'请选择风险类型',
-        dicUrl:"/api/blade-system/dict/dictionary?code=risk_type",
-        dataType: 'number',
-        viewDisplay:false,
-        props:{
-          label: 'dictValue',
-          value: 'dictKey'
-        }
-      },
-      {
-        label: "扫描库",
-        prop: "riskLevel",
-        type: "select",
-        search: true,
-        viewDisplay:false,
-        searchPlaceholder:'请选择风险等级',
-        dataType: 'number',
-        dicUrl:"/api/blade-system/dict/dictionary?code=risk_level",
-        props:{
-          label: 'dictValue',
-          value: 'dictKey'
-        }
-      },
-      {
-        label: "总问题",
-        prop: "riskPoint",
-        type: "textarea",
-        // search: true,
-        minRows: 5,
-        maxlength: 500,
-        viewDisplay:false,
-        showWordLimit: true,
-        overHidden: true,
-        span: 24,
-      },
-      {
-        label: "bug数量",
-        prop: "riskResult",
-        type: "textarea",
-        // search: true,
-        minRows: 5,
-        maxlength: 500,
-        showWordLimit: true,
-        overHidden: true,
-        viewDisplay:false,
-        span: 24,
-      },
-      {
-        label: "漏洞数量",
-        prop: "riskPlan",
-        type: "textarea",
-        minRows: 5,
-        maxlength: 500,
-        viewDisplay:false,
-        showWordLimit: true,
-        overHidden: true,
-        span: 24,
-      },
-      {
-        label: "违规数量",
-        prop: "changeReason",
-        type: "textarea",
-        hide: true,
-        addDisplay: false,
-        viewDisplay: false,
-        minRows: 5,
-        maxlength: 500,
-        span: 24,
-      },
-      {
-        label: "复杂度数量",
-        prop: "createUserName",
-        type: "input",
-        addDisplay: false,
-        viewDisplay:false,
-        editDisplay: false,
-      },
-      // {
-      //   label: "创建部门",
-      //   prop: "createDept",
-      //   type: "input",
-      // },
-      {
-        label: "项目整体状态",
-        prop: "createTime",
-        type: "input",
-        addDisplay: false,
-        viewDisplay:false,
-        editDisplay: false,
-      },
-      {
-              labelWidth: 120,
-              label: '风险跟踪',
-              prop: 'log',
-              span: 24,
-              hide: true,
-              addDisplay: false,
-              editDisplay: false,
-              formslot: true
-            }
-      // {
-      //   label: "修改人",
-      //   prop: "updateUser",
-      //   type: "input",
-      // },
-      // {
-      //   label: "修改时间",
-      //   prop: "updateTime",
-      //   type: "input",
-      // },
-      // {
-      //   label: "状态",
-      //   prop: "status",
-      //   type: "input",
-      // },
-      // {
-      //   label: "是否已删除",
-      //   prop: "isDeleted",
-      //   type: "input",
-      // },
-    ]
+            calcHeight: 30,
+            tip: false,
+            searchShow: true,
+            // cellBtn:true,
+            searchMenuSpan: 6,
+            // delBtn: true,
+            border: true,
+            index: true,
+            // viewBtn: true,
+            selection: true,
+            dialogClickModal: false,
+            addBtn:false,        
+        column: [
+        // {
+        //   label: "ID",
+        //   prop: "id",
+        //   type: "input",
+        // },
+        // {
+        //   label: "项目id",
+        //   prop: "projectId",
+        //   type: "input",
+        // },
+        {
+            labelWidth: 110,
+            label: "扫描时间",
+            prop: "scanTime",
+            type: 'date',
+            format: 'yyyy-MM-dd',
+            valueFormat: 'yyyy-MM-dd HH:mm:ss',
+            search: true,
+            searchPlaceholder:'请选择扫描时间',
+            span:8,
+            width:120
+        },
+        {
+            labelWidth: 110,
+            label: "扫描库",
+            prop: "gitProjectName",
+            type: "input",
+            search: true,
+            span:8,
+            searchPlaceholder:'',
+        },
+        {
+            labelWidth: 110,
+            label: "总数",
+            prop: "problemTotal",
+            type: "input",
+            span: 8,
+        },
+        {
+            labelWidth: 110,
+            label: "bug数量",
+            prop: "bugs",
+            type: "input",
+            // search: true,
+            showWordLimit: true,
+            overHidden: true,
+            span: 8,
+        },
+        {
+            labelWidth: 110,
+            label: "漏洞数量",
+            prop: "loopholies",
+            type: "input",
+            showWordLimit: true,
+            overHidden: true,
+            span: 8,
+        },
+        {
+            labelWidth: 110,
+            label: "违规数量",
+            prop: "violations",
+            type: "input",
+            hide: true,
+            addDisplay: false,
+            span: 8,
+        },
+        {
+            labelWidth: 110,
+            gutter:120,
+            label: "复杂度数量",
+            prop: "complexity",
+            type: "input",
+            addDisplay: false,
+            editDisplay: false,
+            span:8
+        },
+        // {
+        //   label: "创建部门",
+        //   prop: "createDept",
+        //   type: "input",
+        // },
+        {
+            labelWidth: 110,
+            label: "项目整体状态",
+            prop: "state",
+            type: "input",
+            addDisplay: false,
+            editDisplay: false,
+            span:8
+        },
+        {
+            labelWidth: 110,
+            gutter:120,
+            row:true,
+            label: "问题描述",
+            prop: "message",
+            type: "textarea",
+            span:24,
+            hide: true,
+            addDisplay: false,
+        },
+        {
+            gutter:120,
+                labelWidth: 110,
+                label: '风险跟踪',
+                prop: 'log',
+                span: 24,
+                hide: true,
+                addDisplay: false,
+                editDisplay: false,
+                formslot: true
+                },
+        // {
+        //   label: "修改人",
+        //   prop: "updateUser",
+        //   type: "input",
+        // },
+        // {
+        //   label: "修改时间",
+        //   prop: "updateTime",
+        //   type: "input",
+        // },
+        // {
+        //   label: "状态",
+        //   prop: "status",
+        //   type: "input",
+        // },
+        // {
+        //   label: "是否已删除",
+        //   prop: "isDeleted",
+        //   type: "input",
+        // },
+        // {
+        //         labelWidth: 120,
+        //         label: '操作日志',
+        //         prop: 'log',
+        //         span: 24,
+        //         hide: true,
+                
+        //         addDisplay: false,
+        //         formslot: true
+        //     }
+        ]
         },
         dynamicPage: {
-          pageSize: 10,
-          currentPage: 1
-        },
-        dynamicData: [],
-        dynamicOption: {
-          height: 'calc(40vh)',
-          tip: false,
-          border: true,
-          index: true,
-          selection: false,
-          searchShow: false,
-          addBtn: false,
-          delBtn: false,
-          cellBtn: false,
-          menu: false,
-          column: [
-            // {
-            //   minWidth: 100,
-            //   label: '操作类型',
-            //   prop: 'type',
-            //   type: 'select',
-            //   dicUrl: '/api/blade-system/dict/dictionary?code=defect_type',
-            //   props: {
-            //     label: 'dictValue',
-            //     value: 'dictKey'
-            //   },
-            //   dataType: 'number'
-            // },
-            // {
-            //   minWidth: 300,
-            //   label: '操作内容',
-            //   prop: 'content',
-            //   html: true,
-            //   formatter: (val) => {
-            //     return '<span style="white-space: pre-wrap">' + val.content + '</span>'
-            //   },
-            //   formslot: true
-            // },
-            // {
-            //   minWidth: 100,
-            //   label: '操作人',
-            //   prop: 'createUser',
-            //   type: 'select',
-            //   dicData: [],
-            //   props: {
-            //     label: 'realName',
-            //     value: 'userId'
-            //   }
-            // },
-            // {
-            //   minWidth: 100,
-            //   label: '操作人',
-            //   prop: 'createUser',
-            //   type: 'select',
-            //   dicData: [],
-            //   props: {
-            //     label: 'realName',
-            //     value: 'userId'
-            //   }
-            // },
-            // {
-            //   minWidth: 100,
-            //   label: '操作人',
-            //   prop: 'createUser',
-            //   type: 'select',
-            //   dicData: [],
-            //   props: {
-            //     label: 'realName',
-            //     value: 'userId'
-            //   }
-            // },
-            // {
-            //   minWidth: 120,
-            //   label: '操作时间',
-            //   prop: 'createTime',
-            //   type: 'dateTime',
-            //   format: 'yyyy-MM-dd HH:mm:ss',
-            //   overHidden: true
-            // },
-          ]
-        },
+        pageSize: 10,
+        currentPage: 1
+      },
+      dynamicData: [],
+      dynamicOption: {
+        height: 'calc(40vh)',
+        tip: false,
+        border: true,
+        index: true,
+        selection: false,
+        searchShow: false,
+        addBtn: false,
+        delBtn: false,
+        cellBtn: false,
+        menu: false,
+        column: [
+          {
+            minWidth: 180,
+            label: '问题描述',
+            prop: 'message',
+            type: 'input',
+          },
+          {
+            minWidth: 70,
+            label: '问题发生位置',
+            prop: 'component',
+            overHidden: true,
+          },
+          {
+            minWidth: 70,
+            label: '代码开始行',
+            prop: 'startLine',
+          },
+          {
+            minWidth: 70,
+            label: '问题类型',
+            prop: 'category',
+            type: 'input',
+          },
+          {
+            minWidth: 70,
+            label: '开发者姓名',
+            prop: 'authorName',
+            type: 'input',
+          },
+          {
+            minWidth: 100,
+            label: '开发者ID',
+            prop: 'authorId',
+            type: 'input',
+          },
+        //   {
+        //     minWidth: 120,
+        //     label: '操作时间',
+        //     prop: 'createTime',
+        //     type: 'dateTime',
+        //     format: 'yyyy-MM-dd HH:mm:ss',
+        //     overHidden: true
+        //   }
+        ]
+      },
   
   
   
@@ -469,7 +460,7 @@
       },
   
       projectId(val) {
-        this.query.projectId = val
+        this.query.pmsProjectId = val
         this.onLoad(this.page, this.query)
       },
       '$route'() {
@@ -477,7 +468,17 @@
       }
     },
     methods: {
-      // initData() {
+        //统计分页
+        handleCurrentChange(val) {
+                    console.log(`当前页: ${val}`);
+                    this.detailsPage.current = val;
+                    getStatistics( this.detailsPage.current,this.detailsPage.size,this.rowId).then(res =>{
+                    console.log('res',res)
+                        this.tableData = res.data.data.records
+                        this.total = res.data.data.total
+                    })
+                },
+    //   initData() {
       //   getSelectedPersonnel(this.query.projectId).then(res => {
       //     const column = this.findObject(this.option.column, 'ownerId')
       //     const checkcolumn = this.findObject(this.option.column, 'checkId')
@@ -502,33 +503,34 @@
       //   }
       //   done()
       // },
-      //风险跟踪
+      //统计
       riskTracking(row){
-        console.log('风险跟踪',row.id)
-        getRiskTracking(row.id).then(res =>{
-          // console.log('res',res)
-  
-  
+        // console.log('统计',row)
+        this.rowId = row.id
+        getStatistics( this.detailsPage.current,this.detailsPage.size,this.rowId).then(res =>{
+          console.log('res',res)
             this.tableData = res.data.data.records
+            this.total = res.data.data.total
         })
         this.detailBox = true;
       },
-      // getRiskTracking(dynamicPage) {
-      //   getRiskTracking(dynamicPage.currentPage, dynamicPage.pageSize,dynamicPage.descs, this.form.id).then(res => {
-      //     console.log('res',res)
-      //     const data = res.data.data
-      //     this.dynamicData = data.records
-      //     this.dynamicPage.total = data.total
-      //   })
-      // },
-      // logCurrentChange(currentPage) {
-      //   this.dynamicPage.currentPage = currentPage
-      //   this.getRiskTracking(this.dynamicPage)
-      // },
-      // logSizeChange(pageSize) {
-      //   this.dynamicPage.pageSize = pageSize
-      //   this.getRiskTracking(this.dynamicPage)
-      // },
+      //扫描结果
+      getDetailsList(dynamicPage) {
+        getDetailsList(dynamicPage.currentPage, dynamicPage.pageSize, this.form.id).then(res => {
+          console.log('res',res)
+          const data = res.data.data
+          this.dynamicData = data.records
+          this.dynamicPage.total = data.total
+        })
+      },
+      logCurrentChange(currentPage) {
+        this.dynamicPage.currentPage = currentPage
+        this.getRiskTracking(this.dynamicPage)
+      },
+      logSizeChange(pageSize) {
+        this.dynamicPage.pageSize = pageSize
+        this.getRiskTracking(this.dynamicPage)
+      },
       sfktFormateT(row){
         console.log('row',row.riskLevel)
         if (row.riskLevel == 1) {
@@ -703,8 +705,8 @@
             this.form = res.data.data;
           });
         }
-        // this.dynamicPage = { pageSize: 10, currentPage: 1, riskId:this.form.id } // 重置分页
-        //   this.getRiskTracking(this.dynamicPage)
+          this.dynamicPage = { pageSize: 10, currentPage: 1, riskId:this.form.id } // 重置分页
+          this.getDetailsList(this.dynamicPage)
         done();
       },
       searchReset() {
@@ -715,7 +717,7 @@
       },
       searchChange(params, done) {
         this.query = params;
-        this.query.projectId = this.projectId
+        // this.query.projectId = this.projectId
         this.page.currentPage = 1;
         this.onLoad(this.page, params);
         done();
@@ -737,7 +739,7 @@
         this.onLoad(this.page, this.query);
       },
       onLoad(page, params = {}) {
-        if(!this.query.projectId) {
+        if(!this.query.pmsProjectId) {
           this.loading = false;
           return
         }
