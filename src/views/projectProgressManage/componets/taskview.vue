@@ -169,22 +169,26 @@
                 {
                   label: 'gitlab提交标题',
                   prop: 'commitTitle',
-                  minWidth: 200,
+                  minWidth: 150,
+                  overHidden: true,
                 },
                 {
-                  minWidth: 300,
+                  minWidth: 260,
                   label: '提交内容描述',
-                  prop: 'commitMessage'
+                  prop: 'commitMessage',
+                  overHidden: true,
                 },
                 {
                   label:'提交代码行数',
                   prop:'commitTotalRows',
                   minWidth: 100,
+                  overHidden: true,
                 },
                 {
-                  minWidth: 300,
+                  minWidth: 260,
                   label: 'gitlab网页Url',
                   prop: 'gitWebUrl',
+                  overHidden: true,
                 },
                 {
                   minWidth: 100,
@@ -203,7 +207,7 @@
                   format: 'yyyy-MM-dd HH:mm:ss',
                   valueFormat: 'yyyy-MM-dd HH:mm:ss',
                   overHidden: true,
-                  minWidth: 150,
+                  minWidth: 120,
                 }
               ]
 
