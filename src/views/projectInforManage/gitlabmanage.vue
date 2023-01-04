@@ -19,7 +19,34 @@
       @size-change="sizeChange"
       @refresh-change="refreshChange"
       @on-load="onLoad"
-    ></avue-crud>
+    >
+      <template slot-scope="{}" slot="gitProjectIdLabel">
+        <span>gitProjectId&nbsp;</span>
+        <el-tooltip class="item" effect="light" placement="right">
+          <div slot="content">
+            <el-image
+              mode="widthFix"
+              style="width: 100%; height: 100%"
+              :src="imageIdUrl">
+            </el-image>
+          </div>
+          <i class="el-icon-question"/>
+        </el-tooltip>
+      </template>
+      <template slot-scope="{}" slot="gitlabTokenLabel">
+        <span>GitLab token&nbsp;</span>
+        <el-tooltip class="item" effect="light" placement="right">
+          <div slot="content">
+            <el-image
+              mode="widthFix"
+              style="width: 100%; height: 100%"
+              :src="imageUrl">
+            </el-image>
+          </div>
+          <i class="el-icon-question"/>
+        </el-tooltip>
+      </template>
+    </avue-crud>
   </basic-container>
     
 </template>
@@ -59,7 +86,7 @@
                 {
                   label: 'GitLab项目ID',
                   prop: 'gitProjectId',
-                  minWidth: 200,
+                  minWidth: 150,
                   labelWidth: 130,
                   span: 24,
                   rules: [{
@@ -69,7 +96,7 @@
                   }]
                 },
                 {
-                  minWidth: 300,
+                  minWidth: 180,
                   label: 'GitLab库名称',
                   prop: 'gitProjectName',
                   labelWidth: 130,
@@ -83,7 +110,8 @@
                 {
                   label:'GitLab服务地址',
                   prop:'gitlabHostUrl',
-                  minWidth: 100,
+                  value: 'http://gitlab.cmlinker.cn',
+                  minWidth: 200,
                   labelWidth: 130,
                   span: 24,
                   rules: [{
@@ -95,7 +123,8 @@
                 {
                   label: 'GitLab token',
                   prop: 'gitlabToken',
-                  minWidth: 300,
+                  labelslot:true,
+                  minWidth: 180,
                   labelWidth: 130,
                   span: 24,
                   rules: [{
@@ -107,7 +136,7 @@
                 {
                   label: 'GitLab项目url',
                   prop: 'gitlabProjectUrl',
-                  minWidth: 100,
+                  minWidth: 200,
                   labelWidth: 130,
                   span: 24,
                   rules: [{
@@ -128,7 +157,9 @@
                   span: 24,
                 }
               ]
-            }
+            },
+            imageIdUrl: '/img/bg/graphic-id.png',
+            imageUrl: '/img/bg/graphic-token.png'
           }
       },
       computed: {
