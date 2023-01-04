@@ -1,6 +1,6 @@
 <template>
   <div class="calendar">
-
+  <basic-container>
     <el-button type="primary" @click="dialogFormVisible = true">设置</el-button>
     <el-dialog title="日期设置" :visible.sync="dialogFormVisible" append-to-body="true">
       <avue-form ref="form" v-model="setup" :data="setupData" :option="setupOption"></avue-form>
@@ -21,7 +21,7 @@
         <template>
           <div :class=" initDate(data).isHoliday ? 'calendar-inner week' : 'calendar-inner'"
             @dblclick="dblclick(data, initDate(data))">
-            <div class="date-item">
+            <div class="date-item div">
               <div>
                 {{ data.day.split('-').slice(1).join('-') }}
               </div>
@@ -34,6 +34,7 @@
         </template>
       </template>
     </el-calendar>
+  </basic-container>
   </div>
 </template>
   
