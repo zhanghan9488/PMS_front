@@ -11,6 +11,8 @@
             :data="data"
             :table-loading="loading"
             :page.sync="page"
+            :cell-style="cellStyle"
+            @cell-click="cellClick"
             :permission="permissionList"
             :before-open="beforeOpen"
             @row-update="rowUpdate"
@@ -43,6 +45,8 @@
         :data="data"
         :table-loading="loading"
         :page.sync="allPage"
+        :cell-style="cellStyle"
+        @cell-click="cellClick"
         :permission="permissionList"
         :before-open="beforeOpen"
         @row-update="rowUpdate"
@@ -52,6 +56,7 @@
         @size-change="sizeChange"
         @refresh-change="refreshChange"
         @on-load="onLoad"
+
       >
         <template slot="logForm" slot-scope="scope">
           <avue-crud
@@ -64,15 +69,31 @@
         </template>
       </avue-crud>
     </span>
+    <!--任务查看详情-->
+    <el-dialog
+      v-dialogDrag
+      :visible.sync="viewVisible"
+      title="任务详情"
+      width="75%"
+      append-to-body
+      destroy-on-close
+      :close-on-click-modal="false"
+      class="avue-dialog"
+      @opened="taskViewOpened"
+    >
+      <task-view ref="taskView" :task-id="taskId" />
+    </el-dialog>
   </basic-container>
 </template>
 
 <script>
 import { getTreeList, update, taskOperationLog } from '@/api/projectProgress/myTask'
 import { mapGetters } from 'vuex'
+import TaskView from "./componets/taskview";
 
 export default {
   name: 'MyTask',
+  components: {TaskView},
   data() {
     return {
       msg: '我的任务',
@@ -420,7 +441,10 @@ export default {
           label: '所有',
           prop: 'tab2'
         }]
-      }
+      },
+      // 任务详情
+      viewVisible: false,
+      taskId: "",
     }
   },
   computed: {
@@ -633,7 +657,26 @@ export default {
     allSizeChange(pageSize) {
       this.dynamicPage.pageSize = pageSize
       this.getLogList(this.dynamicPage)
-    }
+    },
+    //行样式
+    cellStyle({ column, columnIndex }) {
+      if (column.property === "taskName") {
+        return {
+          color: "#409EFF",
+        };
+      }
+    },
+    cellClick(row, column) {
+      if (column.property === "taskName") {
+        // this.$refs.crud.rowView(row)
+        this.viewVisible = true;
+        this.taskId = row.id;
+      }
+    },
+    taskViewOpened() {
+      this.$refs.taskView.getTaskView();
+      this.$refs.taskView.getLogData();
+    },
   },
   beforeRouteLeave(to, form, next) {
     this.$store.dispatch('SetHide', false)
