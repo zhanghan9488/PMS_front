@@ -1,63 +1,28 @@
 <template>
   <basic-container>
-    <avue-crud
-      :option="option"
-      :table-loading="loading"
-      :data="data"
-      :search.sync="query"
-      :page.sync="page"
-      :permission="permissionList"
-      :before-open="beforeOpen"
-      v-model="form"
-      ref="crud"
-      @row-update="rowUpdate"
-      @row-save="rowSave"
-      @row-del="rowDel"
-      @search-change="searchChange"
-      @search-reset="searchReset"
-      @selection-change="selectionChange"
-      @current-change="currentChange"
-      @size-change="sizeChange"
-      @refresh-change="refreshChange"
-      @on-load="onLoad"
-    >
+    <avue-crud :option="option" :table-loading="loading" :data="data" :search.sync="query" :page.sync="page"
+      :permission="permissionList" :before-open="beforeOpen" v-model="form" ref="crud" @row-update="rowUpdate"
+      @row-save="rowSave" @row-del="rowDel" @search-change="searchChange" @search-reset="searchReset"
+      @selection-change="selectionChange" @current-change="currentChange" @size-change="sizeChange"
+      @refresh-change="refreshChange" @on-load="onLoad">
       <template slot="menu" slot-scope="{ row, size, type, index }">
-        <el-button
-          :size="size"
-          icon="el-icon-download"
-          type="text"
-          @click="rowDownLoad(row)"
-          >下载</el-button
-        >
+        <el-button :size="size" icon="el-icon-download" type="text" @click="rowDownLoad(row)">下载</el-button>
       </template>
       <template slot="menuLeft">
-        <el-button type="primary" size="small" @click="handlUpload(row)"
-          >上传
+        <el-button type="primary" size="small" @click="handlUpload(row)">上传
         </el-button>
-        <el-button type="primary" size="small" @click="handlwiki(row)"
-          >跳转到wiki
+        <el-button type="primary" size="small" @click="handlwiki(row)">跳转到wiki
         </el-button>
       </template>
     </avue-crud>
-    <el-dialog
-      title="用户数据导入"
-      append-to-body
-      :visible.sync="excelBox"
-      width="555px"
-    >
-      <avue-form
-        :option="excelOption"
-        v-model="excelForm"
-        :upload-before="uploadBefore"
-        :upload-after="uploadAfter"
-      >
+    <el-dialog title="用户数据导入" append-to-body :visible.sync="excelBox" width="555px">
+      <avue-form :option="excelOption" v-model="excelForm" :upload-before="uploadBefore" :upload-after="uploadAfter">
       </avue-form>
     </el-dialog>
   </basic-container>
 </template>
-  <script>
+<script>
 import { getList, getUpload } from "../../api/resourcesharing/wiki";
-// import option from "@/const/projectinterested/projectInterested";
 import { mapGetters } from "vuex";
 
 export default {
@@ -99,10 +64,6 @@ export default {
             label: "文档名称",
             prop: "title",
             type: "input",
-            search: true,
-            searchLabel: "",
-            searchLabelWidth: 4,
-            searchPlaceholder: "文档名称",
           },
           {
             label: "文档类型",
@@ -164,9 +125,12 @@ export default {
   },
   methods: {
     //跳转wiki
-    handlwiki(){
+    handlwiki() {
       // console.log(this.$store.getters.pageId)
-      window.open('http://wiki.cmlinker.cn/pages/viewpage.action?pageId='+this.$store.getters.pageId);
+      window.open(
+        "http://wiki.cmlinker.cn/pages/viewpage.action?pageId=" +
+        this.$store.getters.pageId
+      );
     },
     //下载
     rowDownLoad(row) {
@@ -174,9 +138,9 @@ export default {
         console.log(res);
         try {
           //这里res是返回的blob对象
-          let blob = new Blob([res.data], {type: res.data.type}); //application/vnd.openxmlformats-officedocument.spreadsheetml.sheet这里表示xlsx类型 // 下载类型大全 https://blog.csdn.net/yin_you_yu/article/details/116261304
+          let blob = new Blob([res.data], { type: res.data.type }); //application/vnd.openxmlformats-officedocument.spreadsheetml.sheet这里表示xlsx类型 // 下载类型大全 https://blog.csdn.net/yin_you_yu/article/details/116261304
           let downloadElement = document.createElement("a");
-          debugger
+          debugger;
           let href = window.URL.createObjectURL(blob); //创建下载的链接
           downloadElement.href = href;
           let time = new Date().valueOf();
@@ -185,14 +149,14 @@ export default {
           downloadElement.click(); //点击下载
           document.body.removeChild(downloadElement); //下载完成移除元素
           window.URL.revokeObjectURL(href); //释放掉blob对象
-        } catch (e) {}
+        } catch (e) { }
       });
     },
     uploadAfter() {
       this.excelBox = false;
       this.onLoad(this.page);
     },
-    handlUpload(row) {
+    handlUpload() {
       this.excelBox = true;
     },
     rowSave(row, done, loading) {
@@ -324,7 +288,7 @@ export default {
   },
 };
 </script>
-  
-  <style>
+
+<style>
+
 </style>
-  
