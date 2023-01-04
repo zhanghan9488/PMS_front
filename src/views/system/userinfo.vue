@@ -78,6 +78,8 @@
               realName: user.realName,
               phone: user.phone,
               email: user.email,
+              wikiAccount: user.wikiAccount,
+              oldWikiPassword: user.oldWikiPassword
             }
           });
         }
