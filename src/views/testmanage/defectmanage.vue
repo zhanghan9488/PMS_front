@@ -28,13 +28,25 @@
             <el-button v-if="row.defectState != 5" size="mini" type="text" icon="el-icon-lock" @click="handleVoid(row,row.index)">作废</el-button>
           </template>
           <template slot="logForm" slot-scope="scope">
-            <avue-crud
-              :option="dynamicOption"
-              :data="dynamicData"
-              :page.sync="dynamicPage"
-              @current-change="logCurrentChange"
-              @size-change="logSizeChange"
-            />
+            <el-tabs v-model="activeName" @tab-click="handleClick">
+              <el-tab-pane label="操作日志" name="first">
+                <avue-crud
+                  :option="dynamicOption"
+                  :data="dynamicData"
+                  :page.sync="dynamicPage"
+                  @current-change="logCurrentChange"
+                  @size-change="logSizeChange"
+                ></avue-crud>
+              </el-tab-pane>
+              <el-tab-pane label="Git提交记录" name="second">
+                <avue-crud
+                  :data="gitData"
+                  :option="gitOption"
+                  :page.sync="gitPage"
+                  @current-change="gitCurrentChange"
+                  @size-change="gitSizeChange" ></avue-crud>
+              </el-tab-pane>
+            </el-tabs>
           </template>
         </avue-crud>
       </el-col>
@@ -44,6 +56,7 @@
 
 <script>
 import { getList, add, update, toVoid, getDetail, defectLog } from '../../api/testmanage/defectmanage'
+import { getGitCommitList } from "../../api/projectInfo/gitInfo"
 import { getSelectedPersonnel } from '../../api/projectInforManage/projectPersonnelManage'
 import { getTreeList } from '../../api/projectProgress/projectTaskMaintain'
 import { validatenull } from '@/util/validate'
@@ -330,7 +343,7 @@ export default {
           },
           {
             labelWidth: 120,
-            label: '操作日志',
+            label: '',
             prop: 'log',
             span: 24,
             hide: true,
@@ -405,6 +418,71 @@ export default {
           }
         ]
       },
+      gitData: [],
+      gitPage: {
+        pageSize: 10,
+        currentPage: 1,
+      },
+      gitOption: {
+        height: 'calc(40vh)',
+        tip: false,
+        indexLabel:'序号',
+        border: true,
+        index: true,
+        selection: false,
+        searchShow: false,
+        addBtn: false,
+        delBtn: false,
+        cellBtn: false,
+        menu: false,
+        column: [
+          {
+            label: 'gitlab提交标题',
+            prop: 'commitTitle',
+            minWidth: 150,
+            overHidden: true,
+          },
+          {
+            minWidth: 260,
+            label: '提交内容描述',
+            prop: 'commitMessage',
+            overHidden: true,
+          },
+          {
+            label:'提交代码行数',
+            prop:'commitTotalRows',
+            minWidth: 100,
+            overHidden: true,
+          },
+          {
+            minWidth: 260,
+            label: 'gitlab网页Url',
+            prop: 'gitWebUrl',
+            overHidden: true,
+          },
+          {
+            minWidth: 100,
+            label: '提交人',
+            prop: 'committerName',
+          },
+          {
+            minWidth: 100,
+            label: '提交人邮箱',
+            prop: 'committerEmail',
+          },
+          {
+            label: '提交时间',
+            prop: 'committedDate',
+            type: 'date',
+            format: 'yyyy-MM-dd HH:mm:ss',
+            valueFormat: 'yyyy-MM-dd HH:mm:ss',
+            overHidden: true,
+            minWidth: 120,
+          }
+        ]
+
+      },
+      activeName: 'first',
       obj: {}
     }
   },
@@ -601,6 +679,32 @@ export default {
     logSizeChange(pageSize) {
       this.dynamicPage.pageSize = pageSize
       this.getLogList(this.dynamicPage)
+    },
+    handleClick(tab) {
+      if(tab.name == 'first') {
+        this.getLogList()
+      } else if(tab.name == 'second') {
+        this.getGitData()
+      }
+    },
+    getGitData() {
+      const params = {
+        bugNo: this.form.defectNo,
+        pmsProjectId: this.projectId
+      }
+      getGitCommitList(this.gitPage.currentPage, this.gitPage.pageSize,  Object.assign(params)).then(res => {
+        const data = res.data.data
+        this.gitData = data.records
+        this.gitPage.total = data.total
+      })
+    },
+    gitCurrentChange(currentPage) {
+      this.gitPage.currentPage = currentPage
+      this.getGitData(this.logPage)
+    },
+    gitSizeChange(pageSize) {
+      this.gitPage.pageSize = pageSize
+      this.getGitData(this.logPage)
     },
     // 根据任务获取负责人
     getDicSelectText(type, value) {
