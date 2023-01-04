@@ -1,9 +1,9 @@
 <template>
   <div class="calendar">
-
+  <basic-container>
     <el-button type="primary" @click="dialogFormVisible = true">设置</el-button>
     <el-dialog title="日期设置" :visible.sync="dialogFormVisible" append-to-body="true">
-      <avue-form v-model="setup" :data="setupData" :option="setupOption"></avue-form>
+      <avue-form ref="form" v-model="setup" :data="setupData" :option="setupOption"></avue-form>
       <div class="avue-dialog__footer">
         <el-button size="mini" @click="dialogFormVisible=false">取 消</el-button>
         <el-button size="mini" type="primary" @click="submitExamine">确 定</el-button>
@@ -21,7 +21,7 @@
         <template>
           <div :class=" initDate(data).isHoliday ? 'calendar-inner week' : 'calendar-inner'"
             @dblclick="dblclick(data, initDate(data))">
-            <div class="date-item">
+            <div class="date-item div">
               <div>
                 {{ data.day.split('-').slice(1).join('-') }}
               </div>
@@ -34,6 +34,7 @@
         </template>
       </template>
     </el-calendar>
+  </basic-container>
   </div>
 </template>
   
@@ -153,6 +154,7 @@ export default {
     this.getDateList(date.split('-'))
   },
   methods: {
+    // resetFields:function(){this.$refs.form.resetFields()},show:function
     oneDayExamine(){
       const oneObj={
         id:this.oneDayForm.id,
@@ -168,7 +170,7 @@ export default {
         this.oneDayFormVisible = false
         let date = dateFormat(new Date(this.currentDate), 'yyyy-MM')
         this.getDateList(date.split('-'))
-       
+        this.$refs.form.resetFields()
       }, error => {
         window.console.log(error)
       })
@@ -188,6 +190,7 @@ export default {
           type: 'success',
           message: '操作成功!'
         })
+        this.$refs.form.resetFields()
         this.dialogFormVisible = false
         let date = dateFormat(new Date(this.currentDate), 'yyyy-MM')
         this.getDateList(date.split('-'))

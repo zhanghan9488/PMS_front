@@ -42,6 +42,18 @@ export default {
         prop: 'email',
         span: 12,
         row: true,
+      }, {
+        label: 'wiki账号',
+        prop: 'wikiAccount',
+        span:12,
+        row: true,
+      }, {
+        label: 'wiki密码',
+        prop: 'oldWikiPassword',
+        span:12,
+        row: true,
+        type: 'password',
+        showPassword:true
       }]
     },
     {
