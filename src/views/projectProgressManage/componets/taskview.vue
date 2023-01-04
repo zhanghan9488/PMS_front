@@ -203,7 +203,7 @@
                   format: 'yyyy-MM-dd HH:mm:ss',
                   valueFormat: 'yyyy-MM-dd HH:mm:ss',
                   overHidden: true,
-                  minWidth: 100,
+                  minWidth: 150,
                 }
               ]
 
