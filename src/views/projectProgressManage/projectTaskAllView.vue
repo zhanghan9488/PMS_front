@@ -41,7 +41,6 @@
       title="任务详情"
       width="80%"
       append-to-body
-      destroy-on-close
       class="avue-dialog"
       @opened="taskViewOpened"
     >
