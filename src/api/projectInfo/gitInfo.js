@@ -56,3 +56,10 @@ export const del = (ids) => {
     }
   })
 }
+export const sonarResult = (data) => {
+  return request({
+    url: '/api/sonar/scanWholeRecord/create',
+    method: 'post',
+    data: data
+  })
+}

@@ -59,13 +59,22 @@
           <i class="el-icon-question"/>
         </el-tooltip>
       </template>
+      <template slot="menu" slot-scope="{ row, size, type, index }">
+        <el-button
+          :size="size"
+          type="text"
+          icon="el-icon-document"
+          @click="handleSonar(row)"
+        >生成sonar结果</el-button>
+      </template>
     </avue-crud>
   </basic-container>
     
 </template>
 
 <script>
-  import { getList, getDetail, add, update, del } from "../../api/projectInfo/gitInfo";
+  import { getList, getDetail, add, update, del, sonarResult } from "../../api/projectInfo/gitInfo"
+  import {dateFormat} from '../../util/date'
   import { mapGetters } from 'vuex'
     export default {
         name: "GitLabManage",
@@ -95,6 +104,7 @@
               delBtn: true,
               cellBtn: false,
               menu: true,
+              menuWidth: 300,
               column: [
                 {
                   label: 'GitLab项目ID',
@@ -296,6 +306,27 @@
             this.loading = false
           })
         },
+        handleSonar(row) {
+          const garams = {
+            gitProjectDicId: row.id,
+            scanTime: dateFormat(new Date(),'yyyy-MM-dd' )
+          }
+          this.$confirm('确定生成sonar结果?', {
+            confirmButtonText: '确定',
+            cancelButtonText: '取消',
+            type: 'warning'
+          })
+            .then(() => {
+              return sonarResult(garams)
+            })
+            .then(() => {
+              this.$message({
+                type: 'success',
+                message: '生成sonar结果成功!'
+              })
+            })
+
+        }
       }
     }
 </script>
