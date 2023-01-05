@@ -46,6 +46,19 @@
           <i class="el-icon-question"/>
         </el-tooltip>
       </template>
+      <template slot-scope="{}" slot="sonarProjectIdLabel">
+        <span>sonar项目id&nbsp;</span>
+        <el-tooltip class="item" effect="light" placement="right">
+          <div slot="content">
+            <el-image
+              mode="widthFix"
+              style="width: 100%; height: 100%"
+              :src="imageSonarUrl">
+            </el-image>
+          </div>
+          <i class="el-icon-question"/>
+        </el-tooltip>
+      </template>
     </avue-crud>
   </basic-container>
     
@@ -146,6 +159,14 @@
                   }]
                 },
                 {
+                  label: 'sonar项目id',
+                  prop: 'sonarProjectId',
+                  minWidth: 200,
+                  labelWidth: 130,
+                  span: 24,
+                  hide: true,
+                },
+                {
                   label: '备注',
                   prop: 'remark',
                   type: 'textarea',
@@ -159,7 +180,8 @@
               ]
             },
             imageIdUrl: '/img/bg/graphic-id.png',
-            imageUrl: '/img/bg/graphic-token.png'
+            imageUrl: '/img/bg/graphic-token.png',
+            imageSonarUrl: '/img/bg/graphic-sonar.png'
           }
       },
       computed: {
@@ -187,9 +209,6 @@
       },
       methods:{
         beforeOpen(done, type) {
-          if (['add'].includes(type)) {
-
-          }
           if (['edit', 'view'].includes(type)) {
             getDetail(this.form.id).then(res => {
               this.form = res.data.data
