@@ -140,7 +140,6 @@ export default {
           //这里res是返回的blob对象
           let blob = new Blob([res.data], { type: res.data.type }); //application/vnd.openxmlformats-officedocument.spreadsheetml.sheet这里表示xlsx类型 // 下载类型大全 https://blog.csdn.net/yin_you_yu/article/details/116261304
           let downloadElement = document.createElement("a");
-          debugger;
           let href = window.URL.createObjectURL(blob); //创建下载的链接
           downloadElement.href = href;
           let time = new Date().valueOf();
