@@ -30,7 +30,8 @@ export default {
     return {
       form: {},
       query: {
-        pageId: this.$store.getters.pageId,
+        // pageId: this.$store.getters.pageId,
+        projectId: this.$store.getters.projectId,
       },
       excelBox: false,
       loading: true,
@@ -88,7 +89,7 @@ export default {
               res: "data",
             },
             data: {
-              pageId: this.$store.getters.pageId,
+              projectId: this.$store.getters.projectId,
             },
             tip: "支持格式.jpg .png .rar .zip .doc .docx .pdf .ppt",
             action: "/api/wiki/attachment/upload",
@@ -100,7 +101,7 @@ export default {
     };
   },
   computed: {
-    ...mapGetters(["permission", "pageId"]),
+    ...mapGetters(["permission", "projectId"]),
     ids() {
       let ids = [];
       this.selectionList.forEach((ele) => {
@@ -113,9 +114,9 @@ export default {
     },
   },
   watch: {
-    pageId(val) {
+    projectId(val) {
       if (val) {
-        this.query.pageId = val;
+        this.query.projectId = val;
         this.onLoad(this.page, this.query);
       }
     },
@@ -140,7 +141,6 @@ export default {
           //这里res是返回的blob对象
           let blob = new Blob([res.data], { type: res.data.type }); //application/vnd.openxmlformats-officedocument.spreadsheetml.sheet这里表示xlsx类型 // 下载类型大全 https://blog.csdn.net/yin_you_yu/article/details/116261304
           let downloadElement = document.createElement("a");
-          debugger;
           let href = window.URL.createObjectURL(blob); //创建下载的链接
           downloadElement.href = href;
           let time = new Date().valueOf();
@@ -240,14 +240,14 @@ export default {
     },
     searchReset() {
       this.query = {
-        pageId: this.pageId,
+        projectId: this.projectId,
       };
       this.onLoad(this.page);
     },
     searchChange(params, done) {
       this.query = params;
       this.page.currentPage = 1;
-      this.query.pageId = this.pageId;
+      this.query.projectId = this.projectId;
       this.onLoad(this.page, params);
       done();
     },

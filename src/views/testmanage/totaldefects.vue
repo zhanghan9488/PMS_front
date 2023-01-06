@@ -83,6 +83,7 @@
           border: true,
           index: true,
           indexLabel: '序号',
+          indexWidth: 92,
           selection: true,
           defaultExpandAll: true,
           searchBtnText: '查询',
@@ -102,6 +103,7 @@
           dialogWidth: '70%',
           column: [
           {
+            width:110,
             label: '所属地',
             prop: 'cityValue',
             type: 'select',
@@ -121,6 +123,7 @@
 
           },
           {
+            width:110,
               label: '负责人',
               prop: 'ownerName',
               labelWidth: 120,
@@ -138,6 +141,7 @@
             //   }
             },
             {
+              width:110,
                 label:'所属项目名称',
                 prop:'projectName',
                 type:'input',
@@ -147,6 +151,7 @@
                 searchPlaceholder:'项目名称'
             },
             {
+              width:110,
               label: '缺陷概要',
               prop: 'defectSummary',
               labelWidth: 120,
@@ -160,6 +165,7 @@
               disabled: true
             },
             {
+              width:110,
             label: '检出开始日期',
             prop: 'checkTimeStart',
             type: 'date',
@@ -176,6 +182,7 @@
 
           },
           {
+            width:110,
             label: '检出结束日期',
             prop: 'checkTimeEnd',
             type: 'date',
@@ -193,6 +200,7 @@
             }
           },
             {
+              width:110,
               label: '缺陷状态',
               prop: 'defectState',
               type: 'select',
@@ -218,6 +226,7 @@
             //   }
             },
             {
+              width:110,
               label: '检出日期',
               prop: 'checkTime',
               type: 'date',
@@ -230,6 +239,7 @@
               disabled: true
             },
             {
+              width:110,
               label: '检出人',
               prop: 'checkName',
               labelWidth: 120,
@@ -248,6 +258,7 @@
               disabled: true
             },
             {
+              width:110,
               label: '处理日期',
               prop: 'dealTime',
               type: 'date',
@@ -260,6 +271,7 @@
               disabled: true
             },
             {
+              width:110,
               label: '确认日期',
               prop: 'confirmTime',
               type: 'date',
@@ -267,7 +279,7 @@
               valueFormat: 'yyyy-MM-dd HH:mm:ss',
               overHidden: true,
               labelWidth: 120,
-              minWidth: 100,
+              minWidth: 120,
               clearable: false,
               disabled: true
             },
