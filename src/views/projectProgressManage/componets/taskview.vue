@@ -53,7 +53,10 @@
               :option="gitOption"
               :page.sync="gitPage"
               @current-change="gitCurrentChange"
-              @size-change="gitSizeChange" ></avue-crud>
+              @size-change="gitSizeChange"
+              :cell-style="cellStyle"
+              @cell-click="cellClick"
+            ></avue-crud>
           </el-tab-pane>
         </el-tabs>
       </el-col>
@@ -263,6 +266,22 @@
         gitSizeChange(pageSize) {
           this.gitPage.pageSize = pageSize
           this.getGitData(this.logPage)
+        },
+        //行样式
+        cellStyle({ column, columnIndex }) {
+          if (column.property === "gitWebUrl") {
+            return {
+              color: "#409EFF",
+            };
+          }
+        },
+        cellClick(row, column) {
+          if (column.property === "gitWebUrl") {
+            // this.$refs.crud.rowView(row)
+            window.open(
+              row.gitWebUrl
+            );
+          }
         },
       }
     }
