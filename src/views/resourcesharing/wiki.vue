@@ -89,7 +89,7 @@ export default {
               res: "data",
             },
             data: {
-              pageId: this.$store.getters.pageId,
+              projectId: this.$store.getters.projectId,
             },
             tip: "支持格式.jpg .png .rar .zip .doc .docx .pdf .ppt",
             action: "/api/wiki/attachment/upload",
