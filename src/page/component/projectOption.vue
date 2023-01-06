@@ -86,6 +86,9 @@ export default {
             this.$store.dispatch('SetPageId', this.options[0].pageId)
           })
         }
+        if (this.$store.getters.pageId === null) {
+          this.$store.dispatch('SetPageId', this.options[0].pageId)
+        }
       })
     },
     getDictionary() {

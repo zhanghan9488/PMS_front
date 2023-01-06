@@ -168,6 +168,7 @@ const user = {
           commit('CLEAR_LOCK');
           commit('DEL_PROJECT_ID', null);
           commit('DEL_PROJECT_NAME', null);
+          commit('DEL_PAGE_ID', null);
           commit('SET_HIDE', false);
           removeToken();
           removeRefreshToken();
@@ -189,6 +190,7 @@ const user = {
         commit('CLEAR_LOCK');
         commit('DEL_PROJECT_ID', null);
         commit('DEL_PROJECT_NAME', null);
+        commit('DEL_PAGE_ID', null);
         commit('SET_HIDE', false);
         removeToken();
         removeRefreshToken();
