@@ -30,7 +30,7 @@ export default {
     return {
       form: {},
       query: {
-        pageId: this.$store.getters.pageId,
+        projectId: this.$store.getters.projectId,
       },
       excelBox: false,
       loading: true,
@@ -88,7 +88,7 @@ export default {
               res: "data",
             },
             data: {
-              pageId: this.$store.getters.pageId,
+              projectId: this.$store.getters.projectId,
             },
             tip: "支持格式.jpg .png .rar .zip .doc .docx .pdf .ppt",
             action: "/api/wiki/attachment/upload",
@@ -100,7 +100,7 @@ export default {
     };
   },
   computed: {
-    ...mapGetters(["permission", "pageId"]),
+    ...mapGetters(["permission", "projectId"]),
     ids() {
       let ids = [];
       this.selectionList.forEach((ele) => {
@@ -113,9 +113,9 @@ export default {
     },
   },
   watch: {
-    pageId(val) {
+    projectId(val) {
       if (val) {
-        this.query.pageId = val;
+        this.query.projectId = val;
         this.onLoad(this.page, this.query);
       }
     },
@@ -128,8 +128,8 @@ export default {
     handlwiki() {
       // console.log(this.$store.getters.pageId)
       window.open(
-        "http://wiki.cmlinker.cn/pages/viewpage.action?pageId=" +
-        this.$store.getters.pageId
+        "http://wiki.cmlinker.cn/pages/viewpage.action?projectId=" +
+        this.$store.getters.projectId
       );
     },
     //下载
@@ -239,14 +239,14 @@ export default {
     },
     searchReset() {
       this.query = {
-        pageId: this.pageId,
+        projectId: this.projectId,
       };
       this.onLoad(this.page);
     },
     searchChange(params, done) {
       this.query = params;
       this.page.currentPage = 1;
-      this.query.pageId = this.pageId;
+      this.query.projectId = this.projectId;
       this.onLoad(this.page, params);
       done();
     },
