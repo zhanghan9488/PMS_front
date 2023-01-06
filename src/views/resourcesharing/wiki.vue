@@ -30,6 +30,7 @@ export default {
     return {
       form: {},
       query: {
+        // pageId: this.$store.getters.pageId,
         projectId: this.$store.getters.projectId,
       },
       excelBox: false,
@@ -128,8 +129,8 @@ export default {
     handlwiki() {
       // console.log(this.$store.getters.pageId)
       window.open(
-        "http://wiki.cmlinker.cn/pages/viewpage.action?projectId=" +
-        this.$store.getters.projectId
+        "http://wiki.cmlinker.cn/pages/viewpage.action?pageId=" +
+        this.$store.getters.pageId
       );
     },
     //下载
