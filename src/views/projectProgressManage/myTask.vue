@@ -254,7 +254,9 @@ export default {
               pattern: /^\d+$/,
               message: '实际工数为非负整数',
               trigger: 'blur'
-            }]
+            },
+              { validator: this.validateActualDays, trigger: 'blur' }
+            ]
           },
           {
             label: '实际开始时间',
@@ -470,6 +472,19 @@ export default {
         this.dynamicPage.total = data.total
       })
     },
+    validateActualDays(rule, value, callback) {
+      if (this.form.actualBeginTime != '' && this.form.actualBeginTime != null) {
+        console.log(value, 'value')
+
+        if(value <= 0) {
+          callback(new Error('实际开始时间不为空时，实际工数必须大于0'));
+        } else {
+          callback();
+        }
+      } else {
+        callback();
+      }
+    },
     // 更新
     rowUpdate(row, index, done, loading) {
       row.projectId = this.projectId // 项目id
@@ -487,6 +502,7 @@ export default {
         loading()
         return
       }
+      row.remark = null
       update(row).then((res) => {
         if (this.type.prop === 'tab1') {
           this.onLoad(this.page, this.query)
