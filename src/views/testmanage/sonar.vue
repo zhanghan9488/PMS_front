@@ -112,7 +112,6 @@
         loading: true,
         detailsPage:{
             size:10,
-            
             current:1,
         },
         page: {

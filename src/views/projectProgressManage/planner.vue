@@ -56,7 +56,7 @@
         </div>
         <div style="display:flex;position:relative; top: 0; float: left;">
           <div v-for="(n,index) in date.newArrN" :key="index">
-            <div v-show="n.pmsDate == currentDate"
+            <div v-if="n.pmsDate == currentDate"
               class="today" :style="{height: bacy + 'px'}"></div>
               <div v-if="n.isHoliday == 1" class="isHoliday" :style="{height: bacy + 'px'}">
             </div>
@@ -202,40 +202,7 @@ export default {
     this.getDate()
     this.getCurrent()
     //滚动条
-    window.addEventListener('scroll', this.handleScroll)
-    // window.scrollTop(10000,10000)  不生效
-    // this.$nextTick(() => {
-    //     window.scrollTop(1000,1000) 不生效
-    // });
-    // this.$nextTick(() => {
-    //   debugger
-    // document.body.scrollTop(1000,1000)
-    // });
-    // this.$nextTick(()=>{
-      // setTimeout(()=>{ this.$refs.ulScroll1.scrolltop=10},100) //距离左  横滚动条 不生效
-  // })
-
-    // var div = document.getElementById('data-list-content') //生效但是仅限竖向
-    // div.scrollWidth = 200
-    // this.getScroll()
-    // this.$nextTick(()=>{
-    //   this.getScroll()
-    // })
-    // setTimeout(()=>{ this.getScroll },1000) //生效 但是有bug
-    // var div = document.getElementById('data-list-content') //生效但是仅限竖向
-    // setTimeout(()=>{ div.scrollLeft = 200},100)  //生效但是有bug
-    // setTimeout(()=>{console.log(this.nodeParent)},100) 
-    // setTimeout(()=>{ console.log(this.nodeParent.position(300,100))},100)
-    // this.$nextTick(()=>{
-    //   console.log(his.nodeParent.position())
-    // })
-
-    // this.$refs.scroll_div.scrollLeft = this.$refs.scroll_div.scrollWidth 不生效
-    // console.log(this.$refs)
-    
-    //document.getElementById('data-list-content').scrollWidth =  100; // 还是不生效
-    // console.log(document.getElementById('data-list-content').scrollLeft)
-    // this.demo()
+    window.addEventListener('scroll', this.handleScroll)  
     setTimeout(() =>{
       const dom = document.getElementById('scrollElement');  //生效 但是位置不好控制
       console.log(this.dateIndex)
@@ -268,14 +235,6 @@ export default {
       console.log('route')
     }
   },
-  // demo(){
-  //   setTimeout(() =>{
-  //     const dom = document.getElementById('scrollElement');  //生效 但是位置不好控制
-  //     console.log(this.dateIndex)
-  //     return dom.scrollLeft = this.dateIndex * 30 - 600
-  //     console.log(dom)  
-  //   },1500)
-  // },
   methods: {
     getScroll(event) {
       // const dom = document.getElementById('scrollElement');  //生效 但是位置不好控制
@@ -403,17 +362,26 @@ export default {
 			let year = date.getFullYear();        //年 ,从 Date 对象以四位数字返回年份
 			let month = date.getMonth() + 1;      //月 ,从 Date 对象返回月份 (0 ~ 11) ,date.getMonth()比实际月份少 1 个月
 			let day = date.getDate();             //日 ,从 Date 对象返回一个月中的某一天 (1 ~ 31)
-			//获取当前系统时间  
-			this.currentDate = year + "-" + month + "-" + day + " " + '00:00:00'
-      console.log('当前日期',this.currentDate)
+			//获取当前系统时间
+      if(month<10 && day < 10){ 
+			this.currentDate = year + "-" + '0'+month + "-" + '0'+day + " " + '00:00:00'
+      }
+      if(month < 10 && day >= 10){
+      this.currentDate = year + "-" + '0'+month + "-" + day + " " + '00:00:00'
+      }
+      if(month >= 10 && day < 10){
+        this.currentDate = year + "-" + month + "-" + '0' + day + " " + '00:00:00'
+      }
+      // console.log('当前日期',this.currentDate)
     },
     //日期
     getPlannerDate(){
       getPlannerDate(this.plannerStart,this.plannerEnd).then(res=>{
         this.date.newArrN = res.data.data
+        // console.log('newArrN',this.date.newArrN)
         for(let i = 0 ; i <this.date.newArrN.length; i ++){
           if(this.currentDate == this.date.newArrN[i].pmsDate){
-            console.log('当前日期',this.date.newArrN[i])
+            // console.log('当前日期',this.date.newArrN[i])
           }
         }
         // let arr= []
@@ -463,6 +431,7 @@ export default {
         this.form.date1 = res.data.data.planBeginTime
         this.form.date2 = res.data.data.planEndTime
         this.form.resource = this.queryID( res.data.data.ownerId)
+        // this.form.resource = this.queryID(res.data.data.ownerId)
       })
     },
     //获取节点
