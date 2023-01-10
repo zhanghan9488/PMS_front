@@ -259,7 +259,6 @@ export default {
   },
   watch: {
     projectId(val) {
-      console.log(val)
       this.onLoad(this.page)
     }
   },
