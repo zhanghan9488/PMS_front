@@ -114,6 +114,7 @@ export default {
         projectId: this.$store.getters.projectId
       },
       selectionList: [],
+      initDicData: [],
       data: [],
       option: {
         height: 'calc(70vh)',
@@ -583,7 +584,7 @@ export default {
       })
     },
     async beforeOpen(done, type) {
-      await this.openInitData()
+      // await this.openInitData()
       if (['edit'].includes(type)) {
         getProjectDetail(this.form.id).then(res => {
           this.form = res.data.data
@@ -795,14 +796,6 @@ export default {
       await this.initData()
       await this.getList(page, params)
       await this.loopListData(this.data)
-      if (!this.query.taskName && !this.query.ownerId && !this.query.taskState) {
-        await this.openInitData()
-        // 父节点和前置任务数据
-        const column = this.findObject(this.option.column, 'parentId')
-        const precolumn = this.findObject(this.option.column, 'preTaskId')
-        column.dicData = JSON.parse(JSON.stringify(this.data)) // 序列化
-        precolumn.dicData = JSON.parse(JSON.stringify(this.data))
-      }
     },
     getList(page, params = {}) {
       this.loading = true
@@ -812,6 +805,15 @@ export default {
           // this.page.total = data.total
           this.data = data
           this.loading = false
+          if (!this.query.taskName && !this.query.ownerId && !this.query.taskState) {
+            this.initDicData = res.data.data
+            // await this.openInitData()
+            // 父节点和前置任务数据
+            const column = this.findObject(this.option.column, 'parentId')
+            const precolumn = this.findObject(this.option.column, 'preTaskId')
+            column.dicData = JSON.parse(JSON.stringify(this.initDicData)) // 序列化
+            precolumn.dicData = JSON.parse(JSON.stringify(this.initDicData))
+          }
           resolve()
           return
         })
