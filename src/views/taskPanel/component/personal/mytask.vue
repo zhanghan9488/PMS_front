@@ -130,10 +130,11 @@ export default {
             formslot: true,
             hide: true,
             rules: [{
-              pattern: /^^\d+(\.\d+)?$/,
-              message: '实际工数大于等于0',
+              pattern: /^\d+$/,
+              message: '实际工数为非负整数',
               trigger: 'blur'
-            }]
+            },
+              { validator: this.validateActualDays, trigger: 'blur' }]
           },
           // {label: "实际开始时间1", editDisplay: true, prop: "actualBeginTimeYMD", type: "input", minWidth: 120,},
           {
@@ -258,7 +259,6 @@ export default {
   },
   watch: {
     projectId(val) {
-      console.log(val)
       this.onLoad(this.page)
     }
   },
@@ -299,6 +299,17 @@ export default {
         this.dynamicData = data.records
         this.dynamicPage.total = data.total
       })
+    },
+    validateActualDays(rule, value, callback) {
+      if (this.form.actualBeginTime != '' && this.form.actualBeginTime != null) {
+        if (value <= 0) {
+          callback(new Error('实际开始时间不为空时，实际工数必须大于0'));
+        } else {
+          callback();
+        }
+      } else {
+        callback();
+      }
     },
     rowUpdate(row, index, done, loading) {
       row.projectId = this.projectId // 项目id

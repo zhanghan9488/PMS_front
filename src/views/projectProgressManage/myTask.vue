@@ -498,8 +498,6 @@ export default {
     },
     validateActualDays(rule, value, callback) {
       if (this.form.actualBeginTime != '' && this.form.actualBeginTime != null) {
-        console.log(value, 'value')
-
         if(value <= 0) {
           callback(new Error('实际开始时间不为空时，实际工数必须大于0'));
         } else {
