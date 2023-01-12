@@ -69,7 +69,7 @@ export default {
         })
         this.load()
       }).catch(function() {
-        item.starTarget = item.starTarget === 0 ? 1 : 0
+        item.starTarget = item.starTarget === 0 ? 0 : 1
       })
     }
   }
