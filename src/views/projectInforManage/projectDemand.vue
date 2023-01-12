@@ -173,6 +173,7 @@ export default {
     },
     //导入弹窗
     handleImport() {
+      this.excelForm.excelFile = {}
       this.excelBox = true;
     },
     uploadBefore(file, done, loading, column) {
