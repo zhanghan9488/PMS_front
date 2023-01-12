@@ -1357,7 +1357,7 @@ export default {
     },
     beforeOpen(done, type) {
       if (['add'].includes(type)) {
-        this.form.projectManager = this.userId// 默认选中当前登陆账号的经理
+        // this.form.projectManager = this.userId// 默认选中当前登陆账号的经理
         this.form.developLanguage = ''
         this.fileListProject = []
         this.form.fileList = []
