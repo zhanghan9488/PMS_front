@@ -599,7 +599,8 @@ export default {
     },
     //导出
     handleExport() {
-      const demandName = func.toStr(this.query.demandName);
+      const riskType = func.toStr(this.query.riskType)
+      const riskLevel = func.toStr(this.query.riskLevel)
       const projectId = func.toStr(this.projectId);
       this.$confirm("是否导出项目风险数据?", "提示", {
         confirmButtonText: "确定",
@@ -607,7 +608,7 @@ export default {
         type: "warning"
       }).then(() => {
         NProgress.start();
-        exportBlob(`/api/projectRisk/projectRisk/exportRisk?${this.website.tokenHeader}=${getToken()}&projectId=${projectId}`).then(res => {
+        exportBlob(`/api/projectRisk/projectRisk/exportRisk?${this.website.tokenHeader}=${getToken()}&projectId=${projectId}&riskType=${riskType}&riskLevel=${riskLevel}`).then(res => {
           downloadXls(res.data, `项目风险数据${dateNow()}.xlsx`);
           NProgress.done();
         })
