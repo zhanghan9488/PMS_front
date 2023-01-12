@@ -311,7 +311,6 @@
                 value: data.link
               }]
             this.fileForm.file = item
-            console.log(this.fileForm.file, 'this.fileForm.file')
           } else if(config.type == 'video') {
             this.fileForm.video = data.link
           }
@@ -364,6 +363,9 @@
         this.fileForm.fileVO = {}
         this.fileForm.fileName = ''
         this.fileForm.fileType = ''
+        this.fileForm.id = ''
+        this.fileForm.createUser = ''
+        this.fileForm.createUserName = ''
         this.progressPercent = 0
 
       },
@@ -377,6 +379,9 @@
         this.fileForm.fileVO = {}
         this.fileForm.fileName = ''
         this.fileForm.fileType = ''
+        this.fileForm.id = ''
+        this.fileForm.createUser = ''
+        this.fileForm.createUserName = ''
         this.progressPercent = 0
       },
       submitFile() {
