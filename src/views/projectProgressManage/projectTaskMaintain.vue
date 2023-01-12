@@ -631,6 +631,7 @@ export default {
     },
     // 新增子任务
     handleAdd(row, index) {
+      this.form = {}
       let arr = ['priorityLevel', 'ownerId', 'preTaskId', 'planDays', 'planBeginTime', 'demandId', 'milepostId']
       this.nodeColumn(arr, false)
       this.$refs.crud.rowAdd()
@@ -710,6 +711,13 @@ export default {
     rowCell(row, taskNo) {
       this.form = row
       if (row.$cellEdit) {
+        if(row.planDays == '' || row.planDays == null) {
+          this.$message({
+            type: 'error',
+            message: '计划工数不能为空!'
+          })
+          return
+        }
         update(row).then(() => {
           this.onLoad(this.page)
           row.$cellEdit = false
