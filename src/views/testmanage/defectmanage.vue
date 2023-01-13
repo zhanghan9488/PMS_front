@@ -530,7 +530,7 @@ export default {
       if (['add'].includes(type)) {
         this.form.checkTime = this.getDay(0)
         this.form.defectState = 1
-        this.form.checkId = String(this.userInfo.user_id) // 默认当前用户
+        this.form.checkId = this.userInfo.user_id // 默认当前用户
       }
       if (['edit', 'view'].includes(type)) {
         getDetail(this.form.id).then(res => {
