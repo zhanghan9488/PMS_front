@@ -19,7 +19,7 @@
       </template>
     </avue-crud>
 
-    <el-dialog title="用户数据导入" append-to-body :visible.sync="excelBox" width="555px">
+    <el-dialog title="里程碑信息导入" append-to-body :visible.sync="excelBox" width="555px">
       <avue-form :option="excelOption" v-model="excelForm" :upload-before="uploadBefore" :upload-after="uploadAfter">
         <template slot="excelTemplate">
           <el-button type="primary" @click="handleTemplate">

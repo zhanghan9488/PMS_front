@@ -15,7 +15,7 @@
         </el-button>
       </template>
     </avue-crud>
-    <el-dialog title="用户数据导入" append-to-body :visible.sync="excelBox" width="555px">
+    <el-dialog title="wiki数据导入" append-to-body :visible.sync="excelBox" width="555px">
       <avue-form :option="excelOption" v-model="excelForm" :upload-before="uploadBefore" :upload-after="uploadAfter">
       </avue-form>
     </el-dialog>
