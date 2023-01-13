@@ -154,23 +154,7 @@ export default {
         total: 0
       },
       selectionList: [],
-      tableData: [{
-            date: '2016-05-02',
-            name: '王小虎',
-            address: '上海市普陀区金沙江路 1518 弄'
-          }, {
-            date: '2016-05-04',
-            name: '王小虎',
-            address: '上海市普陀区金沙江路 1517 弄'
-          }, {
-            date: '2016-05-01',
-            name: '王小虎',
-            address: '上海市普陀区金沙江路 1519 弄'
-          }, {
-            date: '2016-05-03',
-            name: '王小虎',
-            address: '上海市普陀区金沙江路 1516 弄'
-          }],
+      tableData: [],
       option: {
         height:'auto',
         menuWidth:300,
@@ -209,7 +193,12 @@ export default {
       props:{
         label: 'dictValue',
         value: 'dictKey'
-      }
+      },
+      rules: [{
+        required: true,
+        message: '风险类型不能为空',
+        trigger: '[change, blur]'
+      }]
     },
     // {
     //   label: "风险等级",
@@ -237,7 +226,12 @@ export default {
       props:{
         label: 'dictValue',
         value: 'dictKey'
-      }
+      },
+      rules: [{
+        required: true,
+        message: '风险等级不能为空',
+        trigger: '[change, blur]'
+      }]
     },
     {
       label: "风险点",
@@ -250,6 +244,11 @@ export default {
       showWordLimit: true,
       overHidden: true,
       span: 24,
+      rules: [{
+        required: true,
+        message: '风险点不能为空',
+        trigger: '[change, blur]'
+      }]
     },
     {
       label: "风险后果",
@@ -262,6 +261,11 @@ export default {
       overHidden: true,
       viewDisplay:false,
       span: 24,
+      rules: [{
+        required: true,
+        message: '风险后果不能为空',
+        trigger: '[change, blur]'
+      }]
     },
     {
       label: "风险预案",
@@ -273,6 +277,11 @@ export default {
       showWordLimit: true,
       overHidden: true,
       span: 24,
+      rules: [{
+        required: true,
+        message: '风险预案不能为空',
+        trigger: '[change, blur]'
+      }]
     },
     {
       label: "变更原因",
