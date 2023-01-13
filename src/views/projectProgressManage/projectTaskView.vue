@@ -43,7 +43,6 @@
       title="任务详情" 
       :visible.sync="dialoghandleExamine"
       append-to-body
-      destroy-on-close
       width="75%"
       :close-on-click-modal="false"
       class="avue-dialog"

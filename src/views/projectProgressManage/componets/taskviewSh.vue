@@ -146,10 +146,12 @@ export default {
           {
             label: '驳回时间',
             prop: 'auditTime',
+            value: new Date(),
             type: 'date',
             format: 'yyyy-MM-dd',
             valueFormat: 'yyyy-MM-dd HH:mm:ss',
             span: 8,
+            disabled: true,
             rules: [
               {
                 required: true,
