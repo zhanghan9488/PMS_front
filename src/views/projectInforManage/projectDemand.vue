@@ -78,6 +78,7 @@ export default {
             data: {
               projectId: this.$store.getters.projectId
             },
+            accept: '.xls,.xlsx',
             tip: '请上传 .xls,.xlsx 标准格式文件',
             action: "/api/blade-projectDemand/projectDemand/importDemand"
           },

@@ -76,6 +76,7 @@ export default {
             data: {
               projectId: this.$store.getters.projectId
             },
+            accept: '.xls,.xlsx',
             tip: '请上传 .xls,.xlsx 标准格式文件',
             action: "/api/blade-projectMilepost/projectMilepost/importMilepost"
           },
@@ -182,14 +183,14 @@ export default {
       var newFile = new File([file], file.name, { projectId: this.projectId })
       done(newFile)
     },
-    //导入之后的代码
-    // uploadAfter(res, done, loading, column) {
-    //   window.console.log(column);
-    //   this.excelForm = {}
-    //   this.excelBox = false;
-    //   this.refreshChange();
-    //   done();
-    // },
+    // 导入之后的代码
+    uploadAfter(res, done, loading, column) {
+      window.console.log(column);
+      this.excelForm = {}
+      this.excelBox = false;
+      this.refreshChange();
+      done();
+    },
     rowSave(row, done, loading) {
       row.projectId = this.projectId
       add(row).then(() => {
