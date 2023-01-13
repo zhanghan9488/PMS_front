@@ -2,7 +2,6 @@
   <basic-container>
     <avue-crud 
       :option="option" 
-      :cell-style="cellStyle" 
       @cell-click="cellClick" 
       :table-loading="loading" 
       :data="data"
@@ -212,15 +211,29 @@ export default {
         value: 'dictKey'
       }
     },
+    // {
+    //   label: "风险等级",
+    //   prop: "riskLevel",
+    //   type: "select",
+    //   search: true,
+    //   viewDisplay:false,
+    //   searchPlaceholder:'请选择风险等级',
+    //   dataType: 'number',
+    //   dicUrl:"/api/blade-system/dict/dictionary?code=risk_level",
+    //   props:{
+    //     label: 'dictValue',
+    //     value: 'dictKey'
+    //   }
+    // },
     {
       label: "风险等级",
       prop: "riskLevel",
       type: "select",
       search: true,
-      viewDisplay:false,
       searchPlaceholder:'请选择风险等级',
-      dataType: 'number',
       dicUrl:"/api/blade-system/dict/dictionary?code=risk_level",
+      dataType: 'number',
+      viewDisplay:false,
       props:{
         label: 'dictValue',
         value: 'dictKey'
@@ -622,6 +635,7 @@ export default {
     },
     //导入弹窗
     handleImport() {
+      this.excelForm.excelFile = {}
       this.excelBox = true;
     },
     uploadBefore(file, done, loading, column) {

@@ -1039,6 +1039,8 @@ export default {
       insertCss(`
   .my-btnB{
     z-index:1000;
+    width:100%;
+    text-align:left;
     margin-left: 4px;
     position: relative;
     white-space: pre-wrap
