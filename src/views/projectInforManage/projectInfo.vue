@@ -417,7 +417,7 @@ export default {
             span:12,
             rules: [{
               required: true,
-              message: '请选择wiki',
+              message: 'wikiId不能为空',
               trigger: 'change'
             }]
           },
@@ -1284,6 +1284,7 @@ export default {
           type: 'success',
           message: '操作成功!'
         })
+        this.$store.dispatch('SetPageId', row.wikiId)
         done()
       }, error => {
         loading()
@@ -1300,6 +1301,7 @@ export default {
           type: 'success',
           message: '操作成功!'
         })
+        this.$store.dispatch('SetPageId', row.wikiId)
         done()
       }, error => {
         loading()
