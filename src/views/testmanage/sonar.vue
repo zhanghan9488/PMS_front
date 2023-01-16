@@ -2,7 +2,6 @@
     <basic-container>
       <avue-crud 
         :option="option" 
-        :cell-style="cellStyle" 
         @cell-click="cellClick" 
         :table-loading="loading" 
         :data="data"
@@ -463,15 +462,6 @@
         }
         else{
           return "其他";
-        }
-      },
-      // 行样式
-      cellStyle({ columnIndex }) {
-        if (columnIndex === 3) {
-          return {
-            color: '#409EFF',
-            cursor: 'pointer'
-          }
         }
       },
       // 列表 单元格点击需求名称，跳转页面

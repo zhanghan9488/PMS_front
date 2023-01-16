@@ -263,13 +263,15 @@ export default {
       const queryStartDate = this.timeThree()[0] + ' ' + '00:00:00'
       const queryEndDate = this.timeThree()[1] + ' ' + '00:00:00'
       getRejectList(queryStartDate, queryEndDate, this.projectId).then(res => {
-        // console.log('驳回',res)
+        console.log('驳回',res.data)
+        if(res.data.data.submitCount != undefined){
         this.tableData[0].submitCount = res.data.data.submitCount
         this.tableData[0].rejectCount = res.data.data.rejectCount
         this.tableData[0].rejectAllCount = res.data.data.rejectAllCount
         this.tableData[0].rejectHalfCount = res.data.data.rejectHalfCount
         this.tableData[0].fixCount = res.data.data.fixCount
-        this.tableData[0].rejectionRate = res.data.data.rejectionRate
+        this.tableData[0].rejectionRate = res.data.data.rejectionRate * 100 + '%'           
+      }
       })
     },
     // 获取系统所在日期月份的开始和结束
