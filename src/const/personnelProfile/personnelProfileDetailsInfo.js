@@ -47,12 +47,17 @@ export default {
     {
       label: "开始时间",
       prop: "actualBeginTime",
-      type: "input",
+      type: "date",
+      format: 'yyyy-MM-dd',
+      valueFormat: 'yyyy-MM-dd HH:mm:ss',
     },
     {
       label: "结束时间",
       prop: "actualEndTime",
-      type: "input",
+      type: "date",
+      format: 'yyyy-MM-dd',
+      valueFormat: 'yyyy-MM-dd HH:mm:ss',
+
     },
   ]
 }
