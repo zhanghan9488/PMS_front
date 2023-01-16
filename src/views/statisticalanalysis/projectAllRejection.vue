@@ -37,9 +37,8 @@
     </el-row>
     <el-dialog v-dialogDrag :visible.sync="viewVisible" title="任务审核记录" width="75%" append-to-body destroy-on-close
       :close-on-click-modal="false" class="avue-dialog" @opened="taskAuditOpened">
-      <task-audit ref="taskAudit" :task-id="taskId" 
+      <task-audit ref="taskAudit"
       :postData="{
-        projectId: $store.getters.projectId,
         queryStartDate: query.queryStartDate,
         queryEndDate: query.queryEndDate,
         ownerId: this.ownerId,
