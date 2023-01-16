@@ -77,8 +77,9 @@ export default {
         pageSize: 10
       },
       query: {
-        queryStartDate: this.getMonth('s', 0),
-        queryEndDate: this.getMonth('e', 0),
+        queryEndDate: this.getMonth('e', this.getCurrentMonth()),
+        queryStartDate: this.getMonth('s', this.getCurrentMonth()),
+        monthDate: this.getCurrentMonth(),
         queryAffiliatingArea: '',
         queryOwnerName: '',
         // queryProjectId: this.$store.getters.projectId
@@ -174,36 +175,21 @@ export default {
           },
           {
             label: '',
-            prop: 'queryStartDate',
-            type: 'date',
-            dataType: 'string',
-            format: 'yyyy-MM-dd',
-            valueFormat: 'yyyy-MM-dd HH:mm:ss',
+            prop: 'monthDate',
+            type: 'month',
+            format: 'yyyy-MM',
+            valueFormat: 'yyyy-MM',
             hide: true,
             search: true,
             searchSpan: 5,
             searchLabel: '',
             searchLabelWidth: 1,
-            searchPlaceholder: '请选择开始日期',
-            searchValue: ''
-
-          },
-          {
-            label: '',
-            prop: 'queryEndDate',
-            type: 'date',
-            dataType: 'string',
-            format: 'yyyy-MM-dd',
-            valueFormat: 'yyyy-MM-dd HH:mm:ss',
-            hide: true,
-            search: true,
-            searchSpan: 5,
-            searchLabel: '',
-            searchLabelWidth: 1,
-            searchPlaceholder: '请选择结束日期',
-            searchValue: '',
-            pickerOptions: {
-              disabledDate: this.disabledDate
+            searchPlaceholder: '请选择月份',
+            change: ({ column, value }) => {
+              if (value) {
+                this.query.queryEndDate = this.getMonth('e', value)
+                this.query.queryStartDate = this.getMonth('s', value)
+              }
             }
           }
         ]
@@ -347,50 +333,42 @@ export default {
         })
       })
     },
-    /* 当前日期
-     * dates为数字类型，0代表今日,-1代表昨日，1代表明日，
-     * 返回yyyy-mm-dd格式字符串，dates不传默认代表今日。
-     * */
+    // 当月
+    getCurrentMonth() {
+      const d = new Date()
+      const year = d.getFullYear()
+      let month = d.getMonth() + 1
+      month = month < 10 ? '0' + month : month
+      return year + '-' + month
+    },
+    /*
+    * 查询考核月
+    * type为字符串类型，有两种选择，"s"代表开始,"e"代表结束
+    * months为数字类型，年月
+    * */
     getMonth(type, months) {
-      var d = new Date();
-      var year = d.getFullYear();
-      var month = d.getMonth() + 1;
-      if (Math.abs(months) > 12) {
-        months = months % 12;
-      };
-      if (months != 0) {
-        if (month + months > 12) {
-          year++;
-          month = (month + months) % 12;
-        } else if (month + months < 1) {
-          year--;
-          month = 12 + month + months;
-        } else {
-          month = month + months;
-        };
-      };
-      month = month < 10 ? "0" + month : month;
-      var date = d.getDate();
-      var firstday = year + "-" + month + "-" + "01";
-      var lastday = "";
-      if (month == "01" || month == "03" || month == "05" || month == "07" || month == "08" || month == "10" || month == "12") {
-        lastday = year + "-" + month + "-" + 31;
-      } else if (month == "02") {
+      const year = months.substring(0, 4)
+      const month = months.substring(5, 7)
+      const firstday = '-' + '01'
+      let lastday = ''
+      if (month == '01' || month == '03' || month == '05' || month == '07' || month == '08' || month == '10' || month == '12') {
+        lastday = '-' + 31
+      } else if (month == '02') {
         if ((year % 4 == 0 && year % 100 != 0) || (year % 100 == 0 && year % 400 == 0)) {
-          lastday = year + "-" + month + "-" + 29;
+          lastday = '-' + 29
         } else {
-          lastday = year + "-" + month + "-" + 28;
-        };
+          lastday = '-' + 28
+        }
       } else {
-        lastday = year + "-" + month + "-" + 30;
-      };
-      var day = "";
-      if (type == "s") {
-        day = firstday;
+        lastday = '-' + 30
+      }
+      var day = ''
+      if (type == 's') {
+        day = firstday
       } else {
-        day = lastday;
-      };
-      return day + ' 00:00:00';
+        day = lastday
+      }
+      return months + day + ' 00:00:00'
     },
     // 结束时间限制
     disabledDate(time) {
