@@ -56,6 +56,7 @@
 
 <script>
 import { getList, add, update, toVoid, getDetail, defectLog } from '../../api/testmanage/defectmanage'
+import { otherFileUpload } from "../../api/resourcesharing/resourcefile";
 import { getGitCommitList } from "../../api/projectInfo/gitInfo"
 import { getSelectedPersonnel } from '../../api/projectInforManage/projectPersonnelManage'
 import { getTreeList } from '../../api/projectProgress/projectTaskMaintain'
@@ -109,13 +110,13 @@ export default {
         menuWidth: 200,
         dialogWidth: '70%',
         column: [
-          {
-            label: '缺陷编码',
-            prop: 'defectNo',
-            type: 'input',
-            labelWidth: 120,
-            minWidth: 70,
-          },
+          // {
+          //   label: '缺陷编码',
+          //   prop: 'defectNo',
+          //   type: 'input',
+          //   labelWidth: 120,
+          //   minWidth: 70,
+          // },
           {
             label: '缺陷概要',
             prop: 'defectSummary',
@@ -316,27 +317,50 @@ export default {
             prop: 'defectDesc',
             labelWidth: 120,
             order: 0,
-            component: 'AvueUeditor',
-            params: {
-              options: {
-                action: '/api/blade-resource/oss/endpoint/put-file-attach',
-                customConfig: {
-                  // 编辑器不自动被内容撑高
-                  autoHeightEnabled: true,
-                  // 初始容器高度
-                  initialFrameHeight: 240,
-                  elementPathEnabled: false,
-                  wordCount: false,
-                  enableAutoSave: false,
-                  // 初始容器宽度
-                  initialFrameWidth: '100%'
-                }, // wangEditor编辑的配置
-                props: {
-                  res: 'data',
-                  url: 'link',
-                  name: 'originalName'
+            component: 'avueUeditor',
+            action: '/api/blade-resource/oss/endpoint/put-file-attach',
+            customConfig: {
+              // 编辑器不自动被内容撑高
+              autoHeightEnabled: true,
+              // 初始容器高度
+              initialFrameHeight: 240,
+              elementPathEnabled: false,
+              wordCount: false,
+              enableAutoSave: false,
+              // 初始容器宽度
+              initialFrameWidth: '100%',
+              uploadImgServer: '/api/blade-resource/oss/endpoint/put-file-attach',
+              placeholder:  '请输入内容...',
+              MENU_CONF: {
+                uploadImage: {
+                  fieldName: 'file',
+                  server: '/api/blade-resource/oss/endpoint/put-file-attach',
+                  async customUpload(file, insertFn) {
+                    const form = new FormData();
+                    form.append('file', file);
+                    otherFileUpload(form).then(res => {
+                      let { code, data } = res.data;
+                      if (code == 200) {
+                        insertFn(data.link, data.originalName, data.domain + data.domain.name);
+                      } else if (code == 413) {
+                        this.$message({
+                          type: 'success',
+                          message: res.data.message,
+                        });
+                      }
+                    });
+                  },
+                },
+                uploadVideo: {
+                  fieldName: 'file',
+                  server: '/api/blade-resource/oss/endpoint/put-file-attach',
                 }
               }
+            }, // wangEditor编辑的配置
+            propsHttp: {
+              res: 'data',
+              url: 'link',
+              name: 'originalName'
             },
             hide: true,
             span: 24

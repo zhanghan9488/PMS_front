@@ -501,9 +501,7 @@ export default {
             prop: "remark",
             labelWidth: 120,
             order: 0,
-            component: "AvueUeditor",
-            params: {
-              options: {
+            component: "avueUeditor",
                 action: "/api/blade-resource/oss/endpoint/put-file-attach",
                 customConfig: {
                   // 编辑器不自动被内容撑高
@@ -521,8 +519,6 @@ export default {
                   url: "link",
                   name: "originalName",
                 },
-              },
-            },
             hide: true,
             minRows: 3,
             span: 24,

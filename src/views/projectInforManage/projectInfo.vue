@@ -30,7 +30,7 @@
       @on-load="onLoad">
       <!--  富文本编辑-->
       <template slot-scope="{type,disabled}" slot="projectIntroduceForm">
-        <AvueUeditor v-model="form.projectIntroduce" :options="optionsAvueUeditor" />
+        <AvueUeditor v-model="form.projectIntroduce" v-bind="optionsAvueUeditor" />
       </template>
       <!-- 项目立项 ---- start-------->
       <template slot="menuLeft">
@@ -83,27 +83,27 @@
               </el-col>
               <el-col :span="24">
                 <el-form-item label="项目背景" prop="background">
-                  <AvueUeditor v-model="formInitItem.background" :options="optionsAvueUeditor" placeholder="项目简介或概览、项目背景、为什么要启动项目必要性说明" />
+                  <AvueUeditor v-model="formInitItem.background" v-bind="optionsAvueUeditor" placeholder="项目简介或概览、项目背景、为什么要启动项目必要性说明" />
                 </el-form-item>
               </el-col>
               <el-col :span="24">
                 <el-form-item label="研发内容" prop="developContent">
-                  <AvueUeditor v-model="formInitItem.developContent" :options="optionsAvueUeditor" placeholder="项目简介或概览、项目背景、为什么要启动项目必要性说明" />
+                  <AvueUeditor v-model="formInitItem.developContent" v-bind="optionsAvueUeditor" placeholder="项目简介或概览、项目背景、为什么要启动项目必要性说明" />
                 </el-form-item>
               </el-col>
               <el-col :span="24">
                 <el-form-item label="项目目标" prop="target">
-                  <AvueUeditor v-model="formInitItem.target" :options="optionsAvueUeditor" placeholder="实施项目所要达到的期望结果，即项目所能交付的成果或服务，包括可测量的项目成功标准" />
+                  <AvueUeditor v-model="formInitItem.target" v-bind="optionsAvueUeditor" placeholder="实施项目所要达到的期望结果，即项目所能交付的成果或服务，包括可测量的项目成功标准" />
                 </el-form-item>
               </el-col>
               <el-col :span="24">
                 <el-form-item label="项目成果" prop="achievement">
-                  <AvueUeditor v-model="formInitItem.achievement" :options="optionsAvueUeditor" placeholder="请输入" />
+                  <AvueUeditor v-model="formInitItem.achievement" v-bind="optionsAvueUeditor" placeholder="请输入" />
                 </el-form-item>
               </el-col>
               <el-col :span="24">
                 <el-form-item label="效益分析" prop="benefitAnalysis">
-                  <AvueUeditor v-model="formInitItem.benefitAnalysis" :options="optionsAvueUeditor" placeholder="[提示:产品开发前与投入使用后对公司其他部分的带动作用及质量、技术与管理等方面有哪些变化及显著效果]" />
+                  <AvueUeditor v-model="formInitItem.benefitAnalysis" v-bind="optionsAvueUeditor" placeholder="[提示:产品开发前与投入使用后对公司其他部分的带动作用及质量、技术与管理等方面有哪些变化及显著效果]" />
                 </el-form-item>
               </el-col>
             </el-row>
@@ -174,12 +174,12 @@
               </el-col>
               <el-col :span="24">
                 <el-form-item label="项目内容" prop="projectIntroduce">
-                  <AvueUeditor v-model="formLaunchItem.projectIntroduce" :options="optionsAvueUeditor" disabled="true" style="background-color: #EBEEF5;" />
+                  <AvueUeditor v-model="formLaunchItem.projectIntroduce" v-bind="optionsAvueUeditor" disabled="true" style="background-color: #EBEEF5;" />
                 </el-form-item>
               </el-col>
               <el-col :span="24">
                 <el-form-item label="启动信息" prop="message">
-                  <AvueUeditor v-model="formLaunchItem.message" :options="optionsAvueUeditor" />
+                  <AvueUeditor v-model="formLaunchItem.message" v-bind="optionsAvueUeditor" />
                 </el-form-item>
               </el-col>
               <el-col :span="24">
@@ -863,7 +863,7 @@ export default {
           // 初始容器宽度
           initialFrameWidth: '100%'
         }, // wangEditor编辑的配置
-        props: {
+        propsHttp: {
           res: 'data',
           url: 'link',
           name: 'originalName'

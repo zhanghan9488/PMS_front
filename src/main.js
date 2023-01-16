@@ -20,7 +20,7 @@ import basicBlock from './components/basic-block/main';
 import basicContainer from './components/basic-container/main';
 import thirdRegister from './components/third-register/main';
 import flowDesign from './components/flow-design/main';
-import avueUeditor from 'avue-plugin-ueditor';
+import AvueUeditor  from 'avue-plugin-ueditor';
 import website from '@/config/website';
 import crudCommon from '@/mixins/crud';
 // 业务组件
@@ -46,7 +46,7 @@ Vue.use(window.AVUE, {
 Vue.component('basicContainer', basicContainer);
 Vue.component('basicBlock', basicBlock);
 Vue.component('thirdRegister', thirdRegister);
-Vue.component('avueUeditor', avueUeditor);
+Vue.component('AvueUeditor ', AvueUeditor );
 Vue.component('flowDesign', flowDesign);
 Vue.component('tenantPackage', tenantPackage);
 // 加载相关url地址
