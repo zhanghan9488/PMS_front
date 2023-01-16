@@ -241,6 +241,11 @@
               prop:'fileName',
               type:'input',
               span: 13,
+              rules: [{
+                required: true,
+                message: "请输入资料名称",
+                trigger: "[blur,change]"
+              }]
             },
             {
               label:'资料类别',
@@ -318,6 +323,8 @@
             this.fileForm.file = item
           } else if(config.type == 'video') {
             this.fileForm.video = data.link
+            this.$set(this.fileForm, 'video', data.link)
+            console.log(this.fileForm,'this.fileForm')
           }
           loading.close()
           this.$message.success("上传成功");
