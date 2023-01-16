@@ -551,7 +551,7 @@
       },
       searchReset() {
         this.query = {
-          projectId: this.projectId
+          pmsProjectId: this.projectId
         }
         this.onLoad(this.page);
       },
@@ -606,4 +606,3 @@
       display: none;
     }
   </style>
-  
