@@ -57,7 +57,7 @@
       >
         <template slot="menu" slot-scope="{row,size,type,index}">
           <el-button size="mini" type="text" icon="el-icon-edit" @click="handleView(row,row.index)">查看</el-button>
-          <el-button v-if="row.defectState == 2" size="mini" type="text" icon="el-icon-edit" @click="handleEdit(row,row.index)">确认</el-button>
+          <el-button v-if="row.defectState == 2 || row.defectState == 6" size="mini" type="text" icon="el-icon-edit" @click="handleEdit(row,row.index)">确认</el-button>
         </template>
         <template slot="logForm" slot-scope="scope">
           <avue-crud
