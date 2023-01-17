@@ -16,7 +16,10 @@
       </template>
     </avue-crud>
     <el-dialog title="wiki数据导入" append-to-body :visible.sync="excelBox" width="555px">
-      <avue-form :option="excelOption" v-model="excelForm" :upload-before="uploadBefore" :upload-after="uploadAfter">
+      <avue-form
+        :option="excelOption"
+        v-model="excelForm"
+        :upload-after="uploadAfter">
       </avue-form>
     </el-dialog>
   </basic-container>
@@ -152,9 +155,10 @@ export default {
         } catch (e) { }
       });
     },
-    uploadAfter() {
+    uploadAfter(res, done, loading,column) {
       this.excelBox = false;
       this.onLoad(this.page);
+      done()
     },
     handlUpload() {
       this.excelBox = true;
