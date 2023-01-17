@@ -45,7 +45,7 @@
         :option="option"
         :data="data"
         :table-loading="loading"
-        :page.sync="page"
+        :page.sync="allPage"
         :before-open="beforeOpen"
         @row-update="rowUpdate"
         @search-change="searchChange"
