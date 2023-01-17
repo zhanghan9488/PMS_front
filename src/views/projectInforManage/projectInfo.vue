@@ -1299,7 +1299,7 @@ export default {
           type: 'success',
           message: '操作成功!'
         })
-        this.$store.dispatch('SetPageId', row.wikiId)
+        this.$store.dispatch('SetPageId', row.pageId)
         done()
       }, error => {
         loading()
@@ -1316,7 +1316,7 @@ export default {
           type: 'success',
           message: '操作成功!'
         })
-        this.$store.dispatch('SetPageId', row.wikiId)
+        this.$store.dispatch('SetPageId', row.pageId)
         done()
       }, error => {
         loading()
