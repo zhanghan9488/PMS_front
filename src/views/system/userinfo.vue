@@ -4,7 +4,8 @@
       <avue-form :option="option"
                  v-model="form"
                  @tab-click="handleTabClick"
-                 @submit="handleSubmit"></avue-form>
+                 @submit="handleSubmit"
+                 @reset-change="handleReset"></avue-form>
     </basic-container>
   </div>
 </template>
@@ -28,9 +29,20 @@
       this.handleWitch();
     },
     methods: {
+      handleReset() {
+        this.form = {
+          avatar: null,
+          name: null,
+          realName: null,
+          phone: null,
+          email: null,
+          wikiAccount: null,
+          oldWikiPassword: null
+        }
+      },
       handleSubmit(form, done) {
         if (this.index === 0) {
-          updateInfo(form).then(res => {
+          updateInfo(this.form).then(res => {
             if (res.data.success) {
               this.$message({
                 type: "success",
@@ -76,10 +88,10 @@
               avatar: user.avatar,
               name: user.name,
               realName: user.realName,
-              phone: user.phone,
+              phone: user.phone == '' || user.phone == null ? null : user.phone,
               email: user.email,
               wikiAccount: user.wikiAccount,
-              oldWikiPassword: user.oldWikiPassword
+              wikiPassword: user.wikiPassword
             }
           });
         }
