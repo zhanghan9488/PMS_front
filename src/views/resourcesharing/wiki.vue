@@ -25,7 +25,7 @@
   </basic-container>
 </template>
 <script>
-import { getList, getUpload } from "../../api/resourcesharing/wiki";
+import { getList, getUpload, UploadFile } from "../../api/resourcesharing/wiki";
 import { mapGetters } from "vuex";
 
 export default {
@@ -94,8 +94,12 @@ export default {
             data: {
               projectId: this.$store.getters.projectId,
             },
+            accept: '.rar,.zip,.doc,.docx,.pdf,.ppt,.xls,.xlsx',
             tip: "支持格式.jpg .png .rar .zip .doc .docx .pdf .ppt",
             action: "/api/wiki/attachment/upload",
+            httpRequest: (config => {
+              this.uploadFile(config)
+            }),
           },
         ],
       },
@@ -154,6 +158,25 @@ export default {
           window.URL.revokeObjectURL(href); //释放掉blob对象
         } catch (e) { }
       });
+    },
+    uploadFile(config) {
+      const loading = this.$loading({
+        lock: true,
+        text: '导入中，若数据量过大，则时间较长，在此期间请勿操作，请等待......',
+        spinner: 'el-icon-loading',
+        background: 'rgba(0, 0, 0, 0.7)'
+      });
+      //上传文件的需要formdata类型;所以要转
+      let FormDatas = new FormData()
+      FormDatas.append('file',config.file);
+      UploadFile(FormDatas).then(res=>{
+        this.excelBox = false;
+        this.onLoad(this.page);
+        loading.close()
+        this.$message.success("上传成功");
+      }).catch(() => {
+        loading.close()
+      })
     },
     uploadAfter(res, done, loading,column) {
       this.excelBox = false;
