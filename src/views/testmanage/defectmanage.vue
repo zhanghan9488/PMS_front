@@ -286,6 +286,11 @@ export default {
               label: 'realName',
               value: 'userId'
             },
+            rules: [{
+              required: true,
+              message: '检出人不能为空',
+              trigger: '[change, blur]'
+            }]
 
           },
           {
