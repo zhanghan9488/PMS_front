@@ -172,7 +172,14 @@
       },
       // 清空
       clear() {
+        this.clearCheck(this.selectData)
         this.selectData = []
+        this.$emit('selectData', this.selectData)
+      },
+      clearCheck(data) {
+        data.forEach(item => {
+          this.$refs.tree.setChecked(item.id, false)
+        })
       }
     }
   }
@@ -191,4 +198,3 @@
       height: 450px;
     }
   </style>
-  
