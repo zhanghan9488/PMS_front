@@ -1,7 +1,7 @@
 <template>
   <basic-container>
     <avue-crud
-    v-if="hisCityData"
+      v-if="hisCityData"
       ref="crud"
       :option="option"
       :table-loading="loading"
@@ -28,6 +28,19 @@
       @size-change="sizeChange"
       @refresh-change="refreshChange"
       @on-load="onLoad">
+      <template slot-scope="{}" slot="pageIdLabel">
+        <span>wikiId&nbsp;</span>
+        <el-tooltip class="item" effect="light" placement="right">
+          <div slot="content">
+            <el-image
+              mode="widthFix"
+              style="width: 100%; height: 100%"
+              :src="imageWikiIdUrl">
+            </el-image>
+          </div>
+          <i class="el-icon-question"/>
+        </el-tooltip>
+      </template>
       <!--  富文本编辑-->
       <template slot-scope="{type,disabled}" slot="projectIntroduceForm">
         <AvueUeditor v-model="form.projectIntroduce" v-bind="optionsAvueUeditor" />
@@ -271,6 +284,7 @@ export default {
       },
       query: {cityKey: this.cityDataFirstKey},
       selectionList: [],
+      imageWikiIdUrl: '/img/bg/graphic-wikiid.png',
       option: {
         dialogWidth: '80%',
         height: 'auto',
@@ -413,12 +427,13 @@ export default {
             label: 'wikiId',
             prop: 'pageId',
             type: 'input',
+            labelslot:true,
             order:13,
             span:12,
             rules: [{
               required: true,
               message: 'wikiId不能为空',
-              trigger: 'change'
+              trigger: 'blur'
             }]
           },
           {
