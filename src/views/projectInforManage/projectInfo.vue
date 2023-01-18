@@ -187,7 +187,7 @@
               </el-col>
               <el-col :span="24">
                 <el-form-item label="项目内容" prop="projectIntroduce">
-                  <AvueUeditor v-model="formLaunchItem.projectIntroduce" v-bind="optionsAvueUeditor" disabled="true" style="background-color: #EBEEF5;" />
+                  <AvueUeditor v-model="formLaunchItem.projectIntroduce" v-bind="optionsAvueUeditor" :disabled="true" class="infoClass" />
                 </el-form-item>
               </el-col>
               <el-col :span="24">
@@ -1515,5 +1515,8 @@ export default {
 <style>
   .headerCellClassName {
     background-color: #eeeeee!important;
+  }
+  .infoClass .w-e-content-mantle {
+    background-color: #EBEEF5;
   }
 </style>
