@@ -498,11 +498,11 @@
         this.visible = true
         this.fileForm = row
         if(row.originalFileName.indexOf('mp4') !== -1) {
-          this.title = '编辑文档'
+          this.title = '编辑视频'
           this.type = 2
           this.fileForm.video = row.attachUrl
         } else  {
-          this.title = '编辑视频'
+          this.title = '编辑文档'
           this.type = 1
           this.fileForm.file = row.originalFileName
         }
