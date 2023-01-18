@@ -110,13 +110,16 @@ export default {
         menuWidth: 200,
         dialogWidth: '70%',
         column: [
-          // {
-          //   label: '缺陷编码',
-          //   prop: 'defectNo',
-          //   type: 'input',
-          //   labelWidth: 120,
-          //   minWidth: 70,
-          // },
+          {
+            label: '缺陷编码',
+            prop: 'defectNo',
+            type: 'input',
+            labelWidth: 120,
+            minWidth: 70,
+            addDisplay: false,
+            disabled: true,
+            placeholder: '编码由后台自动生成'
+          },
           {
             label: '缺陷概要',
             prop: 'defectSummary',
