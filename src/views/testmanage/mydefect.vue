@@ -312,6 +312,7 @@ export default {
             prop: 'defectDesc',
             labelWidth: 120,
             order: 0,
+            className:'myClassName',
             component: 'avueUeditor',
                 action: '/api/blade-resource/oss/endpoint/put-file-attach',
                 customConfig: {
@@ -614,6 +615,8 @@ export default {
 
 </script>
 
-<style scoped>
-
+<style>
+  .myClassName .w-e-content-mantle {
+    background-color: #EBEEF5;
+  }
 </style>

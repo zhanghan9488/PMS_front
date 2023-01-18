@@ -334,33 +334,7 @@ export default {
               enableAutoSave: false,
               // 初始容器宽度
               initialFrameWidth: '100%',
-              uploadImgServer: '/api/blade-resource/oss/endpoint/put-file-attach',
               placeholder:  '请输入内容...',
-              MENU_CONF: {
-                uploadImage: {
-                  fieldName: 'file',
-                  server: '/api/blade-resource/oss/endpoint/put-file-attach',
-                  async customUpload(file, insertFn) {
-                    const form = new FormData();
-                    form.append('file', file);
-                    otherFileUpload(form).then(res => {
-                      let { code, data } = res.data;
-                      if (code == 200) {
-                        insertFn(data.link, data.originalName, data.domain + data.domain.name);
-                      } else if (code == 413) {
-                        this.$message({
-                          type: 'success',
-                          message: res.data.message,
-                        });
-                      }
-                    });
-                  },
-                },
-                uploadVideo: {
-                  fieldName: 'file',
-                  server: '/api/blade-resource/oss/endpoint/put-file-attach',
-                }
-              }
             }, // wangEditor编辑的配置
             propsHttp: {
               res: 'data',
