@@ -546,6 +546,17 @@ export default {
         column.dicData = res.data.data
         checkcolumn.dicData = res.data.data
         createUsercolumn.dicData = res.data.data
+        /*当前用户为地市经理且不在项目中，检出人默认*/
+        let arr = []
+        res.data.data.forEach(item =>{
+          arr.push(item.userId)
+          if(arr.indexOf(this.userInfo.user_id) === -1) {
+            checkcolumn.dicData.push({
+              userId: this.userInfo.user_id,
+              realName: this.userInfo.nick_name
+            })
+          }
+        })
       })
     },
     // openInit
