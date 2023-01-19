@@ -265,6 +265,7 @@
 <script>
 import { getList, updatePlus, add, update, remove, getInitInfoSelectById, saveProjectApproval, startUp, getLaunchInfoSelectById, getMilepostList } from '@/api/projectInfo/projectInfo'
 // import option from "@/const/projectInfo/projectInfo";
+import { otherFileUpload } from "../../api/resourcesharing/resourcefile";
 import { getProjectCity } from '../../api/projectProgress/projectTaskAllView'
 import { getDictionary } from '@/api/system/dict'
 import { getProjectOption } from "@/api/projectInfo/projectInfo"
@@ -652,6 +653,10 @@ export default {
               name: 'originalName'
             },
             action: '/api/blade-resource/oss/endpoint/put-file-attach',
+            httpRequest: (config => {
+              config.type = 'info'
+              this.uploadFile(config)
+            }),
             hide: true,
             span: 24,
             order: 1,
@@ -775,7 +780,11 @@ export default {
             fileSize: 20000,
             accept: '.rar,.zip,.doc,.docx,.pdf',
             tip: '支持格式:.rar .zip .doc .docx .pdf, 单个文件不能超过20MB',
-            action: '/api/blade-resource/oss/endpoint/put-file-attach'
+            action: '/api/blade-resource/oss/endpoint/put-file-attach',
+            httpRequest: (config => {
+              config.type = 'report'
+              this.uploadFile(config)
+            }),
           }
         ]
       },
@@ -828,7 +837,11 @@ export default {
             fileSize: 20000,
             accept: '.rar,.zip,.doc,.docx,.pdf',
             tip: '支持格式:.rar .zip .doc .docx .pdf, 单个文件不能超过20MB',
-            action: '/api/blade-resource/oss/endpoint/put-file-attach'
+            action: '/api/blade-resource/oss/endpoint/put-file-attach',
+            httpRequest: (config => {
+              config.type = 'Instructions'
+              this.uploadFile(config)
+            }),
           },
           {
             label: '开工会议纪要',
@@ -846,7 +859,11 @@ export default {
             fileSize: 20000,
             accept: '.rar,.zip,.doc,.docx,.pdf',
             tip: '支持格式:.rar .zip .doc .docx .pdf, 单个文件不能超过20MB',
-            action: '/api/blade-resource/oss/endpoint/put-file-attach'
+            action: '/api/blade-resource/oss/endpoint/put-file-attach',
+            httpRequest: (config => {
+              config.type = 'Summary'
+              this.uploadFile(config)
+            }),
           }
         ]
       },
@@ -948,10 +965,51 @@ export default {
         console.log(error)
       })
     },
-    //  上传附件 上传后
+    //  上传附件 上传后（作废）
     uploadAfterProject(res, done, loading, column) {
       this.fileListProject.push(res)
       done()
+    },
+    uploadFile(config) {
+      const isRightSize = (config.file.size|| 0) / 1024 / 1024 < 20
+      if (!isRightSize) {
+        this.$message.error('文件大小超过 ' + 20 + 'MB')
+        return
+      }
+      const loading = this.$loading({
+        lock: true,
+        text: '导入中，若数据量过大，则时间较长，在此期间请勿操作，请等待......',
+        spinner: 'el-icon-loading',
+        background: 'rgba(0, 0, 0, 0.7)'
+      });
+      //上传文件的需要formdata类型;所以要转
+      let FormDatas = new FormData()
+      FormDatas.append('file',config.file);
+      otherFileUpload(FormDatas).then(res=>{
+        const data = res.data.data
+        const item = {
+          label: data.originalName,
+          value: data.link
+        }
+        if(config.type == 'info') {
+          this.fileListProject.push(data)
+          this.form.fileList.push(item)
+        } else if(config.type == 'report') {
+          this.fileListInitItem.push(res)
+          this.fileFormInitItem.fileList.push(item)
+        } else if(config.type == 'Instructions') {
+          this.fileListInstructions.push(res)
+          this.fileFormLaunchItem.fileListInstructions.push(item)
+        } else if(config.type == 'Summary') {
+          this.fileListSummary.push(res)
+          this.fileFormLaunchItem.fileListSummary.push(item)
+        }
+        this.$message.success("上传成功");
+        loading.close()
+      }).catch((err) => {
+        this.$message.error(err)
+        loading.close()
+      })
     },
     // 上传失败
     uploadErrorProject(error, column) {
@@ -1020,7 +1078,7 @@ export default {
         window.console.log(error)
       })
     },
-    // 项目立项 弹出框 报告 上传后
+    // 项目立项 弹出框 报告 上传后（作废）
     uploadAfterInitItem(res, done, loading, column) {
       this.fileListInitItem.push(res)
       done()
@@ -1169,7 +1227,7 @@ export default {
         window.console.log(error)
       })
     },
-    // 项目启动 弹出框 报告 上传后
+    // 项目启动 弹出框 报告 上传后（作废）
     uploadAfterLaunchItem(res, done, loading, column) {
       if (column.prop == 'fileListInstructions') {
         res.fileType = '2'
