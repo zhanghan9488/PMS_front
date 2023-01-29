@@ -169,6 +169,7 @@ export default {
       //上传文件的需要formdata类型;所以要转
       let FormDatas = new FormData()
       FormDatas.append('file',config.file);
+      FormDatas.append('projectId',this.projectId);
       UploadFile(FormDatas).then(res=>{
         this.excelBox = false;
         this.onLoad(this.page);

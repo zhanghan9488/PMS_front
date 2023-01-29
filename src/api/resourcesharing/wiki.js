@@ -24,7 +24,7 @@ export const getUpload = (id) => {
 }
 export const UploadFile = (data, onUploadProgress) => {
   return request({
-    url: '/api/blade-resource/oss/endpoint/put-file-attach',
+    url: '/api/wiki/attachment/upload',
     method: 'post',
     timeout: 60 * 60 * 10000,
     data:data,
