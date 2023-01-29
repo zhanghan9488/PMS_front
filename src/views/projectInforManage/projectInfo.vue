@@ -996,13 +996,15 @@ export default {
           this.fileListProject.push(data)
           this.form.fileList.push(item)
         } else if(config.type == 'report') {
-          this.fileListInitItem.push(res)
+          this.fileListInitItem.push(data)
           this.fileFormInitItem.fileList.push(item)
         } else if(config.type == 'Instructions') {
-          this.fileListInstructions.push(res)
+          data.fileType = '2'
+          this.fileListInstructions.push(data)
           this.fileFormLaunchItem.fileListInstructions.push(item)
         } else if(config.type == 'Summary') {
-          this.fileListSummary.push(res)
+          data.fileType = '3'
+          this.fileListSummary.push(data)
           this.fileFormLaunchItem.fileListSummary.push(item)
         }
         this.$message.success("上传成功");
