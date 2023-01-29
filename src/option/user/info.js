@@ -55,7 +55,7 @@ export default {
         row: true,
       }, {
         label: 'wiki密码',
-        prop: 'wikiPassword',
+        prop: 'oldWikiPassword',
         span:12,
         row: true,
         type: 'password',

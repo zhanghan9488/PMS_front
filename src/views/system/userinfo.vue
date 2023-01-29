@@ -91,7 +91,7 @@
               phone: user.phone == '' || user.phone == null ? null : user.phone,
               email: user.email,
               wikiAccount: user.wikiAccount,
-              wikiPassword: user.wikiPassword
+              oldWikiPassword: user.oldWikiPassword
             }
           });
         }
