@@ -103,8 +103,8 @@ export default {
     }
   },
   watch: {
-    filterText(val) {
-      this.$refs.tree.filter(val)
+    menuFilterText(val) {
+      this.$refs.menutree.filter(val)
     }
   },
   methods: {
