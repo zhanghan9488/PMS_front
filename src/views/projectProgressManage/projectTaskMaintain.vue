@@ -446,7 +446,8 @@ export default {
             hide: true,
             type: 'select',
             filterable: true,
-            dicUrl: this.$store.getters.projectId != null ? '/api/blade-projectDemand/projectDemand/page?projectId=' + this.$store.getters.projectId : '',
+            remote: true,
+            dicUrl: this.$store.getters.projectId != null ? '/api/blade-projectDemand/projectDemand/page?demandName={{key}}&projectId=' + this.$store.getters.projectId : '',
             dicFormatter: (res) => {
               return res.data.records
             },
@@ -463,7 +464,8 @@ export default {
             hide: true,
             type: 'select',
             filterable: true,
-            dicUrl: this.$store.getters.projectId != null ? '/api/blade-projectMilepost/projectMilepost/list?projectId=' + this.$store.getters.projectId : '',
+            remote: true,
+            dicUrl: this.$store.getters.projectId != null ? '/api/blade-projectMilepost/projectMilepost/page?milepostName={{key}}&projectId=' + this.$store.getters.projectId : '',
             dicFormatter: (res) => {
               return res.data.records
             },
