@@ -378,6 +378,7 @@ export default {
             maxlength: 50,
             order: 14,
             span: 12,
+            overHidden: true,
             rules: [{
               required: true,
               message: '请输入项目简称',
