@@ -31,12 +31,24 @@
                 :data="projectOption"
                 border
                 min-height="350px"
+                height="350px"
                 highlight-current-row
                 header-cell-class-name="headerCellClassName"
                 @row-click="rowClick"
               >
                 <el-table-column :show-overflow-tooltip="true" property="projectName" label="项目名称" min-width="350px"/>
               </el-table>
+              <el-pagination
+                v-show="total>0"
+                :current-page="queryParams.current"
+                :page-sizes="[10,15,20,50]"
+                :page-size="queryParams.size"
+                :total="total"
+                style="float: right"
+                layout="total, sizes, prev, pager, next"
+                @size-change="handleSizeChange"
+                @current-change="handleCurrentChange"
+              />
 
               <el-input slot="reference" v-model="query.projectName" size="mini" filterable placeholder="项目名称" clearable @focus="getProjectOption"/>
             </el-popover>
@@ -226,7 +238,8 @@ export default {
       spanArr: [],
       // 项目查询是否可见
       visible: false,
-      projectOption: []
+      projectOption: [],
+      total: 0
 
     }
   },
@@ -249,7 +262,16 @@ export default {
       getProjectOption(this.queryParams).then(res => { // 和右上角切换项目使用同一个接口
         const data = res.data.data
         this.projectOption = data.records
+        this.total = data.total
       })
+    },
+    handleSizeChange(val) {
+      this.queryParams.size = val
+      this.getProjectOption()
+    },
+    handleCurrentChange(val) {
+      this.queryParams.current = val
+      this.getProjectOption()
     },
     selectionChange(list) {
       this.selectionList = list

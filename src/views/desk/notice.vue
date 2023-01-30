@@ -128,13 +128,11 @@
             {
               label: "通知内容",
               prop: "content",
-              component: 'AvueUeditor',
-              options: {
-                action: '/api/blade-resource/oss/endpoint/put-file',
-                props: {
-                  res: "data",
-                  url: "link",
-                }
+              component: 'avueUeditor',
+              action: '/api/blade-resource/oss/endpoint/put-file',
+              propsHttp: {
+                res: "data",
+                url: "link",
               },
               hide: true,
               minRows: 6,

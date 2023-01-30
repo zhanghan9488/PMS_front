@@ -131,12 +131,12 @@ export default {
       this.onLoad(this.page, this.query)
     },
     handleSizeChange(val) {
-      this.queryParams.size = val
-      this.onLoad()
+      this.page.size = val
+      this.onLoad(this.page)
     },
     handleCurrentChange(val) {
-      this.queryParams.current = val
-      this.onLoad()
+      this.page.current = val
+      this.onLoad(this.page)
     },
     handleStar(item) {
       const text = item.starTarget === 1 ? '设置' : '取消'
@@ -156,9 +156,9 @@ export default {
           message: text + '成功!'
         })
         this.$bus.$emit('sendEvent', text)
-        this.load()
+        this.onLoad(this.page)
       }).catch(function() {
-        item.starTarget = item.starTarget === 0 ? 1 : 0
+        item.starTarget = item.starTarget === 0 ? 0 : 1
       })
     },
     // 单元格点击--项目经理
@@ -170,9 +170,9 @@ export default {
             this.$store.dispatch('SetProjectName', row.projectName)
             this.$router.push({ path: path })
           })
+        } else {
+          this.$message.warning('该用户没有权限，请项目经理授权')
         }
-      } else {
-        this.$message.warning('该用户没有权限，请项目经理授权')
       }
     },
     // 行样式 备注

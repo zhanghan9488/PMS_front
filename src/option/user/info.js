@@ -23,15 +23,21 @@ export default {
         row: true,
         prop: 'avatar'
       }, {
-        label: '姓名',
+        label: '用户姓名',
         span: 12,
         row: true,
-        prop: 'realName'
+        prop: 'realName',
+        rules: [{
+          required: true,
+          message: "用户姓名不能为空",
+          trigger: "blur"
+        }]
       }, {
         label: '用户名',
         span: 12,
         row: true,
-        prop: 'name'
+        prop: 'name',
+        display: false,
       }, {
         label: '手机号',
         span: 12,
@@ -42,6 +48,18 @@ export default {
         prop: 'email',
         span: 12,
         row: true,
+      }, {
+        label: 'wiki账号',
+        prop: 'wikiAccount',
+        span:12,
+        row: true,
+      }, {
+        label: 'wiki密码',
+        prop: 'oldWikiPassword',
+        span:12,
+        row: true,
+        type: 'password',
+        showPassword:true,
       }]
     },
     {

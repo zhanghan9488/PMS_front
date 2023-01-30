@@ -1,7 +1,7 @@
 <template>
   <basic-container>
     <avue-crud
-    v-if="hisCityData"
+      v-if="hisCityData"
       ref="crud"
       :option="option"
       :table-loading="loading"
@@ -28,9 +28,22 @@
       @size-change="sizeChange"
       @refresh-change="refreshChange"
       @on-load="onLoad">
+      <template slot-scope="{}" slot="pageIdLabel">
+        <span>wikiId&nbsp;</span>
+        <el-tooltip class="item" effect="light" placement="right">
+          <div slot="content">
+            <el-image
+              mode="widthFix"
+              style="width: 100%; height: 100%"
+              :src="imageWikiIdUrl">
+            </el-image>
+          </div>
+          <i class="el-icon-question"/>
+        </el-tooltip>
+      </template>
       <!--  富文本编辑-->
       <template slot-scope="{type,disabled}" slot="projectIntroduceForm">
-        <AvueUeditor v-model="form.projectIntroduce" :options="optionsAvueUeditor" />
+        <AvueUeditor v-model="form.projectIntroduce" v-bind="optionsAvueUeditor" />
       </template>
       <!-- 项目立项 ---- start-------->
       <template slot="menuLeft">
@@ -83,27 +96,27 @@
               </el-col>
               <el-col :span="24">
                 <el-form-item label="项目背景" prop="background">
-                  <AvueUeditor v-model="formInitItem.background" :options="optionsAvueUeditor" placeholder="项目简介或概览、项目背景、为什么要启动项目必要性说明" />
+                  <AvueUeditor v-model="formInitItem.background" v-bind="optionsAvueUeditor" placeholder="项目简介或概览、项目背景、为什么要启动项目必要性说明" />
                 </el-form-item>
               </el-col>
               <el-col :span="24">
                 <el-form-item label="研发内容" prop="developContent">
-                  <AvueUeditor v-model="formInitItem.developContent" :options="optionsAvueUeditor" placeholder="项目简介或概览、项目背景、为什么要启动项目必要性说明" />
+                  <AvueUeditor v-model="formInitItem.developContent" v-bind="optionsAvueUeditor" placeholder="项目简介或概览、项目背景、为什么要启动项目必要性说明" />
                 </el-form-item>
               </el-col>
               <el-col :span="24">
                 <el-form-item label="项目目标" prop="target">
-                  <AvueUeditor v-model="formInitItem.target" :options="optionsAvueUeditor" placeholder="实施项目所要达到的期望结果，即项目所能交付的成果或服务，包括可测量的项目成功标准" />
+                  <AvueUeditor v-model="formInitItem.target" v-bind="optionsAvueUeditor" placeholder="实施项目所要达到的期望结果，即项目所能交付的成果或服务，包括可测量的项目成功标准" />
                 </el-form-item>
               </el-col>
               <el-col :span="24">
                 <el-form-item label="项目成果" prop="achievement">
-                  <AvueUeditor v-model="formInitItem.achievement" :options="optionsAvueUeditor" placeholder="请输入" />
+                  <AvueUeditor v-model="formInitItem.achievement" v-bind="optionsAvueUeditor" placeholder="请输入" />
                 </el-form-item>
               </el-col>
               <el-col :span="24">
                 <el-form-item label="效益分析" prop="benefitAnalysis">
-                  <AvueUeditor v-model="formInitItem.benefitAnalysis" :options="optionsAvueUeditor" placeholder="[提示:产品开发前与投入使用后对公司其他部分的带动作用及质量、技术与管理等方面有哪些变化及显著效果]" />
+                  <AvueUeditor v-model="formInitItem.benefitAnalysis" v-bind="optionsAvueUeditor" placeholder="[提示:产品开发前与投入使用后对公司其他部分的带动作用及质量、技术与管理等方面有哪些变化及显著效果]" />
                 </el-form-item>
               </el-col>
             </el-row>
@@ -174,12 +187,12 @@
               </el-col>
               <el-col :span="24">
                 <el-form-item label="项目内容" prop="projectIntroduce">
-                  <AvueUeditor v-model="formLaunchItem.projectIntroduce" :options="optionsAvueUeditor" disabled="true" />
+                  <AvueUeditor v-model="formLaunchItem.projectIntroduce" v-bind="optionsAvueUeditor" :disabled="true" class="infoClass" />
                 </el-form-item>
               </el-col>
               <el-col :span="24">
                 <el-form-item label="启动信息" prop="message">
-                  <AvueUeditor v-model="formLaunchItem.message" :options="optionsAvueUeditor" />
+                  <AvueUeditor v-model="formLaunchItem.message" v-bind="optionsAvueUeditor" />
                 </el-form-item>
               </el-col>
               <el-col :span="24">
@@ -252,6 +265,7 @@
 <script>
 import { getList, updatePlus, add, update, remove, getInitInfoSelectById, saveProjectApproval, startUp, getLaunchInfoSelectById, getMilepostList } from '@/api/projectInfo/projectInfo'
 // import option from "@/const/projectInfo/projectInfo";
+import { otherFileUpload } from "../../api/resourcesharing/resourcefile";
 import { getProjectCity } from '../../api/projectProgress/projectTaskAllView'
 import { getDictionary } from '@/api/system/dict'
 import { getProjectOption } from "@/api/projectInfo/projectInfo"
@@ -271,6 +285,7 @@ export default {
       },
       query: {cityKey: this.cityDataFirstKey},
       selectionList: [],
+      imageWikiIdUrl: '/img/bg/graphic-wikiid.png',
       option: {
         dialogWidth: '80%',
         height: 'auto',
@@ -363,6 +378,7 @@ export default {
             maxlength: 50,
             order: 14,
             span: 12,
+            overHidden: true,
             rules: [{
               required: true,
               message: '请输入项目简称',
@@ -374,7 +390,9 @@ export default {
             prop: 'cityKey',
             type: 'select',
             order: 16,
+            span:12,
             search: true,
+            addDisabled:false,
             searchLabel: '',
             searchLabelWidth: 5,
             searchPlaceholder: '所属地',
@@ -405,6 +423,19 @@ export default {
               required: true,
               message: '请选择项目经理',
               trigger: 'change'
+            }]
+          },
+          { 
+            label: 'wikiId',
+            prop: 'pageId',
+            type: 'input',
+            labelslot:true,
+            order:13,
+            span:12,
+            rules: [{
+              required: true,
+              message: 'wikiId不能为空',
+              trigger: 'blur'
             }]
           },
           {
@@ -623,6 +654,10 @@ export default {
               name: 'originalName'
             },
             action: '/api/blade-resource/oss/endpoint/put-file-attach',
+            httpRequest: (config => {
+              config.type = 'info'
+              this.uploadFile(config)
+            }),
             hide: true,
             span: 24,
             order: 1,
@@ -746,7 +781,11 @@ export default {
             fileSize: 20000,
             accept: '.rar,.zip,.doc,.docx,.pdf',
             tip: '支持格式:.rar .zip .doc .docx .pdf, 单个文件不能超过20MB',
-            action: '/api/blade-resource/oss/endpoint/put-file-attach'
+            action: '/api/blade-resource/oss/endpoint/put-file-attach',
+            httpRequest: (config => {
+              config.type = 'report'
+              this.uploadFile(config)
+            }),
           }
         ]
       },
@@ -799,7 +838,11 @@ export default {
             fileSize: 20000,
             accept: '.rar,.zip,.doc,.docx,.pdf',
             tip: '支持格式:.rar .zip .doc .docx .pdf, 单个文件不能超过20MB',
-            action: '/api/blade-resource/oss/endpoint/put-file-attach'
+            action: '/api/blade-resource/oss/endpoint/put-file-attach',
+            httpRequest: (config => {
+              config.type = 'Instructions'
+              this.uploadFile(config)
+            }),
           },
           {
             label: '开工会议纪要',
@@ -817,7 +860,11 @@ export default {
             fileSize: 20000,
             accept: '.rar,.zip,.doc,.docx,.pdf',
             tip: '支持格式:.rar .zip .doc .docx .pdf, 单个文件不能超过20MB',
-            action: '/api/blade-resource/oss/endpoint/put-file-attach'
+            action: '/api/blade-resource/oss/endpoint/put-file-attach',
+            httpRequest: (config => {
+              config.type = 'Summary'
+              this.uploadFile(config)
+            }),
           }
         ]
       },
@@ -849,7 +896,7 @@ export default {
           // 初始容器宽度
           initialFrameWidth: '100%'
         }, // wangEditor编辑的配置
-        props: {
+        propsHttp: {
           res: 'data',
           url: 'link',
           name: 'originalName'
@@ -919,10 +966,53 @@ export default {
         console.log(error)
       })
     },
-    //  上传附件 上传后
+    //  上传附件 上传后（作废）
     uploadAfterProject(res, done, loading, column) {
       this.fileListProject.push(res)
       done()
+    },
+    uploadFile(config) {
+      const isRightSize = (config.file.size|| 0) / 1024 / 1024 < 20
+      if (!isRightSize) {
+        this.$message.error('文件大小超过 ' + 20 + 'MB')
+        return
+      }
+      const loading = this.$loading({
+        lock: true,
+        text: '导入中，若数据量过大，则时间较长，在此期间请勿操作，请等待......',
+        spinner: 'el-icon-loading',
+        background: 'rgba(0, 0, 0, 0.7)'
+      });
+      //上传文件的需要formdata类型;所以要转
+      let FormDatas = new FormData()
+      FormDatas.append('file',config.file);
+      otherFileUpload(FormDatas).then(res=>{
+        const data = res.data.data
+        const item = {
+          label: data.originalName,
+          value: data.link
+        }
+        if(config.type == 'info') {
+          this.fileListProject.push(data)
+          this.form.fileList.push(item)
+        } else if(config.type == 'report') {
+          this.fileListInitItem.push(data)
+          this.fileFormInitItem.fileList.push(item)
+        } else if(config.type == 'Instructions') {
+          data.fileType = '2'
+          this.fileListInstructions.push(data)
+          this.fileFormLaunchItem.fileListInstructions.push(item)
+        } else if(config.type == 'Summary') {
+          data.fileType = '3'
+          this.fileListSummary.push(data)
+          this.fileFormLaunchItem.fileListSummary.push(item)
+        }
+        this.$message.success("上传成功");
+        loading.close()
+      }).catch((err) => {
+        this.$message.error(err)
+        loading.close()
+      })
     },
     // 上传失败
     uploadErrorProject(error, column) {
@@ -991,7 +1081,7 @@ export default {
         window.console.log(error)
       })
     },
-    // 项目立项 弹出框 报告 上传后
+    // 项目立项 弹出框 报告 上传后（作废）
     uploadAfterInitItem(res, done, loading, column) {
       this.fileListInitItem.push(res)
       done()
@@ -1140,7 +1230,7 @@ export default {
         window.console.log(error)
       })
     },
-    // 项目启动 弹出框 报告 上传后
+    // 项目启动 弹出框 报告 上传后（作废）
     uploadAfterLaunchItem(res, done, loading, column) {
       if (column.prop == 'fileListInstructions') {
         res.fileType = '2'
@@ -1270,6 +1360,7 @@ export default {
           type: 'success',
           message: '操作成功!'
         })
+        this.$store.dispatch('SetPageId', row.pageId)
         done()
       }, error => {
         loading()
@@ -1286,6 +1377,7 @@ export default {
           type: 'success',
           message: '操作成功!'
         })
+        this.$store.dispatch('SetPageId', row.pageId)
         done()
       }, error => {
         loading()
@@ -1343,7 +1435,7 @@ export default {
     },
     beforeOpen(done, type) {
       if (['add'].includes(type)) {
-        this.form.projectManager = this.userId// 默认选中当前登陆账号的经理
+        // this.form.projectManager = this.userId// 默认选中当前登陆账号的经理
         this.form.developLanguage = ''
         this.fileListProject = []
         this.form.fileList = []
@@ -1484,5 +1576,8 @@ export default {
 <style>
   .headerCellClassName {
     background-color: #eeeeee!important;
+  }
+  .infoClass .w-e-content-mantle {
+    background-color: #EBEEF5;
   }
 </style>

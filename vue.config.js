@@ -41,7 +41,7 @@ module.exports = {
         //测试服务器接口地址
         // target: 'http://s2j77h.natappfree.cc',
 
-        target: 'http://36.137.246.156:19081',
+        target: 'http://36.137.164.57:19081',
         // target:"http://66rfnb.natappfree.cc",
 
         ws: true,

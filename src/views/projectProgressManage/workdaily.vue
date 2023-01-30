@@ -173,7 +173,7 @@ export default {
     }
   },
   computed: {
-    ...mapGetters(['projectId']),
+    ...mapGetters(['projectId','projectName']),
     $route: function() {
       this.$store.dispatch('SetHide', true)
     }

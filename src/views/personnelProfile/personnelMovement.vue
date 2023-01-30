@@ -327,7 +327,7 @@
           let tempDate = new Date();
           let list = str.split("-");
           tempDate.setFullYear(list[0]);
-          tempDate.setMonth(list[1] - 1);
+          tempDate.setMonth(list[1] - 1, 1);  // setMonth(month, 1) 小于31天会顺延至下一个月
           tempDate.setDate(list[2]);
           return tempDate;
         }

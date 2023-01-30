@@ -83,7 +83,11 @@ export default {
           this.$store.dispatch('SetProjectId', this.options[0].id).then(() => {
             this.value = this.options[0].projectName
             this.$store.dispatch('SetProjectName', this.value)
+            this.$store.dispatch('SetPageId', this.options[0].pageId)
           })
+        }
+        if (this.$store.getters.pageId === null) {
+          this.$store.dispatch('SetPageId', this.options[0].pageId)
         }
       })
     },
@@ -116,6 +120,7 @@ export default {
       this.$store.dispatch('SetProjectId', row.id).then(() => {
         this.$store.dispatch('SetProjectName', row.projectName)
         this.value = row.projectName
+        this.$store.dispatch('SetPageId', row.pageId)
         this.$message({
           type: 'success',
           message: '项目切换成功!'

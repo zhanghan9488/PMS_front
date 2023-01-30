@@ -43,7 +43,12 @@ export default {
       props:{
         label: 'dictValue',
         value: 'dictKey'
-      }
+      },
+      rules: [{
+        required: true,
+        message: '文档类别不能为空',
+        trigger: '[change, blur]'
+      }]
     },
     {
       label: "上传附件",
@@ -64,6 +69,11 @@ export default {
       hide:true,
       span: 24,
       row: true,
+      rules: [{
+        required: true,
+        message: '附件不能为空',
+        trigger: '[change, blur]'
+      }]
     },
     {
       label:'文档名称',

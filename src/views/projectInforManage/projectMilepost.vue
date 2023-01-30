@@ -19,7 +19,7 @@
       </template>
     </avue-crud>
 
-    <el-dialog title="用户数据导入" append-to-body :visible.sync="excelBox" width="555px">
+    <el-dialog title="里程碑信息导入" append-to-body :visible.sync="excelBox" width="555px">
       <avue-form :option="excelOption" v-model="excelForm" :upload-before="uploadBefore" :upload-after="uploadAfter">
         <template slot="excelTemplate">
           <el-button type="primary" @click="handleTemplate">
@@ -76,6 +76,7 @@ export default {
             data: {
               projectId: this.$store.getters.projectId
             },
+            accept: '.xls,.xlsx',
             tip: '请上传 .xls,.xlsx 标准格式文件',
             action: "/api/blade-projectMilepost/projectMilepost/importMilepost"
           },
@@ -182,14 +183,14 @@ export default {
       var newFile = new File([file], file.name, { projectId: this.projectId })
       done(newFile)
     },
-    //导入之后的代码
-    // uploadAfter(res, done, loading, column) {
-    //   window.console.log(column);
-    //   this.excelForm = {}
-    //   this.excelBox = false;
-    //   this.refreshChange();
-    //   done();
-    // },
+    // 导入之后的代码
+    uploadAfter(res, done, loading, column) {
+      window.console.log(column);
+      this.excelForm = {}
+      this.excelBox = false;
+      this.refreshChange();
+      done();
+    },
     rowSave(row, done, loading) {
       row.projectId = this.projectId
       add(row).then(() => {

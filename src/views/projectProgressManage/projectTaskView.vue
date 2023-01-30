@@ -43,7 +43,6 @@
       title="任务详情" 
       :visible.sync="dialoghandleExamine"
       append-to-body
-      destroy-on-close
       width="75%"
       :close-on-click-modal="false"
       class="avue-dialog"
@@ -62,7 +61,6 @@
       title="任务详情"
       width="75%"
       append-to-body
-      destroy-on-close
       :close-on-click-modal="false"
       class="avue-dialog"
       @opened="taskViewOpened"
@@ -503,9 +501,7 @@ export default {
             prop: "remark",
             labelWidth: 120,
             order: 0,
-            component: "AvueUeditor",
-            params: {
-              options: {
+            component: "avueUeditor",
                 action: "/api/blade-resource/oss/endpoint/put-file-attach",
                 customConfig: {
                   // 编辑器不自动被内容撑高
@@ -523,8 +519,6 @@ export default {
                   url: "link",
                   name: "originalName",
                 },
-              },
-            },
             hide: true,
             minRows: 3,
             span: 24,

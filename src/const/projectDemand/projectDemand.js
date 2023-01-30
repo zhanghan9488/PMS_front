@@ -122,9 +122,7 @@ export default {
       label: '内容描述',
       prop: 'demandDesc',
       span: 24,
-      component: 'AvueUeditor',
-      params: {
-        options: {
+      component: 'avueUeditor',
           action: '/api/blade-resource/oss/endpoint/put-file-attach',
           customConfig: {
             // 编辑器不自动被内容撑高
@@ -137,13 +135,11 @@ export default {
             // 初始容器宽度
             initialFrameWidth: '100%',
           },//wangEditor编辑的配置
-          props: {
+      propsHttp: {
             res: 'data',
             url: 'link',
             name: 'originalName',
           },
-        }
-      },
       hide: true,
       minRows: 3,
 

@@ -45,7 +45,7 @@
         :option="option"
         :data="data"
         :table-loading="loading"
-        :page.sync="page"
+        :page.sync="allPage"
         :before-open="beforeOpen"
         @row-update="rowUpdate"
         @search-change="searchChange"
@@ -57,7 +57,7 @@
       >
         <template slot="menu" slot-scope="{row,size,type,index}">
           <el-button size="mini" type="text" icon="el-icon-edit" @click="handleView(row,row.index)">查看</el-button>
-          <el-button v-if="row.defectState == 2" size="mini" type="text" icon="el-icon-edit" @click="handleEdit(row,row.index)">确认</el-button>
+          <el-button v-if="row.defectState == 2 || row.defectState == 6" size="mini" type="text" icon="el-icon-edit" @click="handleEdit(row,row.index)">确认</el-button>
         </template>
         <template slot="logForm" slot-scope="scope">
           <avue-crud
@@ -133,6 +133,13 @@ export default {
         menuWidth: 180,
         dialogWidth: '70%',
         column: [
+          {
+            label: '缺陷编码',
+            prop: 'defectNo',
+            type: 'input',
+            labelWidth: 120,
+            minWidth: 70,
+          },
           {
             label: '缺陷概要',
             prop: 'defectSummary',
@@ -305,9 +312,7 @@ export default {
             prop: 'defectDesc',
             labelWidth: 120,
             order: 0,
-            component: 'AvueUeditor',
-            params: {
-              options: {
+            component: 'avueUeditor',
                 action: '/api/blade-resource/oss/endpoint/put-file-attach',
                 customConfig: {
                   // 编辑器不自动被内容撑高
@@ -320,13 +325,11 @@ export default {
                   // 初始容器宽度
                   initialFrameWidth: '100%'
                 }, // wangEditor编辑的配置
-                props: {
+            propsHttp: {
                   res: 'data',
                   url: 'link',
                   name: 'originalName'
-                }
-              }
-            },
+                },
             hide: true,
             span: 24
           },

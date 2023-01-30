@@ -839,7 +839,7 @@ export default {
           data: xData,
           axisLabel: { // x轴文字的配置
             show: true,
-            interval: 0, // 使x轴坐标全都显示
+            interval: 5, // 使x轴坐标全都显示
             rotate: rotate, // x轴文字倾斜角度
             textStyle: {
               // color: '#fff'

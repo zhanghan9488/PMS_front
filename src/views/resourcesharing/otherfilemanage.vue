@@ -186,6 +186,11 @@
               prop:'fileName',
               type:'input',
               span: 13,
+              rules: [{
+                required: true,
+                message: "请输入资料名称",
+                trigger: "[blur,change]"
+              }]
             },
             {
               label:'资料类别',
@@ -236,6 +241,11 @@
               prop:'fileName',
               type:'input',
               span: 13,
+              rules: [{
+                required: true,
+                message: "请输入资料名称",
+                trigger: "[blur,change]"
+              }]
             },
             {
               label:'资料类别',
@@ -311,9 +321,10 @@
                 value: data.link
               }]
             this.fileForm.file = item
-            console.log(this.fileForm.file, 'this.fileForm.file')
           } else if(config.type == 'video') {
             this.fileForm.video = data.link
+            this.$set(this.fileForm, 'video', data.link)
+            console.log(this.fileForm,'this.fileForm')
           }
           loading.close()
           this.$message.success("上传成功");
@@ -364,6 +375,9 @@
         this.fileForm.fileVO = {}
         this.fileForm.fileName = ''
         this.fileForm.fileType = ''
+        this.fileForm.id = ''
+        this.fileForm.createUser = ''
+        this.fileForm.createUserName = ''
         this.progressPercent = 0
 
       },
@@ -377,6 +391,9 @@
         this.fileForm.fileVO = {}
         this.fileForm.fileName = ''
         this.fileForm.fileType = ''
+        this.fileForm.id = ''
+        this.fileForm.createUser = ''
+        this.fileForm.createUserName = ''
         this.progressPercent = 0
       },
       submitFile() {
@@ -481,9 +498,11 @@
         this.visible = true
         this.fileForm = row
         if(row.originalFileName.indexOf('mp4') !== -1) {
+          this.title = '编辑视频'
           this.type = 2
           this.fileForm.video = row.attachUrl
         } else  {
+          this.title = '编辑文档'
           this.type = 1
           this.fileForm.file = row.originalFileName
         }

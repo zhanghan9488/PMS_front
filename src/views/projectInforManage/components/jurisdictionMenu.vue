@@ -103,8 +103,8 @@ export default {
     }
   },
   watch: {
-    filterText(val) {
-      this.$refs.tree.filter(val)
+    menuFilterText(val) {
+      this.$refs.menutree.filter(val)
     }
   },
   methods: {
@@ -182,8 +182,19 @@ export default {
     },
     // 清空
     clear() {
+      this.clearCheck(this.menuSelectData)
       this.menuSelectData = []
       this.$emit('selectData', this.menuSelectData)
+    },
+    clearCheck(data) {
+      data.forEach(item => {
+        this.$refs.menutree.setChecked(item.menuId, false)
+        if(item.children && item.children.length > 0) {
+          for(const i in item.children) {
+            this.$refs.menutree.setChecked(item.children[i].menuId, false)
+          }
+        }
+      })
     }
   }
 }

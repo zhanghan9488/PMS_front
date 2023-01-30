@@ -18,7 +18,7 @@ export default {
     },
     data() {
         return {
-            msg: "项目任务查看",
+            msg: "项目审核记录",
             loading: false,
             // 按钮loading
             buttonLoading: {
@@ -63,9 +63,12 @@ export default {
                     {
                         label: '项目名称',
                         prop: 'projectName',
+                        overHidden: true,
+                        minWidth: 200,
                     }, {
                         label: '任务名称',
                         prop: 'taskName',
+                        minWidth: 150,
                     }, {
                         label: '驳回种类',
                         prop: 'rejectType',
@@ -79,12 +82,15 @@ export default {
                     }, {
                         label: '驳回理由',
                         prop: 'remark',
+                        minWidth: 150,
                     }, {
                         label: '审核人',
                         prop: 'createUserName',
+                        minWidth: 100,
                     }, {
                         label: '操作时间',
                         prop: 'logDate',
+                        minWidth: 120,
                     },
                 ]
             },

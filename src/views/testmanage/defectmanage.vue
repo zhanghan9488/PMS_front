@@ -28,13 +28,25 @@
             <el-button v-if="row.defectState != 5" size="mini" type="text" icon="el-icon-lock" @click="handleVoid(row,row.index)">作废</el-button>
           </template>
           <template slot="logForm" slot-scope="scope">
-            <avue-crud
-              :option="dynamicOption"
-              :data="dynamicData"
-              :page.sync="dynamicPage"
-              @current-change="logCurrentChange"
-              @size-change="logSizeChange"
-            />
+            <el-tabs v-model="activeName" @tab-click="handleClick">
+              <el-tab-pane label="操作日志" name="first">
+                <avue-crud
+                  :option="dynamicOption"
+                  :data="dynamicData"
+                  :page.sync="dynamicPage"
+                  @current-change="logCurrentChange"
+                  @size-change="logSizeChange"
+                ></avue-crud>
+              </el-tab-pane>
+              <el-tab-pane label="Git提交记录" name="second">
+                <avue-crud
+                  :data="gitData"
+                  :option="gitOption"
+                  :page.sync="gitPage"
+                  @current-change="gitCurrentChange"
+                  @size-change="gitSizeChange" ></avue-crud>
+              </el-tab-pane>
+            </el-tabs>
           </template>
         </avue-crud>
       </el-col>
@@ -44,6 +56,8 @@
 
 <script>
 import { getList, add, update, toVoid, getDetail, defectLog } from '../../api/testmanage/defectmanage'
+import { otherFileUpload } from "../../api/resourcesharing/resourcefile";
+import { getGitCommitList } from "../../api/projectInfo/gitInfo"
 import { getSelectedPersonnel } from '../../api/projectInforManage/projectPersonnelManage'
 import { getTreeList } from '../../api/projectProgress/projectTaskMaintain'
 import { validatenull } from '@/util/validate'
@@ -96,6 +110,16 @@ export default {
         menuWidth: 200,
         dialogWidth: '70%',
         column: [
+          {
+            label: '缺陷编码',
+            prop: 'defectNo',
+            type: 'input',
+            labelWidth: 120,
+            minWidth: 70,
+            addDisplay: false,
+            disabled: true,
+            placeholder: '编码由后台自动生成'
+          },
           {
             label: '缺陷概要',
             prop: 'defectSummary',
@@ -265,6 +289,11 @@ export default {
               label: 'realName',
               value: 'userId'
             },
+            rules: [{
+              required: true,
+              message: '检出人不能为空',
+              trigger: '[change, blur]'
+            }]
 
           },
           {
@@ -296,34 +325,31 @@ export default {
             prop: 'defectDesc',
             labelWidth: 120,
             order: 0,
-            component: 'AvueUeditor',
-            params: {
-              options: {
-                action: '/api/blade-resource/oss/endpoint/put-file-attach',
-                customConfig: {
-                  // 编辑器不自动被内容撑高
-                  autoHeightEnabled: true,
-                  // 初始容器高度
-                  initialFrameHeight: 240,
-                  elementPathEnabled: false,
-                  wordCount: false,
-                  enableAutoSave: false,
-                  // 初始容器宽度
-                  initialFrameWidth: '100%'
-                }, // wangEditor编辑的配置
-                props: {
-                  res: 'data',
-                  url: 'link',
-                  name: 'originalName'
-                }
-              }
+            component: 'avueUeditor',
+            action: '/api/blade-resource/oss/endpoint/put-file-attach',
+            customConfig: {
+              // 编辑器不自动被内容撑高
+              autoHeightEnabled: true,
+              // 初始容器高度
+              initialFrameHeight: 240,
+              elementPathEnabled: false,
+              wordCount: false,
+              enableAutoSave: false,
+              // 初始容器宽度
+              initialFrameWidth: '100%',
+              placeholder:  '请输入内容...',
+            }, // wangEditor编辑的配置
+            propsHttp: {
+              res: 'data',
+              url: 'link',
+              name: 'originalName'
             },
             hide: true,
             span: 24
           },
           {
             labelWidth: 120,
-            label: '操作日志',
+            label: '',
             prop: 'log',
             span: 24,
             hide: true,
@@ -398,6 +424,71 @@ export default {
           }
         ]
       },
+      gitData: [],
+      gitPage: {
+        pageSize: 10,
+        currentPage: 1,
+      },
+      gitOption: {
+        height: 'calc(40vh)',
+        tip: false,
+        indexLabel:'序号',
+        border: true,
+        index: true,
+        selection: false,
+        searchShow: false,
+        addBtn: false,
+        delBtn: false,
+        cellBtn: false,
+        menu: false,
+        column: [
+          {
+            label: 'gitlab提交标题',
+            prop: 'commitTitle',
+            minWidth: 150,
+            overHidden: true,
+          },
+          {
+            minWidth: 260,
+            label: '提交内容描述',
+            prop: 'commitMessage',
+            overHidden: true,
+          },
+          {
+            label:'提交代码行数',
+            prop:'commitTotalRows',
+            minWidth: 100,
+            overHidden: true,
+          },
+          {
+            minWidth: 260,
+            label: 'gitlab网页Url',
+            prop: 'gitWebUrl',
+            overHidden: true,
+          },
+          {
+            minWidth: 80,
+            label: '提交人',
+            prop: 'committerName',
+          },
+          {
+            minWidth: 110,
+            label: '提交人邮箱',
+            prop: 'committerEmail',
+          },
+          {
+            label: '提交时间',
+            prop: 'committedDate',
+            type: 'date',
+            format: 'yyyy-MM-dd HH:mm:ss',
+            valueFormat: 'yyyy-MM-dd HH:mm:ss',
+            overHidden: true,
+            minWidth: 120,
+          }
+        ]
+
+      },
+      activeName: 'first',
       obj: {}
     }
   },
@@ -432,6 +523,17 @@ export default {
         column.dicData = res.data.data
         checkcolumn.dicData = res.data.data
         createUsercolumn.dicData = res.data.data
+        /*当前用户为地市经理且不在项目中，检出人默认*/
+        let arr = []
+        res.data.data.forEach(item =>{
+          arr.push(item.userId)
+          if(arr.indexOf(this.userInfo.user_id) === -1) {
+            checkcolumn.dicData.push({
+              userId: this.userInfo.user_id,
+              realName: this.userInfo.nick_name
+            })
+          }
+        })
       })
     },
     // openInit
@@ -445,7 +547,7 @@ export default {
       if (['add'].includes(type)) {
         this.form.checkTime = this.getDay(0)
         this.form.defectState = 1
-        this.form.checkId = String(this.userInfo.user_id) // 默认当前用户
+        this.form.checkId = this.userInfo.user_id // 默认当前用户
       }
       if (['edit', 'view'].includes(type)) {
         getDetail(this.form.id).then(res => {
@@ -594,6 +696,32 @@ export default {
     logSizeChange(pageSize) {
       this.dynamicPage.pageSize = pageSize
       this.getLogList(this.dynamicPage)
+    },
+    handleClick(tab) {
+      if(tab.name == 'first') {
+        this.getLogList()
+      } else if(tab.name == 'second') {
+        this.getGitData()
+      }
+    },
+    getGitData() {
+      const params = {
+        bugNo: this.form.defectNo,
+        pmsProjectId: this.projectId
+      }
+      getGitCommitList(this.gitPage.currentPage, this.gitPage.pageSize,  Object.assign(params)).then(res => {
+        const data = res.data.data
+        this.gitData = data.records
+        this.gitPage.total = data.total
+      })
+    },
+    gitCurrentChange(currentPage) {
+      this.gitPage.currentPage = currentPage
+      this.getGitData(this.logPage)
+    },
+    gitSizeChange(pageSize) {
+      this.gitPage.pageSize = pageSize
+      this.getGitData(this.logPage)
     },
     // 根据任务获取负责人
     getDicSelectText(type, value) {

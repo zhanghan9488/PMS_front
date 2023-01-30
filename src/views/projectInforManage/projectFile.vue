@@ -6,6 +6,7 @@
                :page.sync="page"
                :permission="permissionList"
                :before-open="beforeOpen"
+               :upload-exceed="uploadExceedFile"
                :upload-after="uploadAfter"
                :upload-preview="uploadPreview"
                v-model="form"
@@ -129,6 +130,9 @@
   //   }
   //   xhr.send()
   // },
+      uploadExceedFile() {
+        this.$message.error('超出上传限制文件数量')
+      },
       // 文件上传回调
       uploadAfter (res, done, loading,column) {
         this.uploadFile = res

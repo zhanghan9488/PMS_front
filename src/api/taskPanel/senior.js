@@ -20,11 +20,13 @@ export const getStarProjectList = () => {
   })
 }
 // 是否设置星标项目
-export const getSetStar = (data) => {
+export const getSetStar = (params) => {
   return request({
-    url: '/api/blade-projectInfo/projectInfo/update',
+    url: '/api/blade-projectInfo/projectInfo/updateStarTarget',
     method: 'post',
-    data: data
+    params: {
+      ...params
+    }
   })
 }
 // 人员概览

@@ -45,7 +45,7 @@
         :option="option"
         :data="data"
         :table-loading="loading"
-        :page.sync="page"
+        :page.sync="allPage"
         :before-open="beforeOpen"
         @row-update="rowUpdate"
         @search-change="searchChange"
@@ -132,6 +132,14 @@ export default {
         menuWidth: 180,
         dialogWidth: '70%',
         column: [
+          {
+            label: '缺陷编码',
+            prop: 'defectNo',
+            type: 'input',
+            labelWidth: 120,
+            minWidth: 70,
+            disabled: true
+          },
           {
             label: '缺陷概要',
             prop: 'defectSummary',
@@ -304,9 +312,8 @@ export default {
             prop: 'defectDesc',
             labelWidth: 120,
             order: 0,
-            component: 'AvueUeditor',
-            params: {
-              options: {
+            className:'myClassName',
+            component: 'avueUeditor',
                 action: '/api/blade-resource/oss/endpoint/put-file-attach',
                 customConfig: {
                   // 编辑器不自动被内容撑高
@@ -319,13 +326,11 @@ export default {
                   // 初始容器宽度
                   initialFrameWidth: '100%'
                 }, // wangEditor编辑的配置
-                props: {
+            propsHttp: {
                   res: 'data',
                   url: 'link',
                   name: 'originalName'
-                }
-              }
-            },
+                },
             hide: true,
             span: 24,
             disabled: true
@@ -610,6 +615,8 @@ export default {
 
 </script>
 
-<style scoped>
-
+<style>
+  .myClassName .w-e-content-mantle {
+    background-color: #EBEEF5;
+  }
 </style>

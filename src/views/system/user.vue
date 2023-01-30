@@ -439,6 +439,8 @@ export default {
                 },
                 dataType: "number",
                 slot: true,
+                value: 1,
+                display: false,
                 prop: "userType",
                 rules: [{
                   required: true,
@@ -480,11 +482,7 @@ export default {
                 label: "用户昵称",
                 prop: "name",
                 hide: true,
-                rules: [{
-                  required: true,
-                  message: "请输入用户昵称",
-                  trigger: "blur"
-                }]
+                display: false,
               },
               {
                 label: "用户姓名",
@@ -648,6 +646,7 @@ export default {
               {
                 label: "用户编号",
                 prop: "code",
+                display: false,
               },
               {
                 label: "所属角色",
@@ -942,6 +941,7 @@ export default {
 
       row.developLanguage = row.developLanguage && row.developLanguage.join(",");
       row.avatar = this.avatar;
+      row.name = row.realName
       console.log('add时候的row=》', row);
 
       add(row).then(() => {
@@ -965,6 +965,7 @@ export default {
       // console.log(row.developLanguage);
       // row.developLanguage = row.developLanguage && row.developLanguage.join(",");
       row.avatar = this.avatar;
+      row.name = row.realName
       // console.log('更新时候的row=》', row);
       update(row).then(() => {
         this.initFlag = false;

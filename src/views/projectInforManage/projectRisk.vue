@@ -2,7 +2,6 @@
   <basic-container>
     <avue-crud 
       :option="option" 
-      :cell-style="cellStyle" 
       @cell-click="cellClick" 
       :table-loading="loading" 
       :data="data"
@@ -115,7 +114,7 @@
             </el-pagination> -->
     <!-- <avue-crud :data="sikData" :option="sikOption" ></avue-crud> -->
     </el-dialog>
-    <el-dialog title="用户数据导入" append-to-body :visible.sync="excelBox" width="555px">
+    <el-dialog title="项目风险信息导入" append-to-body :visible.sync="excelBox" width="555px">
       <avue-form :option="excelOption" v-model="excelForm" :upload-before="uploadBefore" :upload-after="uploadAfter">
         <template slot="excelTemplate">
           <el-button type="primary" @click="handleTemplate">
@@ -155,23 +154,7 @@ export default {
         total: 0
       },
       selectionList: [],
-      tableData: [{
-            date: '2016-05-02',
-            name: '王小虎',
-            address: '上海市普陀区金沙江路 1518 弄'
-          }, {
-            date: '2016-05-04',
-            name: '王小虎',
-            address: '上海市普陀区金沙江路 1517 弄'
-          }, {
-            date: '2016-05-01',
-            name: '王小虎',
-            address: '上海市普陀区金沙江路 1519 弄'
-          }, {
-            date: '2016-05-03',
-            name: '王小虎',
-            address: '上海市普陀区金沙江路 1516 弄'
-          }],
+      tableData: [],
       option: {
         height:'auto',
         menuWidth:300,
@@ -210,21 +193,45 @@ export default {
       props:{
         label: 'dictValue',
         value: 'dictKey'
-      }
+      },
+      rules: [{
+        required: true,
+        message: '风险类型不能为空',
+        trigger: '[change, blur]'
+      }]
     },
+    // {
+    //   label: "风险等级",
+    //   prop: "riskLevel",
+    //   type: "select",
+    //   search: true,
+    //   viewDisplay:false,
+    //   searchPlaceholder:'请选择风险等级',
+    //   dataType: 'number',
+    //   dicUrl:"/api/blade-system/dict/dictionary?code=risk_level",
+    //   props:{
+    //     label: 'dictValue',
+    //     value: 'dictKey'
+    //   }
+    // },
     {
       label: "风险等级",
       prop: "riskLevel",
       type: "select",
       search: true,
-      viewDisplay:false,
       searchPlaceholder:'请选择风险等级',
-      dataType: 'number',
       dicUrl:"/api/blade-system/dict/dictionary?code=risk_level",
+      dataType: 'number',
+      viewDisplay:false,
       props:{
         label: 'dictValue',
         value: 'dictKey'
-      }
+      },
+      rules: [{
+        required: true,
+        message: '风险等级不能为空',
+        trigger: '[change, blur]'
+      }]
     },
     {
       label: "风险点",
@@ -237,6 +244,11 @@ export default {
       showWordLimit: true,
       overHidden: true,
       span: 24,
+      rules: [{
+        required: true,
+        message: '风险点不能为空',
+        trigger: '[change, blur]'
+      }]
     },
     {
       label: "风险后果",
@@ -249,6 +261,11 @@ export default {
       overHidden: true,
       viewDisplay:false,
       span: 24,
+      rules: [{
+        required: true,
+        message: '风险后果不能为空',
+        trigger: '[change, blur]'
+      }]
     },
     {
       label: "风险预案",
@@ -260,6 +277,11 @@ export default {
       showWordLimit: true,
       overHidden: true,
       span: 24,
+      rules: [{
+        required: true,
+        message: '风险预案不能为空',
+        trigger: '[change, blur]'
+      }]
     },
     {
       label: "变更原因",
@@ -599,7 +621,8 @@ export default {
     },
     //导出
     handleExport() {
-      const demandName = func.toStr(this.query.demandName);
+      const riskType = func.toStr(this.query.riskType)
+      const riskLevel = func.toStr(this.query.riskLevel)
       const projectId = func.toStr(this.projectId);
       this.$confirm("是否导出项目风险数据?", "提示", {
         confirmButtonText: "确定",
@@ -607,7 +630,7 @@ export default {
         type: "warning"
       }).then(() => {
         NProgress.start();
-        exportBlob(`/api/projectRisk/projectRisk/exportRisk?${this.website.tokenHeader}=${getToken()}&projectId=${projectId}`).then(res => {
+        exportBlob(`/api/projectRisk/projectRisk/exportRisk?${this.website.tokenHeader}=${getToken()}&projectId=${projectId}&riskType=${riskType}&riskLevel=${riskLevel}`).then(res => {
           downloadXls(res.data, `项目风险数据${dateNow()}.xlsx`);
           NProgress.done();
         })
@@ -621,6 +644,7 @@ export default {
     },
     //导入弹窗
     handleImport() {
+      this.excelForm.excelFile = {}
       this.excelBox = true;
     },
     uploadBefore(file, done, loading, column) {
