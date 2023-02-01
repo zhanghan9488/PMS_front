@@ -6,16 +6,16 @@
       @search-reset="searchReset" @selection-change="selectionChange" @current-change="currentChange"
       @size-change="sizeChange" @refresh-change="refreshChange" @on-load="onLoad">
       <template slot="menuLeft">
-        <el-button type="primary" size="small" icon="el-icon-upload2" @click="handleImport(row)">导入
+        <el-button v-if="permission.projectMilepost_import" type="primary" size="small" icon="el-icon-upload2" @click="handleImport(row)">导入
         </el-button>
-        <el-button type="primary" size="small" icon="el-icon-download" @click="handleExport(row)">导出
+        <el-button v-if="permission.projectMilepost_export" type="primary" size="small" icon="el-icon-download" @click="handleExport(row)">导出
         </el-button>
         <el-button type="primary" size="small" icon="el-icon-download" @click="handleTemplate(row)">下载模板
         </el-button>
       </template>
       <template slot-scope="{row,index}" slot="menu">
-        <el-button type="primary" size="mini" icon="el-icon-edit" @click="$refs.crud.rowEdit(row, index)">编辑</el-button>
-        <el-button type="danger" size="mini" icon="el-icon-delete" @click="$refs.crud.rowDel(row, index)">删除</el-button>
+        <el-button v-if="permission.projectMilepost_edit" type="primary" size="mini" icon="el-icon-edit" @click="$refs.crud.rowEdit(row, index)">编辑</el-button>
+        <el-button v-if="permission.projectMilepost_delete" type="danger" size="mini" icon="el-icon-delete" @click="$refs.crud.rowDel(row, index)">删除</el-button>
       </template>
     </avue-crud>
 
