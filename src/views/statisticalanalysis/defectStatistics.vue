@@ -65,6 +65,7 @@ export default {
                 pageSize: 10
             },
             query: {
+              flag: 1, // 项目
               queryEndDate: this.getMonth('e', this.getCurrentMonth()),
               queryStartDate: this.getMonth('s', this.getCurrentMonth()),
               monthDate: this.getCurrentMonth(),
@@ -236,6 +237,7 @@ export default {
         },
         // 导出
         rowExport() {
+            const flag = func.toStr(this.query.flag)
             const queryStartDate = func.toStr(this.query.queryStartDate)
             const queryEndDate = func.toStr(this.query.queryEndDate)
             const ownerName = func.toStr(this.query.ownerName)
@@ -248,7 +250,7 @@ export default {
             }).then(() => {
                 NProgress.start()
                 this.buttonLoading.export = true
-                exportBlob(`/api/blade-projectDefect/projectDefect/exportProjectDefectStatistic?${this.website.tokenHeader}=${getToken()}&ownerName=${ownerName}&affiliatingArea=${affiliatingArea}&queryStartDate=${queryStartDate}&queryEndDate=${queryEndDate}&projectId=${projectId}`).then(res => {
+                exportBlob(`/api/blade-projectDefect/projectDefect/exportProjectDefectStatistic?${this.website.tokenHeader}=${getToken()}&flag=${flag}&ownerName=${ownerName}&affiliatingArea=${affiliatingArea}&queryStartDate=${queryStartDate}&queryEndDate=${queryEndDate}&projectId=${projectId}`).then(res => {
                     downloadXls(res.data, `项目内缺陷统计数据表${dateNow()}.xlsx`)
                     NProgress.done()
                     this.buttonLoading.export = false
