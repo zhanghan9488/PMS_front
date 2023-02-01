@@ -75,6 +75,7 @@ import GroupTag from './group-tag'
 import { getTaskDetail } from '../../../api/projectProgress/ProjectTaskView'
 import { taskOperationLog } from '../../../api/projectProgress/myTask'
 import { mapGetters } from 'vuex'
+import { dateFormat } from "../../../util/date";
 
 export default {
   name: 'TaskViewSh',
@@ -146,7 +147,7 @@ export default {
           {
             label: '驳回时间',
             prop: 'auditTime',
-            value: new Date(),
+            value: dateFormat(new Date()),
             type: 'date',
             format: 'yyyy-MM-dd',
             valueFormat: 'yyyy-MM-dd HH:mm:ss',
