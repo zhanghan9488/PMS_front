@@ -31,8 +31,8 @@
         </el-button>
       </template> -->
       <template slot="menu" slot-scope="{ row, size, type, index }">
-        <el-button :size="size" icon="el-icon-download" type="text" @click=" rowDownLoad(row)">下载</el-button>
-        <el-button :size="size" icon="el-icon-delete" type="text" @click="rowDel(row, index)">删除</el-button>
+        <el-button :size="size" icon="el-icon-download" type="text" @click="rowDownLoad(row)">下载</el-button>
+        <el-button v-if="permission.projectFile_delete" :size="size" icon="el-icon-delete" type="text" @click="rowDel(row, index)">删除</el-button>
      </template>
      <!-- <el-col :span="24">
                 <el-form-item label="附件信息：">
