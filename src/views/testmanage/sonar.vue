@@ -6,8 +6,8 @@
         :table-loading="loading" 
         :data="data"
         :page.sync="page" 
-        :search.sync="query" 
-        :permission="permissionList" 
+        :search.sync="query"
+        :permission="permissionList"
         :before-open="beforeOpen"
         v-model="form" 
         ref="crud"
@@ -22,7 +22,7 @@
         @refresh-change="refreshChange" 
         @on-load="onLoad">
         <template slot-scope="{row,index}" slot="menu">
-          <el-button type="text" size="mini"  @click="riskTracking(row)">统计</el-button>
+          <el-button v-if="sonar_statistics" type="text" size="mini"  @click="riskTracking(row)">统计</el-button>
         </template>
         <template slot="logForm" slot-scope="scope">
           <avue-crud
@@ -122,23 +122,7 @@
         total: 20, // 总条数
         pageSize: 2, // 每页的数据条数
         selectionList: [],
-        tableData: [{
-              date: '2016-05-02',
-              name: '王小虎',
-              address: '上海市普陀区金沙江路 1518 弄'
-            }, {
-              date: '2016-05-04',
-              name: '王小虎',
-              address: '上海市普陀区金沙江路 1517 弄'
-            }, {
-              date: '2016-05-01',
-              name: '王小虎',
-              address: '上海市普陀区金沙江路 1519 弄'
-            }, {
-              date: '2016-05-03',
-              name: '王小虎',
-              address: '上海市普陀区金沙江路 1516 弄'
-            }],
+        tableData: [],
         option: {
           height:'auto',
           editBtn: false,
@@ -352,10 +336,7 @@
       ...mapGetters(["permission"]),
       permissionList() {
         return {
-          addBtn: this.vaildData(this.permission.projectDemand_add, false),
-          viewBtn: this.vaildData(this.permission.projectDemand_view, false),
-          delBtn: this.vaildData(this.permission.projectDemand_delete, false),
-          editBtn: this.vaildData(this.permission.projectDemand_edit, false)
+          viewBtn: this.vaildData(this.permission.sonar_view, false),
         };
       },
       ids() {
