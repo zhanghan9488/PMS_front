@@ -180,7 +180,7 @@ export default {
             }]
 
           },
-          { label: '备注', prop: 'explain', disabled: true, type: 'textarea', minWidth: 120, span: 24 },
+          { label: '备注', prop: 'explain', disabled: true, type: 'textarea', minWidth: 120, span: 24, placeholder:'延期备注，不需要输入' },
           {
             label: '处理状况',
             prop: 'myRemark',
