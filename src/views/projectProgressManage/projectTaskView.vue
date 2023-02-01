@@ -63,6 +63,7 @@
       append-to-body
       :close-on-click-modal="false"
       class="avue-dialog"
+      :destroy-on-close="true"
       @opened="taskViewOpened"
     >
       <task-view ref="taskView" :task-id="taskId" />
