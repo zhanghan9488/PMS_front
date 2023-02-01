@@ -22,21 +22,20 @@
       @refresh-change="refreshChange" 
       @on-load="onLoad">
       <template slot="menuLeft">
-        <el-button type="primary" size="small" icon="el-icon-delete" @click="handleDelete">删 除
+        <el-button v-if="permission.projectRisk_delete" type="primary" size="small" icon="el-icon-delete" @click="handleDelete">删 除
         </el-button>
-        <el-button type="primary" size="small" icon="el-icon-upload2" @click="handleImport(row)">导入
+        <el-button v-if="permission.projectRisk_import" type="primary" size="small" icon="el-icon-upload2" @click="handleImport(row)">导入
         </el-button>
-        <el-button type="primary" size="small" icon="el-icon-download" @click="handleExport(row)">导出
+        <el-button v-if="permission.projectRisk_export" type="primary" size="small" icon="el-icon-download" @click="handleExport(row)">导出
         </el-button>
         <el-button type="primary" size="small" icon="el-icon-download" @click="handleTemplate(row)">下载模板
         </el-button>
       </template>
       <template slot-scope="{row,index}" slot="menu">
         <!-- <el-button type="text" size="mini" icon="el-icon-edit" @click="$refs.crud.rowEdit(row, index)">编辑</el-button> -->
-        
-        <el-button type="text" size="mini" icon="el-icon-delete" @click="$refs.crud.rowDel(row, index)">删除</el-button>
 
-        <el-button type="text" size="mini"  @click="riskTracking(row)">风险跟踪</el-button>
+
+        <el-button v-if="permission.projectRisk_track" type="text" size="mini"  @click="riskTracking(row)">风险跟踪</el-button>
       </template>
       <!-- <template slot="logForm" slot-scope="scope">
         <avue-crud
@@ -470,10 +469,10 @@ export default {
     ...mapGetters(["permission"]),
     permissionList() {
       return {
-        addBtn: this.vaildData(this.permission.projectDemand_add, false),
-        viewBtn: this.vaildData(this.permission.projectDemand_view, false),
-        delBtn: this.vaildData(this.permission.projectDemand_delete, false),
-        editBtn: this.vaildData(this.permission.projectDemand_edit, false)
+        addBtn: this.vaildData(this.permission.projectRisk_add, false),
+        viewBtn: this.vaildData(this.permission.projectRisk_view, false),
+        delBtn: this.vaildData(this.permission.projectRisk_delete, false),
+        editBtn: this.vaildData(this.permission.projectRisk_edit, false)
       };
     },
     ids() {
