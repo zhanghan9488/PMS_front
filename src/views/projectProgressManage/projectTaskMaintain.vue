@@ -27,14 +27,14 @@
       <template slot-scope="{row}" slot="menuLeft">
         <el-button v-if="permission.projectTask_add" type="primary" size="mini" icon="el-icon-plus" @click="rowAdd()">新增</el-button>
         <el-button v-if="permission.projectTask_delete" type="primary" size="mini" icon="el-icon-delete" @click="handleDelete()">批量删除</el-button>
-        <el-button type="primary" size="mini" icon="el-icon-download" @click="rowImport(row)">导入</el-button>
-        <el-button :loading="buttonLoading.export" type="primary" size="mini" icon="el-icon-upload2" @click="rowExport(row)">导出</el-button>
+        <el-button v-if="permission.projectTask_import" type="primary" size="mini" icon="el-icon-download" @click="rowImport(row)">导入</el-button>
+        <el-button v-if="permission.projectTask_export" :loading="buttonLoading.export" type="primary" size="mini" icon="el-icon-upload2" @click="rowExport(row)">导出</el-button>
         <el-button type="primary" size="mini" icon="el-icon-download" @click="downloadTemplate(row)">下载模板</el-button>
         <el-button type="primary" size="mini" icon="el-icon-sort" @click="handlePlann()">任务规划器</el-button>
       </template>
       <template slot="menu" slot-scope="{row,size,type,index}">
-        <el-button :size="size" type="text" icon="el-icon-plus" @click="handleEdit(row,row.index)">编辑</el-button>
-        <el-button :size="size" type="text" icon="el-icon-plus" @click="handleAdd(row,row.index)">添加</el-button>
+        <el-button v-if="permission.projectTask_edit" :size="size" type="text" icon="el-icon-plus" @click="handleEdit(row,row.index)">编辑</el-button>
+        <el-button v-if="permission.projectTask_add" :size="size" type="text" icon="el-icon-plus" @click="handleAdd(row,row.index)">添加</el-button>
         <el-button
           v-if="row.children.length === 0 && permission.projectTask_edit"
           :icon="row.$cellEdit?'el-icon-plus':'el-icon-edit'"
@@ -539,7 +539,7 @@ export default {
     }
   },
   computed: {
-    ...mapGetters(['permission', 'projectId']),
+    ...mapGetters(['permission', 'projectId', 'menu']),
     permissionList() {
       return {
         addBtn: this.vaildData(this.permission.projectTask_add, false),
@@ -886,7 +886,13 @@ export default {
     },
     // 跳转至任务规划器
     handlePlann() {
-      this.$router.push({ path: '/projectProgressManage/planner' })
+      const path = '/projectProgressManage/planner'
+      if (this.judgeMenu(this.menu, path) === true) {
+        this.$router.push({ path: '/projectProgressManage/planner' })
+      } else {
+        this.$message.warning('该用户没有权限，请项目经理授权')
+      }
+
     },
     // 切换项目时，获取负责人数据
     initData() {
