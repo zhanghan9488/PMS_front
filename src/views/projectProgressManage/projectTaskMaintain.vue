@@ -27,8 +27,8 @@
       <template slot-scope="{row}" slot="menuLeft">
         <el-button v-if="permission.projectTask_add" type="primary" size="mini" icon="el-icon-plus" @click="rowAdd()">新增</el-button>
         <el-button v-if="permission.projectTask_delete" type="primary" size="mini" icon="el-icon-delete" @click="handleDelete()">批量删除</el-button>
-        <el-button v-if="permission.projectTask_import" type="primary" size="mini" icon="el-icon-download" @click="rowImport(row)">导入</el-button>
-        <el-button v-if="permission.projectTask_export" :loading="buttonLoading.export" type="primary" size="mini" icon="el-icon-upload2" @click="rowExport(row)">导出</el-button>
+        <el-button type="primary" size="mini" icon="el-icon-download" @click="rowImport(row)">导入</el-button>
+        <el-button :loading="buttonLoading.export" type="primary" size="mini" icon="el-icon-upload2" @click="rowExport(row)">导出</el-button>
         <el-button type="primary" size="mini" icon="el-icon-download" @click="downloadTemplate(row)">下载模板</el-button>
         <el-button type="primary" size="mini" icon="el-icon-sort" @click="handlePlann()">任务规划器</el-button>
       </template>

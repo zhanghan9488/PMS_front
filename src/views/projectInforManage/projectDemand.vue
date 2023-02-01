@@ -8,9 +8,9 @@
       <template slot="menuLeft">
         <el-button v-if="permission.projectDemand_delete" type="primary" size="small" icon="el-icon-delete" @click="handleDelete">删 除
         </el-button>
-        <el-button v-if="permission.projectDemand_import" type="primary" size="small" icon="el-icon-upload2" @click="handleImport(row)">导入
+        <el-button type="primary" size="small" icon="el-icon-upload2" @click="handleImport(row)">导入
         </el-button>
-        <el-button v-if="permission.projectDemand_export" type="primary" size="small" icon="el-icon-download" @click="handleExport(row)">导出
+        <el-button type="primary" size="small" icon="el-icon-download" @click="handleExport(row)">导出
         </el-button>
         <el-button type="primary" size="small" icon="el-icon-download" @click="handleTemplate(row)">下载模板
         </el-button>
