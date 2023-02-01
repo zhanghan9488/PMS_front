@@ -1517,19 +1517,39 @@ export default {
     },
     // 里程碑计划
     goPathMilepost() {
-      this.getSelectedProjectId('/projectInforManage/projectMilepost')
+      const path = '/projectInforManage/projectMilepost'
+      if (this.judgeMenu(this.menu, path) === true) {
+        this.getSelectedProjectId('/projectInforManage/projectMilepost')
+      } else {
+        this.$message.warning('该用户没有权限，请项目经理授权')
+      }
     },
     // 需求计划
     goPathNeedPlan() {
-      this.getSelectedProjectId('/projectInforManage/projectDemand')
+      const path = '/projectInforManage/projectDemand'
+      if (this.judgeMenu(this.menu, path) === true) {
+        this.getSelectedProjectId('/projectInforManage/projectDemand')
+      } else {
+        this.$message.warning('该用户没有权限，请项目经理授权')
+      }
     },
     // 项目人员管理
     goPathItemPerson() {
-      this.getSelectedProjectId('/projectInforManage/projectPersonnelManage')
+      const path = '/projectInforManage/projectPersonnelManage'
+      if (this.judgeMenu(this.menu, path) === true) {
+        this.getSelectedProjectId('/projectInforManage/projectPersonnelManage')
+      } else {
+        this.$message.warning('该用户没有权限，请项目经理授权')
+      }
     },
     // 项目计划管理--跳转任务维护页面
     goPathItemPlan() {
-      this.getSelectedProjectId('/projectProgressManage/projectTaskMaintain')
+      const path = '/projectProgressManage/projectTaskMaintain'
+      if (this.judgeMenu(this.menu, path) === true) {
+        this.getSelectedProjectId('/projectProgressManage/projectTaskMaintain')
+      } else {
+        this.$message.warning('该用户没有权限，请项目经理授权')
+      }
     },
 
     // 行样式
