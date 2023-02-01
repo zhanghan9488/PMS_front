@@ -10,6 +10,7 @@
           :data="data"
           :table-loading="loading"
           :page.sync="page"
+          :permission="permissionList"
           :before-open="beforeOpen"
           @row-save="rowSave"
           @row-update="rowUpdate"
@@ -24,8 +25,8 @@
         <el-button  type="primary" size="small" icon="el-icon-upload2" @click="handleExport(row)">导出</el-button>
         </template>
           <template slot="menu" slot-scope="{row,size,type,index}">
-            <el-button size="mini" type="text" :icon="row.defectState != 5 ? 'el-icon-edit' : 'el-icon-view'" @click="handleEdit(row,row.index)">{{ row.defectState != 5 ? '编辑' : '查看'}}</el-button>
-            <el-button v-if="row.defectState != 5" size="mini" type="text" icon="el-icon-lock" @click="handleVoid(row,row.index)">作废</el-button>
+            <el-button v-if="permission.defectmanage_edit" size="mini" type="text" :icon="row.defectState != 5 ? 'el-icon-edit' : 'el-icon-view'" @click="handleEdit(row,row.index)">{{ row.defectState != 5 ? '编辑' : '查看'}}</el-button>
+            <el-button v-if="row.defectState != 5 && permission.defectmanage_void" size="mini" type="text" icon="el-icon-lock" @click="handleVoid(row,row.index)">作废</el-button>
           </template>
           <template slot="logForm" slot-scope="scope">
             <el-tabs v-model="activeName" @tab-click="handleClick">
@@ -493,7 +494,15 @@ export default {
     }
   },
   computed: {
-    ...mapGetters(['userInfo', 'projectId']),
+    ...mapGetters(['permission', 'userInfo', 'projectId']),
+    permissionList() {
+      return {
+        addBtn: this.vaildData(this.permission.defectmanage_add, false),
+        viewBtn: this.vaildData(this.permission.defectmanage_view, false),
+        delBtn: this.vaildData(this.permission.defectmanage_delete, false),
+        editBtn: this.vaildData(this.permission.defectmanage_edit, false)
+      }
+    },
     $route: function() {
       this.$store.dispatch('SetHide', true)
     }
