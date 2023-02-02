@@ -583,6 +583,14 @@ export default {
     },
     async beforeOpen(done, type) {
       // await this.openInitData()
+      if (['add', 'edit'].includes(type)) {
+        const milepostId = this.findObject(this.option.column, 'milepostId')
+        const demandId = this.findObject(this.option.column, 'demandId')
+        milepostId.dicUrl = '/api/blade-projectMilepost/projectMilepost/page?milepostName={{key}}&projectId='+ this.projectId
+        demandId.dicUrl = '/api/blade-projectDemand/projectDemand/page?demandName={{key}}&projectId='+ this.projectId
+        this.$refs.crud.updateDic('milepostId')
+        this.$refs.crud.updateDic('demandId')
+      }
       if (['edit'].includes(type)) {
         getProjectDetail(this.form.id).then(res => {
           this.form = res.data.data
