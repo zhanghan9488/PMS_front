@@ -97,9 +97,9 @@ export default {
         pageSize: 10,
       },
       query: {
-        projectId: this.projectId,
+        projectName: '',
         logDateEnd: this.getDay(),
-        logDateStart: this.getDay()
+        logDateStart: this.getDay(),
       },
       form: {},
       data: [],
@@ -284,9 +284,8 @@ export default {
       this.onLoad(this.page)
     },
     searchChange(params, done) {
-      this.query = params
       this.page.currentPage = 1
-      this.onLoad(this.page, params)
+      this.onLoad(this.page, this.query)
       done()
     },
     currentChange(currentPage) {
@@ -315,7 +314,7 @@ export default {
       const logDateStart = func.toStr(this.query.logDateStart)
       const ownerName = func.toStr(this.query.ownerName)
       const city = func.toStr(this.query.city)
-      const projectId = func.toStr(this.query.projectId)
+      const projectName = func.toStr(this.query.projectName)
       this.$confirm('是否导出全员工作日报绩效数据?', '提示', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
@@ -323,7 +322,7 @@ export default {
       }).then(() => {
         NProgress.start()
         this.buttonLoading.export = true
-        exportBlob(`/api/projectTaskDailyLog/projectTaskDailyLog/exportUserLog?${this.website.tokenHeader}=${getToken()}&city=${city}&ownerName=${ownerName}&logDateEnd=${logDateEnd}&logDateStart=${logDateStart}&projectId=${projectId}`).then(res => {
+        exportBlob(`/api/projectTaskDailyLog/projectTaskDailyLog/exportUserLog?${this.website.tokenHeader}=${getToken()}&city=${city}&ownerName=${ownerName}&logDateEnd=${logDateEnd}&logDateStart=${logDateStart}&projectName=${projectName}`).then(res => {
           downloadXls(res.data, `全员工作日报数据表${dateNow()}.xlsx`)
           NProgress.done()
           this.buttonLoading.export = false
