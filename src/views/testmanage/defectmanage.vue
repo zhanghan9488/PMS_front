@@ -536,13 +536,13 @@ export default {
         let arr = []
         res.data.data.forEach(item =>{
           arr.push(item.userId)
-          if(arr.indexOf(this.userInfo.user_id) === -1) {
-            checkcolumn.dicData.push({
-              userId: this.userInfo.user_id,
-              realName: this.userInfo.nick_name
-            })
-          }
         })
+        if(arr.indexOf(this.userInfo.user_id) === -1) {
+          checkcolumn.dicData.push({
+            userId: this.userInfo.user_id,
+            realName: this.userInfo.nick_name
+          })
+        }
       })
     },
     // openInit
