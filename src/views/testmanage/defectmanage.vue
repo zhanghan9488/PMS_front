@@ -19,6 +19,7 @@
           @current-change="currentChange"
           @size-change="sizeChange"
           @refresh-change="refreshChange"
+          @header-dragend="headerDragend"
           @on-load="onLoad"
         >
         <template slot="menuLeft">
@@ -689,6 +690,11 @@ export default {
         })
         this.loading = false
       })
+    },
+    headerDragend() {
+      this.$nextTick(() => {
+        this.$refs.crud.doLayout();
+      });
     },
     // 操作日志分页
     getLogList(dynamicPage) {
