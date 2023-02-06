@@ -22,7 +22,7 @@
         @refresh-change="refreshChange" 
         @on-load="onLoad">
         <template slot-scope="{row,index}" slot="menu">
-          <el-button v-if="sonar_statistics" type="text" size="mini"  @click="riskTracking(row)">统计</el-button>
+          <el-button v-if="permission.sonar_statistics" type="text" size="mini"  @click="riskTracking(row)">统计</el-button>
         </template>
         <template slot="logForm" slot-scope="scope">
           <avue-crud
@@ -127,6 +127,7 @@
           height:'auto',
           editBtn: false,
           viewBtn:true,
+          delBtn:false,
           menuWidth:300,
             calcHeight: 30,
             tip: false,

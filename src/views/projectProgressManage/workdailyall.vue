@@ -26,7 +26,7 @@
               placement="bottom"
               trigger="click"
             >
-              <el-input v-model="queryParams.projectName" placeholder="请输入项目名称" style="padding-bottom: 5px" @input="getProjectOption()"/>
+              <el-input v-model="queryParams.projectName" placeholder="请输入项目名称" style="padding-bottom: 5px" @input="getProjectOption"/>
               <el-table
                 :data="projectOption"
                 border
@@ -50,7 +50,7 @@
                 @current-change="handleCurrentChange"
               />
 
-              <el-input slot="reference" v-model="query.projectName" size="mini" filterable placeholder="项目名称" clearable @focus="getProjectOption"/>
+              <el-input slot="reference" v-model="query.projectName" size="mini" filterable placeholder="项目名称" readonly clearable @focus="getProjectOption"/>
             </el-popover>
           </template>
           <template slot-scope="{disabled,size}" slot="citySearch">
