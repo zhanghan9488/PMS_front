@@ -77,6 +77,8 @@
 import { getTreeList, getProjectDetail, add, update, remove, getEndDate } from '@/api/projectProgress/projectTaskMaintain'
 // import option from '@/const/projectTaskMaintain/projectTaskMaintain'
 import { getSelectedPersonnel } from '@/api/projectInforManage/projectPersonnelManage'
+import { getMilepostOption } from "../../api/projectMilepost/projectMilepost"
+import { getDemandOption } from "../../api/projectDemand/projectDemand"
 import { getToken } from '@/util/auth'
 import { downloadXls } from '@/util/util'
 import { dateNow } from '@/util/date'
@@ -446,10 +448,13 @@ export default {
             hide: true,
             type: 'select',
             filterable: true,
-            remote: true,
-            dicUrl: this.$store.getters.projectId != null ? '/api/blade-projectDemand/projectDemand/page?demandName={{key}}&projectId=' + this.$store.getters.projectId : '',
-            dicFormatter: (res) => {
-              return res.data.records
+            // dicUrl: this.$store.getters.projectId != null ? '/api/blade-projectDemand/projectDemand/page?demandName={{key}}&projectId=' + this.$store.getters.projectId : '',
+            // dicFormatter: (res) => {
+            //   return res.data.records
+            // },
+            dicData:[],
+            enter: ({ value, column }) => {
+              this.getDemandOption(value)
             },
             props: {
               label: 'demandName',
@@ -464,10 +469,13 @@ export default {
             hide: true,
             type: 'select',
             filterable: true,
-            remote: true,
-            dicUrl: this.$store.getters.projectId != null ? '/api/blade-projectMilepost/projectMilepost/page?milepostName={{key}}&projectId=' + this.$store.getters.projectId : '',
-            dicFormatter: (res) => {
-              return res.data.records
+            // dicUrl: this.$store.getters.projectId != null ? '/api/blade-projectMilepost/projectMilepost/page?milepostName={{key}}&projectId=' + this.$store.getters.projectId : '',
+            // dicFormatter: (res) => {
+            //   return res.data.records
+            // },
+            dicData:[],
+            enter: ({ value, column }) => {
+              this.getMilepostOption(value)
             },
             props: {
               label: 'milepostName',
@@ -583,14 +591,6 @@ export default {
     },
     async beforeOpen(done, type) {
       // await this.openInitData()
-      if (['add', 'edit'].includes(type)) {
-        const milepostId = this.findObject(this.option.column, 'milepostId')
-        const demandId = this.findObject(this.option.column, 'demandId')
-        milepostId.dicUrl = '/api/blade-projectMilepost/projectMilepost/page?milepostName={{key}}&projectId='+ this.projectId
-        demandId.dicUrl = '/api/blade-projectDemand/projectDemand/page?demandName={{key}}&projectId='+ this.projectId
-        this.$refs.crud.updateDic('milepostId')
-        this.$refs.crud.updateDic('demandId')
-      }
       if (['edit'].includes(type)) {
         getProjectDetail(this.form.id).then(res => {
           this.form = res.data.data
@@ -604,8 +604,26 @@ export default {
             this.form.milepostId = ''
           }
         })
+        this.getMilepostOption()
+        this.getDemandOption()
+      }
+      if (['add'].includes(type)) {
+        this.getMilepostOption()
+        this.getDemandOption()
       }
       done()
+    },
+    getMilepostOption(value) {
+      const milepostId = this.findObject(this.option.column, 'milepostId')
+      getMilepostOption(undefined, 100, { projectId: this.projectId, milepostName: value}).then(res => {
+        milepostId.dicData = res.data.data.records
+      })
+    },
+    getDemandOption(value) {
+      const demandId = this.findObject(this.option.column, 'demandId')
+      getDemandOption(undefined, 100, { projectId: this.projectId, demandName: value}).then(res => {
+        demandId.dicData = res.data.data.records
+      })
     },
     handleEdit(row, index) {
       let arr = ['priorityLevel', 'ownerId', 'preTaskId', 'planDays', 'planBeginTime', 'demandId', 'milepostId']

@@ -26,7 +26,7 @@
               placement="bottom"
               trigger="click"
             >
-              <el-input v-model="queryParams.projectName" placeholder="请输入项目名称" style="padding-bottom: 5px" @input="getProjectOption"/>
+              <el-input v-model="queryParams.projectName" placeholder="请输入项目名称" style="padding-bottom: 5px" @input="getProjectOption(1)"/>
               <el-table
                 :data="projectOption"
                 border
@@ -257,8 +257,11 @@ export default {
         this.hisCityData = true
       })
     },
-    getProjectOption() {
+    getProjectOption(flag) {
       this.visible = true
+      if(flag == 1) {
+        this.queryParams.current = 1
+      }
       getProjectOption(this.queryParams).then(res => { // 和右上角切换项目使用同一个接口
         const data = res.data.data
         this.projectOption = data.records

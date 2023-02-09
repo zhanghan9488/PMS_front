@@ -47,4 +47,14 @@ export const update = (row) => {
     data: row
   })
 }
-
+export const getDemandOption = (current, size, params) => {
+  return request({
+    url: '/api/blade-projectDemand/projectDemand/page',
+    method: 'get',
+    params: {
+      ...params,
+      current,
+      size,
+    }
+  })
+}

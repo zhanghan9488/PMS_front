@@ -47,4 +47,14 @@ export const update = (row) => {
     data: row
   })
 }
-
+export const getMilepostOption = (current, size, params) => {
+  return request({
+    url: '/api/blade-projectMilepost/projectMilepost/page',
+    method: 'get',
+    params: {
+      ...params,
+      current,
+      size,
+    }
+  })
+}
