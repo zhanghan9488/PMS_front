@@ -63,7 +63,7 @@ metadata:
   namespace: devops
 spec:
   rules:
-    - host: test.pmsvue.cmlinker.cn
+    - host: pms.cmlinker.cn
       http:
         paths:
         - path: /
