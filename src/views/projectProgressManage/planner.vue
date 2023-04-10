@@ -678,7 +678,7 @@ export default {
     },
     //根据id获取人名
     getrenming(id){
-      for(let i = 0; i <= this.otherPeo.length; i++){
+      for(let i = 0; i < this.otherPeo.length; i++){
         if(id.ownerId == this.otherPeo[i].ownerId){
          return this.otherPeo[i].ownerName
         }
