@@ -233,7 +233,12 @@ export default {
             searchPlaceholder: '请选择缺陷分类',
             search: true,
             searchLabel: '',
-            searchLabelWidth: '1px'
+            searchLabelWidth: '1px',
+            rules: [{
+              required: true,
+              message: '缺陷分类不能为空',
+              trigger: '[change, blur]'
+            }]
           },
           {
             label: '缺陷级别',
@@ -246,7 +251,12 @@ export default {
             },
             dataType: 'number',
             labelWidth: 120,
-            minWidth: 100
+            minWidth: 100,
+            rules: [{
+              required: true,
+              message: '缺陷级别不能为空',
+              trigger: '[change, blur]'
+            }]
           },
           {
             label: '缺陷标签',

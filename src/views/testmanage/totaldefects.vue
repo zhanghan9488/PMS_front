@@ -224,6 +224,40 @@
             //   }
             },
             {
+              minWidth:120,
+              label: '缺陷分类',
+              prop: 'defectClassification',
+              type: 'select',
+              search: true,
+              searchLabel: '',
+              searchLabelWidth: 1,
+              searchPlaceholder: '缺陷分类',
+              dicUrl: '/api/blade-system/dict/dictionary?code=defect_classification',
+              props: {
+                label: 'dictValue',
+                value: 'dictKey'
+              },
+              dataType: 'number',
+              labelWidth: 120,
+            },
+            {
+              minWidth:110,
+              label: '缺陷级别',
+              prop: 'defectLevel',
+              type: 'select',
+              search: true,
+              searchLabel: '',
+              searchLabelWidth: 1,
+              searchPlaceholder: '缺陷级别',
+              dicUrl: '/api/blade-system/dict/dictionary?code=defect_level',
+              props: {
+                label: 'dictValue',
+                value: 'dictKey'
+              },
+              dataType: 'number',
+              labelWidth: 120,
+            },
+            {
               minWidth:110,
               label: '检出日期',
               prop: 'checkTime',
